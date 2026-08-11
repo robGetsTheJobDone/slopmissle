@@ -1,0 +1,68 @@
+# Dependencies
+node_modules/
+
+# Environment variables and local secrets
+.env
+.env.*
+!.env.example
+
+# Build and package output
+dist/
+build/
+*.tsbuildinfo
+*.vsix
+
+# Test and mutation-test output
+coverage/
+coverage-*/
+reports/
+.stryker-tmp/
+
+# Local mutation-testing and coverage-audit workbench
+stryker.*.conf.json
+vitest.mutation.*.config.ts
+task.json
+docs/coverage-matrix.md
+docs/full-coverage-agent-prompt.md
+docs/full-coverage-report.md
+
+# Runtime data and local databases
+.data/
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite-journal
+*.sqlite-shm
+*.sqlite-wal
+*.sqlite3
+
+# Tool caches
+.cache/
+.eslintcache
+.expo/
+.nyc_output/
+.parcel-cache/
+.turbo/
+.vite/
+
+# Logs
+*.log
+debug.log*
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Operating-system and editor files
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+*.swo
+
+# Temporary files
+*.tmp
+*.temp
+*~

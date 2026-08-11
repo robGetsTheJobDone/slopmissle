@@ -1,0 +1,414 @@
+app LocalBistro identity "app.local-bistro"
+
+type RestaurantSummary identity "type.restaurant-summary" = object {
+  id: string
+  name: string
+  capacity: integer
+  active: boolean
+}
+
+designToken ContentForeground {
+  role "content.foreground"
+  category color
+  light "#18211b"
+  dark "#f4f7f4"
+}
+
+designToken ContentMuted {
+  role "content.muted"
+  category color
+  light "#66736b"
+  dark "#aeb9b1"
+}
+
+designToken ContentTypography {
+  role "content.typography"
+  category typography
+  light "Inter"
+  dark "Inter"
+}
+
+designToken LayoutSpacing {
+  role "layout.spacing"
+  category spacing
+  light 16
+  dark 16
+}
+
+designToken CollectionSpacing {
+  role "collection.spacing"
+  category spacing
+  light 12
+  dark 12
+}
+
+designToken SurfaceCanvas {
+  role "surface.canvas"
+  category color
+  light "#f4f7f3"
+  dark "#101512"
+}
+
+designToken SurfaceCard {
+  role "surface.card"
+  category color
+  light "#ffffff"
+  dark "#171e19"
+}
+
+designToken SurfaceSubtle {
+  role "surface.subtle"
+  category color
+  light "#f5f8f5"
+  dark "#202923"
+}
+
+designToken BorderDefault {
+  role "border.default"
+  category color
+  light "#dce5dd"
+  dark "#344139"
+}
+
+designToken AccentBackground {
+  role "accent.background"
+  category color
+  light "#176b45"
+  dark "#55c58a"
+}
+
+designToken ControlBackground {
+  role "control.background"
+  category color
+  light "#176b45"
+  dark "#55c58a"
+}
+
+designToken ControlForeground {
+  role "control.foreground"
+  category color
+  light "#ffffff"
+  dark "#0e1711"
+}
+
+designToken ControlRadius {
+  role "control.radius"
+  category radius
+  light 10
+  dark 10
+}
+
+designToken ControlSpacing {
+  role "control.spacing"
+  category spacing
+  light 8
+  dark 8
+}
+
+designToken ComponentRadius {
+  role "component.radius"
+  category radius
+  light 18
+  dark 18
+}
+
+designToken ComponentBackground {
+  role "component.background"
+  category color
+  light "#ffffff"
+  dark "#171e19"
+}
+
+designToken ComponentForeground {
+  role "component.foreground"
+  category color
+  light "#18211b"
+  dark "#f4f7f4"
+}
+
+designToken LinkForeground {
+  role "link.foreground"
+  category color
+  light "#176b45"
+  dark "#8be5ad"
+}
+
+designToken FocusRing {
+  role "focus.ring"
+  category color
+  light "#176b45"
+  dark "#8be5ad"
+}
+
+designToken PhoneBreakpoint {
+  role "viewport.breakpoint.phone"
+  category number
+  light 0
+  dark 0
+}
+
+designToken TabletBreakpoint {
+  role "viewport.breakpoint.tablet"
+  category number
+  light 768
+  dark 768
+}
+
+designToken DesktopBreakpoint {
+  role "viewport.breakpoint.desktop"
+  category number
+  light 1200
+  dark 1200
+}
+
+designAsset LocalBistroMark identity "design-asset.local-bistro.mark" {
+  kind logo
+  source "./assets/local-bistro-mark.svg"
+  alt "Local Bistro"
+}
+
+designSystem LocalBistroDesign identity "design-system.local-bistro" {
+  template "shadcn"
+  assets LocalBistroMark
+  tokens ContentForeground, ContentMuted, ContentTypography, LayoutSpacing, CollectionSpacing, SurfaceCanvas, SurfaceCard, SurfaceSubtle, BorderDefault, AccentBackground, ControlBackground, ControlForeground, ControlRadius, ControlSpacing, ComponentRadius, ComponentBackground, ComponentForeground, LinkForeground, FocusRing, PhoneBreakpoint, TabletBreakpoint, DesktopBreakpoint
+  modes light, dark
+  default light
+}
+
+designSystem LocalBistroNativeDesign identity "design-system.local-bistro.native" {
+  template "expo-native"
+  assets LocalBistroMark
+  tokens ContentForeground, ContentMuted, ContentTypography, LayoutSpacing, CollectionSpacing, SurfaceCanvas, SurfaceCard, SurfaceSubtle, BorderDefault, AccentBackground, ControlBackground, ControlForeground, ControlRadius, ControlSpacing, ComponentRadius, ComponentBackground, ComponentForeground, LinkForeground, FocusRing, PhoneBreakpoint, TabletBreakpoint, DesktopBreakpoint
+  modes light, dark
+  default light
+}
+
+entity Restaurant identity "entity.restaurant" {
+  name: string required identity "field.restaurant.name"
+  capacity: integer required identity "field.restaurant.capacity"
+  active: boolean required identity "field.restaurant.active"
+}
+
+invariant RestaurantCapacityPositive identity "invariant.restaurant.capacity-positive" {
+  on Restaurant.capacity
+  check greaterThan 0
+  message "Restaurant capacity must be positive"
+}
+
+persistence LocalStore identity "persistence.local" {
+  stores Restaurant
+  consistency transactional
+}
+
+outbox LocalEvents identity "outbox.local-events" {
+  using LocalStore
+  retries 4
+  backoff exponential
+}
+
+query ListRestaurants identity "query.restaurant.list" (
+  limit: integer = 50,
+  offset: integer = 0
+): page<RestaurantSummary> {
+  from Restaurant as restaurant
+  order by restaurant.name ascending
+  limit limit
+  offset offset
+  select {
+    id: restaurant.id
+    name: restaurant.name
+    capacity: restaurant.capacity
+    active: restaurant.active
+  }
+}
+
+mutation AddRestaurant identity "mutation.restaurant.add" (
+  name: string,
+  capacity: integer
+): string {
+  transaction {
+    assert name != "" message "Restaurant name is required"
+    assert capacity > 0 message "Restaurant capacity must be positive"
+    let restaurant = create Restaurant {
+      name: name
+      capacity: capacity
+      active: true
+    }
+    return restaurant.id
+  }
+}
+
+event RestaurantActiveChanged identity "event.restaurant.active-changed" {
+  id: string required
+  active: boolean required
+}
+
+mutation SetRestaurantActive identity "mutation.restaurant.set-active" (
+  id: string,
+  active: boolean
+) {
+  transaction {
+    update Restaurant by id { active: active }
+    emit RestaurantActiveChanged { id: id active: active }
+  }
+}
+
+action CreateRestaurant identity "action.restaurant.create" {
+  invokes AddRestaurant
+}
+
+action ToggleRestaurantActive identity "action.restaurant.toggle-active" {
+  invokes SetRestaurantActive
+}
+
+subscription RestaurantUpdates identity "subscription.restaurant.updates" {
+  on RestaurantActiveChanged
+}
+
+serverState Restaurants identity "server-state.restaurants" {
+  query ListRestaurants
+  refreshOn RestaurantUpdates
+}
+
+view RestaurantList identity "view.restaurant.list" {
+  title "Local Bistro"
+  data Restaurants
+  stack vertical identity "ui.restaurant-page" gap 32 style "page" {
+    stack horizontal identity "ui.restaurant-navigation" gap 8 align center style "navigation" {
+      stack horizontal identity "ui.restaurant-navigation-brand" gap 8 align center style "nav-brand" {
+        asset LocalBistroMark identity "ui.restaurant-navigation-mark" style "nav-mark" emphasis high
+        text "Local Bistro" identity "ui.restaurant-navigation-name" style "nav-name" emphasis high
+      }
+      stack horizontal identity "ui.restaurant-navigation-actions" gap 8 align center style "nav-actions" {
+        button "Dining room" identity "ui.restaurant-navigation-restaurants" style "nav-link" {
+          navigate restaurants
+        }
+        button "Our approach" identity "ui.restaurant-navigation-story" style "nav-link" {
+          navigate story
+        }
+      }
+    }
+    stack vertical identity "ui.restaurant-hero" gap 12 style "hero" {
+      text "Slopmissle · Local operations" identity "ui.restaurant-eyebrow" style "eyebrow" emphasis high
+      text "Local Bistro" identity "ui.restaurant-title" style "display" emphasis high
+      text "A calm command center for your dining room portfolio." identity "ui.restaurant-lede" style "lede" emphasis low
+    }
+    stack horizontal identity "ui.restaurant-workspace" gap 24 align start style "workspace" {
+      stack vertical identity "ui.restaurant-list-card" gap 8 padding 8 style "card" {
+        text "Restaurants" identity "ui.restaurant-list-heading" style "section-heading" emphasis high
+        scroll vertical identity "ui.restaurant-scroll" {
+          repeat restaurant in data.items identity "ui.restaurant-list" {
+            stack horizontal identity "ui.restaurant-row" gap 14 padding 14 align center style "list-row" {
+              text restaurant.name identity "ui.restaurant-name" style "item-title" emphasis high
+              text restaurant.capacity identity "ui.restaurant-capacity" style "numeric" emphasis high
+              when restaurant.active identity "ui.restaurant-active-condition" {
+                text "Active" identity "ui.restaurant-active-status" style "badge-positive" tone positive emphasis high density compact
+                button "Deactivate" identity "ui.restaurant-deactivate" style "secondary" {
+                  dispatch ToggleRestaurantActive(id: restaurant.id, active: false)
+                }
+              } else {
+                text "Paused" identity "ui.restaurant-paused-status" style "badge-muted" emphasis high density compact
+                button "Activate" identity "ui.restaurant-activate" style "primary" {
+                  dispatch ToggleRestaurantActive(id: restaurant.id, active: true)
+                }
+              }
+            }
+          } loading {
+            text "Loading restaurants…" identity "ui.restaurant-loading" style "empty"
+          } empty {
+            text "No restaurants yet. Add your first one." identity "ui.restaurant-empty" style "empty"
+          } error retry "Retry restaurants" {
+            text "Restaurants are temporarily unavailable." identity "ui.restaurant-error" style "empty" tone critical
+          }
+        }
+      }
+      form CreateRestaurantForm identity "ui.restaurant-create-form" title "Add a restaurant" style "card" dispatch CreateRestaurant {
+        field name: string required label "Restaurant name" placeholder "Casa Verde"
+        field capacity: integer required label "Seating capacity" placeholder "40"
+        submit "Create restaurant"
+      }
+    }
+  }
+}
+
+view BistroStory identity "view.bistro.story" {
+  title "Our approach"
+  data Restaurants
+  stack vertical identity "ui.story-page" gap 24 style "page" {
+    stack horizontal identity "ui.story-navigation" gap 8 align center style "navigation" {
+      stack horizontal identity "ui.story-navigation-brand" gap 8 align center style "nav-brand" {
+        asset LocalBistroMark identity "ui.story-navigation-mark" style "nav-mark" emphasis high
+        text "Local Bistro" identity "ui.story-navigation-name" style "nav-name" emphasis high
+      }
+      stack horizontal identity "ui.story-navigation-actions" gap 8 align center style "nav-actions" {
+        button "Dining room" identity "ui.story-navigation-restaurants" style "nav-link" {
+          navigate restaurants
+        }
+        button "Our approach" identity "ui.story-navigation-story" style "nav-link" {
+          navigate story
+        }
+      }
+    }
+    stack vertical identity "ui.story-hero" gap 16 style "story-hero" {
+      text "A neighborhood restaurant system" identity "ui.story-eyebrow" style "eyebrow" emphasis high
+      text "Hospitality should feel human—even when the software is serious." identity "ui.story-title" style "story-title" emphasis high
+      text "Local Bistro keeps service calm, decisions visible, and every dining room in rhythm." identity "ui.story-lede" style "story-lede" emphasis low
+    }
+    grid columns 3 identity "ui.story-principles" gap 14 responsive phone: 1, tablet: 2, desktop: 3 {
+      stack vertical identity "ui.story-principle-calm" gap 12 padding 20 style "principle-card" {
+        text "01" identity "ui.story-principle-calm-number" style "principle-number" emphasis high
+        text "Calm by default" identity "ui.story-principle-calm-title" style "principle-title" emphasis high
+        text "The floor stays readable when the room gets loud." identity "ui.story-principle-calm-copy" style "principle-copy" emphasis low
+      }
+      stack vertical identity "ui.story-principle-live" gap 12 padding 20 style "principle-card" {
+        text "02" identity "ui.story-principle-live-number" style "principle-number" emphasis high
+        text "Live, not noisy" identity "ui.story-principle-live-title" style "principle-title" emphasis high
+        text "Every change lands immediately without stealing attention." identity "ui.story-principle-live-copy" style "principle-copy" emphasis low
+      }
+      stack vertical identity "ui.story-principle-local" gap 12 padding 20 style "principle-card" {
+        text "03" identity "ui.story-principle-local-number" style "principle-number" emphasis high
+        text "Local ownership" identity "ui.story-principle-local-title" style "principle-title" emphasis high
+        text "The system adapts to each restaurant—not the reverse." identity "ui.story-principle-local-copy" style "principle-copy" emphasis low
+      }
+    }
+    stack horizontal identity "ui.story-callout" gap 20 padding 28 align center style "story-callout" {
+      stack vertical identity "ui.story-callout-copy" gap 6 style "story-callout-copy" {
+        text "Ready for service?" identity "ui.story-callout-title" style "callout-title" emphasis high
+        text "Return to the live dining room portfolio." identity "ui.story-callout-lede" style "callout-lede" emphasis low
+      }
+      button "Open the dining room" identity "ui.story-callout-action" style "primary" {
+        navigate restaurants
+      }
+    }
+  }
+}
+
+shellLayout MainShell identity "layout.main-shell" {
+  region main
+  place RestaurantList in main
+  place BistroStory in main
+}
+
+navigation AppNavigation identity "navigation.app" {
+  layout MainShell
+  start restaurants
+  route restaurants at "/" view RestaurantList
+  route story at "/story" view BistroStory
+}
+
+target Local {
+  persistence LocalStore
+  dialect sqlite
+  renderer "react-dom"
+  host "local-node"
+  designSystem LocalBistroDesign
+}
+
+
+target Expo {
+  persistence LocalStore
+  dialect sqlite
+  renderer "expo-native"
+  host "local-node-api"
+  designSystem LocalBistroNativeDesign
+}

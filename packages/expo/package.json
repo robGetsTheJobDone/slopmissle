@@ -1,0 +1,25 @@
+{
+  "name": "@slopmissle/expo",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./application-host": "./src/application-host.ts",
+    "./metro-config": "./metro-config.cjs"
+  },
+  "dependencies": {
+    "@slopmissle/app-generator": "workspace:*",
+    "@slopmissle/renderer": "workspace:*",
+    "@slopmissle/renderer-template": "workspace:*",
+    "@slopmissle/runtime": "workspace:*",
+    "@slopmissle/ui": "workspace:*"
+  },
+  "peerDependencies": {
+    "@react-native-community/datetimepicker": ">=9 <10",
+    "expo-image-picker": ">=57 <58",
+    "expo": ">=57 <58",
+    "react": ">=19 <20",
+    "react-native": ">=0.86 <0.87"
+  }
+}

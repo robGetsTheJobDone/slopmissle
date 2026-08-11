@@ -1,0 +1,11 @@
+{
+  "projectName": "Slopmissle",
+  "languages": [
+    {
+      "id": "slopmissle",
+      "grammar": "src/slopmissle.langium",
+      "fileExtensions": [".slop"]
+    }
+  ],
+  "out": "src/generated"
+}

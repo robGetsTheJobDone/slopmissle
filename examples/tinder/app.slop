@@ -1,0 +1,581 @@
+app Kindred identity "app.kindred"
+
+type ProfileCard identity "type.kindred.profile-card" = object {
+  id: string
+  handle: string
+  displayName: string
+  age: integer
+  city: string
+  bio: string
+  photoUrl: string
+}
+
+type MatchCard identity "type.kindred.match-card" = object {
+  id: string
+  firstHandle: string
+  secondHandle: string
+  matchedAt: timestamp
+  active: boolean
+}
+
+type SwipeActivity identity "type.kindred.swipe-activity" = object {
+  id: string
+  swiperHandle: string
+  candidateHandle: string
+  verdict: string
+  createdAt: timestamp
+}
+
+type MessageCard identity "type.kindred.message-card" = object {
+  id: string
+  matchId: string
+  senderHandle: string
+  body: string
+  sentAt: timestamp
+}
+
+designToken ContentForeground { role "content.foreground" category color light "#241a22" dark "#fff6fb" }
+designToken ContentMuted { role "content.muted" category color light "#786873" dark "#cdbdc7" }
+designToken ContentTypography { role "content.typography" category typography light "Inter" dark "Inter" }
+designToken LayoutSpacing { role "layout.spacing" category spacing light 16 dark 16 }
+designToken CollectionSpacing { role "collection.spacing" category spacing light 12 dark 12 }
+designToken SurfaceCanvas { role "surface.canvas" category color light "#fff7fa" dark "#160f14" }
+designToken SurfaceCard { role "surface.card" category color light "#ffffff" dark "#211820" }
+designToken SurfaceSubtle { role "surface.subtle" category color light "#fff0f5" dark "#2b1e28" }
+designToken BorderDefault { role "border.default" category color light "#f0dce5" dark "#493542" }
+designToken AccentBackground { role "accent.background" category color light "#ff385c" dark "#ff6681" }
+designToken ControlBackground { role "control.background" category color light "#ff385c" dark "#ff6681" }
+designToken ControlForeground { role "control.foreground" category color light "#ffffff" dark "#260812" }
+designToken ControlRadius { role "control.radius" category radius light 999 dark 999 }
+designToken ControlSpacing { role "control.spacing" category spacing light 10 dark 10 }
+designToken ComponentRadius { role "component.radius" category radius light 28 dark 28 }
+designToken ComponentBackground { role "component.background" category color light "#ffffff" dark "#211820" }
+designToken ComponentForeground { role "component.foreground" category color light "#241a22" dark "#fff6fb" }
+designToken LinkForeground { role "link.foreground" category color light "#d91f49" dark "#ff91a7" }
+designToken FocusRing { role "focus.ring" category color light "#ff385c" dark "#ff91a7" }
+designToken PhoneBreakpoint { role "viewport.breakpoint.phone" category number light 0 dark 0 }
+designToken TabletBreakpoint { role "viewport.breakpoint.tablet" category number light 768 dark 768 }
+designToken DesktopBreakpoint { role "viewport.breakpoint.desktop" category number light 1200 dark 1200 }
+designToken MotionSwipeSpring { role "motion.swipe.spring" category number light 220 dark 220 }
+designToken MotionSwipeDuration { role "motion.swipe.duration" category duration light 180 dark 180 }
+
+designAsset KindredMark identity "design-asset.kindred.mark" {
+  kind logo
+  source "./assets/kindred-mark.svg"
+  alt "Kindred"
+}
+
+designSystem KindredWeb identity "design-system.kindred.web" {
+  template "shadcn"
+  assets KindredMark
+  tokens ContentForeground, ContentMuted, ContentTypography, LayoutSpacing, CollectionSpacing, SurfaceCanvas, SurfaceCard, SurfaceSubtle, BorderDefault, AccentBackground, ControlBackground, ControlForeground, ControlRadius, ControlSpacing, ComponentRadius, ComponentBackground, ComponentForeground, LinkForeground, FocusRing, PhoneBreakpoint, TabletBreakpoint, DesktopBreakpoint, MotionSwipeSpring, MotionSwipeDuration
+  modes light, dark
+  default light
+}
+
+designSystem KindredNative identity "design-system.kindred.native" {
+  template "expo-native"
+  assets KindredMark
+  tokens ContentForeground, ContentMuted, ContentTypography, LayoutSpacing, CollectionSpacing, SurfaceCanvas, SurfaceCard, SurfaceSubtle, BorderDefault, AccentBackground, ControlBackground, ControlForeground, ControlRadius, ControlSpacing, ComponentRadius, ComponentBackground, ComponentForeground, LinkForeground, FocusRing, PhoneBreakpoint, TabletBreakpoint, DesktopBreakpoint, MotionSwipeSpring, MotionSwipeDuration
+  modes light, dark
+  default light
+}
+
+trait Timestamped {
+  joinedAt: timestamp required
+  lastSeenAt: timestamp required
+}
+
+entity Profile identity "entity.kindred.profile" with Timestamped {
+  handle: string required identity "field.kindred.profile.handle"
+  displayName: string required identity "field.kindred.profile.display-name"
+  age: integer required identity "field.kindred.profile.age"
+  city: string required identity "field.kindred.profile.city"
+  bio: string required identity "field.kindred.profile.bio"
+  photoUrl: string required identity "field.kindred.profile.photo-url"
+  active: boolean required identity "field.kindred.profile.active"
+}
+
+entity Swipe identity "entity.kindred.swipe" {
+  swiperHandle: string required identity "field.kindred.swipe.swiper"
+  candidateHandle: string required identity "field.kindred.swipe.candidate"
+  verdict: string required identity "field.kindred.swipe.verdict"
+  swipedAt: timestamp required identity "field.kindred.swipe.swiped-at"
+}
+
+entity Match identity "entity.kindred.match" {
+  firstHandle: string required identity "field.kindred.match.first"
+  secondHandle: string required identity "field.kindred.match.second"
+  matchedAt: timestamp required identity "field.kindred.match.matched-at"
+  active: boolean required identity "field.kindred.match.active"
+}
+
+entity Message identity "entity.kindred.message" {
+  matchId: string required identity "field.kindred.message.match-id"
+  senderHandle: string required identity "field.kindred.message.sender"
+  body: string required identity "field.kindred.message.body"
+  sentAt: timestamp required identity "field.kindred.message.sent-at"
+}
+
+invariant ProfileAge identity "invariant.kindred.profile-age" {
+  on Profile.age
+  check greaterThan 17
+  message "Kindred is for adults"
+}
+
+persistence KindredStore identity "persistence.kindred" {
+  stores Profile, Swipe, Match, Message
+  consistency transactional
+}
+
+predicate IsPositiveSwipe(verdict: string) {
+  return verdict == "like" or verdict == "superLike"
+}
+
+query DiscoverProfiles identity "query.kindred.discover" (
+  viewerHandle: string = "alex",
+  limit: integer = 20,
+  offset: integer = 0
+): page<ProfileCard> {
+  from Profile as profile
+  where profile.active == true and profile.handle != viewerHandle
+  order by profile.displayName ascending
+  limit limit
+  offset offset
+  select {
+    id: profile.id
+    handle: profile.handle
+    displayName: profile.displayName
+    age: profile.age
+    city: profile.city
+    bio: profile.bio
+    photoUrl: profile.photoUrl
+  }
+}
+
+query ReciprocalLikes identity "query.kindred.reciprocal" (
+  swiperHandle: string,
+  candidateHandle: string
+): many<object { id: string }> {
+  from Swipe as `swipe`
+  where `swipe`.swiperHandle == candidateHandle and `swipe`.candidateHandle == swiperHandle and IsPositiveSwipe(`swipe`.verdict)
+  select { id: `swipe`.id }
+}
+
+query ListMatches identity "query.kindred.matches" (
+  participant: string = "alex",
+  limit: integer = 50,
+  offset: integer = 0
+): page<MatchCard> {
+  from Match as match
+  where match.active == true and (match.firstHandle == participant or match.secondHandle == participant)
+  order by match.matchedAt descending
+  limit limit
+  offset offset
+  select {
+    id: match.id
+    firstHandle: match.firstHandle
+    secondHandle: match.secondHandle
+    matchedAt: match.matchedAt
+    active: match.active
+  }
+}
+
+query ListSwipes identity "query.kindred.swipes" (
+  limit: integer = 50,
+  offset: integer = 0
+): page<SwipeActivity> {
+  from Swipe as `swipe`
+  order by `swipe`.swipedAt descending
+  limit limit
+  offset offset
+  select {
+    id: `swipe`.id
+    swiperHandle: `swipe`.swiperHandle
+    candidateHandle: `swipe`.candidateHandle
+    verdict: `swipe`.verdict
+    createdAt: `swipe`.swipedAt
+  }
+}
+
+query ListMessages identity "query.kindred.messages" (
+  matchId: string = "demo-match",
+  limit: integer = 50,
+  offset: integer = 0
+): page<MessageCard> {
+  from Message as `message`
+  where `message`.matchId == matchId
+  order by `message`.sentAt ascending
+  limit limit
+  offset offset
+  select {
+    id: `message`.id
+    matchId: `message`.matchId
+    senderHandle: `message`.senderHandle
+    body: `message`.body
+    sentAt: `message`.sentAt
+  }
+}
+
+event ProfilesChanged identity "event.kindred.profiles-changed" { handle: string required }
+event SwipeRecorded identity "event.kindred.swipe-recorded" { swiperHandle: string required candidateHandle: string required verdict: string required }
+event MatchOpened identity "event.kindred.match-opened" { firstHandle: string required secondHandle: string required }
+event MessageSent identity "event.kindred.message-sent" { matchId: string required senderHandle: string required }
+
+mutation CreateProfile identity "mutation.kindred.create-profile" (
+  handle: string,
+  displayName: string,
+  age: integer,
+  city: string,
+  bio: string,
+  photoUrl: string
+): string {
+  transaction {
+    assert handle != "" message "Handle is required"
+    assert displayName != "" message "Display name is required"
+    assert age > 17 message "Kindred is for adults"
+    let profile = create Profile {
+      handle: handle
+      displayName: displayName
+      age: age
+      city: city
+      bio: bio
+      photoUrl: photoUrl
+      active: true
+      joinedAt: now()
+      lastSeenAt: now()
+    }
+    emit ProfilesChanged { handle: handle }
+    return profile.id
+  }
+}
+
+mutation SubmitSwipe identity "mutation.kindred.submit-swipe" (
+  swiperHandle: string,
+  candidateHandle: string,
+  verdict: string
+): string {
+  transaction {
+    assert swiperHandle != "" message "Swiper handle is required"
+    assert candidateHandle != "" message "Candidate handle is required"
+    assert swiperHandle != candidateHandle message "You cannot swipe yourself"
+    let recorded = create Swipe {
+      swiperHandle: swiperHandle
+      candidateHandle: candidateHandle
+      verdict: verdict
+      swipedAt: now()
+    }
+    let reciprocal = query ReciprocalLikes(swiperHandle, candidateHandle)
+    if IsPositiveSwipe(verdict) and reciprocal.count > 0 {
+      create Match {
+        firstHandle: swiperHandle
+        secondHandle: candidateHandle
+        matchedAt: now()
+        active: true
+      }
+      emit MatchOpened { firstHandle: swiperHandle secondHandle: candidateHandle }
+    }
+    emit SwipeRecorded { swiperHandle: swiperHandle candidateHandle: candidateHandle verdict: verdict }
+    return recorded.id
+  }
+}
+
+mutation SendMessage identity "mutation.kindred.send-message" (
+  matchId: string,
+  senderHandle: string,
+  body: string
+): string {
+  transaction {
+    assert matchId != "" message "Match is required"
+    assert senderHandle != "" message "Sender is required"
+    assert body != "" message "Message cannot be empty"
+    let `message` = create Message {
+      matchId: matchId
+      senderHandle: senderHandle
+      body: body
+      sentAt: now()
+    }
+    emit MessageSent { matchId: matchId senderHandle: senderHandle }
+    return `message`.id
+  }
+}
+
+action AddProfile identity "action.kindred.add-profile" { invokes CreateProfile }
+action RecordSwipe identity "action.kindred.record-swipe" { invokes SubmitSwipe }
+action SendChatMessage identity "action.kindred.send-message" { invokes SendMessage }
+
+subscription ProfileRefresh identity "subscription.kindred.profiles" { on ProfilesChanged }
+subscription SwipeRefresh identity "subscription.kindred.swipes" { on SwipeRecorded }
+subscription MatchRefresh identity "subscription.kindred.matches" { on MatchOpened }
+subscription MessageRefresh identity "subscription.kindred.messages" { on MessageSent }
+
+serverState Discovery identity "server-state.kindred.discovery" {
+  query DiscoverProfiles
+  refreshOn ProfileRefresh, SwipeRefresh
+}
+
+serverState Matches identity "server-state.kindred.matches" {
+  query ListMatches
+  refreshOn MatchRefresh
+}
+
+serverState SwipeHistory identity "server-state.kindred.swipes" {
+  query ListSwipes
+  refreshOn SwipeRefresh
+}
+
+serverState Messages identity "server-state.kindred.messages" {
+  query ListMessages
+  refreshOn MessageRefresh
+}
+
+classification PrivateMessageBody identity "classification.kindred.message-body" {
+  field Message.body
+  category sensitive
+  residency `global`
+  retention 90 days
+  encryption required
+  exportable false
+  erasable true
+}
+
+observe SendMessage identity "observe.kindred.send-message" {
+  trace transaction
+  metric messages counter
+  log inputs
+  alert when messages > 100 for 5 minutes
+}
+
+component KindredNavigation identity "component.kindred.navigation" {
+  stack horizontal identity "ui.kindred.navigation" gap 12 align center style "navigation" {
+    stack horizontal identity "ui.kindred.navigation.brand" gap 8 align center style "nav-brand" {
+      asset KindredMark identity "ui.kindred.navigation.mark" style "nav-mark" emphasis high
+      text "Kindred" identity "ui.kindred.navigation.name" style "nav-name" emphasis high
+    }
+    stack horizontal identity "ui.kindred.navigation.actions" gap 8 align center style "nav-actions" {
+      button "Discover" identity "ui.kindred.navigation.discover" style "nav-link" { navigate discover }
+      button "Matches" identity "ui.kindred.navigation.matches" style "nav-link" { navigate matches }
+      button "Messages" identity "ui.kindred.navigation.messages" style "nav-link" { navigate messages }
+      button "Setup" identity "ui.kindred.navigation.setup" style "nav-link" { navigate setup }
+    }
+  }
+}
+
+component SwipeDeckCard identity "component.kindred.swipe-card" {
+  gesture swipe identity "ui.kindred.swipe-card.gesture" {
+    set DeckDrag.`offsetX` from offsetX
+    set DeckDrag.`velocityX` from velocityX
+    threshold 120
+    spring MotionSwipeSpring
+    duration MotionSwipeDuration
+    on release when offsetX > 120 {
+      dispatch RecordSwipe(swiperHandle: "alex", candidateHandle: "jordan", verdict: "like")
+    }
+    render stack vertical identity "ui.kindred.swipe-card" gap 16 padding 24 style "card" {
+      image "https://images.unsplash.com/photo-1534528741775-53994a69daeb" identity "ui.kindred.swipe-card.photo" alt "Jordan smiling" aspect 4:5 fit cover style "hero-image"
+      stack vertical identity "ui.kindred.swipe-card.copy" gap 8 style "card-copy" {
+        text "Jordan, 29" identity "ui.kindred.swipe-card.name" style "item-title" emphasis high
+        text "São Paulo · Product designer" identity "ui.kindred.swipe-card.location" style "eyebrow" emphasis low
+        text "Sunday markets, slopmissle jazz bars, and cooking something ambitious together." identity "ui.kindred.swipe-card.bio" style "lede"
+        text state.`offsetX` identity "ui.kindred.swipe-card.offset" style "numeric" emphasis low
+      }
+      stack horizontal identity "ui.kindred.swipe-card.controls" gap 12 align center style "actions" {
+        button "Pass" identity "ui.kindred.swipe-card.pass" style "secondary" {
+          dispatch RecordSwipe(swiperHandle: "alex", candidateHandle: "jordan", verdict: "pass")
+        }
+        button "Super like" identity "ui.kindred.swipe-card.super" style "secondary" {
+          dispatch RecordSwipe(swiperHandle: "alex", candidateHandle: "jordan", verdict: "superLike")
+        }
+        button "Like" identity "ui.kindred.swipe-card.like" style "primary" {
+          dispatch RecordSwipe(swiperHandle: "alex", candidateHandle: "jordan", verdict: "like")
+        }
+      }
+    }
+  }
+}
+
+localState DeckDrag identity "local-state.kindred.deck-drag" {
+  owner SwipeDeckCard
+  field `offsetX`: decimal
+  field `velocityX`: decimal
+}
+
+derivedState DeckMoving identity "derived-state.kindred.deck-moving" {
+  from DeckDrag compute state.`offsetX` != 0.5 or state.`velocityX` != 0.5
+  exposeTo SwipeDeckCard
+}
+
+view Discover identity "view.kindred.discover" {
+  title "Discover"
+  data Discovery
+  stack vertical identity "ui.kindred.discover.page" gap 24 style "page" {
+    instance KindredNavigation as discoverNav identity "ui.kindred.discover.navigation" {}
+    stack vertical identity "ui.kindred.discover.hero" gap 8 style "hero" {
+      text "Kindred · intentional dating" identity "ui.kindred.discover.eyebrow" style "eyebrow" emphasis high
+      text "Meet someone worth deleting the app for." identity "ui.kindred.discover.title" style "display" emphasis high
+      text "Drag Jordan to the right past 120px to commit a real like. Create Jordan → Alex first on Setup to open a match." identity "ui.kindred.discover.lede" style "lede" emphasis low
+    }
+    instance SwipeDeckCard as demoCard identity "ui.kindred.discover.demo-card" {}
+    stack vertical identity "ui.kindred.discover.live" gap 12 style "card" {
+      text "Live profiles" identity "ui.kindred.discover.live-title" style "section-heading" emphasis high
+      repeat profile in data.items identity "ui.kindred.discover.profiles" {
+        stack horizontal identity "ui.kindred.discover.profile" gap 12 padding 12 align center style "list-row" {
+          image profile.photoUrl identity "ui.kindred.discover.profile-photo" alt profile.displayName width 72 height 72 fit cover style "avatar"
+          stack vertical identity "ui.kindred.discover.profile-copy" gap 4 style "list-copy" {
+            text profile.displayName identity "ui.kindred.discover.profile-name" style "item-title" emphasis high
+            text profile.handle identity "ui.kindred.discover.profile-handle" style "eyebrow" emphasis low
+            text profile.city identity "ui.kindred.discover.profile-city" style "body"
+            text profile.bio identity "ui.kindred.discover.profile-bio" style "body" emphasis low
+          }
+        }
+      } loading {
+        text "Finding people nearby…" identity "ui.kindred.discover.loading" style "empty"
+      } empty {
+        text "No profiles yet. Open Setup and create Alex and Jordan." identity "ui.kindred.discover.empty" style "empty"
+      } error retry "Retry discovery" {
+        text "Discovery is temporarily unavailable." identity "ui.kindred.discover.error" style "empty" tone critical
+      }
+    }
+  }
+}
+
+view MatchList identity "view.kindred.matches" {
+  title "Matches"
+  data Matches
+  stack vertical identity "ui.kindred.matches.page" gap 24 style "page" {
+    instance KindredNavigation as matchesNav identity "ui.kindred.matches.navigation" {}
+    stack vertical identity "ui.kindred.matches.hero" gap 8 style "hero" {
+      text "Mutual likes only" identity "ui.kindred.matches.eyebrow" style "eyebrow" emphasis high
+      text "It’s a match." identity "ui.kindred.matches.title" style "display" emphasis high
+      text "A match is created transactionally only when the reciprocal positive swipe already exists." identity "ui.kindred.matches.lede" style "lede" emphasis low
+    }
+    repeat match in data.items identity "ui.kindred.matches.list" {
+      stack horizontal identity "ui.kindred.matches.row" gap 16 padding 16 align center style "card" {
+        text "♥" identity "ui.kindred.matches.heart" style "display" tone positive emphasis high
+        stack vertical identity "ui.kindred.matches.copy" gap 4 style "list-copy" {
+          text match.firstHandle identity "ui.kindred.matches.first" style "item-title" emphasis high
+          text match.secondHandle identity "ui.kindred.matches.second" style "item-title" emphasis high
+          text match.matchedAt identity "ui.kindred.matches.time" format datetime style "body" emphasis low
+        }
+      }
+    } loading {
+      text "Loading matches…" identity "ui.kindred.matches.loading" style "empty"
+    } empty {
+      text "No matches yet. Reciprocal likes will appear here." identity "ui.kindred.matches.empty" style "empty"
+    } error retry "Retry matches" {
+      text "Matches are temporarily unavailable." identity "ui.kindred.matches.error" style "empty" tone critical
+    }
+  }
+}
+
+view Conversation identity "view.kindred.messages" {
+  title "Messages"
+  data Messages
+  stack vertical identity "ui.kindred.messages.page" gap 24 style "page" {
+    instance KindredNavigation as messagesNav identity "ui.kindred.messages.navigation" {}
+    stack vertical identity "ui.kindred.messages.hero" gap 8 style "hero" {
+      text "Private by construction" identity "ui.kindred.messages.eyebrow" style "eyebrow" emphasis high
+      text "Say hello." identity "ui.kindred.messages.title" style "display" emphasis high
+      text "Message bodies are classified sensitive and automatically redacted from logs and audit output." identity "ui.kindred.messages.lede" style "lede" emphasis low
+    }
+      repeat `message` in data.items identity "ui.kindred.messages.list" {
+      stack vertical identity "ui.kindred.messages.row" gap 4 padding 14 style "card" {
+        text `message`.senderHandle identity "ui.kindred.messages.sender" style "eyebrow" emphasis high
+        text `message`.body identity "ui.kindred.messages.body" style "body"
+        text `message`.sentAt identity "ui.kindred.messages.time" format datetime style "body" emphasis low
+      }
+    } loading {
+      text "Loading messages…" identity "ui.kindred.messages.loading" style "empty"
+    } empty {
+      text "No messages yet." identity "ui.kindred.messages.empty" style "empty"
+    } error retry "Retry messages" {
+      text "Messages are temporarily unavailable." identity "ui.kindred.messages.error" style "empty" tone critical
+    }
+    form NewMessage identity "ui.kindred.messages.form" title "New message" style "card" dispatch SendChatMessage {
+      field matchId: string required label "Match id" placeholder "demo-match"
+      field senderHandle: string required label "Your handle" placeholder "alex"
+      field body: string required label "Message" placeholder "What’s your ideal Sunday?"
+      submit "Send message"
+    }
+  }
+}
+
+view Setup identity "view.kindred.setup" {
+  title "Setup"
+  data SwipeHistory
+  stack vertical identity "ui.kindred.setup.page" gap 24 style "page" {
+    instance KindredNavigation as setupNav identity "ui.kindred.setup.navigation" {}
+    stack vertical identity "ui.kindred.setup.hero" gap 8 style "hero" {
+      text "Demo control room" identity "ui.kindred.setup.eyebrow" style "eyebrow" emphasis high
+      text "Create the people. Prime the spark." identity "ui.kindred.setup.title" style "display" emphasis high
+      text "Create profiles, then submit Jordan → Alex as a like. Return to Discover and swipe Alex → Jordan to open the match." identity "ui.kindred.setup.lede" style "lede" emphasis low
+    }
+    grid columns 2 identity "ui.kindred.setup.forms" gap 16 responsive phone: 1, tablet: 2, desktop: 2 {
+      form ProfileForm identity "ui.kindred.setup.profile-form" title "Create profile" style "card" dispatch AddProfile {
+        field handle: string required label "Handle" placeholder "alex"
+        field displayName: string required label "Display name" placeholder "Alex"
+        field age: integer required label "Age" placeholder "30"
+        field city: string required label "City" placeholder "São Paulo"
+        field bio: string required label "Bio" placeholder "Coffee, climbing, and live music"
+        field photoUrl: string required label "Photo URL" placeholder "https://images.unsplash.com/..."
+        submit "Create profile"
+      }
+      form SwipeForm identity "ui.kindred.setup.swipe-form" title "Submit a swipe" style "card" dispatch RecordSwipe {
+        field swiperHandle: string required label "Swiper" placeholder "jordan"
+        field candidateHandle: string required label "Candidate" placeholder "alex"
+        field verdict: enum required label "Verdict" placeholder "Choose" options "pass", "like", "superLike"
+        submit "Record swipe"
+      }
+    }
+    stack vertical identity "ui.kindred.setup.history" gap 10 style "card" {
+      text "Swipe history" identity "ui.kindred.setup.history-title" style "section-heading" emphasis high
+      repeat `swipe` in data.items identity "ui.kindred.setup.swipes" {
+        stack horizontal identity "ui.kindred.setup.swipe" gap 8 padding 10 align center style "list-row" {
+          text `swipe`.swiperHandle identity "ui.kindred.setup.swiper" style "item-title" emphasis high
+          text "→" identity "ui.kindred.setup.arrow" style "body"
+          text `swipe`.candidateHandle identity "ui.kindred.setup.candidate" style "item-title" emphasis high
+          text `swipe`.verdict identity "ui.kindred.setup.verdict" style "badge-positive" emphasis high density compact
+        }
+      } loading {
+        text "Loading swipes…" identity "ui.kindred.setup.loading" style "empty"
+      } empty {
+        text "No swipes recorded yet." identity "ui.kindred.setup.empty" style "empty"
+      } error retry "Retry history" {
+        text "Swipe history is temporarily unavailable." identity "ui.kindred.setup.error" style "empty" tone critical
+      }
+    }
+  }
+}
+
+shellLayout KindredShell identity "layout.kindred.shell" {
+  region main
+  place Discover in main
+  place MatchList in main
+  place Conversation in main
+  place Setup in main
+}
+
+navigation KindredNavigationGraph identity "navigation.kindred" {
+  layout KindredShell
+  start discover
+  route discover at "/" view Discover
+  route matches at "/matches" view MatchList
+  route messages at "/messages" view Conversation
+  route setup at "/setup" view Setup
+}
+
+target Local {
+  persistence KindredStore
+  dialect sqlite
+  renderer "react-dom"
+  host "local-node"
+  designSystem KindredWeb
+}
+
+target Expo {
+  persistence KindredStore
+  dialect sqlite
+  renderer "expo-native"
+  host "local-node-api"
+  designSystem KindredNative
+}

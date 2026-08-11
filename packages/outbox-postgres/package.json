@@ -1,0 +1,12 @@
+{
+  "name": "@slopmissle/outbox-postgres",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@slopmissle/runtime": "workspace:*",
+    "pg": "^8.22.0"
+  },
+  "devDependencies": { "@types/pg": "^8.15.6" }
+}

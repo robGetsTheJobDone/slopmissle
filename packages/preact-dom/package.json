@@ -1,0 +1,16 @@
+{
+  "name": "@slopmissle/preact-dom",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@slopmissle/renderer": "workspace:*",
+    "@slopmissle/renderer-template": "workspace:*",
+    "@slopmissle/ui": "workspace:*",
+    "preact-render-to-string": "^6.7.0"
+  },
+  "peerDependencies": {
+    "preact": ">=10 <12"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "@slopmissle/app-generator",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@slopmissle/ir": "workspace:*",
+    "@slopmissle/ui": "workspace:*",
+    "typescript": "^5.9.2"
+  }
+}

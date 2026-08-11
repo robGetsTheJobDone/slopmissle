@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "target": {
+    "name": "Production"
+  },
+  "persistence": {
+    "id": "persistence.main-store",
+    "name": "MainStore",
+    "dialect": "postgres",
+    "consistency": "transactional",
+    "operations": []
+  },
+  "integrations": [],
+  "blobAdapters": [],
+  "cacheAdapters": [],
+  "keyValueAdapters": [],
+  "rateLimits": [],
+  "idempotencyPolicies": [],
+  "webhooks": [],
+  "audits": [],
+  "searchIndexes": [],
+  "vectorIndexes": [],
+  "featureFlags": [
+    {
+      "id": "feature-flag.new-restaurant-search",
+      "name": "NewRestaurantSearch",
+      "valueKind": "boolean",
+      "defaultValue": true,
+      "environments": {
+        "staging": true,
+        "production": true
+      },
+      "rolloutPercentage": 10,
+      "targeting": "tenant",
+      "whenUnavailable": "useDefault"
+    },
+    {
+      "id": "feature-flag.search-variant",
+      "name": "SearchVariant",
+      "valueKind": "string",
+      "defaultValue": "classic",
+      "environments": {
+        "production": "semantic"
+      },
+      "rolloutPercentage": 100,
+      "targeting": "global",
+      "whenUnavailable": "fail"
+    }
+  ],
+  "configurations": [],
+  "configurationKeys": []
+}

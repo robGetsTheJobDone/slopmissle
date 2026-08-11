@@ -1,0 +1,32 @@
+{
+  "name": "generated-alderclub",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:mobile:web": "expo export --platform web",
+    "mobile": "expo start",
+    "mobile:web": "expo start --web",
+    "start": "tsx server.ts"
+  },
+  "dependencies": {
+    "@react-native-community/datetimepicker": "9.1.0",
+    "@slopmissle/auth-node": "workspace:*",
+    "@slopmissle/expo": "workspace:*",
+    "@slopmissle/http-json": "workspace:*",
+    "@slopmissle/outbox-postgres": "workspace:*",
+    "@slopmissle/postgres": "workspace:*",
+    "@slopmissle/relational": "workspace:*",
+    "@slopmissle/renderer": "workspace:*",
+    "@slopmissle/renderer-template": "workspace:*",
+    "@slopmissle/runtime": "workspace:*",
+    "@slopmissle/ui": "workspace:*",
+    "expo": "^57.0.10",
+    "pg": "^8.22.0",
+    "react": "^19.2.3",
+    "react-native": "^0.86.2",
+    "react-native-web": "^0.21.2"
+  },
+  "devDependencies": {
+    "tsx": "^4.20.3"
+  }
+}

@@ -1,0 +1,79 @@
+services:
+  redis:
+    image: redis:8.8-alpine
+    profiles: [local]
+    command: [redis-server, --save, "", --appendonly, "no"]
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  minio:
+    image: quay.io/minio/minio:latest
+    profiles: [local]
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY_ID:-slopmissle}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_ACCESS_KEY:-slopmissle-development-secret}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - slopmissle-minio:/data
+    healthcheck:
+      test: [CMD, mc, ready, local]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  minio-bootstrap:
+    image: quay.io/minio/mc:latest
+    profiles: [local]
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-slopmissle}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-slopmissle-development-secret}
+      S3_BUCKET: ${S3_BUCKET:-slopmissle-assets}
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        mc alias set local http://minio:9000 "$${S3_ACCESS_KEY_ID}" "$${S3_SECRET_ACCESS_KEY}"
+        mc mb --ignore-existing "local/$${S3_BUCKET}"
+        mc version enable "local/$${S3_BUCKET}"
+
+  opensearch:
+    image: opensearchproject/opensearch:3.2.0
+    profiles: [local]
+    environment:
+      discovery.type: single-node
+      DISABLE_SECURITY_PLUGIN: "true"
+      OPENSEARCH_JAVA_OPTS: -Xms512m -Xmx512m
+    ports:
+      - "9200:9200"
+    volumes:
+      - slopmissle-opensearch:/usr/share/opensearch/data
+    healthcheck:
+      test: [CMD-SHELL, "curl -fsS http://localhost:9200/_cluster/health >/dev/null"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  qdrant:
+    image: qdrant/qdrant:v1.15.4
+    profiles: [local]
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - slopmissle-qdrant:/qdrant/storage
+
+volumes:
+  slopmissle-minio:
+  slopmissle-opensearch:
+  slopmissle-qdrant:

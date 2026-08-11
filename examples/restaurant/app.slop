@@ -1,0 +1,563 @@
+app Bistro identity "app.bistro"
+
+asset RestaurantImage identity "asset.restaurant-image" {
+  content image
+  types "image/jpeg", "image/png", "image/webp"
+  maximumSize 10 mb
+  access owner
+  ownership uploader
+  scan required
+  retention permanent
+}
+
+blobStore MediaStore identity "blob-store.media-store" {
+  stores RestaurantImage
+  encryption none
+  versioning enabled
+  transfer direct
+}
+
+blobAdapter LocalMedia identity "blob-adapter.local-media" {
+  for MediaStore
+  protocol s3
+  endpoint "S3_ENDPOINT"
+  region "S3_REGION"
+  bucket "S3_BUCKET"
+  accessKey "S3_ACCESS_KEY_ID"
+  secretKey "S3_SECRET_ACCESS_KEY"
+  pathStyle enabled
+}
+
+blobAdapter ProductionMedia identity "blob-adapter.production-media" {
+  for MediaStore
+  protocol s3
+  region "S3_REGION"
+  bucket "S3_BUCKET"
+  accessKey "S3_ACCESS_KEY_ID"
+  secretKey "S3_SECRET_ACCESS_KEY"
+  pathStyle disabled
+}
+
+type RestaurantName identity "type.restaurant-name" = string
+
+type RestaurantSummary identity "type.restaurant-summary" = object {
+  id: string
+  name: RestaurantName
+  capacity: integer
+  active: boolean
+  groupName: string
+  groupCount: integer
+}
+
+type RestaurantMetadata identity "type.restaurant-metadata" = object {
+  tags: list<string>
+  note: optional<string>
+  group: reference<RestaurantGroup>
+  status: union<string, integer>
+}
+
+designToken ContentForeground {
+  role "content.foreground"
+  category color
+  light "#18181b"
+  dark "#fafafa"
+}
+
+designToken ContentTypography {
+  role "content.typography"
+  category typography
+  light "system-ui"
+  dark "system-ui"
+}
+
+designToken LayoutSpacing {
+  role "layout.spacing"
+  category spacing
+  light 12
+  dark 12
+}
+
+designToken SlotSpacing {
+  role "slot.spacing"
+  category spacing
+  light 8
+  dark 8
+}
+
+designToken CollectionSpacing {
+  role "collection.spacing"
+  category spacing
+  light 8
+  dark 8
+}
+
+designToken ControlBackground {
+  role "control.background"
+  category color
+  light "#18181b"
+  dark "#fafafa"
+}
+
+designToken ControlForeground {
+  role "control.foreground"
+  category color
+  light "#fafafa"
+  dark "#18181b"
+}
+
+designToken ControlRadius {
+  role "control.radius"
+  category radius
+  light 6
+  dark 6
+}
+
+designToken ControlSpacing {
+  role "control.spacing"
+  category spacing
+  light 8
+  dark 8
+}
+
+designToken ComponentBackground {
+  role "component.background"
+  category color
+  light "#ffffff"
+  dark "#09090b"
+}
+
+designToken ComponentForeground {
+  role "component.foreground"
+  category color
+  light "#18181b"
+  dark "#fafafa"
+}
+
+designToken ComponentRadius {
+  role "component.radius"
+  category radius
+  light 8
+  dark 8
+}
+
+entity RestaurantGroup identity "entity.restaurant-group" {
+  name: string required identity "field.restaurant-group.name"
+}
+
+entity Restaurant identity "entity.restaurant" {
+  name: RestaurantName required identity "field.restaurant.name"
+  capacity: integer required identity "field.restaurant.capacity"
+  active: boolean required identity "field.restaurant.active"
+  metadata: optional<RestaurantMetadata> identity "field.restaurant.metadata"
+}
+
+relation RestaurantBelongsToGroup identity "relation.restaurant.group" {
+  from Restaurant
+  to RestaurantGroup
+  as group
+  cardinality manyToOne
+  required
+}
+
+invariant RestaurantCapacityPositive identity "invariant.restaurant.capacity-positive" {
+  on Restaurant.capacity
+  check greaterThan 0
+  message "Restaurant capacity must be positive"
+}
+
+persistence PrimaryStore identity "persistence.primary" {
+  stores Restaurant, RestaurantGroup
+  consistency transactional
+}
+
+query SearchRestaurants identity "query.restaurant.search" (
+  search: optional<string> = null,
+  limit: integer = 20,
+  offset: integer = 0
+): page<RestaurantSummary> {
+  requires ManageRestaurants
+  from Restaurant as restaurant
+  traverse restaurant.group as group
+  where search == null or restaurant.name contains search
+  group by restaurant.id, restaurant.name, restaurant.capacity, restaurant.active, group.name
+  order by restaurant.name ascending
+  limit limit
+  offset offset
+  select {
+    id: restaurant.id
+    name: restaurant.name
+    capacity: restaurant.capacity
+    active: restaurant.active
+    groupName: group.name
+    groupCount: count restaurant.group
+  }
+}
+
+identity User identity "identity.user" {
+  claim email: string
+  claim roles: string many
+}
+
+authentication AppAuth identity "authentication.app-auth" {
+  principal User
+  provider password EmailPassword {
+    identifier email
+    input email
+    verifyIdentifier
+    passwordReset
+    minimumLength 12
+    maximumLength 128
+  }
+  provider oidc Google {
+    issuer "https://accounts.google.com"
+    clientId "GOOGLE_CLIENT_ID"
+    clientSecret "GOOGLE_CLIENT_SECRET"
+    scopes "openid", "email", "profile"
+    accountLinking explicit
+  }
+  session BrowserSession {
+    transport cookie
+    cookieName "slopmissle_session"
+    sameSite lax
+    idleTimeoutSeconds 604800
+    absoluteTimeoutSeconds 2592000
+    rotateOn login, privilegeChange, passwordChange
+  }
+}
+
+capability ManageRestaurants identity "capability.restaurant.manage"
+
+role RestaurantAdmin identity "role.restaurant-admin" {
+  grants ManageRestaurants
+}
+
+event RestaurantActiveChanged identity "event.restaurant.active-changed" {
+  id: string required
+  active: boolean required
+}
+
+searchIndex RestaurantSearchProjection identity "search-index.restaurant" {
+  source Restaurant
+  documentId id
+  field name searchable, stored
+  field capacity filterable, sortable, stored
+  field active filterable, stored
+  refreshOn RestaurantActiveChanged
+  consistency eventual
+}
+
+searchAdapter LocalRestaurantSearch identity "search-adapter.local-restaurant" {
+  for RestaurantSearchProjection
+  protocol opensearch
+  url "OPENSEARCH_URL"
+  indexPrefix "bistro-local"
+  authentication none
+}
+
+searchAdapter ProductionRestaurantSearch identity "search-adapter.production-restaurant" {
+  for RestaurantSearchProjection
+  protocol opensearch
+  url "OPENSEARCH_URL"
+  indexPrefix "bistro-production"
+  authentication basic
+  username "OPENSEARCH_USERNAME"
+  password "OPENSEARCH_PASSWORD"
+}
+
+vectorIndex RestaurantMeaning identity "vector-index.restaurant" {
+  source Restaurant
+  documentId id
+  embed name
+  dimensions 3
+  metric cosine
+  metadata active, capacity
+  refreshOn RestaurantActiveChanged
+  consistency eventual
+}
+
+embeddingProvider LocalRestaurantEmbeddings identity "embedding-provider.local-restaurant" {
+  for RestaurantMeaning
+  protocol local
+  model "deterministic-development-v1"
+  dimensions 3
+  authentication none
+}
+
+embeddingProvider ProductionRestaurantEmbeddings identity "embedding-provider.production-restaurant" {
+  for RestaurantMeaning
+  protocol openai
+  model "text-embedding-3-small"
+  dimensions 3
+  url "EMBEDDING_URL"
+  authentication apiKey key "EMBEDDING_API_KEY"
+}
+
+vectorAdapter LocalRestaurantVectors identity "vector-adapter.local-restaurant" {
+  for RestaurantMeaning
+  protocol qdrant
+  url "QDRANT_URL"
+  namespace "bistro-local"
+  authentication none
+}
+
+vectorAdapter ProductionRestaurantVectors identity "vector-adapter.production-restaurant" {
+  for RestaurantMeaning
+  protocol pgvector
+  url "DATABASE_URL"
+  namespace "bistro-production"
+  authentication none
+}
+
+queryCache RestaurantSearchCache identity "query-cache.restaurant-search" {
+  query SearchRestaurants
+  key search, limit, offset
+  ttl 60 seconds
+  staleWhileRevalidate 30 seconds
+  invalidateOn RestaurantActiveChanged
+  stampede singleFlight
+}
+
+cacheAdapter LocalRestaurantCache identity "cache-adapter.local-restaurant" {
+  for RestaurantSearchCache
+  protocol redis
+  url "REDIS_URL"
+  namespace "bistro-local"
+}
+
+cacheAdapter ProductionRestaurantCache identity "cache-adapter.production-restaurant" {
+  for RestaurantSearchCache
+  protocol redis
+  url "REDIS_URL"
+  namespace "bistro-production"
+}
+
+keyValueStore RuntimeState identity "key-value-store.runtime-state" {
+  namespace idempotency
+  namespace rateLimits
+  namespace webhookReplay
+  durability recoverable
+}
+
+keyValueAdapter LocalRuntimeState identity "key-value-adapter.local-runtime-state" {
+  for RuntimeState
+  protocol redis
+  url "REDIS_URL"
+  prefix "bistro-local-state"
+}
+
+keyValueAdapter ProductionRuntimeState identity "key-value-adapter.production-runtime-state" {
+  for RuntimeState
+  protocol redis
+  url "REDIS_URL"
+  prefix "bistro-production-state"
+}
+
+rateLimit RestaurantSearchLimit identity "rate-limit.restaurant-search" {
+  on SearchRestaurants
+  store RuntimeState.rateLimits
+  key principal
+  permits 60 per 1 minutes
+  burst 20
+  whenUnavailable deny
+}
+
+webhook RestaurantStatusOutbound identity "webhook.restaurant-status-outbound" {
+  sends RestaurantActiveChanged
+  signing hmacSha256
+  secrets "RESTAURANT_WEBHOOK_SECRET", "RESTAURANT_WEBHOOK_PREVIOUS_SECRET"
+  endpoint "RESTAURANT_WEBHOOK_ENDPOINT"
+  retries 8
+  backoff exponential
+  timeout 10 seconds
+  deadLetter enabled
+}
+
+webhook PartnerStatusInbound identity "webhook.partner-status-inbound" {
+  receives RestaurantActiveChanged
+  signing hmacSha256
+  secrets "PARTNER_WEBHOOK_SECRET", "PARTNER_WEBHOOK_PREVIOUS_SECRET"
+  replayWindow 5 minutes
+  replayStore RuntimeState.webhookReplay
+}
+
+integration NotificationGateway identity "integration.notification-gateway" {
+  operation notifyRestaurantSubscribers
+}
+
+job AuditRestaurantStatus identity "job.restaurant.audit-status" {
+  handler "auditRestaurantStatus"
+  retries 3
+  backoff exponential
+}
+
+job NotifyRestaurantSubscribers identity "job.restaurant.notify-subscribers" {
+  handler "notifyRestaurantSubscribers"
+  call NotificationGateway.notifyRestaurantSubscribers
+  retries 5
+  backoff exponential
+}
+
+workflow RestaurantStatusPropagation identity "workflow.restaurant.status-propagation" {
+  on RestaurantActiveChanged
+  steps AuditRestaurantStatus, NotifyRestaurantSubscribers
+  failure halt
+}
+
+subscription RestaurantUpdates identity "subscription.restaurant.updates" {
+  on RestaurantActiveChanged
+}
+
+serverState Restaurants identity "server-state.restaurants" {
+  query SearchRestaurants
+  refreshOn RestaurantUpdates
+}
+
+mutation SetRestaurantActive identity "mutation.restaurant.set-active" (
+  id: string,
+  active: boolean
+) {
+  requires ManageRestaurants
+  transaction {
+    assert id != "" message "Restaurant id is required"
+    update Restaurant by id {
+      active: active
+    }
+    emit RestaurantActiveChanged {
+      id: id
+      active: active
+    }
+  }
+}
+
+audit RestaurantAdministration identity "audit.restaurant-administration" {
+  records SetRestaurantActive
+  actor principal
+  subject input.id
+  retain 7 years
+  capture input
+  whenUnavailable deny
+}
+
+effect RefreshRestaurantViews identity "effect.restaurant.refresh-views" {
+  on RestaurantActiveChanged
+  handler "refreshRestaurantViews"
+}
+
+policy RestaurantAdminsCanManage identity "policy.restaurant.admin-manage" {
+  principal User
+  role RestaurantAdmin
+  authorizes SetRestaurantActive, SearchRestaurants
+}
+
+sessionState UserSession identity "session-state.user" {
+  principal User
+  roles RestaurantAdmin
+}
+
+action ToggleRestaurantActive identity "action.restaurant.toggle-active" {
+  invokes SetRestaurantActive
+}
+
+idempotencyPolicy RestaurantToggleIdempotency identity "idempotency-policy.restaurant-toggle" {
+  on ToggleRestaurantActive
+  store RuntimeState.idempotency
+  requirement required
+  retention 1 days
+}
+
+component RestaurantToggle identity "component.restaurant.toggle" (restaurant: RestaurantSummary) {
+  accepts slot context
+  variant compact
+  emits RestaurantActiveChanged
+  stack horizontal gap 8 padding 4 align center {
+    text restaurant.name + " restaurant"
+    slot context { text "Restaurant status" }
+    when actionState.ToggleRestaurantActive.pending(object {
+      id: restaurant.id
+      active: not restaurant.active
+    }) {
+      text "Saving restaurant"
+    }
+    text actionState.ToggleRestaurantActive.error(object {
+      id: restaurant.id
+      active: not restaurant.active
+    })
+    when restaurant.active {
+      button "Toggle active" {
+        dispatch ToggleRestaurantActive(
+          id: restaurant.id,
+          active: not restaurant.active
+        )
+      }
+    }
+  }
+}
+
+localState RestaurantToggleUi identity "local-state.restaurant-toggle-ui" {
+  owner RestaurantToggle
+  field showInactive: boolean
+}
+
+derivedState HideInactive identity "derived-state.hide-inactive" {
+  from RestaurantToggleUi.showInactive
+  compute not
+  exposeTo RestaurantToggle
+}
+
+view RestaurantList identity "view.restaurant.list" {
+  title "Restaurants"
+  data Restaurants
+  scroll vertical {
+    repeat restaurant in data.items {
+      instance RestaurantToggle as restaurantToggle variant compact {
+        bind restaurant to restaurant
+        fill context { text restaurant.active }
+      }
+    }
+  }
+}
+
+shellLayout MainShell identity "layout.main-shell" {
+  region main
+  place RestaurantList in main
+}
+
+navigation AppNavigation identity "navigation.app" {
+  layout MainShell
+  start restaurants
+  route restaurants at "/restaurants" view RestaurantList
+}
+
+deployment ProductionRuntime identity "deployment.production-runtime" {
+  environment production
+  bind NotificationGateway using "NOTIFICATION_ENDPOINT"
+  bindBlob ProductionMedia
+  bindCache ProductionRestaurantCache
+  bindKeyValue ProductionRuntimeState
+  bindSearch ProductionRestaurantSearch
+  bindEmbedding ProductionRestaurantEmbeddings
+  bindVector ProductionRestaurantVectors
+}
+
+deployment LocalRuntime identity "deployment.local-runtime" {
+  environment local
+  bind NotificationGateway using "NOTIFICATION_ENDPOINT"
+  bindBlob LocalMedia
+  bindCache LocalRestaurantCache
+  bindKeyValue LocalRuntimeState
+  bindSearch LocalRestaurantSearch
+  bindEmbedding LocalRestaurantEmbeddings
+  bindVector LocalRestaurantVectors
+}
+
+target Production {
+  persistence PrimaryStore
+  dialect postgres
+  deployment ProductionRuntime
+}
+
+target Local {
+  persistence PrimaryStore
+  dialect sqlite
+  deployment LocalRuntime
+}

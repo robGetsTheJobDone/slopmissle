@@ -1,0 +1,23 @@
+{
+  "name": "@slopmissle/react-dom",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./application-host": "./src/application-host.ts",
+    "./vite-config": "./vite.config.ts"
+  },
+  "dependencies": {
+    "@slopmissle/app-generator": "workspace:*",
+    "@slopmissle/renderer": "workspace:*",
+    "@slopmissle/renderer-template": "workspace:*",
+    "@slopmissle/runtime": "workspace:*",
+    "@slopmissle/ui": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=18 <20",
+    "react-dom": ">=18 <20",
+    "vite": ">=7 <8"
+  }
+}

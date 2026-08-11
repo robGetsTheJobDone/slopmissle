@@ -1,0 +1,1256 @@
+{
+  "schemaVersion": 1,
+  "dialect": "sqlite",
+  "fingerprint": "9d68f90ad43ee166",
+  "relational": {
+    "schemaVersion": 1,
+    "databases": [
+      {
+        "id": "database:persistence.club.local",
+        "sourceNodeId": "persistence.club.local",
+        "name": "club_store",
+        "tables": [
+          {
+            "id": "table:entity.club.household",
+            "sourceNodeId": "entity.club.household",
+            "name": "household",
+            "columns": [
+              {
+                "id": "column:entity.club.household:id",
+                "name": "id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.household.name",
+                "sourceNodeId": "field.club.household.name",
+                "name": "name",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.household.primary-email",
+                "sourceNodeId": "field.club.household.primary-email",
+                "name": "primary_email",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "id": "column:entity.club.household:created-at",
+                "sourceNodeId": "entity.club.household",
+                "name": "created_at",
+                "type": "timestamp",
+                "nullable": false,
+                "systemManaged": "createdAt"
+              },
+              {
+                "id": "column:entity.club.household:updated-at",
+                "sourceNodeId": "entity.club.household",
+                "name": "updated_at",
+                "type": "timestamp",
+                "nullable": false,
+                "systemManaged": "updatedAt"
+              }
+            ],
+            "primaryKey": [
+              "column:entity.club.household:id"
+            ],
+            "indexes": [],
+            "foreignKeys": [],
+            "checks": []
+          },
+          {
+            "id": "table:entity.club.membership-plan",
+            "sourceNodeId": "entity.club.membership-plan",
+            "name": "membership_plan",
+            "columns": [
+              {
+                "id": "column:entity.club.membership-plan:id",
+                "name": "id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.plan.name",
+                "sourceNodeId": "field.club.plan.name",
+                "name": "name",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.plan.monthly-fee",
+                "sourceNodeId": "field.club.plan.monthly-fee",
+                "name": "monthly_fee_cents",
+                "type": "integer",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.plan.guest-allowance",
+                "sourceNodeId": "field.club.plan.guest-allowance",
+                "name": "guest_allowance",
+                "type": "integer",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.plan.active",
+                "sourceNodeId": "field.club.plan.active",
+                "name": "active",
+                "type": "boolean",
+                "nullable": false
+              },
+              {
+                "id": "column:entity.club.membership-plan:created-at",
+                "sourceNodeId": "entity.club.membership-plan",
+                "name": "created_at",
+                "type": "timestamp",
+                "nullable": false,
+                "systemManaged": "createdAt"
+              },
+              {
+                "id": "column:entity.club.membership-plan:updated-at",
+                "sourceNodeId": "entity.club.membership-plan",
+                "name": "updated_at",
+                "type": "timestamp",
+                "nullable": false,
+                "systemManaged": "updatedAt"
+              }
+            ],
+            "primaryKey": [
+              "column:entity.club.membership-plan:id"
+            ],
+            "indexes": [],
+            "foreignKeys": [],
+            "checks": []
+          },
+          {
+            "id": "table:entity.club.membership-account",
+            "sourceNodeId": "entity.club.membership-account",
+            "name": "membership_account",
+            "columns": [
+              {
+                "id": "column:entity.club.membership-account:id",
+                "name": "id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.account.household-id",
+                "sourceNodeId": "field.club.account.household-id",
+                "name": "household_id",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.account.household-name",
+                "sourceNodeId": "field.club.account.household-name",
+                "name": "household_name",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.account.member-name",
+                "sourceNodeId": "field.club.account.member-name",
+                "name": "member_name",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.account.email",
+                "sourceNodeId": "field.club.account.email",
+                "name": "email",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.account.plan-name",
+                "sourceNodeId": "field.club.account.plan-name",
+                "name": "plan_name",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.account.monthly-fee",
+                "sourceNodeId": "field.club.account.monthly-fee",
+                "name": "monthly_fee_cents",
+                "type": "integer",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.account.balance",
+                "sourceNodeId": "field.club.account.balance",
+                "name": "balance_cents",
+                "type": "integer",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.account.status",
+                "sourceNodeId": "field.club.account.status",
+                "name": "status",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.account.auto-pay",
+                "sourceNodeId": "field.club.account.auto-pay",
+                "name": "auto_pay",
+                "type": "boolean",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.account.active",
+                "sourceNodeId": "field.club.account.active",
+                "name": "active",
+                "type": "boolean",
+                "nullable": false
+              },
+              {
+                "id": "column:entity.club.membership-account:created-at",
+                "sourceNodeId": "entity.club.membership-account",
+                "name": "created_at",
+                "type": "timestamp",
+                "nullable": false,
+                "systemManaged": "createdAt"
+              },
+              {
+                "id": "column:entity.club.membership-account:updated-at",
+                "sourceNodeId": "entity.club.membership-account",
+                "name": "updated_at",
+                "type": "timestamp",
+                "nullable": false,
+                "systemManaged": "updatedAt"
+              },
+              {
+                "id": "column:relation.club.account-household",
+                "sourceNodeId": "relation.club.account-household",
+                "name": "household_link_id",
+                "type": "uuid",
+                "nullable": true
+              }
+            ],
+            "primaryKey": [
+              "column:entity.club.membership-account:id"
+            ],
+            "indexes": [
+              {
+                "id": "index:relation.club.account-household",
+                "name": "membership_account_household_link_idx",
+                "columns": [
+                  "column:relation.club.account-household"
+                ],
+                "unique": false
+              }
+            ],
+            "foreignKeys": [
+              {
+                "id": "foreign-key:relation.club.account-household",
+                "sourceNodeId": "relation.club.account-household",
+                "name": "membership_account_household_link_fk",
+                "columns": [
+                  "column:relation.club.account-household"
+                ],
+                "targetTableId": "table:entity.club.household",
+                "targetTableName": "household",
+                "targetColumns": [
+                  "column:entity.club.household:id"
+                ],
+                "targetColumnNames": [
+                  "id"
+                ]
+              }
+            ],
+            "checks": [
+              {
+                "id": "check:invariant.club.membership-fee-positive",
+                "sourceNodeId": "invariant.club.membership-fee-positive",
+                "name": "membership_account_membership_fee_positive_check",
+                "expression": {
+                  "kind": "binary",
+                  "operator": ">",
+                  "left": {
+                    "kind": "path",
+                    "root": "monthlyFeeCents",
+                    "segments": [],
+                    "target": {
+                      "kind": "local",
+                      "name": "monthlyFeeCents",
+                      "ownerId": "invariant.club.membership-fee-positive"
+                    }
+                  },
+                  "right": {
+                    "kind": "literal",
+                    "value": 0
+                  }
+                },
+                "columnId": "column:field.club.account.monthly-fee",
+                "operator": "gt",
+                "value": 0
+              },
+              {
+                "id": "check:invariant.club.membership-balance-nonnegative",
+                "sourceNodeId": "invariant.club.membership-balance-nonnegative",
+                "name": "membership_account_membership_balance_nonnegative_check",
+                "expression": {
+                  "kind": "binary",
+                  "operator": ">=",
+                  "left": {
+                    "kind": "path",
+                    "root": "balanceCents",
+                    "segments": [],
+                    "target": {
+                      "kind": "local",
+                      "name": "balanceCents",
+                      "ownerId": "invariant.club.membership-balance-nonnegative"
+                    }
+                  },
+                  "right": {
+                    "kind": "literal",
+                    "value": 0
+                  }
+                },
+                "columnId": "column:field.club.account.balance",
+                "operator": "gte",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "id": "table:entity.club.family-member",
+            "sourceNodeId": "entity.club.family-member",
+            "name": "family_member",
+            "columns": [
+              {
+                "id": "column:entity.club.family-member:id",
+                "name": "id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.family-member.household-id",
+                "sourceNodeId": "field.club.family-member.household-id",
+                "name": "household_id",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.family-member.full-name",
+                "sourceNodeId": "field.club.family-member.full-name",
+                "name": "full_name",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.family-member.relationship",
+                "sourceNodeId": "field.club.family-member.relationship",
+                "name": "relationship",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.family-member.email",
+                "sourceNodeId": "field.club.family-member.email",
+                "name": "email",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.family-member.active",
+                "sourceNodeId": "field.club.family-member.active",
+                "name": "active",
+                "type": "boolean",
+                "nullable": false
+              },
+              {
+                "id": "column:entity.club.family-member:created-at",
+                "sourceNodeId": "entity.club.family-member",
+                "name": "created_at",
+                "type": "timestamp",
+                "nullable": false,
+                "systemManaged": "createdAt"
+              },
+              {
+                "id": "column:entity.club.family-member:updated-at",
+                "sourceNodeId": "entity.club.family-member",
+                "name": "updated_at",
+                "type": "timestamp",
+                "nullable": false,
+                "systemManaged": "updatedAt"
+              },
+              {
+                "id": "column:relation.club.family-member-household",
+                "sourceNodeId": "relation.club.family-member-household",
+                "name": "household_link_id",
+                "type": "uuid",
+                "nullable": true
+              }
+            ],
+            "primaryKey": [
+              "column:entity.club.family-member:id"
+            ],
+            "indexes": [
+              {
+                "id": "index:relation.club.family-member-household",
+                "name": "family_member_household_link_idx",
+                "columns": [
+                  "column:relation.club.family-member-household"
+                ],
+                "unique": false
+              }
+            ],
+            "foreignKeys": [
+              {
+                "id": "foreign-key:relation.club.family-member-household",
+                "sourceNodeId": "relation.club.family-member-household",
+                "name": "family_member_household_link_fk",
+                "columns": [
+                  "column:relation.club.family-member-household"
+                ],
+                "targetTableId": "table:entity.club.household",
+                "targetTableName": "household",
+                "targetColumns": [
+                  "column:entity.club.household:id"
+                ],
+                "targetColumnNames": [
+                  "id"
+                ]
+              }
+            ],
+            "checks": []
+          },
+          {
+            "id": "table:entity.club.payment",
+            "sourceNodeId": "entity.club.payment",
+            "name": "payment",
+            "columns": [
+              {
+                "id": "column:entity.club.payment:id",
+                "name": "id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.payment.account-id",
+                "sourceNodeId": "field.club.payment.account-id",
+                "name": "account_id",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.payment.amount",
+                "sourceNodeId": "field.club.payment.amount",
+                "name": "amount_cents",
+                "type": "integer",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.payment.status",
+                "sourceNodeId": "field.club.payment.status",
+                "name": "status",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.payment.provider-reference",
+                "sourceNodeId": "field.club.payment.provider-reference",
+                "name": "provider_reference",
+                "type": "text",
+                "nullable": true
+              },
+              {
+                "id": "column:entity.club.payment:created-at",
+                "sourceNodeId": "entity.club.payment",
+                "name": "created_at",
+                "type": "timestamp",
+                "nullable": false,
+                "systemManaged": "createdAt"
+              },
+              {
+                "id": "column:entity.club.payment:updated-at",
+                "sourceNodeId": "entity.club.payment",
+                "name": "updated_at",
+                "type": "timestamp",
+                "nullable": false,
+                "systemManaged": "updatedAt"
+              },
+              {
+                "id": "column:relation.club.payment-account",
+                "sourceNodeId": "relation.club.payment-account",
+                "name": "ledger_account_id",
+                "type": "uuid",
+                "nullable": true
+              }
+            ],
+            "primaryKey": [
+              "column:entity.club.payment:id"
+            ],
+            "indexes": [
+              {
+                "id": "index:relation.club.payment-account",
+                "name": "payment_ledger_account_idx",
+                "columns": [
+                  "column:relation.club.payment-account"
+                ],
+                "unique": false
+              }
+            ],
+            "foreignKeys": [
+              {
+                "id": "foreign-key:relation.club.payment-account",
+                "sourceNodeId": "relation.club.payment-account",
+                "name": "payment_ledger_account_fk",
+                "columns": [
+                  "column:relation.club.payment-account"
+                ],
+                "targetTableId": "table:entity.club.membership-account",
+                "targetTableName": "membership_account",
+                "targetColumns": [
+                  "column:entity.club.membership-account:id"
+                ],
+                "targetColumnNames": [
+                  "id"
+                ]
+              }
+            ],
+            "checks": [
+              {
+                "id": "check:invariant.club.payment-positive",
+                "sourceNodeId": "invariant.club.payment-positive",
+                "name": "payment_payment_amount_positive_check",
+                "expression": {
+                  "kind": "binary",
+                  "operator": ">",
+                  "left": {
+                    "kind": "path",
+                    "root": "amountCents",
+                    "segments": [],
+                    "target": {
+                      "kind": "local",
+                      "name": "amountCents",
+                      "ownerId": "invariant.club.payment-positive"
+                    }
+                  },
+                  "right": {
+                    "kind": "literal",
+                    "value": 0
+                  }
+                },
+                "columnId": "column:field.club.payment.amount",
+                "operator": "gt",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "id": "table:entity.club.billing-statement",
+            "sourceNodeId": "entity.club.billing-statement",
+            "name": "billing_statement",
+            "columns": [
+              {
+                "id": "column:entity.club.billing-statement:id",
+                "name": "id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.billing-statement.account-id",
+                "sourceNodeId": "field.club.billing-statement.account-id",
+                "name": "account_id",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.billing-statement.member-name",
+                "sourceNodeId": "field.club.billing-statement.member-name",
+                "name": "member_name",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.billing-statement.member-email",
+                "sourceNodeId": "field.club.billing-statement.member-email",
+                "name": "member_email",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.billing-statement.description",
+                "sourceNodeId": "field.club.billing-statement.description",
+                "name": "description",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.billing-statement.period",
+                "sourceNodeId": "field.club.billing-statement.period",
+                "name": "billing_period",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.billing-statement.issued-at",
+                "sourceNodeId": "field.club.billing-statement.issued-at",
+                "name": "issued_at",
+                "type": "date",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.billing-statement.due-at",
+                "sourceNodeId": "field.club.billing-statement.due-at",
+                "name": "due_at",
+                "type": "date",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.billing-statement.amount",
+                "sourceNodeId": "field.club.billing-statement.amount",
+                "name": "amount_cents",
+                "type": "integer",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.billing-statement.status",
+                "sourceNodeId": "field.club.billing-statement.status",
+                "name": "status",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.billing-statement.paid-at",
+                "sourceNodeId": "field.club.billing-statement.paid-at",
+                "name": "paid_at",
+                "type": "timestamp",
+                "nullable": true
+              },
+              {
+                "id": "column:entity.club.billing-statement:created-at",
+                "sourceNodeId": "entity.club.billing-statement",
+                "name": "created_at",
+                "type": "timestamp",
+                "nullable": false,
+                "systemManaged": "createdAt"
+              },
+              {
+                "id": "column:entity.club.billing-statement:updated-at",
+                "sourceNodeId": "entity.club.billing-statement",
+                "name": "updated_at",
+                "type": "timestamp",
+                "nullable": false,
+                "systemManaged": "updatedAt"
+              },
+              {
+                "id": "column:relation.club.statement-account",
+                "sourceNodeId": "relation.club.statement-account",
+                "name": "billed_account_id",
+                "type": "uuid",
+                "nullable": true
+              }
+            ],
+            "primaryKey": [
+              "column:entity.club.billing-statement:id"
+            ],
+            "indexes": [
+              {
+                "id": "index:relation.club.statement-account",
+                "name": "billing_statement_billed_account_idx",
+                "columns": [
+                  "column:relation.club.statement-account"
+                ],
+                "unique": false
+              }
+            ],
+            "foreignKeys": [
+              {
+                "id": "foreign-key:relation.club.statement-account",
+                "sourceNodeId": "relation.club.statement-account",
+                "name": "billing_statement_billed_account_fk",
+                "columns": [
+                  "column:relation.club.statement-account"
+                ],
+                "targetTableId": "table:entity.club.membership-account",
+                "targetTableName": "membership_account",
+                "targetColumns": [
+                  "column:entity.club.membership-account:id"
+                ],
+                "targetColumnNames": [
+                  "id"
+                ]
+              }
+            ],
+            "checks": [
+              {
+                "id": "check:invariant.club.billing-statement-positive",
+                "sourceNodeId": "invariant.club.billing-statement-positive",
+                "name": "billing_statement_billing_statement_amount_positive_check",
+                "expression": {
+                  "kind": "binary",
+                  "operator": ">",
+                  "left": {
+                    "kind": "path",
+                    "root": "amountCents",
+                    "segments": [],
+                    "target": {
+                      "kind": "local",
+                      "name": "amountCents",
+                      "ownerId": "invariant.club.billing-statement-positive"
+                    }
+                  },
+                  "right": {
+                    "kind": "literal",
+                    "value": 0
+                  }
+                },
+                "columnId": "column:field.club.billing-statement.amount",
+                "operator": "gt",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "id": "table:entity.club.venue",
+            "sourceNodeId": "entity.club.venue",
+            "name": "venue",
+            "columns": [
+              {
+                "id": "column:entity.club.venue:id",
+                "name": "id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.venue.name",
+                "sourceNodeId": "field.club.venue.name",
+                "name": "name",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.venue.capacity",
+                "sourceNodeId": "field.club.venue.capacity",
+                "name": "capacity",
+                "type": "integer",
+                "nullable": false
+              },
+              {
+                "id": "column:entity.club.venue:created-at",
+                "sourceNodeId": "entity.club.venue",
+                "name": "created_at",
+                "type": "timestamp",
+                "nullable": false,
+                "systemManaged": "createdAt"
+              },
+              {
+                "id": "column:entity.club.venue:updated-at",
+                "sourceNodeId": "entity.club.venue",
+                "name": "updated_at",
+                "type": "timestamp",
+                "nullable": false,
+                "systemManaged": "updatedAt"
+              }
+            ],
+            "primaryKey": [
+              "column:entity.club.venue:id"
+            ],
+            "indexes": [],
+            "foreignKeys": [],
+            "checks": []
+          },
+          {
+            "id": "table:entity.club.event",
+            "sourceNodeId": "entity.club.event",
+            "name": "club_event",
+            "columns": [
+              {
+                "id": "column:entity.club.event:id",
+                "name": "id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.event.name",
+                "sourceNodeId": "field.club.event.name",
+                "name": "event_name",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.event.category",
+                "sourceNodeId": "field.club.event.category",
+                "name": "event_category",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.event.description",
+                "sourceNodeId": "field.club.event.description",
+                "name": "description",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.event.venue-name",
+                "sourceNodeId": "field.club.event.venue-name",
+                "name": "venue_name",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.event.starts-at",
+                "sourceNodeId": "field.club.event.starts-at",
+                "name": "starts_at",
+                "type": "timestamp",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.event.ends-at",
+                "sourceNodeId": "field.club.event.ends-at",
+                "name": "ends_at",
+                "type": "timestamp",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.event.capacity",
+                "sourceNodeId": "field.club.event.capacity",
+                "name": "capacity",
+                "type": "integer",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.event.booked",
+                "sourceNodeId": "field.club.event.booked",
+                "name": "booked",
+                "type": "integer",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.event.ticket-price",
+                "sourceNodeId": "field.club.event.ticket-price",
+                "name": "ticket_price_cents",
+                "type": "integer",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.event.sales-open",
+                "sourceNodeId": "field.club.event.sales-open",
+                "name": "sales_open",
+                "type": "boolean",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.event.published",
+                "sourceNodeId": "field.club.event.published",
+                "name": "published",
+                "type": "boolean",
+                "nullable": false
+              },
+              {
+                "id": "column:entity.club.event:created-at",
+                "sourceNodeId": "entity.club.event",
+                "name": "created_at",
+                "type": "timestamp",
+                "nullable": false,
+                "systemManaged": "createdAt"
+              },
+              {
+                "id": "column:entity.club.event:updated-at",
+                "sourceNodeId": "entity.club.event",
+                "name": "updated_at",
+                "type": "timestamp",
+                "nullable": false,
+                "systemManaged": "updatedAt"
+              },
+              {
+                "id": "column:relation.club.event-venue",
+                "sourceNodeId": "relation.club.event-venue",
+                "name": "venue_id",
+                "type": "uuid",
+                "nullable": true
+              }
+            ],
+            "primaryKey": [
+              "column:entity.club.event:id"
+            ],
+            "indexes": [
+              {
+                "id": "index:relation.club.event-venue",
+                "name": "club_event_venue_idx",
+                "columns": [
+                  "column:relation.club.event-venue"
+                ],
+                "unique": false
+              }
+            ],
+            "foreignKeys": [
+              {
+                "id": "foreign-key:relation.club.event-venue",
+                "sourceNodeId": "relation.club.event-venue",
+                "name": "club_event_venue_fk",
+                "columns": [
+                  "column:relation.club.event-venue"
+                ],
+                "targetTableId": "table:entity.club.venue",
+                "targetTableName": "venue",
+                "targetColumns": [
+                  "column:entity.club.venue:id"
+                ],
+                "targetColumnNames": [
+                  "id"
+                ]
+              }
+            ],
+            "checks": [
+              {
+                "id": "check:invariant.club.event-capacity-positive",
+                "sourceNodeId": "invariant.club.event-capacity-positive",
+                "name": "club_event_event_capacity_positive_check",
+                "expression": {
+                  "kind": "binary",
+                  "operator": ">",
+                  "left": {
+                    "kind": "path",
+                    "root": "capacity",
+                    "segments": [],
+                    "target": {
+                      "kind": "local",
+                      "name": "capacity",
+                      "ownerId": "invariant.club.event-capacity-positive"
+                    }
+                  },
+                  "right": {
+                    "kind": "literal",
+                    "value": 0
+                  }
+                },
+                "columnId": "column:field.club.event.capacity",
+                "operator": "gt",
+                "value": 0
+              },
+              {
+                "id": "check:invariant.club.event-ticket-price-nonnegative",
+                "sourceNodeId": "invariant.club.event-ticket-price-nonnegative",
+                "name": "club_event_event_ticket_price_nonnegative_check",
+                "expression": {
+                  "kind": "binary",
+                  "operator": ">=",
+                  "left": {
+                    "kind": "path",
+                    "root": "ticketPriceCents",
+                    "segments": [],
+                    "target": {
+                      "kind": "local",
+                      "name": "ticketPriceCents",
+                      "ownerId": "invariant.club.event-ticket-price-nonnegative"
+                    }
+                  },
+                  "right": {
+                    "kind": "literal",
+                    "value": 0
+                  }
+                },
+                "columnId": "column:field.club.event.ticket-price",
+                "operator": "gte",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "id": "table:entity.club.event-reservation",
+            "sourceNodeId": "entity.club.event-reservation",
+            "name": "event_reservation",
+            "columns": [
+              {
+                "id": "column:entity.club.event-reservation:id",
+                "name": "id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.reservation.event-id",
+                "sourceNodeId": "field.club.reservation.event-id",
+                "name": "event_id",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.reservation.event-name",
+                "sourceNodeId": "field.club.reservation.event-name",
+                "name": "event_name",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.reservation.member-email",
+                "sourceNodeId": "field.club.reservation.member-email",
+                "name": "member_email",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.reservation.seats",
+                "sourceNodeId": "field.club.reservation.seats",
+                "name": "seats",
+                "type": "integer",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.reservation.total",
+                "sourceNodeId": "field.club.reservation.total",
+                "name": "total_cents",
+                "type": "integer",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.reservation.purchased-at",
+                "sourceNodeId": "field.club.reservation.purchased-at",
+                "name": "purchased_at",
+                "type": "timestamp",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.reservation.status",
+                "sourceNodeId": "field.club.reservation.status",
+                "name": "status",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "id": "column:entity.club.event-reservation:created-at",
+                "sourceNodeId": "entity.club.event-reservation",
+                "name": "created_at",
+                "type": "timestamp",
+                "nullable": false,
+                "systemManaged": "createdAt"
+              },
+              {
+                "id": "column:entity.club.event-reservation:updated-at",
+                "sourceNodeId": "entity.club.event-reservation",
+                "name": "updated_at",
+                "type": "timestamp",
+                "nullable": false,
+                "systemManaged": "updatedAt"
+              },
+              {
+                "id": "column:relation.club.reservation-event",
+                "sourceNodeId": "relation.club.reservation-event",
+                "name": "club_program_id",
+                "type": "uuid",
+                "nullable": true
+              }
+            ],
+            "primaryKey": [
+              "column:entity.club.event-reservation:id"
+            ],
+            "indexes": [
+              {
+                "id": "index:relation.club.reservation-event",
+                "name": "event_reservation_club_program_idx",
+                "columns": [
+                  "column:relation.club.reservation-event"
+                ],
+                "unique": false
+              }
+            ],
+            "foreignKeys": [
+              {
+                "id": "foreign-key:relation.club.reservation-event",
+                "sourceNodeId": "relation.club.reservation-event",
+                "name": "event_reservation_club_program_fk",
+                "columns": [
+                  "column:relation.club.reservation-event"
+                ],
+                "targetTableId": "table:entity.club.event",
+                "targetTableName": "club_event",
+                "targetColumns": [
+                  "column:entity.club.event:id"
+                ],
+                "targetColumnNames": [
+                  "id"
+                ]
+              }
+            ],
+            "checks": [
+              {
+                "id": "check:invariant.club.reservation-seats-positive",
+                "sourceNodeId": "invariant.club.reservation-seats-positive",
+                "name": "event_reservation_reservation_seats_positive_check",
+                "expression": {
+                  "kind": "binary",
+                  "operator": ">",
+                  "left": {
+                    "kind": "path",
+                    "root": "seats",
+                    "segments": [],
+                    "target": {
+                      "kind": "local",
+                      "name": "seats",
+                      "ownerId": "invariant.club.reservation-seats-positive"
+                    }
+                  },
+                  "right": {
+                    "kind": "literal",
+                    "value": 0
+                  }
+                },
+                "columnId": "column:field.club.reservation.seats",
+                "operator": "gt",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "id": "table:entity.club.feed-post",
+            "sourceNodeId": "entity.club.feed-post",
+            "name": "feed_post",
+            "columns": [
+              {
+                "id": "column:entity.club.feed-post:id",
+                "name": "id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.post.headline",
+                "sourceNodeId": "field.club.post.headline",
+                "name": "headline",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.post.copy",
+                "sourceNodeId": "field.club.post.copy",
+                "name": "post_copy",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.post.author",
+                "sourceNodeId": "field.club.post.author",
+                "name": "author_name",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.post.published-at",
+                "sourceNodeId": "field.club.post.published-at",
+                "name": "published_at",
+                "type": "timestamp",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.post.pinned",
+                "sourceNodeId": "field.club.post.pinned",
+                "name": "pinned",
+                "type": "boolean",
+                "nullable": false
+              },
+              {
+                "id": "column:entity.club.feed-post:created-at",
+                "sourceNodeId": "entity.club.feed-post",
+                "name": "created_at",
+                "type": "timestamp",
+                "nullable": false,
+                "systemManaged": "createdAt"
+              },
+              {
+                "id": "column:entity.club.feed-post:updated-at",
+                "sourceNodeId": "entity.club.feed-post",
+                "name": "updated_at",
+                "type": "timestamp",
+                "nullable": false,
+                "systemManaged": "updatedAt"
+              }
+            ],
+            "primaryKey": [
+              "column:entity.club.feed-post:id"
+            ],
+            "indexes": [],
+            "foreignKeys": [],
+            "checks": []
+          },
+          {
+            "id": "table:entity.club.membership-application",
+            "sourceNodeId": "entity.club.membership-application",
+            "name": "membership_application",
+            "columns": [
+              {
+                "id": "column:entity.club.membership-application:id",
+                "name": "id",
+                "type": "uuid",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.membership-application.applicant-name",
+                "sourceNodeId": "field.club.membership-application.applicant-name",
+                "name": "applicant_name",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.membership-application.email",
+                "sourceNodeId": "field.club.membership-application.email",
+                "name": "email",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.membership-application.plan-name",
+                "sourceNodeId": "field.club.membership-application.plan-name",
+                "name": "plan_name",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.membership-application.status",
+                "sourceNodeId": "field.club.membership-application.status",
+                "name": "status",
+                "type": "text",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.membership-application.submitted-at",
+                "sourceNodeId": "field.club.membership-application.submitted-at",
+                "name": "submitted_at",
+                "type": "timestamp",
+                "nullable": false
+              },
+              {
+                "id": "column:field.club.membership-application.reviewed-at",
+                "sourceNodeId": "field.club.membership-application.reviewed-at",
+                "name": "reviewed_at",
+                "type": "timestamp",
+                "nullable": true
+              },
+              {
+                "id": "column:field.club.membership-application.reviewed-by",
+                "sourceNodeId": "field.club.membership-application.reviewed-by",
+                "name": "reviewed_by",
+                "type": "text",
+                "nullable": true
+              },
+              {
+                "id": "column:entity.club.membership-application:created-at",
+                "sourceNodeId": "entity.club.membership-application",
+                "name": "created_at",
+                "type": "timestamp",
+                "nullable": false,
+                "systemManaged": "createdAt"
+              },
+              {
+                "id": "column:entity.club.membership-application:updated-at",
+                "sourceNodeId": "entity.club.membership-application",
+                "name": "updated_at",
+                "type": "timestamp",
+                "nullable": false,
+                "systemManaged": "updatedAt"
+              }
+            ],
+            "primaryKey": [
+              "column:entity.club.membership-application:id"
+            ],
+            "indexes": [],
+            "foreignKeys": [],
+            "checks": []
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "@slopmissle/sqlite",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@slopmissle/app-generator": "workspace:*",
+    "@slopmissle/ir": "workspace:*",
+    "@slopmissle/migration": "workspace:*",
+    "@slopmissle/relational": "workspace:*"
+  }
+}

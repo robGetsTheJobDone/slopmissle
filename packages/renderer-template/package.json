@@ -1,0 +1,12 @@
+{
+  "name": "@slopmissle/renderer-template",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@slopmissle/renderer": "workspace:*",
+    "@slopmissle/ui": "workspace:*",
+    "zod": "^4.0.17"
+  }
+}

@@ -1,0 +1,1735 @@
+app AlderClub identity "app.alder-club"
+
+type MemberAccountSummary identity "type.club.member-account-summary" = object {
+  id: string
+  householdId: string
+  householdName: string
+  memberName: string
+  email: string
+  planName: string
+  monthlyFeeCents: integer
+  balanceCents: integer
+  status: string
+  autoPay: boolean
+  active: boolean
+}
+
+type FamilyMemberSummary identity "type.club.family-member-summary" = object {
+  id: string
+  householdId: string
+  fullName: string
+  relationship: string
+  email: string
+  active: boolean
+}
+
+type ClubEventSummary identity "type.club.event-summary" = object {
+  id: string
+  eventName: string
+  eventCategory: string
+  description: string
+  venueName: string
+  startsAt: timestamp
+  endsAt: timestamp
+  capacity: integer
+  booked: integer
+  ticketPriceCents: integer
+  salesOpen: boolean
+  published: boolean
+}
+
+type TicketSaleSummary identity "type.club.ticket-sale-summary" = object {
+  id: string
+  eventId: string
+  eventName: string
+  memberEmail: string
+  seats: integer
+  totalCents: integer
+  purchasedAt: timestamp
+  status: string
+}
+
+type BillingStatementSummary identity "type.club.billing-statement-summary" = object {
+  id: string
+  accountId: string
+  memberName: string
+  memberEmail: string
+  description: string
+  billingPeriod: string
+  issuedAt: date
+  dueAt: date
+  amountCents: integer
+  status: string
+  paidAt: optional<timestamp>
+}
+
+type FeedPostSummary identity "type.club.feed-post-summary" = object {
+  id: string
+  headline: string
+  postCopy: string
+  authorName: string
+  publishedAt: timestamp
+  pinned: boolean
+}
+
+type MembershipApplicationSummary identity "type.club.membership-application-summary" = object {
+  id: string
+  applicantName: string
+  email: string
+  planName: string
+  status: string
+  submittedAt: timestamp
+  reviewedAt: optional<timestamp>
+  reviewedBy: optional<string>
+}
+
+designToken ContentForeground { role "content.foreground" category color light "#17231e" dark "#f7f3e9" }
+designToken ContentMuted { role "content.muted" category color light "#66736c" dark "#b8c0ba" }
+designToken ContentTypography { role "content.typography" category typography light "Inter" dark "Inter" }
+designToken LayoutSpacing { role "layout.spacing" category spacing light 16 dark 16 }
+designToken CollectionSpacing { role "collection.spacing" category spacing light 12 dark 12 }
+designToken SurfaceCanvas { role "surface.canvas" category color light "#f2f0e9" dark "#111713" }
+designToken SurfaceCard { role "surface.card" category color light "#fffdf8" dark "#1a211c" }
+designToken SurfaceSubtle { role "surface.subtle" category color light "#f5f3ed" dark "#222b25" }
+designToken BorderDefault { role "border.default" category color light "#dedbd0" dark "#354139" }
+designToken AccentBackground { role "accent.background" category color light "#8b2f36" dark "#e7858d" }
+designToken ControlBackground { role "control.background" category color light "#8b2f36" dark "#e7858d" }
+designToken ControlForeground { role "control.foreground" category color light "#ffffff" dark "#1c1012" }
+designToken ControlRadius { role "control.radius" category radius light 12 dark 12 }
+designToken ControlSpacing { role "control.spacing" category spacing light 9 dark 9 }
+designToken ComponentRadius { role "component.radius" category radius light 20 dark 20 }
+designToken ComponentBackground { role "component.background" category color light "#fffdf8" dark "#1a211c" }
+designToken ComponentForeground { role "component.foreground" category color light "#17231e" dark "#f7f3e9" }
+designToken LinkForeground { role "link.foreground" category color light "#174e3b" dark "#8bd5b7" }
+designToken FocusRing { role "focus.ring" category color light "#8b2f36" dark "#e7858d" }
+designToken PhoneBreakpoint { role "viewport.breakpoint.phone" category number light 0 dark 0 }
+designToken TabletBreakpoint { role "viewport.breakpoint.tablet" category number light 768 dark 768 }
+designToken DesktopBreakpoint { role "viewport.breakpoint.desktop" category number light 1200 dark 1200 }
+
+designAsset AlderMark identity "design-asset.club.alder-mark" {
+  kind logo
+  source "./assets/alder-mark.svg"
+  alt "Alder Club"
+}
+
+designSystem AlderWeb identity "design-system.club.web" {
+  template "shadcn"
+  assets AlderMark
+  tokens ContentForeground, ContentMuted, ContentTypography, LayoutSpacing, CollectionSpacing, SurfaceCanvas, SurfaceCard, SurfaceSubtle, BorderDefault, AccentBackground, ControlBackground, ControlForeground, ControlRadius, ControlSpacing, ComponentRadius, ComponentBackground, ComponentForeground, LinkForeground, FocusRing, PhoneBreakpoint, TabletBreakpoint, DesktopBreakpoint
+  modes light, dark
+  default light
+}
+
+designSystem AlderNative identity "design-system.club.native" {
+  template "expo-native"
+  assets AlderMark
+  tokens ContentForeground, ContentMuted, ContentTypography, LayoutSpacing, CollectionSpacing, SurfaceCanvas, SurfaceCard, SurfaceSubtle, BorderDefault, AccentBackground, ControlBackground, ControlForeground, ControlRadius, ControlSpacing, ComponentRadius, ComponentBackground, ComponentForeground, LinkForeground, FocusRing, PhoneBreakpoint, TabletBreakpoint, DesktopBreakpoint
+  modes light, dark
+  default light
+}
+
+entity Household identity "entity.club.household" {
+  name: string required identity "field.club.household.name"
+  primaryEmail: string required identity "field.club.household.primary-email"
+}
+
+entity MembershipPlan identity "entity.club.membership-plan" {
+  name: string required identity "field.club.plan.name"
+  monthlyFeeCents: integer required identity "field.club.plan.monthly-fee"
+  guestAllowance: integer required identity "field.club.plan.guest-allowance"
+  active: boolean required identity "field.club.plan.active"
+}
+
+entity MembershipAccount identity "entity.club.membership-account" {
+  householdId: string required identity "field.club.account.household-id"
+  householdName: string required identity "field.club.account.household-name"
+  memberName: string required identity "field.club.account.member-name"
+  email: string required identity "field.club.account.email"
+  planName: string required identity "field.club.account.plan-name"
+  monthlyFeeCents: integer required identity "field.club.account.monthly-fee"
+  balanceCents: integer required identity "field.club.account.balance"
+  status: string required identity "field.club.account.status"
+  autoPay: boolean required identity "field.club.account.auto-pay"
+  active: boolean required identity "field.club.account.active"
+}
+
+entity FamilyMember identity "entity.club.family-member" {
+  householdId: string required identity "field.club.family-member.household-id"
+  fullName: string required identity "field.club.family-member.full-name"
+  relationship: string required identity "field.club.family-member.relationship"
+  email: string required identity "field.club.family-member.email"
+  active: boolean required identity "field.club.family-member.active"
+}
+
+entity Payment identity "entity.club.payment" {
+  accountId: string required identity "field.club.payment.account-id"
+  amountCents: integer required identity "field.club.payment.amount"
+  status: string required identity "field.club.payment.status"
+  providerReference: optional<string> identity "field.club.payment.provider-reference"
+}
+
+entity BillingStatement identity "entity.club.billing-statement" {
+  accountId: string required identity "field.club.billing-statement.account-id"
+  memberName: string required identity "field.club.billing-statement.member-name"
+  memberEmail: string required identity "field.club.billing-statement.member-email"
+  description: string required identity "field.club.billing-statement.description"
+  billingPeriod: string required identity "field.club.billing-statement.period"
+  issuedAt: date required identity "field.club.billing-statement.issued-at"
+  dueAt: date required identity "field.club.billing-statement.due-at"
+  amountCents: integer required identity "field.club.billing-statement.amount"
+  status: string required identity "field.club.billing-statement.status"
+  paidAt: optional<timestamp> identity "field.club.billing-statement.paid-at"
+}
+
+entity Venue identity "entity.club.venue" {
+  name: string required identity "field.club.venue.name"
+  capacity: integer required identity "field.club.venue.capacity"
+}
+
+entity ClubEvent identity "entity.club.event" {
+  eventName: string required identity "field.club.event.name"
+  eventCategory: string required identity "field.club.event.category"
+  description: string required identity "field.club.event.description"
+  venueName: string required identity "field.club.event.venue-name"
+  startsAt: timestamp required identity "field.club.event.starts-at"
+  endsAt: timestamp required identity "field.club.event.ends-at"
+  capacity: integer required identity "field.club.event.capacity"
+  booked: integer required identity "field.club.event.booked"
+  ticketPriceCents: integer required identity "field.club.event.ticket-price"
+  salesOpen: boolean required identity "field.club.event.sales-open"
+  published: boolean required identity "field.club.event.published"
+}
+
+entity EventReservation identity "entity.club.event-reservation" {
+  eventId: string required identity "field.club.reservation.event-id"
+  eventName: string required identity "field.club.reservation.event-name"
+  memberEmail: string required identity "field.club.reservation.member-email"
+  seats: integer required identity "field.club.reservation.seats"
+  totalCents: integer required identity "field.club.reservation.total"
+  purchasedAt: timestamp required identity "field.club.reservation.purchased-at"
+  status: string required identity "field.club.reservation.status"
+}
+
+entity FeedPost identity "entity.club.feed-post" {
+  headline: string required identity "field.club.post.headline"
+  postCopy: string required identity "field.club.post.copy"
+  authorName: string required identity "field.club.post.author"
+  publishedAt: timestamp required identity "field.club.post.published-at"
+  pinned: boolean required identity "field.club.post.pinned"
+}
+
+entity MembershipApplication identity "entity.club.membership-application" {
+  applicantName: string required identity "field.club.membership-application.applicant-name"
+  email: string required identity "field.club.membership-application.email"
+  planName: string required identity "field.club.membership-application.plan-name"
+  status: string required identity "field.club.membership-application.status"
+  submittedAt: timestamp required identity "field.club.membership-application.submitted-at"
+  reviewedAt: optional<timestamp> identity "field.club.membership-application.reviewed-at"
+  reviewedBy: optional<string> identity "field.club.membership-application.reviewed-by"
+}
+
+relation AccountBelongsToHousehold identity "relation.club.account-household" {
+  from MembershipAccount
+  to Household
+  as householdLink
+  inverse members
+  cardinality manyToOne
+}
+
+relation FamilyMemberBelongsToHousehold identity "relation.club.family-member-household" {
+  from FamilyMember
+  to Household
+  as householdLink
+  inverse associatedFamily
+  cardinality manyToOne
+}
+
+relation PaymentBelongsToAccount identity "relation.club.payment-account" {
+  from Payment
+  to MembershipAccount
+  as ledgerAccount
+  inverse payments
+  cardinality manyToOne
+}
+
+relation StatementBelongsToAccount identity "relation.club.statement-account" {
+  from BillingStatement
+  to MembershipAccount
+  as billedAccount
+  inverse statements
+  cardinality manyToOne
+}
+
+relation EventUsesVenue identity "relation.club.event-venue" {
+  from ClubEvent
+  to Venue
+  as venue
+  inverse events
+  cardinality manyToOne
+}
+
+relation ReservationForEvent identity "relation.club.reservation-event" {
+  from EventReservation
+  to ClubEvent
+  as clubProgram
+  inverse reservations
+  cardinality manyToOne
+}
+
+invariant MembershipFeePositive identity "invariant.club.membership-fee-positive" {
+  on MembershipAccount.monthlyFeeCents
+  check greaterThan 0
+  message "Membership fee must be positive"
+}
+
+invariant MembershipBalanceNonnegative identity "invariant.club.membership-balance-nonnegative" {
+  on MembershipAccount.balanceCents
+  check greaterThanOrEqual 0
+  message "Membership balance cannot be negative"
+}
+
+invariant PaymentAmountPositive identity "invariant.club.payment-positive" {
+  on Payment.amountCents
+  check greaterThan 0
+  message "Payment amount must be positive"
+}
+
+invariant EventCapacityPositive identity "invariant.club.event-capacity-positive" {
+  on ClubEvent.capacity
+  check greaterThan 0
+  message "Event capacity must be positive"
+}
+
+invariant ReservationSeatsPositive identity "invariant.club.reservation-seats-positive" {
+  on EventReservation.seats
+  check greaterThan 0
+  message "Reservation seats must be positive"
+}
+
+invariant BillingStatementAmountPositive identity "invariant.club.billing-statement-positive" {
+  on BillingStatement.amountCents
+  check greaterThan 0
+  message "Billing statement amount must be positive"
+}
+
+invariant EventTicketPriceNonnegative identity "invariant.club.event-ticket-price-nonnegative" {
+  on ClubEvent.ticketPriceCents
+  check greaterThanOrEqual 0
+  message "Event ticket price cannot be negative"
+}
+
+identity ClubUser identity "identity.club.user" {
+  claim email: string
+  claim roles: string many
+}
+
+capability ViewMemberPortal identity "capability.club.member-portal"
+capability ApplyForMembership identity "capability.club.apply"
+capability ManageMembership identity "capability.club.manage-membership"
+capability ManageBilling identity "capability.club.manage-billing"
+capability ManageEvents identity "capability.club.manage-events"
+capability PublishNews identity "capability.club.publish-news"
+capability PurchaseTickets identity "capability.club.purchase-tickets"
+capability PayBills identity "capability.club.pay-bills"
+
+role ClubMember identity "role.club.member" { grants ViewMemberPortal, PurchaseTickets, PayBills }
+role ClubApplicant identity "role.club.applicant" { grants ApplyForMembership }
+role MembershipManager identity "role.club.membership-manager" { grants ViewMemberPortal, ManageMembership, PurchaseTickets, PayBills }
+role FinanceOfficer identity "role.club.finance-officer" { grants ViewMemberPortal, ManageBilling, PurchaseTickets, PayBills }
+role EventsManager identity "role.club.events-manager" { grants ViewMemberPortal, ManageEvents, PurchaseTickets, PayBills }
+role ClubAdministrator identity "role.club.administrator" { grants ViewMemberPortal, ManageMembership, ManageBilling, ManageEvents, PublishNews, PurchaseTickets, PayBills }
+
+authentication ClubAuthentication identity "authentication.club" {
+  principal ClubUser
+  provider password ClubPassword {
+    identifier email
+    input email
+    verifyIdentifier
+    passwordReset
+    minimumLength 12
+    maximumLength 128
+  }
+  presentation {
+    brand "Alder Club · Private membership"
+    signInTitle "Welcome back."
+    signInCopy "Sign in to enter the member house."
+    signInSubmit "Sign in"
+    createAccount "Apply for membership"
+    signUpTitle "Apply for membership."
+    signUpCopy "Create your private account. The membership office must approve it before club access begins."
+    signUpSubmit "Submit application"
+    existingAccount "I already have an account"
+    identifierLabel "Email address"
+    passwordLabel "Password"
+    signOut "Sign out"
+  }
+  session ClubSession {
+    transport bearer
+    sameSite lax
+    idleTimeoutSeconds 604800
+    absoluteTimeoutSeconds 2592000
+    rotateOn login, privilegeChange, passwordChange
+  }
+}
+
+sessionState ClubSessionState identity "session-state.club" {
+  principal ClubUser
+  roles ClubMember, MembershipManager, FinanceOfficer, EventsManager, ClubAdministrator
+}
+
+persistence ClubStore identity "persistence.club.local" {
+  stores Household, MembershipPlan, MembershipAccount, FamilyMember, Payment, BillingStatement, Venue, ClubEvent, EventReservation, FeedPost, MembershipApplication
+  consistency transactional
+}
+
+outbox ClubEvents identity "outbox.club.events" {
+  using ClubStore
+  retries 8
+  backoff exponential
+}
+
+query ListMemberAccounts identity "query.club.member-accounts" (
+  limit: integer = 50,
+  offset: integer = 0
+): page<MemberAccountSummary> {
+  requires ViewMemberPortal
+  from MembershipAccount as account
+  order by account.memberName ascending
+  limit limit
+  offset offset
+  select {
+    id: account.id
+    householdId: account.householdId
+    householdName: account.householdName
+    memberName: account.memberName
+    email: account.email
+    planName: account.planName
+    monthlyFeeCents: account.monthlyFeeCents
+    balanceCents: account.balanceCents
+    status: account.status
+    autoPay: account.autoPay
+    active: account.active
+  }
+}
+
+query FindHouseholdByEmail identity "query.club.household-by-email" (
+  email: string
+): one<object { id: string name: string }> {
+  requires ManageMembership
+  from Household as household
+  where household.primaryEmail == email
+  select {
+    id: household.id
+    name: household.name
+  }
+}
+
+query FindMemberAccountById identity "query.club.member-account-by-id" (
+  id: string
+): one<object { id: string memberName: string email: string }> {
+  requires ManageBilling
+  from MembershipAccount as account
+  where account.id == id
+  select {
+    id: account.id
+    memberName: account.memberName
+    email: account.email
+  }
+}
+
+query ListFamilyMembers identity "query.club.family-members" (
+  limit: integer = 50,
+  offset: integer = 0
+): page<FamilyMemberSummary> {
+  requires ViewMemberPortal
+  from FamilyMember as familyMember
+  order by familyMember.fullName ascending
+  limit limit
+  offset offset
+  select {
+    id: familyMember.id
+    householdId: familyMember.householdId
+    fullName: familyMember.fullName
+    relationship: familyMember.relationship
+    email: familyMember.email
+    active: familyMember.active
+  }
+}
+
+query ListClubEvents identity "query.club.events" (
+  limit: integer = 30,
+  offset: integer = 0
+): page<ClubEventSummary> {
+  requires ViewMemberPortal
+  from ClubEvent as event
+  order by event.startsAt ascending
+  limit limit
+  offset offset
+  select {
+    id: event.id
+    eventName: event.eventName
+    eventCategory: event.eventCategory
+    description: event.description
+    venueName: event.venueName
+    startsAt: event.startsAt
+    endsAt: event.endsAt
+    capacity: event.capacity
+    booked: event.booked
+    ticketPriceCents: event.ticketPriceCents
+    salesOpen: event.salesOpen
+    published: event.published
+  }
+}
+
+query FindClubEventById identity "query.club.event-by-id" (
+  id: string
+): one<object { id: string eventName: string booked: integer capacity: integer ticketPriceCents: integer salesOpen: boolean published: boolean }> {
+  requires PurchaseTickets
+  from ClubEvent as event
+  where event.id == id
+  select {
+    id: event.id
+    eventName: event.eventName
+    booked: event.booked
+    capacity: event.capacity
+    ticketPriceCents: event.ticketPriceCents
+    salesOpen: event.salesOpen
+    published: event.published
+  }
+}
+
+query ListTicketSales identity "query.club.ticket-sales" (
+  limit: integer = 50,
+  offset: integer = 0
+): page<TicketSaleSummary> {
+  requires ViewMemberPortal
+  from EventReservation as ticket
+  order by ticket.purchasedAt descending
+  limit limit
+  offset offset
+  select {
+    id: ticket.id
+    eventId: ticket.eventId
+    eventName: ticket.eventName
+    memberEmail: ticket.memberEmail
+    seats: ticket.seats
+    totalCents: ticket.totalCents
+    purchasedAt: ticket.purchasedAt
+    status: ticket.status
+  }
+}
+
+query ListBillingStatements identity "query.club.billing-statements" (
+  limit: integer = 50,
+  offset: integer = 0
+): page<BillingStatementSummary> {
+  requires ViewMemberPortal
+  from BillingStatement as statement
+  order by statement.dueAt descending
+  limit limit
+  offset offset
+  select {
+    id: statement.id
+    accountId: statement.accountId
+    memberName: statement.memberName
+    memberEmail: statement.memberEmail
+    description: statement.description
+    billingPeriod: statement.billingPeriod
+    issuedAt: statement.issuedAt
+    dueAt: statement.dueAt
+    amountCents: statement.amountCents
+    status: statement.status
+    paidAt: statement.paidAt
+  }
+}
+
+query FindBillingStatementById identity "query.club.billing-statement-by-id" (
+  id: string
+): one<object { id: string accountId: string amountCents: integer status: string }> {
+  requires PayBills
+  from BillingStatement as statement
+  where statement.id == id
+  select {
+    id: statement.id
+    accountId: statement.accountId
+    amountCents: statement.amountCents
+    status: statement.status
+  }
+}
+
+query ListFeedPosts identity "query.club.feed" (
+  limit: integer = 30,
+  offset: integer = 0
+): page<FeedPostSummary> {
+  requires ViewMemberPortal
+  from FeedPost as post
+  order by post.publishedAt descending
+  limit limit
+  offset offset
+  select {
+    id: post.id
+    headline: post.headline
+    postCopy: post.postCopy
+    authorName: post.authorName
+    publishedAt: post.publishedAt
+    pinned: post.pinned
+  }
+}
+
+query ListMembershipApplications identity "query.club.membership-applications" (
+  limit: integer = 50,
+  offset: integer = 0
+): page<MembershipApplicationSummary> {
+  requires ManageMembership
+  from MembershipApplication as application
+  order by application.submittedAt descending
+  limit limit
+  offset offset
+  select {
+    id: application.id
+    applicantName: application.applicantName
+    email: application.email
+    planName: application.planName
+    status: application.status
+    submittedAt: application.submittedAt
+    reviewedAt: application.reviewedAt
+    reviewedBy: application.reviewedBy
+  }
+}
+
+query ListMyMembershipApplications identity "query.club.my-membership-applications" (
+  limit: integer = 10,
+  offset: integer = 0
+): page<MembershipApplicationSummary> {
+  requires ApplyForMembership
+  from MembershipApplication as application
+  order by application.submittedAt descending
+  limit limit
+  offset offset
+  select {
+    id: application.id
+    applicantName: application.applicantName
+    email: application.email
+    planName: application.planName
+    status: application.status
+    submittedAt: application.submittedAt
+    reviewedAt: application.reviewedAt
+    reviewedBy: application.reviewedBy
+  }
+}
+
+query FindMembershipApplicationById identity "query.club.membership-application-by-id" (
+  id: string
+): one<MembershipApplicationSummary> {
+  requires ManageMembership
+  from MembershipApplication as application
+  where application.id == id
+  select {
+    id: application.id
+    applicantName: application.applicantName
+    email: application.email
+    planName: application.planName
+    status: application.status
+    submittedAt: application.submittedAt
+    reviewedAt: application.reviewedAt
+    reviewedBy: application.reviewedBy
+  }
+}
+
+event MemberAccountChanged identity "event.club.member-account-changed" {
+  id: string required
+  changeKind: string required
+}
+
+event FamilyMemberChanged identity "event.club.family-member-changed" {
+  id: string required
+  householdId: string required
+}
+
+event PaymentRecorded identity "event.club.payment-recorded" {
+  accountId: string required
+  paymentId: string required
+  amountCents: integer required
+}
+
+event ClubEventPublished identity "event.club.event-published" {
+  id: string required
+  eventName: string required
+}
+
+event EventTicketPurchased identity "event.club.ticket-purchased" {
+  eventId: string required
+  ticketId: string required
+  memberEmail: string required
+  seats: integer required
+}
+
+event BillingStatementIssued identity "event.club.billing-statement-issued" {
+  id: string required
+  accountId: string required
+}
+
+event BillingStatementPaid identity "event.club.billing-statement-paid" {
+  id: string required
+  accountId: string required
+}
+
+event FeedPostPublished identity "event.club.feed-post-published" {
+  id: string required
+  headline: string required
+}
+
+event MembershipApplicationSubmitted identity "event.club.membership-application-submitted" {
+  id: string required
+  email: string required
+}
+
+event MembershipApplicationApproved identity "event.club.membership-application-approved" {
+  id: string required
+  email: string required
+  reviewedBy: string required
+}
+
+event MembershipApplicationRejected identity "event.club.membership-application-rejected" {
+  id: string required
+  email: string required
+  reviewedBy: string required
+}
+
+mutation AddMemberAccount identity "mutation.club.add-member" (
+  householdName: string,
+  memberName: string,
+  email: string,
+  planName: string,
+  monthlyFeeCents: integer
+): string {
+  requires ManageMembership
+  transaction {
+    assert householdName != "" message "Household name is required"
+    assert memberName != "" message "Member name is required"
+    assert email != "" message "Member email is required"
+    assert planName == "Founding Household" or planName == "Resident" or planName == "Non-resident" message "Membership plan is invalid"
+    assert monthlyFeeCents > 0 message "Monthly fee must be positive"
+    let household = create Household {
+      name: householdName
+      primaryEmail: email
+    }
+    let account = create MembershipAccount {
+      householdId: household.id
+      householdName: householdName
+      memberName: memberName
+      email: email
+      planName: planName
+      monthlyFeeCents: monthlyFeeCents
+      balanceCents: monthlyFeeCents
+      status: "due"
+      autoPay: false
+      active: true
+    }
+    emit MemberAccountChanged { id: account.id changeKind: "created" }
+    return account.id
+  }
+}
+
+mutation AddFamilyMember identity "mutation.club.add-family-member" (
+  householdEmail: string,
+  fullName: string,
+  relationName: string,
+  email: string
+): string {
+  requires ManageMembership
+  transaction {
+    assert householdEmail != "" message "Primary member email is required"
+    assert fullName != "" message "Family member name is required"
+    let household = query FindHouseholdByEmail(householdEmail)
+    let familyMember = create FamilyMember {
+      householdId: household.id
+      fullName: fullName
+      relationship: relationName
+      email: email
+      active: true
+    }
+    emit FamilyMemberChanged { id: familyMember.id householdId: household.id }
+    return familyMember.id
+  }
+}
+
+mutation SetMemberAutoPay identity "mutation.club.set-auto-pay" (
+  id: string,
+  autoPayValue: boolean
+) {
+  requires ManageMembership
+  transaction {
+    update MembershipAccount by id { autoPay: autoPayValue }
+    emit MemberAccountChanged { id: id changeKind: "auto-pay" }
+  }
+}
+
+mutation RecordMemberPayment identity "mutation.club.record-payment" (
+  id: string,
+  amountCents: integer
+): string {
+  requires ManageBilling
+  transaction {
+    assert amountCents > 0 message "Payment amount must be positive"
+    let payment = create Payment {
+      accountId: id
+      amountCents: amountCents
+      status: "settled"
+      providerReference: null
+    }
+    update MembershipAccount by id { balanceCents: 0 status: "current" }
+    emit PaymentRecorded { accountId: id paymentId: payment.id amountCents: amountCents }
+    emit MemberAccountChanged { id: id changeKind: "payment" }
+    return payment.id
+  }
+}
+
+mutation AddClubEvent identity "mutation.club.add-event" (
+  eventName: string,
+  eventCategory: string,
+  description: string,
+  venueName: string,
+  startsAt: timestamp,
+  endsAt: timestamp,
+  capacity: integer,
+  ticketPriceCents: integer
+): string {
+  requires ManageEvents
+  transaction {
+    assert eventName != "" message "Event name is required"
+    assert capacity > 0 message "Event capacity must be positive"
+    assert ticketPriceCents >= 0 message "Ticket price cannot be negative"
+    let event = create ClubEvent {
+      eventName: eventName
+      eventCategory: eventCategory
+      description: description
+      venueName: venueName
+      startsAt: startsAt
+      endsAt: endsAt
+      capacity: capacity
+      booked: 0
+      ticketPriceCents: ticketPriceCents
+      salesOpen: true
+      published: true
+    }
+    emit ClubEventPublished { id: event.id eventName: eventName }
+    return event.id
+  }
+}
+
+mutation PurchaseEventTicket identity "mutation.club.purchase-ticket" (
+  eventId: string,
+  memberEmail: string,
+  seats: integer
+): string {
+  requires PurchaseTickets
+  transaction {
+    assert memberEmail != "" message "Member email is required"
+    assert seats > 0 message "Ticket quantity must be positive"
+    let event = query FindClubEventById(eventId)
+    assert event.salesOpen message "Ticket sales are closed"
+    assert event.published message "Event is not published"
+    assert event.booked + seats <= event.capacity message "Not enough tickets remain"
+    let updatedBooked = event.booked + seats
+    let ticket = create EventReservation {
+      eventId: event.id
+      eventName: event.eventName
+      memberEmail: memberEmail
+      seats: seats
+      totalCents: event.ticketPriceCents * seats
+      purchasedAt: now()
+      status: "confirmed"
+    }
+    update ClubEvent by event.id { booked: updatedBooked }
+    emit EventTicketPurchased { eventId: event.id ticketId: ticket.id memberEmail: memberEmail seats: seats }
+    return ticket.id
+  }
+}
+
+mutation IssueBillingStatement identity "mutation.club.issue-billing-statement" (
+  accountId: string,
+  description: string,
+  billingPeriod: string,
+  issuedAt: date,
+  dueAt: date,
+  amountCents: integer
+): string {
+  requires ManageBilling
+  transaction {
+    assert accountId != "" message "Member account ID is required"
+    assert amountCents > 0 message "Bill amount must be positive"
+    let account = query FindMemberAccountById(accountId)
+    let statement = create BillingStatement {
+      accountId: accountId
+      memberName: account.memberName
+      memberEmail: account.email
+      description: description
+      billingPeriod: billingPeriod
+      issuedAt: issuedAt
+      dueAt: dueAt
+      amountCents: amountCents
+      status: "upcoming"
+      paidAt: null
+    }
+    emit BillingStatementIssued { id: statement.id accountId: accountId }
+    return statement.id
+  }
+}
+
+mutation PayBillingStatement identity "mutation.club.pay-billing-statement" (
+  id: string
+): string {
+  requires PayBills
+  transaction {
+    let statement = query FindBillingStatementById(id)
+    assert statement.status != "paid" message "Billing statement is already paid"
+    let payment = create Payment {
+      accountId: statement.accountId
+      amountCents: statement.amountCents
+      status: "settled"
+      providerReference: null
+    }
+    update BillingStatement by statement.id { status: "paid" paidAt: now() }
+    emit PaymentRecorded { accountId: statement.accountId paymentId: payment.id amountCents: statement.amountCents }
+    emit BillingStatementPaid { id: statement.id accountId: statement.accountId }
+    return payment.id
+  }
+}
+
+mutation AddFeedPost identity "mutation.club.add-feed-post" (
+  headline: string,
+  postCopy: string,
+  authorName: string
+): string {
+  requires PublishNews
+  transaction {
+    assert headline != "" message "Post headline is required"
+    assert postCopy != "" message "Post content is required"
+    let post = create FeedPost {
+      headline: headline
+      postCopy: postCopy
+      authorName: authorName
+      publishedAt: now()
+      pinned: false
+    }
+    emit FeedPostPublished { id: post.id headline: headline }
+    return post.id
+  }
+}
+
+mutation SubmitMembershipApplication identity "mutation.club.submit-membership-application" (
+  applicantName: string,
+  email: string,
+  planName: string
+): string {
+  requires ApplyForMembership
+  transaction {
+    assert applicantName != "" message "Applicant name is required"
+    assert email != "" message "Applicant email is required"
+    assert planName == "Founding Household" or planName == "Resident" or planName == "Non-resident" message "Membership plan is invalid"
+    let application = create MembershipApplication {
+      applicantName: applicantName
+      email: email
+      planName: planName
+      status: "pending"
+      submittedAt: now()
+      reviewedAt: null
+      reviewedBy: null
+    }
+    emit MembershipApplicationSubmitted { id: application.id email: email }
+    return application.id
+  }
+}
+
+mutation ApproveMembershipApplication identity "mutation.club.approve-membership-application" (
+  id: string,
+  reviewedBy: string
+) {
+  requires ManageMembership
+  transaction {
+    let application = query FindMembershipApplicationById(id)
+    assert application.status == "pending" message "Only pending membership applications can be approved"
+    update MembershipApplication by application.id { status: "approved" reviewedAt: now() reviewedBy: reviewedBy }
+    emit MembershipApplicationApproved { id: application.id email: application.email reviewedBy: reviewedBy }
+  }
+}
+
+mutation RejectMembershipApplication identity "mutation.club.reject-membership-application" (
+  id: string,
+  reviewedBy: string
+) {
+  requires ManageMembership
+  transaction {
+    let application = query FindMembershipApplicationById(id)
+    assert application.status == "pending" message "Only pending membership applications can be rejected"
+    update MembershipApplication by application.id { status: "rejected" reviewedAt: now() reviewedBy: reviewedBy }
+    emit MembershipApplicationRejected { id: application.id email: application.email reviewedBy: reviewedBy }
+  }
+}
+
+action CreateMemberAccount identity "action.club.create-member" { invokes AddMemberAccount }
+action AddAssociatedFamilyMember identity "action.club.add-family-member" { invokes AddFamilyMember }
+action EnableMemberAutoPay identity "action.club.enable-auto-pay" { invokes SetMemberAutoPay }
+action DisableMemberAutoPay identity "action.club.disable-auto-pay" { invokes SetMemberAutoPay }
+action RecordOutstandingPayment identity "action.club.record-payment" { invokes RecordMemberPayment }
+action CreateClubEvent identity "action.club.create-event" { invokes AddClubEvent }
+action BuyEventTickets identity "action.club.buy-event-tickets" { invokes PurchaseEventTicket }
+action CreateBillingStatement identity "action.club.create-billing-statement" { invokes IssueBillingStatement }
+action PayUpcomingBill identity "action.club.pay-upcoming-bill" { invokes PayBillingStatement }
+action PublishFeedPost identity "action.club.publish-post" { invokes AddFeedPost }
+action ApplyForClubMembership identity "action.club.apply-for-membership" { invokes SubmitMembershipApplication }
+action ApproveClubMembership identity "action.club.approve-membership" { invokes ApproveMembershipApplication }
+action RejectClubMembership identity "action.club.reject-membership" { invokes RejectMembershipApplication }
+
+permission ViewOwnMembershipApplication on MembershipApplication {
+  allow when resource.email == principal.email
+  allow role MembershipManager
+  allow role ClubAdministrator
+}
+
+authorization VisibleMembershipApplications {
+  operation ListMyMembershipApplications
+  permission ViewOwnMembershipApplication
+  collection MembershipApplication
+}
+
+permission ViewBillingStatement on BillingStatement {
+  allow when resource.memberEmail == principal.email
+  allow role FinanceOfficer
+  allow role ClubAdministrator
+}
+
+permission PayBillingStatementAccess on BillingStatement {
+  allow when resource.memberEmail == principal.email
+  allow role FinanceOfficer
+  allow role ClubAdministrator
+}
+
+authorization VisibleBillingStatements {
+  operation ListBillingStatements
+  permission ViewBillingStatement
+  collection BillingStatement
+}
+
+authorization PayVisibleBillingStatement {
+  operation PayBillingStatement
+  permission PayBillingStatementAccess
+  resource BillingStatement by id
+}
+
+policy MemberPortalPolicy identity "policy.club.member" {
+  principal ClubUser
+  role ClubMember
+  authorizes ListClubEvents, FindClubEventById, PurchaseEventTicket, ListBillingStatements, PayBillingStatement, ListFeedPosts
+}
+
+policy MembershipApplicantPolicy identity "policy.club.applicant" {
+  principal ClubUser
+  role ClubApplicant
+  authorizes ListMyMembershipApplications, SubmitMembershipApplication
+}
+
+policy MembershipManagerPolicy identity "policy.club.membership-manager" {
+  principal ClubUser
+  role MembershipManager
+  authorizes ListMemberAccounts, FindHouseholdByEmail, ListFamilyMembers, ListClubEvents, FindClubEventById, PurchaseEventTicket, ListBillingStatements, PayBillingStatement, ListFeedPosts, ListMembershipApplications, FindMembershipApplicationById, AddMemberAccount, AddFamilyMember, SetMemberAutoPay, ApproveMembershipApplication, RejectMembershipApplication
+}
+
+policy FinanceOfficerPolicy identity "policy.club.finance" {
+  principal ClubUser
+  role FinanceOfficer
+  authorizes ListMemberAccounts, FindMemberAccountById, ListClubEvents, FindClubEventById, PurchaseEventTicket, ListBillingStatements, FindBillingStatementById, PayBillingStatement, IssueBillingStatement, ListFeedPosts, RecordMemberPayment
+}
+
+policy EventsManagerPolicy identity "policy.club.events" {
+  principal ClubUser
+  role EventsManager
+  authorizes ListClubEvents, FindClubEventById, ListTicketSales, PurchaseEventTicket, ListBillingStatements, PayBillingStatement, ListFeedPosts, AddClubEvent
+}
+
+policy ClubAdministratorPolicy identity "policy.club.administrator" {
+  principal ClubUser
+  role ClubAdministrator
+  authorizes ListMemberAccounts, FindMemberAccountById, FindHouseholdByEmail, ListFamilyMembers, ListClubEvents, FindClubEventById, ListTicketSales, PurchaseEventTicket, ListBillingStatements, FindBillingStatementById, PayBillingStatement, ListFeedPosts, ListMembershipApplications, FindMembershipApplicationById, AddMemberAccount, AddFamilyMember, SetMemberAutoPay, RecordMemberPayment, IssueBillingStatement, AddClubEvent, AddFeedPost, ApproveMembershipApplication, RejectMembershipApplication
+}
+
+subscription MemberAccountUpdates identity "subscription.club.member-updates" { on MemberAccountChanged }
+subscription FamilyMemberUpdates identity "subscription.club.family-member-updates" { on FamilyMemberChanged }
+subscription PaymentUpdates identity "subscription.club.payment-updates" { on PaymentRecorded }
+subscription ClubEventUpdates identity "subscription.club.event-updates" { on ClubEventPublished }
+subscription TicketSalesUpdates identity "subscription.club.ticket-sales-updates" { on EventTicketPurchased }
+subscription BillingStatementIssuedUpdates identity "subscription.club.billing-statement-issued" { on BillingStatementIssued }
+subscription BillingStatementPaidUpdates identity "subscription.club.billing-statement-paid" { on BillingStatementPaid }
+subscription FeedUpdates identity "subscription.club.feed-updates" { on FeedPostPublished }
+subscription MembershipApplicationSubmittedUpdates identity "subscription.club.membership-application-submitted" { on MembershipApplicationSubmitted }
+subscription MembershipApplicationApprovedUpdates identity "subscription.club.membership-application-approved" { on MembershipApplicationApproved }
+subscription MembershipApplicationRejectedUpdates identity "subscription.club.membership-application-rejected" { on MembershipApplicationRejected }
+
+serverState MemberAccounts identity "server-state.club.member-accounts" {
+  query ListMemberAccounts
+  refreshOn MemberAccountUpdates, PaymentUpdates
+}
+
+serverState FamilyMembers identity "server-state.club.family-members" {
+  query ListFamilyMembers
+  refreshOn FamilyMemberUpdates
+}
+
+serverState PublishedEvents identity "server-state.club.events" {
+  query ListClubEvents
+  refreshOn ClubEventUpdates, TicketSalesUpdates
+}
+
+serverState TicketSales identity "server-state.club.ticket-sales" {
+  query ListTicketSales
+  refreshOn TicketSalesUpdates
+}
+
+serverState BillingStatements identity "server-state.club.billing-statements" {
+  query ListBillingStatements
+  refreshOn BillingStatementIssuedUpdates, BillingStatementPaidUpdates, PaymentUpdates
+}
+
+serverState ClubFeed identity "server-state.club.feed" {
+  query ListFeedPosts
+  refreshOn FeedUpdates
+}
+
+serverState MembershipApplications identity "server-state.club.membership-applications" {
+  query ListMembershipApplications
+  refreshOn MembershipApplicationSubmittedUpdates, MembershipApplicationApprovedUpdates, MembershipApplicationRejectedUpdates
+}
+
+serverState MyMembershipApplications identity "server-state.club.my-membership-applications" {
+  query ListMyMembershipApplications
+  refreshOn MembershipApplicationSubmittedUpdates, MembershipApplicationApprovedUpdates, MembershipApplicationRejectedUpdates
+}
+
+integration PaymentGateway identity "integration.club.payment-gateway" {
+  operation reconcilePayment
+}
+
+integration MemberMessaging identity "integration.club.member-messaging" {
+  operation sendReceipt
+  operation announceEvent
+  operation sendMembershipDecision
+}
+
+job ReconcileRecordedPayment identity "job.club.reconcile-payment" {
+  handler "reconcileRecordedPayment"
+  call PaymentGateway.reconcilePayment
+  retries 8
+  backoff exponential
+}
+
+job DeliverPaymentReceipt identity "job.club.deliver-receipt" {
+  handler "deliverPaymentReceipt"
+  call MemberMessaging.sendReceipt
+  retries 5
+  backoff exponential
+}
+
+job DeliverMembershipApproval identity "job.club.deliver-membership-approval" {
+  handler "deliverMembershipApproval"
+  call MemberMessaging.sendMembershipDecision
+  retries 5
+  backoff exponential
+}
+
+job DeliverMembershipRejection identity "job.club.deliver-membership-rejection" {
+  handler "deliverMembershipRejection"
+  call MemberMessaging.sendMembershipDecision
+  retries 5
+  backoff exponential
+}
+
+workflow PaymentSettlement identity "workflow.club.payment-settlement" {
+  on PaymentRecorded
+  steps ReconcileRecordedPayment, DeliverPaymentReceipt
+  failure continue
+}
+
+workflow MembershipApprovalNotification identity "workflow.club.membership-approval-notification" {
+  on MembershipApplicationApproved
+  steps DeliverMembershipApproval
+  failure continue
+}
+
+workflow MembershipRejectionNotification identity "workflow.club.membership-rejection-notification" {
+  on MembershipApplicationRejected
+  steps DeliverMembershipRejection
+  failure continue
+}
+
+component ClubNavigation identity "component.club.navigation" {
+  stack horizontal identity "ui.club.navigation" gap 12 align center style "navigation" {
+    stack horizontal identity "ui.club.navigation-brand" gap 10 align center style "nav-brand" {
+      asset AlderMark identity "ui.club.navigation-mark" style "nav-mark" emphasis high
+      text "Alder Club" identity "ui.club.navigation-name" style "nav-name" emphasis high
+    }
+    stack horizontal identity "ui.club.navigation-actions" gap 8 align center style "nav-actions" {
+      when session.principal.roles contains "ClubApplicant" identity "ui.club.navigation-application-condition" {
+        button "My application" identity "ui.club.navigation-application" style "nav-link" { navigate apply }
+      }
+      button "Calendar" identity "ui.club.navigation-events" style "nav-link" { navigate events }
+      button "My bills" identity "ui.club.navigation-my-bills" style "nav-link" { navigate bills }
+      button "Club feed" identity "ui.club.navigation-feed" style "nav-link" { navigate feed }
+      when session.principal.roles contains "MembershipManager" or session.principal.roles contains "ClubAdministrator" identity "ui.club.navigation-membership-admin-condition" {
+        button "Applications" identity "ui.club.navigation-applications" style "nav-link" { navigate applications }
+        button "Members" identity "ui.club.navigation-members" style "nav-link" { navigate members }
+        button "Families" identity "ui.club.navigation-families" style "nav-link" { navigate families }
+      }
+      when session.principal.roles contains "EventsManager" or session.principal.roles contains "ClubAdministrator" identity "ui.club.navigation-events-admin-condition" {
+        button "Event planning" identity "ui.club.navigation-event-admin" style "nav-link" { navigate eventAdmin }
+        button "Ticket sales" identity "ui.club.navigation-tickets" style "nav-link" { navigate tickets }
+      }
+      when session.principal.roles contains "FinanceOfficer" or session.principal.roles contains "ClubAdministrator" identity "ui.club.navigation-finance-admin-condition" {
+        button "Billing admin" identity "ui.club.navigation-billing" style "nav-link" { navigate billing }
+      }
+      when session.principal.roles contains "ClubAdministrator" identity "ui.club.navigation-admin-condition" {
+        button "Admin" identity "ui.club.navigation-admin" style "nav-link" { navigate admin }
+      }
+    }
+  }
+}
+
+view MembershipApplicationForm identity "view.club.membership-application" {
+  title "Membership application"
+  data MyMembershipApplications
+  stack vertical identity "ui.membership-application.page" gap 28 style "page" {
+    instance ClubNavigation as applicationNav identity "ui.membership-application.navigation" {}
+    stack vertical identity "ui.membership-application.hero" gap 10 style "hero" {
+      text "Membership · application" identity "ui.membership-application.eyebrow" style "eyebrow" emphasis high
+      text "Begin your Alder Club membership." identity "ui.membership-application.title" style "display" emphasis high
+      text "Tell the membership committee who you are and which household plan fits you." identity "ui.membership-application.lede" style "lede" emphasis low
+    }
+    form SubmitMembershipApplicationForm identity "ui.membership-application.form" title "Your application" style "card" dispatch ApplyForClubMembership {
+      field applicantName: string required label "Applicant name" placeholder "Alex Morgan"
+      field email: string required label "Email address" placeholder "alex@example.com"
+      field planName: enum required label "Membership plan" placeholder "Choose a membership plan" options "Founding Household", "Resident", "Non-resident"
+      submit "Submit membership application"
+    }
+  }
+}
+
+view MembershipApplicationReview identity "view.club.membership-applications" {
+  title "Membership applications"
+  data MembershipApplications
+  stack vertical identity "ui.membership-applications.page" gap 28 style "page" {
+    instance ClubNavigation as applicationsNav identity "ui.membership-applications.navigation" {}
+    stack vertical identity "ui.membership-applications.hero" gap 10 style "hero" {
+      text "Membership · committee review" identity "ui.membership-applications.eyebrow" style "eyebrow" emphasis high
+      text "Review every application in one place." identity "ui.membership-applications.title" style "display" emphasis high
+      text "Approval and rejection are capability-protected club operations with an auditable decision trail." identity "ui.membership-applications.lede" style "lede" emphasis low
+    }
+    stack vertical identity "ui.membership-applications.card" gap 12 padding 10 style "card" {
+      repeat application in data.items identity "ui.membership-applications.list" {
+        stack vertical identity "ui.membership-applications.row" gap 10 padding 18 style "record-card" {
+          stack vertical identity "ui.membership-applications.identity" gap 3 style "item-title" {
+            text application.applicantName identity "ui.membership-applications.name" style "item-title" emphasis high
+            text application.email identity "ui.membership-applications.email" style "muted" emphasis low
+          }
+          stack horizontal identity "ui.membership-applications.meta" gap 10 align center style "meta-row" {
+            text application.planName identity "ui.membership-applications.plan" style "badge-muted" emphasis high density compact
+            text application.status identity "ui.membership-applications.status" style "badge-muted" emphasis high density compact
+            text application.submittedAt identity "ui.membership-applications.submitted" format datetime locale "en-US" style "muted" emphasis low
+          }
+          when application.status == "pending" identity "ui.membership-applications.pending" {
+            stack horizontal identity "ui.membership-applications.actions" gap 8 align center style "meta-row" {
+              button "Approve" identity "ui.membership-applications.approve" style "primary" { dispatch ApproveClubMembership(id: application.id, reviewedBy: session.principal.email) }
+              button "Reject" identity "ui.membership-applications.reject" style "secondary" { dispatch RejectClubMembership(id: application.id, reviewedBy: session.principal.email) }
+            }
+          }
+        }
+      } loading {
+        text "Loading membership applications…" identity "ui.membership-applications.loading" style "empty"
+      } empty {
+        text "No membership applications are waiting for review." identity "ui.membership-applications.empty" style "empty"
+      } error retry "Retry applications" {
+        text "Membership applications are temporarily unavailable." identity "ui.membership-applications.error" style "empty" tone critical
+      }
+    }
+  }
+}
+
+view MemberDirectory identity "view.club.members" {
+  title "Members"
+  data MemberAccounts
+  stack vertical identity "ui.members.page" gap 28 style "page" {
+    instance ClubNavigation as membersNav identity "ui.members.navigation" {}
+    stack vertical identity "ui.members.hero" gap 10 style "hero" {
+      text "Membership · living directory" identity "ui.members.eyebrow" style "eyebrow" emphasis high
+      text "The club, person by person." identity "ui.members.title" style "display" emphasis high
+      text "Households, membership standing, and preferences in one calm operating view." identity "ui.members.lede" style "lede" emphasis low
+      button "Open family directory" identity "ui.members.families-open" style "secondary" { navigate families }
+    }
+    stack horizontal identity "ui.members.workspace" gap 22 align start style "workspace" {
+      stack vertical identity "ui.members.list-card" gap 10 padding 10 style "card" {
+        text "Member accounts" identity "ui.members.list-heading" style "section-heading" emphasis high
+        repeat member in data.items identity "ui.members.list" {
+          stack vertical identity "ui.members.row" gap 10 padding 14 style "record-card" {
+            stack vertical identity "ui.members.identity" gap 3 style "item-title" {
+              text member.memberName identity "ui.members.member-name" style "item-title" emphasis high
+              text member.email identity "ui.members.member-email" style "muted" emphasis low
+            }
+            stack horizontal identity "ui.members.meta" gap 10 align center style "meta-row" {
+              text member.planName identity "ui.members.plan" style "badge-muted" emphasis high density compact
+              when member.autoPay identity "ui.members.auto-pay-condition" {
+                text "Auto-pay" identity "ui.members.auto-pay-on" style "badge-positive" tone positive emphasis high density compact
+                button "Turn off" identity "ui.members.auto-pay-disable" style "secondary" { dispatch DisableMemberAutoPay(id: member.id, autoPayValue: false) }
+              } else {
+                text "Manual" identity "ui.members.auto-pay-off" style "badge-muted" emphasis high density compact
+                button "Enable" identity "ui.members.auto-pay-enable" style "primary" { dispatch EnableMemberAutoPay(id: member.id, autoPayValue: true) }
+              }
+            }
+          }
+        } loading {
+          text "Loading the membership ledger…" identity "ui.members.loading" style "empty"
+        } empty {
+          text "No members yet. Welcome the founding household." identity "ui.members.empty" style "empty"
+        } error retry "Retry members" {
+          text "The directory is temporarily unavailable." identity "ui.members.error" style "empty" tone critical
+        }
+      }
+      form AddMemberForm identity "ui.members.create-form" title "Welcome a member" style "card" dispatch CreateMemberAccount {
+        field householdName: string required label "Household name" placeholder "The Morgan household"
+        field memberName: string required label "Member name" placeholder "Alex Morgan"
+        field email: string required label "Email address" placeholder "alex@example.com"
+        field planName: enum required label "Membership plan" placeholder "Choose a membership plan" options "Founding Household", "Resident", "Non-resident"
+        field monthlyFeeCents: money currency "USD" required label "Monthly fee" placeholder "245.00"
+        submit "Create member account"
+      }
+    }
+  }
+}
+
+view FamilyDirectory identity "view.club.families" {
+  title "Families"
+  data FamilyMembers
+  stack vertical identity "ui.families.page" gap 28 style "page" {
+    instance ClubNavigation as familiesNav identity "ui.families.navigation" {}
+    stack vertical identity "ui.families.hero" gap 10 style "hero" {
+      text "Membership · households" identity "ui.families.eyebrow" style "eyebrow" emphasis high
+      text "The whole household belongs." identity "ui.families.title" style "display" emphasis high
+      text "Connect spouses, partners, children, and dependents to the primary club household." identity "ui.families.lede" style "lede" emphasis low
+    }
+    stack horizontal identity "ui.families.workspace" gap 22 align start style "workspace" {
+      stack vertical identity "ui.families.list-card" gap 10 padding 10 style "card" {
+        text "Associated family" identity "ui.families.list-heading" style "section-heading" emphasis high
+        repeat familyMember in data.items identity "ui.families.list" {
+          stack vertical identity "ui.families.row" gap 10 padding 14 style "record-card" {
+            stack vertical identity "ui.families.identity" gap 3 style "item-title" {
+              text familyMember.fullName identity "ui.families.member-name" style "item-title" emphasis high
+              text familyMember.email identity "ui.families.member-email" style "muted" emphasis low
+            }
+            stack horizontal identity "ui.families.meta" gap 10 align center style "meta-row" {
+              text familyMember.relationship identity "ui.families.relationship" style "badge-muted" emphasis high density compact
+              when familyMember.active identity "ui.families.active-condition" {
+                text "Active" identity "ui.families.active" style "badge-positive" tone positive emphasis high density compact
+              } else {
+                text "Inactive" identity "ui.families.inactive" style "badge-muted" emphasis high density compact
+              }
+            }
+          }
+        } loading {
+          text "Loading associated family…" identity "ui.families.loading" style "empty"
+        } empty {
+          text "No associated family members yet." identity "ui.families.empty" style "empty"
+        } error retry "Retry family" {
+          text "Family records are temporarily unavailable." identity "ui.families.error" style "empty" tone critical
+        }
+      }
+      form AddFamilyMemberForm identity "ui.families.create-form" title "Add associated family" style "card" dispatch AddAssociatedFamilyMember {
+        field householdEmail: string required label "Primary member email" placeholder "alex@example.com"
+        field fullName: string required label "Family member name" placeholder "Jamie Morgan"
+        field relationName: enum required label "Relationship" placeholder "Choose a relationship" options "Spouse", "Partner", "Child", "Dependent", "Other"
+        field email: string required label "Email address" placeholder "jamie@example.com"
+        submit "Add to household"
+      }
+    }
+  }
+}
+
+view BillingCenter identity "view.club.billing" {
+  title "Billing"
+  data MemberAccounts
+  stack vertical identity "ui.billing.page" gap 28 style "page" {
+    instance ClubNavigation as billingNav identity "ui.billing.navigation" {}
+    stack vertical identity "ui.billing.hero" gap 10 style "hero" {
+      text "Finance · collections" identity "ui.billing.eyebrow" style "eyebrow" emphasis high
+      text "Every balance has a next action." identity "ui.billing.title" style "display" emphasis high
+      text "Review dues, record settlements, and keep member standing transparent." identity "ui.billing.lede" style "lede" emphasis low
+    }
+    stack vertical identity "ui.billing.card" gap 10 padding 10 style "card" {
+      text "Open member balances" identity "ui.billing.heading" style "section-heading" emphasis high
+      repeat account in data.items identity "ui.billing.list" {
+        stack vertical identity "ui.billing.row" gap 10 padding 14 style "record-card" {
+          text account.memberName identity "ui.billing.member-name" style "item-title" emphasis high
+          stack horizontal identity "ui.billing.meta" gap 10 align center style "meta-row" {
+            text account.planName identity "ui.billing.plan" style "muted" emphasis low
+            text account.balanceCents identity "ui.billing.balance" format money currency "USD" locale "en-US" style "numeric" emphasis high
+            when account.balanceCents > 0 identity "ui.billing.balance-condition" {
+              text "Due" identity "ui.billing.due" style "badge-warning" tone warning emphasis high density compact
+              button "Record paid" identity "ui.billing.record-payment" style "primary" {
+                dispatch RecordOutstandingPayment(id: account.id, amountCents: account.balanceCents)
+              }
+            } else {
+              text "Current" identity "ui.billing.current" style "badge-positive" tone positive emphasis high density compact
+            }
+          }
+        }
+      } loading {
+        text "Loading balances…" identity "ui.billing.loading" style "empty"
+      } empty {
+        text "No member balances yet." identity "ui.billing.empty" style "empty"
+      } error retry "Retry billing" {
+        text "Billing is temporarily unavailable." identity "ui.billing.error" style "empty" tone critical
+      }
+    }
+    form IssueBillingStatementForm identity "ui.billing.issue-form" title "Issue a member bill" style "card" dispatch CreateBillingStatement {
+      field accountId: lookup from data.items select id fields memberName, email where memberName, email required label "Member" placeholder "Search by name or email"
+      field description: string required label "Bill description" placeholder "September membership dues"
+      field billingPeriod: string required label "Billing period" placeholder "September 2026"
+      field issuedAt required label "Issue date" placeholder "Choose issue date"
+      field dueAt required label "Due date" placeholder "Choose due date"
+      field amountCents: money currency "USD" required label "Amount" placeholder "245.00"
+      submit "Issue billing statement"
+    }
+  }
+}
+
+view EventProgram identity "view.club.events" {
+  title "Events"
+  data PublishedEvents
+  stack vertical identity "ui.events.page" gap 28 style "page" {
+    instance ClubNavigation as eventsNav identity "ui.events.navigation" {}
+    stack vertical identity "ui.events.hero" gap 10 style "hero" {
+      text "Events · shows · gatherings" identity "ui.events.eyebrow" style "eyebrow" emphasis high
+      text "Your club calendar." identity "ui.events.title" style "display" emphasis high
+      text "Browse upcoming dinners, performances, talks, and traditions—then reserve your place." identity "ui.events.lede" style "lede" emphasis low
+    }
+    stack horizontal identity "ui.events.workspace" gap 22 align start style "workspace" {
+      stack vertical identity "ui.events.list-card" gap 10 padding 10 style "card" {
+        text "Upcoming program" identity "ui.events.heading" style "section-heading" emphasis high
+        repeat clubEvent in data.items identity "ui.events.list" {
+          stack vertical identity "ui.events.row" gap 8 padding 16 style "event-card" {
+            text clubEvent.eventName identity "ui.events.event-title" style "item-title" emphasis high
+            text clubEvent.description identity "ui.events.description" style "body-copy" emphasis low
+            stack horizontal identity "ui.events.event-meta" gap 10 align center style "meta-row" {
+              text clubEvent.eventCategory identity "ui.events.category" style "badge-muted" emphasis high density compact
+              text clubEvent.startsAt identity "ui.events.starts-at" format datetime locale "en-US" style "muted" emphasis low
+              text clubEvent.endsAt identity "ui.events.ends-at" format datetime locale "en-US" style "muted" emphasis low
+              text clubEvent.venueName identity "ui.events.venue" style "badge-muted" emphasis high density compact
+              text clubEvent.ticketPriceCents identity "ui.events.ticket-price" format money currency "USD" locale "en-US" style "numeric" emphasis high
+              text "Reserved" identity "ui.events.booked-label" style "muted" emphasis low
+              text clubEvent.booked identity "ui.events.booked" style "numeric" emphasis high
+              text "of" identity "ui.events.capacity-label" style "muted" emphasis low
+              text clubEvent.capacity identity "ui.events.capacity" style "numeric" emphasis high
+            }
+            when clubEvent.salesOpen identity "ui.events.sales-condition" {
+              button "Buy 1 ticket" identity "ui.events.buy-ticket" style "primary" {
+                dispatch BuyEventTickets(eventId: clubEvent.id, memberEmail: session.principal.email, seats: 1)
+              }
+            } else {
+              text "Sales closed" identity "ui.events.sales-closed" style "badge-muted" emphasis high density compact
+            }
+          }
+        } loading {
+          text "Loading the club calendar…" identity "ui.events.loading" style "empty"
+        } empty {
+          text "The calendar is open. Publish the first gathering." identity "ui.events.empty" style "empty"
+        } error retry "Retry events" {
+          text "The event program is temporarily unavailable." identity "ui.events.error" style "empty" tone critical
+        }
+      }
+    }
+  }
+}
+
+view MemberBills identity "view.club.member-bills" {
+  title "My bills"
+  data BillingStatements
+  stack vertical identity "ui.member-bills.page" gap 28 style "page" {
+    instance ClubNavigation as memberBillsNav identity "ui.member-bills.navigation" {}
+    stack vertical identity "ui.member-bills.hero" gap 10 style "hero" {
+      text "Account · statements" identity "ui.member-bills.eyebrow" style "eyebrow" emphasis high
+      text "Past and upcoming bills." identity "ui.member-bills.title" style "display" emphasis high
+      text "See what is coming, what has cleared, and settle an open statement without leaving the club app." identity "ui.member-bills.lede" style "lede" emphasis low
+    }
+    stack vertical identity "ui.member-bills.card" gap 10 padding 10 style "card" {
+      repeat bill in data.items identity "ui.member-bills.list" {
+        when bill.memberEmail == session.principal.email identity "ui.member-bills.owner-condition" {
+          stack vertical identity "ui.member-bills.row" gap 8 padding 16 style "record-card" {
+            stack horizontal identity "ui.member-bills.heading" gap 10 align center style "meta-row" {
+              text bill.description identity "ui.member-bills.description" style "item-title" emphasis high
+              text bill.billingPeriod identity "ui.member-bills.period" style "badge-muted" emphasis high density compact
+              text bill.amountCents identity "ui.member-bills.amount" format money currency "USD" locale "en-US" style "numeric" emphasis high
+            }
+            text bill.dueAt identity "ui.member-bills.due-at" format date locale "en-US" style "muted" emphasis low
+            when bill.status == "paid" identity "ui.member-bills.status-condition" {
+              text "Paid" identity "ui.member-bills.paid" style "badge-positive" tone positive emphasis high density compact
+              text bill.paidAt identity "ui.member-bills.paid-at" format datetime locale "en-US" style "muted" emphasis low
+            } else {
+              text "Upcoming" identity "ui.member-bills.upcoming" style "badge-warning" tone warning emphasis high density compact
+              button "Pay bill" identity "ui.member-bills.pay" style "primary" {
+                dispatch PayUpcomingBill(id: bill.id)
+              }
+            }
+          }
+        } else {
+          stack vertical identity "ui.member-bills.other-account" gap 1 style "hidden" {
+            text "" identity "ui.member-bills.other-account-copy" style "muted" emphasis low
+          }
+        }
+      } loading {
+        text "Loading your statements…" identity "ui.member-bills.loading" style "empty"
+      } empty {
+        text "No billing statements yet." identity "ui.member-bills.empty" style "empty"
+      } error retry "Retry bills" {
+        text "Billing history is temporarily unavailable." identity "ui.member-bills.error" style "empty" tone critical
+      }
+    }
+  }
+}
+
+view EventPlanning identity "view.club.event-planning" {
+  title "Event planning"
+  data PublishedEvents
+  stack vertical identity "ui.event-planning.page" gap 28 style "page" {
+    instance ClubNavigation as eventPlanningNav identity "ui.event-planning.navigation" {}
+    stack vertical identity "ui.event-planning.hero" gap 10 style "hero" {
+      text "Administration · program" identity "ui.event-planning.eyebrow" style "eyebrow" emphasis high
+      text "Plan the room. Open the doors." identity "ui.event-planning.title" style "display" emphasis high
+      text "Build the calendar, set inventory and pricing, and watch reservations fill each room." identity "ui.event-planning.lede" style "lede" emphasis low
+      button "Review ticket sales" identity "ui.event-planning.tickets-open" style "secondary" { navigate tickets }
+    }
+    stack horizontal identity "ui.event-planning.workspace" gap 22 align start style "workspace" {
+      stack vertical identity "ui.event-planning.list-card" gap 10 padding 10 style "card" {
+        text "Program inventory" identity "ui.event-planning.heading" style "section-heading" emphasis high
+        repeat plannedEvent in data.items identity "ui.event-planning.list" {
+          stack vertical identity "ui.event-planning.row" gap 8 padding 16 style "event-card" {
+            text plannedEvent.eventName identity "ui.event-planning.event-name" style "item-title" emphasis high
+            text plannedEvent.startsAt identity "ui.event-planning.starts-at" format datetime locale "en-US" style "muted" emphasis low
+            stack horizontal identity "ui.event-planning.metrics" gap 10 align center style "meta-row" {
+              text plannedEvent.venueName identity "ui.event-planning.venue" style "badge-muted" emphasis high density compact
+              text "Reserved" identity "ui.event-planning.booked-label" style "muted" emphasis low
+              text plannedEvent.booked identity "ui.event-planning.booked" style "numeric" emphasis high
+              text "of" identity "ui.event-planning.capacity-label" style "muted" emphasis low
+              text plannedEvent.capacity identity "ui.event-planning.capacity" style "numeric" emphasis high
+              text plannedEvent.ticketPriceCents identity "ui.event-planning.price" format money currency "USD" locale "en-US" style "numeric" emphasis high
+            }
+          }
+        } loading {
+          text "Loading event operations…" identity "ui.event-planning.loading" style "empty"
+        } empty {
+          text "No events planned yet." identity "ui.event-planning.empty" style "empty"
+        } error retry "Retry event planning" {
+          text "Event operations are temporarily unavailable." identity "ui.event-planning.error" style "empty" tone critical
+        }
+      }
+      form AddEventForm identity "ui.event-planning.create-form" title "Publish an event" style "card" dispatch CreateClubEvent {
+        field eventName: string required label "Event or show" placeholder "Autumn supper"
+        field eventCategory: enum required label "Category" placeholder "Choose a category" options "Dining", "Performance", "Talk", "Family", "Tradition"
+        field description: string required label "Description" placeholder "An evening around the long table"
+        field venueName: string required label "Venue" placeholder "The Oak Room"
+        field startsAt required label "Starts at" placeholder "Choose start date and time"
+        field endsAt required label "Ends at" placeholder "Choose end date and time"
+        field capacity: integer required label "Capacity" placeholder "120"
+        field ticketPriceCents: money currency "USD" required label "Ticket price" placeholder "85.00"
+        submit "Publish event and open sales"
+      }
+    }
+  }
+}
+
+view TicketSalesDashboard identity "view.club.ticket-sales" {
+  title "Ticket sales"
+  data TicketSales
+  stack vertical identity "ui.ticket-sales.page" gap 28 style "page" {
+    instance ClubNavigation as ticketSalesNav identity "ui.ticket-sales.navigation" {}
+    stack vertical identity "ui.ticket-sales.hero" gap 10 style "hero" {
+      text "Administration · box office" identity "ui.ticket-sales.eyebrow" style "eyebrow" emphasis high
+      text "Every seat, accounted for." identity "ui.ticket-sales.title" style "display" emphasis high
+      text "Track confirmed orders, member purchasers, quantities, and event revenue as sales arrive." identity "ui.ticket-sales.lede" style "lede" emphasis low
+    }
+    stack vertical identity "ui.ticket-sales.card" gap 10 padding 10 style "card" {
+      repeat ticket in data.items identity "ui.ticket-sales.list" {
+        stack vertical identity "ui.ticket-sales.row" gap 10 padding 14 style "record-card" {
+          stack vertical identity "ui.ticket-sales.identity" gap 3 style "item-title" {
+            text ticket.eventName identity "ui.ticket-sales.event-name" style "item-title" emphasis high
+            text ticket.memberEmail identity "ui.ticket-sales.member-email" style "muted" emphasis low
+          }
+          stack horizontal identity "ui.ticket-sales.meta" gap 10 align center style "meta-row" {
+            text "Seats" identity "ui.ticket-sales.seats-label" style "muted" emphasis low
+            text ticket.seats identity "ui.ticket-sales.seats" style "numeric" emphasis high
+            text ticket.totalCents identity "ui.ticket-sales.total" format money currency "USD" locale "en-US" style "numeric" emphasis high
+            text ticket.status identity "ui.ticket-sales.status" style "badge-positive" tone positive emphasis high density compact
+          }
+        }
+      } loading {
+        text "Loading ticket sales…" identity "ui.ticket-sales.loading" style "empty"
+      } empty {
+        text "No ticket orders yet." identity "ui.ticket-sales.empty" style "empty"
+      } error retry "Retry ticket sales" {
+        text "Ticket sales are temporarily unavailable." identity "ui.ticket-sales.error" style "empty" tone critical
+      }
+    }
+  }
+}
+
+view ClubNewsfeed identity "view.club.feed" {
+  title "Club feed"
+  data ClubFeed
+  stack vertical identity "ui.feed.page" gap 28 style "page" {
+    instance ClubNavigation as feedNav identity "ui.feed.navigation" {}
+    stack vertical identity "ui.feed.hero" gap 10 style "hero" {
+      text "News · notices · community" identity "ui.feed.eyebrow" style "eyebrow" emphasis high
+      text "What the club is talking about." identity "ui.feed.title" style "display" emphasis high
+      text "A private, useful stream for announcements, traditions, and everyday club life." identity "ui.feed.lede" style "lede" emphasis low
+    }
+    stack horizontal identity "ui.feed.workspace" gap 22 align start style "workspace" {
+      stack vertical identity "ui.feed.list-card" gap 12 padding 10 style "card" {
+        repeat post in data.items identity "ui.feed.list" {
+          stack vertical identity "ui.feed.post" gap 10 padding 18 style "post-card" {
+            text post.headline identity "ui.feed.post-title" style "section-heading" emphasis high
+            text post.postCopy identity "ui.feed.post-body" style "body-copy" emphasis low
+            stack horizontal identity "ui.feed.post-meta" gap 8 align center style "meta-row" {
+              text post.authorName identity "ui.feed.author" style "badge-muted" emphasis high density compact
+              text post.publishedAt identity "ui.feed.published-at" format datetime locale "en-US" style "muted" emphasis low
+            }
+          }
+        } loading {
+          text "Loading the private feed…" identity "ui.feed.loading" style "empty"
+        } empty {
+          text "The feed is quiet. Publish the first club note." identity "ui.feed.empty" style "empty"
+        } error retry "Retry feed" {
+          text "The club feed is temporarily unavailable." identity "ui.feed.error" style "empty" tone critical
+        }
+      }
+      when session.principal.roles contains "ClubAdministrator" identity "ui.feed.publisher-condition" {
+        form AddPostForm identity "ui.feed.create-form" title "Publish a club note" style "card" dispatch PublishFeedPost {
+          field headline: string required label "Headline" placeholder "From the committee"
+          field postCopy: string required label "Message" placeholder "A note for members…"
+          field authorName: string required label "Author" placeholder "Club secretary"
+          submit "Publish to members"
+        }
+      }
+    }
+  }
+}
+
+view AdminOverview identity "view.club.admin" {
+  title "Administration"
+  data MemberAccounts
+  stack vertical identity "ui.admin.page" gap 28 style "page" {
+    instance ClubNavigation as adminNav identity "ui.admin.navigation" {}
+    stack vertical identity "ui.admin.hero" gap 10 style "hero" {
+      text "Administration · control room" identity "ui.admin.eyebrow" style "eyebrow" emphasis high
+      text "Run the institution, not a pile of spreadsheets." identity "ui.admin.title" style "display" emphasis high
+      text "Membership, collections, programming, communications, and audit-ready operations share one system." identity "ui.admin.lede" style "lede" emphasis low
+    }
+    grid columns 3 identity "ui.admin.modules" gap 16 responsive phone: 1, tablet: 2, desktop: 3 {
+      stack vertical identity "ui.admin.members-card" gap 10 padding 20 style "principle-card" {
+        text "01" identity "ui.admin.members-number" style "principle-number" emphasis high
+        text "Membership" identity "ui.admin.members-title" style "principle-title" emphasis high
+        text "Applications, households, plans, standing, guests, and access." identity "ui.admin.members-copy" style "principle-copy" emphasis low
+        button "Manage members" identity "ui.admin.members-open" style "secondary" { navigate members }
+        button "Manage families" identity "ui.admin.families-open" style "secondary" { navigate families }
+      }
+      stack vertical identity "ui.admin.finance-card" gap 10 padding 20 style "principle-card" {
+        text "02" identity "ui.admin.finance-number" style "principle-number" emphasis high
+        text "Finance" identity "ui.admin.finance-title" style "principle-title" emphasis high
+        text "Invoices, recurring dues, payments, credits, refunds, and reconciliation." identity "ui.admin.finance-copy" style "principle-copy" emphasis low
+        button "Open billing operations" identity "ui.admin.billing-open" style "secondary" { navigate billing }
+      }
+      stack vertical identity "ui.admin.program-card" gap 10 padding 20 style "principle-card" {
+        text "03" identity "ui.admin.program-number" style "principle-number" emphasis high
+        text "Club program" identity "ui.admin.program-title" style "principle-title" emphasis high
+        text "Events, shows, venues, reservations, waitlists, and attendance." identity "ui.admin.program-copy" style "principle-copy" emphasis low
+        button "Plan events" identity "ui.admin.events-open" style "secondary" { navigate eventAdmin }
+        button "Review ticket sales" identity "ui.admin.tickets-open" style "secondary" { navigate tickets }
+      }
+    }
+  }
+}
+
+shellLayout ClubShell identity "layout.club.shell" {
+  region main
+  place MembershipApplicationForm in main
+  place MembershipApplicationReview in main
+  place MemberDirectory in main
+  place FamilyDirectory in main
+  place MemberBills in main
+  place BillingCenter in main
+  place EventProgram in main
+  place EventPlanning in main
+  place TicketSalesDashboard in main
+  place ClubNewsfeed in main
+  place AdminOverview in main
+}
+
+navigation ClubNavigationGraph identity "navigation.club" {
+  layout ClubShell
+  start events
+  presentation tabs bottom
+  route apply at "/apply" view MembershipApplicationForm label "Apply" requires ApplyForMembership tab for ClubApplicant
+  route applications at "/admin/applications" view MembershipApplicationReview label "Applications" requires ManageMembership tab for MembershipManager
+  route events at "/" view EventProgram label "Events" requires ViewMemberPortal tab
+  route bills at "/bills" view MemberBills label "Bills" requires PayBills tab for ClubMember
+  route feed at "/feed" view ClubNewsfeed label "Feed" requires ViewMemberPortal tab
+  route members at "/admin/members" view MemberDirectory label "Members" requires ManageMembership tab for MembershipManager
+  route families at "/admin/families" view FamilyDirectory label "Families" requires ManageMembership
+  route eventAdmin at "/admin/events" view EventPlanning label "Program" requires ManageEvents tab for EventsManager
+  route tickets at "/admin/tickets" view TicketSalesDashboard label "Tickets" requires ManageEvents
+  route billing at "/admin/billing" view BillingCenter label "Billing" requires ManageBilling tab for FinanceOfficer
+  route admin at "/admin" view AdminOverview label "Admin" requires PublishNews tab for ClubAdministrator
+}
+
+deployment LocalClubRuntime identity "deployment.club.local" {
+  environment local
+  bind PaymentGateway using "PAYMENT_GATEWAY_ENDPOINT"
+  bind MemberMessaging using "MEMBER_MESSAGING_ENDPOINT"
+}
+
+deployment ProductionClubRuntime identity "deployment.club.production" {
+  environment production
+  bind PaymentGateway using "PAYMENT_GATEWAY_ENDPOINT"
+  bind MemberMessaging using "MEMBER_MESSAGING_ENDPOINT"
+}
+
+target Local {
+  persistence ClubStore
+  dialect sqlite
+  deployment LocalClubRuntime
+  renderer "react-dom"
+  host "local-node"
+  designSystem AlderWeb
+}
+
+target Expo {
+  persistence ClubStore
+  dialect sqlite
+  deployment LocalClubRuntime
+  renderer "expo-native"
+  host "local-node-api"
+  designSystem AlderNative
+}
+
+target PostgresReact {
+  persistence ClubStore
+  dialect postgres
+  deployment ProductionClubRuntime
+  renderer "react-dom"
+  host "local-node"
+  designSystem AlderWeb
+}
+
+target PostgresExpo {
+  persistence ClubStore
+  dialect postgres
+  deployment ProductionClubRuntime
+  renderer "expo-native"
+  host "local-node-api"
+  designSystem AlderNative
+}

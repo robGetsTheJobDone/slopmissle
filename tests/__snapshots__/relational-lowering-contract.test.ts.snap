@@ -1,0 +1,1142 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`full relational lowering contract > ignores misleading graph edges and non-entity/non-field nodes while preserving relation ownership 1`] = `
+{
+  "databases": [
+    {
+      "id": "database:persistence.graph",
+      "name": "graph",
+      "sourceNodeId": "persistence.graph",
+      "tables": [
+        {
+          "checks": [],
+          "columns": [
+            {
+              "id": "column:entity.a:id",
+              "name": "id",
+              "nullable": false,
+              "type": "uuid",
+            },
+            {
+              "id": "column:field.a.name",
+              "name": "name",
+              "nullable": false,
+              "sourceNodeId": "field.a.name",
+              "type": "text",
+            },
+            {
+              "id": "column:entity.a:created-at",
+              "name": "created_at",
+              "nullable": false,
+              "sourceNodeId": "entity.a",
+              "systemManaged": "createdAt",
+              "type": "timestamp",
+            },
+            {
+              "id": "column:entity.a:updated-at",
+              "name": "updated_at",
+              "nullable": false,
+              "sourceNodeId": "entity.a",
+              "systemManaged": "updatedAt",
+              "type": "timestamp",
+            },
+            {
+              "id": "column:relation.a-b",
+              "name": "beta_id",
+              "nullable": false,
+              "sourceNodeId": "relation.a-b",
+              "type": "uuid",
+            },
+          ],
+          "foreignKeys": [
+            {
+              "columns": [
+                "column:relation.a-b",
+              ],
+              "id": "foreign-key:relation.a-b",
+              "name": "alpha_beta_fk",
+              "sourceNodeId": "relation.a-b",
+              "targetColumnNames": [
+                "id",
+              ],
+              "targetColumns": [
+                "column:entity.b:id",
+              ],
+              "targetTableId": "table:entity.b",
+              "targetTableName": "beta",
+            },
+          ],
+          "id": "table:entity.a",
+          "indexes": [
+            {
+              "columns": [
+                "column:relation.a-b",
+              ],
+              "id": "index:relation.a-b",
+              "name": "alpha_beta_idx",
+              "unique": true,
+            },
+          ],
+          "name": "alpha",
+          "primaryKey": [
+            "column:entity.a:id",
+          ],
+          "sourceNodeId": "entity.a",
+        },
+        {
+          "checks": [],
+          "columns": [
+            {
+              "id": "column:entity.b:id",
+              "name": "id",
+              "nullable": false,
+              "type": "uuid",
+            },
+            {
+              "id": "column:entity.b:created-at",
+              "name": "created_at",
+              "nullable": false,
+              "sourceNodeId": "entity.b",
+              "systemManaged": "createdAt",
+              "type": "timestamp",
+            },
+            {
+              "id": "column:entity.b:updated-at",
+              "name": "updated_at",
+              "nullable": false,
+              "sourceNodeId": "entity.b",
+              "systemManaged": "updatedAt",
+              "type": "timestamp",
+            },
+          ],
+          "foreignKeys": [],
+          "id": "table:entity.b",
+          "indexes": [],
+          "name": "beta",
+          "primaryKey": [
+            "column:entity.b:id",
+          ],
+          "sourceNodeId": "entity.b",
+        },
+        {
+          "checks": [],
+          "columns": [
+            {
+              "id": "column:entity.c:id",
+              "name": "id",
+              "nullable": false,
+              "type": "uuid",
+            },
+            {
+              "id": "column:entity.c:created-at",
+              "name": "created_at",
+              "nullable": false,
+              "sourceNodeId": "entity.c",
+              "systemManaged": "createdAt",
+              "type": "timestamp",
+            },
+            {
+              "id": "column:entity.c:updated-at",
+              "name": "updated_at",
+              "nullable": false,
+              "sourceNodeId": "entity.c",
+              "systemManaged": "updatedAt",
+              "type": "timestamp",
+            },
+            {
+              "id": "column:relation.c-d-direct",
+              "name": "delta_id",
+              "nullable": false,
+              "sourceNodeId": "relation.c-d-direct",
+              "type": "uuid",
+            },
+          ],
+          "foreignKeys": [
+            {
+              "columns": [
+                "column:relation.c-d-direct",
+              ],
+              "id": "foreign-key:relation.c-d-direct",
+              "name": "gamma_delta_fk",
+              "sourceNodeId": "relation.c-d-direct",
+              "targetColumnNames": [
+                "id",
+              ],
+              "targetColumns": [
+                "column:entity.d:id",
+              ],
+              "targetTableId": "table:entity.d",
+              "targetTableName": "delta",
+            },
+          ],
+          "id": "table:entity.c",
+          "indexes": [
+            {
+              "columns": [
+                "column:relation.c-d-direct",
+              ],
+              "id": "index:relation.c-d-direct",
+              "name": "gamma_delta_idx",
+              "unique": false,
+            },
+          ],
+          "name": "gamma",
+          "primaryKey": [
+            "column:entity.c:id",
+          ],
+          "sourceNodeId": "entity.c",
+        },
+        {
+          "checks": [],
+          "columns": [
+            {
+              "id": "column:entity.d:id",
+              "name": "id",
+              "nullable": false,
+              "type": "uuid",
+            },
+            {
+              "id": "column:entity.d:created-at",
+              "name": "created_at",
+              "nullable": false,
+              "sourceNodeId": "entity.d",
+              "systemManaged": "createdAt",
+              "type": "timestamp",
+            },
+            {
+              "id": "column:entity.d:updated-at",
+              "name": "updated_at",
+              "nullable": false,
+              "sourceNodeId": "entity.d",
+              "systemManaged": "updatedAt",
+              "type": "timestamp",
+            },
+          ],
+          "foreignKeys": [],
+          "id": "table:entity.d",
+          "indexes": [],
+          "name": "delta",
+          "primaryKey": [
+            "column:entity.d:id",
+          ],
+          "sourceNodeId": "entity.d",
+        },
+        {
+          "checks": [],
+          "columns": [
+            {
+              "id": "column:relation.c-d:source",
+              "name": "gamma_id",
+              "nullable": false,
+              "sourceNodeId": "relation.c-d",
+              "type": "uuid",
+            },
+            {
+              "id": "column:relation.c-d:target",
+              "name": "delta_id",
+              "nullable": false,
+              "sourceNodeId": "relation.c-d",
+              "type": "uuid",
+            },
+            {
+              "id": "column:relation.c-d:created-at",
+              "name": "created_at",
+              "nullable": false,
+              "sourceNodeId": "relation.c-d",
+              "systemManaged": "createdAt",
+              "type": "timestamp",
+            },
+            {
+              "id": "column:relation.c-d:updated-at",
+              "name": "updated_at",
+              "nullable": false,
+              "sourceNodeId": "relation.c-d",
+              "systemManaged": "updatedAt",
+              "type": "timestamp",
+            },
+          ],
+          "foreignKeys": [
+            {
+              "columns": [
+                "column:relation.c-d:source",
+              ],
+              "id": "foreign-key:relation.c-d:source",
+              "name": "gamma_delta_gamma_fk",
+              "sourceNodeId": "relation.c-d",
+              "targetColumnNames": [
+                "id",
+              ],
+              "targetColumns": [
+                "column:entity.c:id",
+              ],
+              "targetTableId": "table:entity.c",
+              "targetTableName": "gamma",
+            },
+            {
+              "columns": [
+                "column:relation.c-d:target",
+              ],
+              "id": "foreign-key:relation.c-d:target",
+              "name": "gamma_delta_delta_fk",
+              "sourceNodeId": "relation.c-d",
+              "targetColumnNames": [
+                "id",
+              ],
+              "targetColumns": [
+                "column:entity.d:id",
+              ],
+              "targetTableId": "table:entity.d",
+              "targetTableName": "delta",
+            },
+          ],
+          "id": "table:relation.c-d",
+          "indexes": [
+            {
+              "columns": [
+                "column:relation.c-d:target",
+              ],
+              "id": "index:relation.c-d:target",
+              "name": "gamma_delta_delta_idx",
+              "unique": false,
+            },
+          ],
+          "name": "gamma_delta",
+          "primaryKey": [
+            "column:relation.c-d:source",
+            "column:relation.c-d:target",
+          ],
+          "sourceNodeId": "relation.c-d",
+        },
+      ],
+    },
+  ],
+  "schemaVersion": 1,
+}
+`;
+
+exports[`full relational lowering contract > lowers every storage type, nullability source, reference, name, and persistence selection exactly 1`] = `
+{
+  "databases": [
+    {
+      "id": "database:persistence.PrimaryStore",
+      "name": "primary_store",
+      "sourceNodeId": "persistence.PrimaryStore",
+      "tables": [
+        {
+          "checks": [],
+          "columns": [
+            {
+              "id": "column:entity.SourceRecord:id",
+              "name": "id",
+              "nullable": false,
+              "type": "uuid",
+            },
+            {
+              "id": "column:field.source.0",
+              "name": "text_value",
+              "nullable": false,
+              "sourceNodeId": "field.source.0",
+              "type": "text",
+            },
+            {
+              "id": "column:field.source.1",
+              "name": "integer_value",
+              "nullable": false,
+              "sourceNodeId": "field.source.1",
+              "type": "integer",
+            },
+            {
+              "id": "column:field.source.2",
+              "name": "decimal_value",
+              "nullable": false,
+              "sourceNodeId": "field.source.2",
+              "type": "decimal",
+            },
+            {
+              "id": "column:field.source.3",
+              "name": "boolean_value",
+              "nullable": false,
+              "sourceNodeId": "field.source.3",
+              "type": "boolean",
+            },
+            {
+              "id": "column:field.source.4",
+              "name": "date_value",
+              "nullable": false,
+              "sourceNodeId": "field.source.4",
+              "type": "date",
+            },
+            {
+              "id": "column:field.source.5",
+              "name": "timestamp_value",
+              "nullable": false,
+              "sourceNodeId": "field.source.5",
+              "type": "timestamp",
+            },
+            {
+              "id": "column:field.source.6",
+              "name": "literal_value",
+              "nullable": false,
+              "sourceNodeId": "field.source.6",
+              "type": "text",
+            },
+            {
+              "id": "column:field.source.7",
+              "name": "list_value",
+              "nullable": false,
+              "sourceNodeId": "field.source.7",
+              "type": "json",
+            },
+            {
+              "id": "column:field.source.8",
+              "name": "object_value",
+              "nullable": false,
+              "sourceNodeId": "field.source.8",
+              "type": "json",
+            },
+            {
+              "id": "column:field.source.9",
+              "name": "union_value",
+              "nullable": false,
+              "sourceNodeId": "field.source.9",
+              "type": "json",
+            },
+            {
+              "id": "column:field.source.10",
+              "name": "target_ref",
+              "nullable": false,
+              "sourceNodeId": "field.source.10",
+              "type": "uuid",
+            },
+            {
+              "id": "column:field.source.11",
+              "name": "optional_target_ref",
+              "nullable": true,
+              "sourceNodeId": "field.source.11",
+              "type": "uuid",
+            },
+            {
+              "id": "column:field.source.12",
+              "name": "named_optional",
+              "nullable": true,
+              "sourceNodeId": "field.source.12",
+              "type": "text",
+            },
+            {
+              "id": "column:field.source.13",
+              "name": "not_required",
+              "nullable": true,
+              "sourceNodeId": "field.source.13",
+              "type": "text",
+            },
+            {
+              "id": "column:entity.SourceRecord:created-at",
+              "name": "created_at",
+              "nullable": false,
+              "sourceNodeId": "entity.SourceRecord",
+              "systemManaged": "createdAt",
+              "type": "timestamp",
+            },
+            {
+              "id": "column:entity.SourceRecord:updated-at",
+              "name": "updated_at",
+              "nullable": false,
+              "sourceNodeId": "entity.SourceRecord",
+              "systemManaged": "updatedAt",
+              "type": "timestamp",
+            },
+          ],
+          "foreignKeys": [
+            {
+              "columns": [
+                "column:field.source.10",
+              ],
+              "id": "foreign-key:field.source.10",
+              "name": "source_record_target_ref_fk",
+              "sourceNodeId": "field.source.10",
+              "targetColumnNames": [
+                "id",
+              ],
+              "targetColumns": [
+                "column:entity.TargetRecord:id",
+              ],
+              "targetTableId": "table:entity.TargetRecord",
+              "targetTableName": "target_record",
+            },
+            {
+              "columns": [
+                "column:field.source.11",
+              ],
+              "id": "foreign-key:field.source.11",
+              "name": "source_record_optional_target_ref_fk",
+              "sourceNodeId": "field.source.11",
+              "targetColumnNames": [
+                "id",
+              ],
+              "targetColumns": [
+                "column:entity.TargetRecord:id",
+              ],
+              "targetTableId": "table:entity.TargetRecord",
+              "targetTableName": "target_record",
+            },
+          ],
+          "id": "table:entity.SourceRecord",
+          "indexes": [
+            {
+              "columns": [
+                "column:field.source.10",
+              ],
+              "id": "index:field.source.10:reference",
+              "name": "source_record_target_ref_idx",
+              "unique": false,
+            },
+            {
+              "columns": [
+                "column:field.source.11",
+              ],
+              "id": "index:field.source.11:reference",
+              "name": "source_record_optional_target_ref_idx",
+              "unique": false,
+            },
+          ],
+          "name": "source_record",
+          "primaryKey": [
+            "column:entity.SourceRecord:id",
+          ],
+          "sourceNodeId": "entity.SourceRecord",
+        },
+        {
+          "checks": [],
+          "columns": [
+            {
+              "id": "column:entity.TargetRecord:id",
+              "name": "id",
+              "nullable": false,
+              "type": "uuid",
+            },
+            {
+              "id": "column:entity.TargetRecord:created-at",
+              "name": "created_at",
+              "nullable": false,
+              "sourceNodeId": "entity.TargetRecord",
+              "systemManaged": "createdAt",
+              "type": "timestamp",
+            },
+            {
+              "id": "column:entity.TargetRecord:updated-at",
+              "name": "updated_at",
+              "nullable": false,
+              "sourceNodeId": "entity.TargetRecord",
+              "systemManaged": "updatedAt",
+              "type": "timestamp",
+            },
+          ],
+          "foreignKeys": [],
+          "id": "table:entity.TargetRecord",
+          "indexes": [],
+          "name": "target_record",
+          "primaryKey": [
+            "column:entity.TargetRecord:id",
+          ],
+          "sourceNodeId": "entity.TargetRecord",
+        },
+      ],
+    },
+    {
+      "id": "database:persistence.SecondaryStore",
+      "name": "secondary_store",
+      "sourceNodeId": "persistence.SecondaryStore",
+      "tables": [
+        {
+          "checks": [],
+          "columns": [
+            {
+              "id": "column:entity.SecondaryRecord:id",
+              "name": "id",
+              "nullable": false,
+              "type": "uuid",
+            },
+            {
+              "id": "column:entity.SecondaryRecord:created-at",
+              "name": "created_at",
+              "nullable": false,
+              "sourceNodeId": "entity.SecondaryRecord",
+              "systemManaged": "createdAt",
+              "type": "timestamp",
+            },
+            {
+              "id": "column:entity.SecondaryRecord:updated-at",
+              "name": "updated_at",
+              "nullable": false,
+              "sourceNodeId": "entity.SecondaryRecord",
+              "systemManaged": "updatedAt",
+              "type": "timestamp",
+            },
+          ],
+          "foreignKeys": [],
+          "id": "table:entity.SecondaryRecord",
+          "indexes": [],
+          "name": "secondary_record",
+          "primaryKey": [
+            "column:entity.SecondaryRecord:id",
+          ],
+          "sourceNodeId": "entity.SecondaryRecord",
+        },
+      ],
+    },
+  ],
+  "schemaVersion": 1,
+}
+`;
+
+exports[`full relational lowering contract > lowers every storage type, nullability source, reference, name, and persistence selection exactly 2`] = `
+{
+  "databases": [
+    {
+      "id": "database:persistence.SecondaryStore",
+      "name": "secondary_store",
+      "sourceNodeId": "persistence.SecondaryStore",
+      "tables": [
+        {
+          "checks": [],
+          "columns": [
+            {
+              "id": "column:entity.SecondaryRecord:id",
+              "name": "id",
+              "nullable": false,
+              "type": "uuid",
+            },
+            {
+              "id": "column:entity.SecondaryRecord:created-at",
+              "name": "created_at",
+              "nullable": false,
+              "sourceNodeId": "entity.SecondaryRecord",
+              "systemManaged": "createdAt",
+              "type": "timestamp",
+            },
+            {
+              "id": "column:entity.SecondaryRecord:updated-at",
+              "name": "updated_at",
+              "nullable": false,
+              "sourceNodeId": "entity.SecondaryRecord",
+              "systemManaged": "updatedAt",
+              "type": "timestamp",
+            },
+          ],
+          "foreignKeys": [],
+          "id": "table:entity.SecondaryRecord",
+          "indexes": [],
+          "name": "secondary_record",
+          "primaryKey": [
+            "column:entity.SecondaryRecord:id",
+          ],
+          "sourceNodeId": "entity.SecondaryRecord",
+        },
+      ],
+    },
+  ],
+  "schemaVersion": 1,
+}
+`;
+
+exports[`full relational lowering contract > lowers owning relation directions, uniqueness, generated and declared many-to-many tables, and checks exactly 1`] = `
+{
+  "databases": [
+    {
+      "id": "database:persistence.Relations",
+      "name": "relation_store",
+      "sourceNodeId": "persistence.Relations",
+      "tables": [
+        {
+          "checks": [
+            {
+              "columnId": "column:field.author.ScoreValue",
+              "expression": {
+                "kind": "binary",
+                "left": {
+                  "kind": "path",
+                  "root": "ScoreValue",
+                  "segments": [],
+                  "target": {
+                    "kind": "local",
+                    "name": "ScoreValue",
+                    "ownerId": "invariant.author-positive",
+                  },
+                },
+                "operator": ">=",
+                "right": {
+                  "kind": "literal",
+                  "value": 1,
+                },
+              },
+              "id": "check:invariant.author-positive",
+              "name": "author_positive_score_check",
+              "operator": "gte",
+              "sourceNodeId": "invariant.author-positive",
+              "value": 1,
+            },
+            {
+              "expression": {
+                "kind": "literal",
+                "value": true,
+              },
+              "id": "check:invariant.AuthorGeneric",
+              "name": "author_generic_check",
+              "sourceNodeId": "invariant.AuthorGeneric",
+            },
+            {
+              "expression": {
+                "kind": "binary",
+                "left": {
+                  "kind": "path",
+                  "root": "Missing",
+                  "segments": [],
+                  "target": {
+                    "kind": "local",
+                    "name": "Missing",
+                    "ownerId": "invariant.author-positive",
+                  },
+                },
+                "operator": ">=",
+                "right": {
+                  "kind": "literal",
+                  "value": 1,
+                },
+              },
+              "id": "check:invariant.author-missing",
+              "name": "author_missing_field_check",
+              "sourceNodeId": "invariant.author-missing",
+            },
+            {
+              "expression": {
+                "kind": "binary",
+                "left": {
+                  "kind": "path",
+                  "root": "ScoreValue",
+                  "segments": [],
+                  "target": {
+                    "kind": "local",
+                    "name": "ScoreValue",
+                    "ownerId": "invariant.author-positive",
+                  },
+                },
+                "operator": "==",
+                "right": {
+                  "kind": "literal",
+                  "value": 1,
+                },
+              },
+              "id": "check:invariant.author-equality",
+              "name": "author_equality_check",
+              "sourceNodeId": "invariant.author-equality",
+            },
+            {
+              "expression": {
+                "kind": "binary",
+                "left": {
+                  "kind": "path",
+                  "root": "ScoreValue",
+                  "segments": [],
+                  "target": {
+                    "kind": "local",
+                    "name": "ScoreValue",
+                    "ownerId": "invariant.author-positive",
+                  },
+                },
+                "operator": ">=",
+                "right": {
+                  "kind": "path",
+                  "root": "ScoreValue",
+                  "segments": [],
+                  "target": {
+                    "kind": "local",
+                    "name": "ScoreValue",
+                    "ownerId": "invariant.author-positive",
+                  },
+                },
+              },
+              "id": "check:invariant.author-non-literal",
+              "name": "author_non_literal_check",
+              "sourceNodeId": "invariant.author-non-literal",
+            },
+            {
+              "expression": {
+                "kind": "binary",
+                "left": {
+                  "kind": "path",
+                  "root": "ScoreValue",
+                  "segments": [],
+                  "target": {
+                    "kind": "local",
+                    "name": "ScoreValue",
+                    "ownerId": "invariant.author-positive",
+                  },
+                },
+                "operator": ">=",
+                "right": {
+                  "kind": "literal",
+                  "value": "one",
+                },
+              },
+              "id": "check:invariant.author-string",
+              "name": "author_string_check",
+              "sourceNodeId": "invariant.author-string",
+            },
+            {
+              "expression": {
+                "kind": "binary",
+                "left": {
+                  "kind": "literal",
+                  "value": 2,
+                },
+                "operator": ">=",
+                "right": {
+                  "kind": "literal",
+                  "value": 1,
+                },
+              },
+              "id": "check:invariant.author-literal-left",
+              "name": "author_literal_left_check",
+              "sourceNodeId": "invariant.author-literal-left",
+            },
+          ],
+          "columns": [
+            {
+              "id": "column:entity.Author:id",
+              "name": "id",
+              "nullable": false,
+              "type": "uuid",
+            },
+            {
+              "id": "column:field.author.ScoreValue",
+              "name": "score_value",
+              "nullable": false,
+              "sourceNodeId": "field.author.ScoreValue",
+              "type": "integer",
+            },
+            {
+              "id": "column:entity.Author:created-at",
+              "name": "created_at",
+              "nullable": false,
+              "sourceNodeId": "entity.Author",
+              "systemManaged": "createdAt",
+              "type": "timestamp",
+            },
+            {
+              "id": "column:entity.Author:updated-at",
+              "name": "updated_at",
+              "nullable": false,
+              "sourceNodeId": "entity.Author",
+              "systemManaged": "updatedAt",
+              "type": "timestamp",
+            },
+            {
+              "id": "column:relation.AuthorProfile",
+              "name": "profile_book_id",
+              "nullable": false,
+              "sourceNodeId": "relation.AuthorProfile",
+              "type": "uuid",
+            },
+          ],
+          "foreignKeys": [
+            {
+              "columns": [
+                "column:relation.AuthorProfile",
+              ],
+              "id": "foreign-key:relation.AuthorProfile",
+              "name": "author_profile_book_fk",
+              "sourceNodeId": "relation.AuthorProfile",
+              "targetColumnNames": [
+                "id",
+              ],
+              "targetColumns": [
+                "column:entity.Book:id",
+              ],
+              "targetTableId": "table:entity.Book",
+              "targetTableName": "book",
+            },
+          ],
+          "id": "table:entity.Author",
+          "indexes": [
+            {
+              "columns": [
+                "column:relation.AuthorProfile",
+              ],
+              "id": "index:relation.AuthorProfile",
+              "name": "author_profile_book_idx",
+              "unique": true,
+            },
+          ],
+          "name": "author",
+          "primaryKey": [
+            "column:entity.Author:id",
+          ],
+          "sourceNodeId": "entity.Author",
+        },
+        {
+          "checks": [],
+          "columns": [
+            {
+              "id": "column:entity.Book:id",
+              "name": "id",
+              "nullable": false,
+              "type": "uuid",
+            },
+            {
+              "id": "column:entity.Book:created-at",
+              "name": "created_at",
+              "nullable": false,
+              "sourceNodeId": "entity.Book",
+              "systemManaged": "createdAt",
+              "type": "timestamp",
+            },
+            {
+              "id": "column:entity.Book:updated-at",
+              "name": "updated_at",
+              "nullable": false,
+              "sourceNodeId": "entity.Book",
+              "systemManaged": "updatedAt",
+              "type": "timestamp",
+            },
+            {
+              "id": "column:relation.AuthorBooks",
+              "name": "author_id",
+              "nullable": true,
+              "sourceNodeId": "relation.AuthorBooks",
+              "type": "uuid",
+            },
+          ],
+          "foreignKeys": [
+            {
+              "columns": [
+                "column:relation.AuthorBooks",
+              ],
+              "id": "foreign-key:relation.AuthorBooks",
+              "name": "book_author_fk",
+              "sourceNodeId": "relation.AuthorBooks",
+              "targetColumnNames": [
+                "id",
+              ],
+              "targetColumns": [
+                "column:entity.Author:id",
+              ],
+              "targetTableId": "table:entity.Author",
+              "targetTableName": "author",
+            },
+          ],
+          "id": "table:entity.Book",
+          "indexes": [
+            {
+              "columns": [
+                "column:relation.AuthorBooks",
+              ],
+              "id": "index:relation.AuthorBooks",
+              "name": "book_author_idx",
+              "unique": false,
+            },
+          ],
+          "name": "book",
+          "primaryKey": [
+            "column:entity.Book:id",
+          ],
+          "sourceNodeId": "entity.Book",
+        },
+        {
+          "checks": [],
+          "columns": [
+            {
+              "id": "column:relation.AuthorFavorites:source",
+              "name": "author_id",
+              "nullable": false,
+              "sourceNodeId": "relation.AuthorFavorites",
+              "type": "uuid",
+            },
+            {
+              "id": "column:relation.AuthorFavorites:target",
+              "name": "book_id",
+              "nullable": false,
+              "sourceNodeId": "relation.AuthorFavorites",
+              "type": "uuid",
+            },
+            {
+              "id": "column:relation.AuthorFavorites:created-at",
+              "name": "created_at",
+              "nullable": false,
+              "sourceNodeId": "relation.AuthorFavorites",
+              "systemManaged": "createdAt",
+              "type": "timestamp",
+            },
+            {
+              "id": "column:relation.AuthorFavorites:updated-at",
+              "name": "updated_at",
+              "nullable": false,
+              "sourceNodeId": "relation.AuthorFavorites",
+              "systemManaged": "updatedAt",
+              "type": "timestamp",
+            },
+          ],
+          "foreignKeys": [
+            {
+              "columns": [
+                "column:relation.AuthorFavorites:source",
+              ],
+              "id": "foreign-key:relation.AuthorFavorites:source",
+              "name": "author_favorites_author_fk",
+              "sourceNodeId": "relation.AuthorFavorites",
+              "targetColumnNames": [
+                "id",
+              ],
+              "targetColumns": [
+                "column:entity.Author:id",
+              ],
+              "targetTableId": "table:entity.Author",
+              "targetTableName": "author",
+            },
+            {
+              "columns": [
+                "column:relation.AuthorFavorites:target",
+              ],
+              "id": "foreign-key:relation.AuthorFavorites:target",
+              "name": "author_favorites_book_fk",
+              "sourceNodeId": "relation.AuthorFavorites",
+              "targetColumnNames": [
+                "id",
+              ],
+              "targetColumns": [
+                "column:entity.Book:id",
+              ],
+              "targetTableId": "table:entity.Book",
+              "targetTableName": "book",
+            },
+          ],
+          "id": "table:relation.AuthorFavorites",
+          "indexes": [
+            {
+              "columns": [
+                "column:relation.AuthorFavorites:target",
+              ],
+              "id": "index:relation.AuthorFavorites:target",
+              "name": "author_favorites_book_idx",
+              "unique": false,
+            },
+          ],
+          "name": "author_favorites",
+          "primaryKey": [
+            "column:relation.AuthorFavorites:source",
+            "column:relation.AuthorFavorites:target",
+          ],
+          "sourceNodeId": "relation.AuthorFavorites",
+        },
+        {
+          "checks": [],
+          "columns": [
+            {
+              "id": "column:entity.Authorship:id",
+              "name": "id",
+              "nullable": false,
+              "type": "uuid",
+            },
+            {
+              "id": "column:field.authorship.RoleName",
+              "name": "role_name",
+              "nullable": false,
+              "sourceNodeId": "field.authorship.RoleName",
+              "type": "text",
+            },
+            {
+              "id": "column:entity.Authorship:created-at",
+              "name": "created_at",
+              "nullable": false,
+              "sourceNodeId": "entity.Authorship",
+              "systemManaged": "createdAt",
+              "type": "timestamp",
+            },
+            {
+              "id": "column:entity.Authorship:updated-at",
+              "name": "updated_at",
+              "nullable": false,
+              "sourceNodeId": "entity.Authorship",
+              "systemManaged": "updatedAt",
+              "type": "timestamp",
+            },
+            {
+              "id": "column:relation.AuthorWorks:source",
+              "name": "author_id",
+              "nullable": false,
+              "sourceNodeId": "relation.AuthorWorks",
+              "type": "uuid",
+            },
+            {
+              "id": "column:relation.AuthorWorks:target",
+              "name": "book_id",
+              "nullable": false,
+              "sourceNodeId": "relation.AuthorWorks",
+              "type": "uuid",
+            },
+          ],
+          "foreignKeys": [
+            {
+              "columns": [
+                "column:relation.AuthorWorks:source",
+              ],
+              "id": "foreign-key:relation.AuthorWorks:source",
+              "name": "authorship_author_fk",
+              "sourceNodeId": "relation.AuthorWorks",
+              "targetColumnNames": [
+                "id",
+              ],
+              "targetColumns": [
+                "column:entity.Author:id",
+              ],
+              "targetTableId": "table:entity.Author",
+              "targetTableName": "author",
+            },
+            {
+              "columns": [
+                "column:relation.AuthorWorks:target",
+              ],
+              "id": "foreign-key:relation.AuthorWorks:target",
+              "name": "authorship_book_fk",
+              "sourceNodeId": "relation.AuthorWorks",
+              "targetColumnNames": [
+                "id",
+              ],
+              "targetColumns": [
+                "column:entity.Book:id",
+              ],
+              "targetTableId": "table:entity.Book",
+              "targetTableName": "book",
+            },
+          ],
+          "id": "table:entity.Authorship",
+          "indexes": [
+            {
+              "columns": [
+                "column:relation.AuthorWorks:source",
+                "column:relation.AuthorWorks:target",
+              ],
+              "id": "index:relation.AuthorWorks:pair",
+              "name": "authorship_author_book_uidx",
+              "unique": true,
+            },
+            {
+              "columns": [
+                "column:relation.AuthorWorks:target",
+              ],
+              "id": "index:relation.AuthorWorks:target",
+              "name": "authorship_book_idx",
+              "unique": false,
+            },
+          ],
+          "name": "authorship",
+          "primaryKey": [
+            "column:entity.Authorship:id",
+          ],
+          "sourceNodeId": "entity.Authorship",
+        },
+      ],
+    },
+  ],
+  "schemaVersion": 1,
+}
+`;

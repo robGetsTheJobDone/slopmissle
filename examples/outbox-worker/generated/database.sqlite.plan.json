@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "applicationId": "app.outbox-worker",
+  "persistenceId": "persistence.main-store",
+  "schemaFingerprint": "fcfd677571cd1059",
+  "dialect": "sqlite",
+  "entities": [
+    {
+      "id": "database-entity:entity.outbox-record",
+      "sourceEntityId": "entity.outbox-record",
+      "name": "OutboxRecord",
+      "table": "outbox_record",
+      "codec": {
+        "kind": "object",
+        "fields": [
+          {
+            "name": "id",
+            "codec": {
+              "kind": "scalar",
+              "type": "string"
+            }
+          },
+          {
+            "name": "value",
+            "codec": {
+              "kind": "scalar",
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "fields": [
+        {
+          "name": "value",
+          "column": "value",
+          "codec": {
+            "kind": "scalar",
+            "type": "string"
+          },
+          "required": true
+        }
+      ]
+    }
+  ],
+  "queries": [],
+  "mutations": [
+    {
+      "id": "database-mutation:mutation.update-record",
+      "sourceMutationId": "mutation.update-record",
+      "name": "UpdateRecord",
+      "transactional": true,
+      "inputs": [
+        {
+          "name": "id",
+          "index": 1,
+          "codec": {
+            "kind": "scalar",
+            "type": "string"
+          }
+        },
+        {
+          "name": "value",
+          "index": 2,
+          "codec": {
+            "kind": "scalar",
+            "type": "string"
+          }
+        }
+      ],
+      "dependencies": [],
+      "steps": [
+        {
+          "kind": "sql",
+          "location": "statement.0",
+          "sql": "update \"outbox_record\" set \"value\" = ?2 where \"id\" = ?1 returning *",
+          "parameters": [
+            {
+              "index": 1,
+              "source": "input",
+              "name": "id",
+              "path": []
+            },
+            {
+              "index": 2,
+              "source": "input",
+              "name": "value",
+              "path": []
+            }
+          ],
+          "resultCodec": {
+            "kind": "object",
+            "fields": [
+              {
+                "name": "id",
+                "codec": {
+                  "kind": "scalar",
+                  "type": "string"
+                }
+              },
+              {
+                "name": "value",
+                "codec": {
+                  "kind": "scalar",
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "resultShape": "row"
+        },
+        {
+          "kind": "outbox",
+          "location": "statement.1",
+          "event": "RecordChanged",
+          "maxAttempts": 9,
+          "fields": [
+            {
+              "name": "id",
+              "sql": "select ?1 as \"value\"",
+              "parameters": [
+                {
+                  "index": 1,
+                  "source": "input",
+                  "name": "id",
+                  "path": []
+                }
+              ],
+              "resultCodec": {
+                "kind": "scalar",
+                "type": "string"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "outbox": {
+    "id": "outbox.durable-events",
+    "name": "DurableEvents",
+    "retries": 8,
+    "backoff": "exponential"
+  },
+  "externFunctions": []
+}

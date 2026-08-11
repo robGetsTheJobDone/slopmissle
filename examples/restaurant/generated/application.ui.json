@@ -1,0 +1,978 @@
+{
+  "schemaVersion": 1,
+  "applicationId": "app.bistro",
+  "applicationName": "Bistro",
+  "capabilities": [
+    "accessibility",
+    "actions",
+    "components",
+    "conditionals",
+    "flex-layout",
+    "reactivity",
+    "repetition",
+    "scroll-layout",
+    "semantic-styling",
+    "slots"
+  ],
+  "surfaces": [
+    {
+      "id": "component.restaurant.toggle",
+      "name": "RestaurantToggle",
+      "kind": "component",
+      "roots": [
+        {
+          "name": "restaurant",
+          "source": "prop"
+        },
+        {
+          "name": "state",
+          "source": "state"
+        },
+        {
+          "name": "session",
+          "source": "session"
+        }
+      ],
+      "nodes": [
+        {
+          "kind": "container",
+          "layout": {
+            "kind": "flex",
+            "direction": "horizontal",
+            "gap": 8,
+            "padding": 4,
+            "alignment": "center"
+          },
+          "children": [
+            {
+              "kind": "text",
+              "value": {
+                "value": {
+                  "kind": "binary",
+                  "operator": "+",
+                  "left": {
+                    "kind": "path",
+                    "root": "restaurant",
+                    "segments": [
+                      "name"
+                    ],
+                    "target": {
+                      "kind": "prop",
+                      "name": "restaurant",
+                      "componentId": "component.restaurant.toggle"
+                    }
+                  },
+                  "right": {
+                    "kind": "literal",
+                    "value": " restaurant"
+                  }
+                },
+                "dependencies": [
+                  {
+                    "kind": "root",
+                    "source": "prop",
+                    "root": "restaurant",
+                    "path": [
+                      "name"
+                    ]
+                  }
+                ]
+              },
+              "presentation": {
+                "recipe": "text",
+                "variant": "body",
+                "tone": "neutral",
+                "emphasis": "regular",
+                "density": "comfortable",
+                "tokenRoles": [
+                  "content.foreground",
+                  "content.typography"
+                ]
+              },
+              "accessibility": {
+                "role": "text",
+                "live": "off",
+                "focus": "none",
+                "hidden": false
+              },
+              "interaction": {
+                "focusable": false,
+                "operable": false
+              }
+            },
+            {
+              "kind": "slot",
+              "name": "context",
+              "fallback": [
+                {
+                  "kind": "text",
+                  "value": {
+                    "value": {
+                      "kind": "literal",
+                      "value": "Restaurant status"
+                    },
+                    "dependencies": []
+                  },
+                  "presentation": {
+                    "recipe": "text",
+                    "variant": "body",
+                    "tone": "neutral",
+                    "emphasis": "regular",
+                    "density": "comfortable",
+                    "tokenRoles": [
+                      "content.foreground",
+                      "content.typography"
+                    ]
+                  },
+                  "accessibility": {
+                    "role": "text",
+                    "live": "off",
+                    "focus": "none",
+                    "hidden": false
+                  },
+                  "interaction": {
+                    "focusable": false,
+                    "operable": false
+                  }
+                }
+              ],
+              "presentation": {
+                "recipe": "slot",
+                "variant": "default",
+                "tone": "neutral",
+                "emphasis": "regular",
+                "density": "comfortable",
+                "tokenRoles": [
+                  "slot.spacing"
+                ]
+              },
+              "accessibility": {
+                "role": "region",
+                "label": "context",
+                "live": "off",
+                "focus": "none",
+                "hidden": false
+              },
+              "interaction": {
+                "focusable": false,
+                "operable": false
+              }
+            },
+            {
+              "kind": "conditional",
+              "condition": {
+                "value": {
+                  "kind": "call",
+                  "callee": {
+                    "kind": "builtinFunction",
+                    "name": "actionState.ToggleRestaurantActive.pending"
+                  },
+                  "arguments": [
+                    {
+                      "kind": "object",
+                      "fields": [
+                        {
+                          "name": "id",
+                          "value": {
+                            "kind": "path",
+                            "root": "restaurant",
+                            "segments": [
+                              "id"
+                            ],
+                            "target": {
+                              "kind": "prop",
+                              "name": "restaurant",
+                              "componentId": "component.restaurant.toggle"
+                            }
+                          }
+                        },
+                        {
+                          "name": "active",
+                          "value": {
+                            "kind": "unary",
+                            "operator": "not",
+                            "operand": {
+                              "kind": "path",
+                              "root": "restaurant",
+                              "segments": [
+                                "active"
+                              ],
+                              "target": {
+                                "kind": "prop",
+                                "name": "restaurant",
+                                "componentId": "component.restaurant.toggle"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "dependencies": [
+                  {
+                    "kind": "actionState",
+                    "actionId": "action.restaurant.toggle-active",
+                    "action": "ToggleRestaurantActive",
+                    "member": "pending"
+                  },
+                  {
+                    "kind": "root",
+                    "source": "prop",
+                    "root": "restaurant",
+                    "path": [
+                      "id"
+                    ]
+                  },
+                  {
+                    "kind": "root",
+                    "source": "prop",
+                    "root": "restaurant",
+                    "path": [
+                      "active"
+                    ]
+                  }
+                ]
+              },
+              "branches": [
+                [
+                  {
+                    "kind": "text",
+                    "value": {
+                      "value": {
+                        "kind": "literal",
+                        "value": "Saving restaurant"
+                      },
+                      "dependencies": []
+                    },
+                    "presentation": {
+                      "recipe": "text",
+                      "variant": "body",
+                      "tone": "neutral",
+                      "emphasis": "regular",
+                      "density": "comfortable",
+                      "tokenRoles": [
+                        "content.foreground",
+                        "content.typography"
+                      ]
+                    },
+                    "accessibility": {
+                      "role": "text",
+                      "live": "off",
+                      "focus": "none",
+                      "hidden": false
+                    },
+                    "interaction": {
+                      "focusable": false,
+                      "operable": false
+                    }
+                  }
+                ],
+                []
+              ],
+              "presentation": {
+                "recipe": "layout",
+                "variant": "conditional",
+                "tone": "neutral",
+                "emphasis": "regular",
+                "density": "comfortable",
+                "tokenRoles": [
+                  "layout.spacing"
+                ]
+              },
+              "accessibility": {
+                "role": "group",
+                "live": "off",
+                "focus": "none",
+                "hidden": false
+              },
+              "interaction": {
+                "focusable": false,
+                "operable": false
+              }
+            },
+            {
+              "kind": "text",
+              "value": {
+                "value": {
+                  "kind": "call",
+                  "callee": {
+                    "kind": "builtinFunction",
+                    "name": "actionState.ToggleRestaurantActive.error"
+                  },
+                  "arguments": [
+                    {
+                      "kind": "object",
+                      "fields": [
+                        {
+                          "name": "id",
+                          "value": {
+                            "kind": "path",
+                            "root": "restaurant",
+                            "segments": [
+                              "id"
+                            ],
+                            "target": {
+                              "kind": "prop",
+                              "name": "restaurant",
+                              "componentId": "component.restaurant.toggle"
+                            }
+                          }
+                        },
+                        {
+                          "name": "active",
+                          "value": {
+                            "kind": "unary",
+                            "operator": "not",
+                            "operand": {
+                              "kind": "path",
+                              "root": "restaurant",
+                              "segments": [
+                                "active"
+                              ],
+                              "target": {
+                                "kind": "prop",
+                                "name": "restaurant",
+                                "componentId": "component.restaurant.toggle"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "dependencies": [
+                  {
+                    "kind": "actionState",
+                    "actionId": "action.restaurant.toggle-active",
+                    "action": "ToggleRestaurantActive",
+                    "member": "error"
+                  },
+                  {
+                    "kind": "root",
+                    "source": "prop",
+                    "root": "restaurant",
+                    "path": [
+                      "id"
+                    ]
+                  },
+                  {
+                    "kind": "root",
+                    "source": "prop",
+                    "root": "restaurant",
+                    "path": [
+                      "active"
+                    ]
+                  }
+                ]
+              },
+              "presentation": {
+                "recipe": "text",
+                "variant": "status",
+                "tone": "neutral",
+                "emphasis": "regular",
+                "density": "comfortable",
+                "tokenRoles": [
+                  "content.foreground",
+                  "content.typography"
+                ]
+              },
+              "accessibility": {
+                "role": "status",
+                "live": "polite",
+                "focus": "none",
+                "hidden": false
+              },
+              "interaction": {
+                "focusable": false,
+                "operable": false
+              }
+            },
+            {
+              "kind": "conditional",
+              "condition": {
+                "value": {
+                  "kind": "path",
+                  "root": "restaurant",
+                  "segments": [
+                    "active"
+                  ],
+                  "target": {
+                    "kind": "prop",
+                    "name": "restaurant",
+                    "componentId": "component.restaurant.toggle"
+                  }
+                },
+                "dependencies": [
+                  {
+                    "kind": "root",
+                    "source": "prop",
+                    "root": "restaurant",
+                    "path": [
+                      "active"
+                    ]
+                  }
+                ]
+              },
+              "branches": [
+                [
+                  {
+                    "kind": "control",
+                    "label": "Toggle active",
+                    "handler": {
+                      "kind": "action",
+                      "actionId": "action.restaurant.toggle-active",
+                      "action": "ToggleRestaurantActive",
+                      "input": [
+                        {
+                          "name": "id",
+                          "value": {
+                            "value": {
+                              "kind": "path",
+                              "root": "restaurant",
+                              "segments": [
+                                "id"
+                              ],
+                              "target": {
+                                "kind": "prop",
+                                "name": "restaurant",
+                                "componentId": "component.restaurant.toggle"
+                              }
+                            },
+                            "dependencies": [
+                              {
+                                "kind": "root",
+                                "source": "prop",
+                                "root": "restaurant",
+                                "path": [
+                                  "id"
+                                ]
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "name": "active",
+                          "value": {
+                            "value": {
+                              "kind": "unary",
+                              "operator": "not",
+                              "operand": {
+                                "kind": "path",
+                                "root": "restaurant",
+                                "segments": [
+                                  "active"
+                                ],
+                                "target": {
+                                  "kind": "prop",
+                                  "name": "restaurant",
+                                  "componentId": "component.restaurant.toggle"
+                                }
+                              }
+                            },
+                            "dependencies": [
+                              {
+                                "kind": "root",
+                                "source": "prop",
+                                "root": "restaurant",
+                                "path": [
+                                  "active"
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    "presentation": {
+                      "recipe": "control",
+                      "variant": "primary",
+                      "tone": "accent",
+                      "emphasis": "high",
+                      "density": "comfortable",
+                      "tokenRoles": [
+                        "control.background",
+                        "control.foreground",
+                        "control.radius",
+                        "control.spacing"
+                      ]
+                    },
+                    "accessibility": {
+                      "role": "button",
+                      "label": "Toggle active",
+                      "live": "off",
+                      "focus": "automatic",
+                      "hidden": false
+                    },
+                    "interaction": {
+                      "focusable": true,
+                      "operable": true
+                    }
+                  }
+                ],
+                []
+              ],
+              "presentation": {
+                "recipe": "layout",
+                "variant": "conditional",
+                "tone": "neutral",
+                "emphasis": "regular",
+                "density": "comfortable",
+                "tokenRoles": [
+                  "layout.spacing"
+                ]
+              },
+              "accessibility": {
+                "role": "group",
+                "live": "off",
+                "focus": "none",
+                "hidden": false
+              },
+              "interaction": {
+                "focusable": false,
+                "operable": false
+              }
+            }
+          ],
+          "presentation": {
+            "recipe": "layout",
+            "variant": "flex",
+            "tone": "neutral",
+            "emphasis": "regular",
+            "density": "comfortable",
+            "tokenRoles": [
+              "layout.spacing"
+            ]
+          },
+          "accessibility": {
+            "role": "group",
+            "live": "off",
+            "focus": "none",
+            "hidden": false
+          },
+          "interaction": {
+            "focusable": false,
+            "operable": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "view.restaurant.list",
+      "name": "RestaurantList",
+      "kind": "view",
+      "roots": [
+        {
+          "name": "data",
+          "source": "data"
+        },
+        {
+          "name": "session",
+          "source": "session"
+        }
+      ],
+      "nodes": [
+        {
+          "kind": "container",
+          "layout": {
+            "kind": "scroll",
+            "axis": "vertical"
+          },
+          "children": [
+            {
+              "kind": "repeat",
+              "source": {
+                "value": {
+                  "kind": "path",
+                  "root": "data",
+                  "segments": [
+                    "items"
+                  ],
+                  "target": {
+                    "kind": "builtin",
+                    "name": "data"
+                  }
+                },
+                "dependencies": [
+                  {
+                    "kind": "root",
+                    "source": "data",
+                    "root": "data",
+                    "path": [
+                      "items"
+                    ]
+                  }
+                ]
+              },
+              "item": "restaurant",
+              "body": [
+                {
+                  "kind": "component",
+                  "instanceId": "view.restaurant.list.instance.restaurant-toggle",
+                  "componentId": "component.restaurant.toggle",
+                  "component": "RestaurantToggle",
+                  "props": [
+                    {
+                      "name": "restaurant",
+                      "value": {
+                        "value": {
+                          "kind": "path",
+                          "root": "restaurant",
+                          "segments": [],
+                          "target": {
+                            "kind": "local",
+                            "name": "restaurant",
+                            "ownerId": "view.restaurant.list"
+                          }
+                        },
+                        "dependencies": [
+                          {
+                            "kind": "root",
+                            "source": "repeat",
+                            "root": "restaurant",
+                            "path": []
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "slots": [
+                    {
+                      "name": "context",
+                      "children": [
+                        {
+                          "kind": "text",
+                          "value": {
+                            "value": {
+                              "kind": "path",
+                              "root": "restaurant",
+                              "segments": [
+                                "active"
+                              ],
+                              "target": {
+                                "kind": "local",
+                                "name": "restaurant",
+                                "ownerId": "view.restaurant.list"
+                              }
+                            },
+                            "dependencies": [
+                              {
+                                "kind": "root",
+                                "source": "repeat",
+                                "root": "restaurant",
+                                "path": [
+                                  "active"
+                                ]
+                              }
+                            ]
+                          },
+                          "presentation": {
+                            "recipe": "text",
+                            "variant": "body",
+                            "tone": "neutral",
+                            "emphasis": "regular",
+                            "density": "comfortable",
+                            "tokenRoles": [
+                              "content.foreground",
+                              "content.typography"
+                            ]
+                          },
+                          "accessibility": {
+                            "role": "text",
+                            "live": "off",
+                            "focus": "none",
+                            "hidden": false
+                          },
+                          "interaction": {
+                            "focusable": false,
+                            "operable": false
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "children": [],
+                  "variants": [
+                    "compact"
+                  ],
+                  "presentation": {
+                    "recipe": "component",
+                    "variant": "compact",
+                    "tone": "neutral",
+                    "emphasis": "regular",
+                    "density": "compact",
+                    "tokenRoles": [
+                      "component.background",
+                      "component.foreground",
+                      "component.radius"
+                    ]
+                  },
+                  "accessibility": {
+                    "role": "group",
+                    "live": "off",
+                    "focus": "none",
+                    "hidden": false
+                  },
+                  "interaction": {
+                    "focusable": false,
+                    "operable": false
+                  }
+                }
+              ],
+              "boundaries": {
+                "loading": [],
+                "empty": [],
+                "error": []
+              },
+              "presentation": {
+                "recipe": "collection",
+                "variant": "list",
+                "tone": "neutral",
+                "emphasis": "regular",
+                "density": "comfortable",
+                "tokenRoles": [
+                  "collection.spacing"
+                ]
+              },
+              "accessibility": {
+                "role": "list",
+                "live": "off",
+                "focus": "none",
+                "hidden": false
+              },
+              "interaction": {
+                "focusable": false,
+                "operable": false
+              }
+            }
+          ],
+          "presentation": {
+            "recipe": "layout",
+            "variant": "scroll",
+            "tone": "neutral",
+            "emphasis": "regular",
+            "density": "comfortable",
+            "tokenRoles": [
+              "layout.spacing"
+            ]
+          },
+          "accessibility": {
+            "role": "group",
+            "live": "off",
+            "focus": "none",
+            "hidden": false
+          },
+          "interaction": {
+            "focusable": false,
+            "operable": false
+          }
+        }
+      ]
+    }
+  ],
+  "themes": [
+    {
+      "id": "app.bistro.theme",
+      "name": "BistroTheme",
+      "modes": [
+        "dark",
+        "light"
+      ],
+      "tokens": [
+        {
+          "id": "design-token.collection-spacing",
+          "name": "CollectionSpacing",
+          "role": "collection.spacing",
+          "category": "spacing",
+          "values": [
+            {
+              "mode": "dark",
+              "value": 8
+            },
+            {
+              "mode": "light",
+              "value": 8
+            }
+          ]
+        },
+        {
+          "id": "design-token.component-background",
+          "name": "ComponentBackground",
+          "role": "component.background",
+          "category": "color",
+          "values": [
+            {
+              "mode": "dark",
+              "value": "#09090b"
+            },
+            {
+              "mode": "light",
+              "value": "#ffffff"
+            }
+          ]
+        },
+        {
+          "id": "design-token.component-foreground",
+          "name": "ComponentForeground",
+          "role": "component.foreground",
+          "category": "color",
+          "values": [
+            {
+              "mode": "dark",
+              "value": "#fafafa"
+            },
+            {
+              "mode": "light",
+              "value": "#18181b"
+            }
+          ]
+        },
+        {
+          "id": "design-token.component-radius",
+          "name": "ComponentRadius",
+          "role": "component.radius",
+          "category": "radius",
+          "values": [
+            {
+              "mode": "dark",
+              "value": 8
+            },
+            {
+              "mode": "light",
+              "value": 8
+            }
+          ]
+        },
+        {
+          "id": "design-token.content-foreground",
+          "name": "ContentForeground",
+          "role": "content.foreground",
+          "category": "color",
+          "values": [
+            {
+              "mode": "dark",
+              "value": "#fafafa"
+            },
+            {
+              "mode": "light",
+              "value": "#18181b"
+            }
+          ]
+        },
+        {
+          "id": "design-token.content-typography",
+          "name": "ContentTypography",
+          "role": "content.typography",
+          "category": "typography",
+          "values": [
+            {
+              "mode": "dark",
+              "value": "system-ui"
+            },
+            {
+              "mode": "light",
+              "value": "system-ui"
+            }
+          ]
+        },
+        {
+          "id": "design-token.control-background",
+          "name": "ControlBackground",
+          "role": "control.background",
+          "category": "color",
+          "values": [
+            {
+              "mode": "dark",
+              "value": "#fafafa"
+            },
+            {
+              "mode": "light",
+              "value": "#18181b"
+            }
+          ]
+        },
+        {
+          "id": "design-token.control-foreground",
+          "name": "ControlForeground",
+          "role": "control.foreground",
+          "category": "color",
+          "values": [
+            {
+              "mode": "dark",
+              "value": "#18181b"
+            },
+            {
+              "mode": "light",
+              "value": "#fafafa"
+            }
+          ]
+        },
+        {
+          "id": "design-token.control-radius",
+          "name": "ControlRadius",
+          "role": "control.radius",
+          "category": "radius",
+          "values": [
+            {
+              "mode": "dark",
+              "value": 6
+            },
+            {
+              "mode": "light",
+              "value": 6
+            }
+          ]
+        },
+        {
+          "id": "design-token.control-spacing",
+          "name": "ControlSpacing",
+          "role": "control.spacing",
+          "category": "spacing",
+          "values": [
+            {
+              "mode": "dark",
+              "value": 8
+            },
+            {
+              "mode": "light",
+              "value": 8
+            }
+          ]
+        },
+        {
+          "id": "design-token.layout-spacing",
+          "name": "LayoutSpacing",
+          "role": "layout.spacing",
+          "category": "spacing",
+          "values": [
+            {
+              "mode": "dark",
+              "value": 12
+            },
+            {
+              "mode": "light",
+              "value": 12
+            }
+          ]
+        },
+        {
+          "id": "design-token.slot-spacing",
+          "name": "SlotSpacing",
+          "role": "slot.spacing",
+          "category": "spacing",
+          "values": [
+            {
+              "mode": "dark",
+              "value": 8
+            },
+            {
+              "mode": "light",
+              "value": 8
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

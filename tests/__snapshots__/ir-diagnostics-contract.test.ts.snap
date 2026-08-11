@@ -1,0 +1,3400 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`canonical IR diagnostic inventory > detects duplicate semantic members across every populated catalog collection 1`] = `
+[
+  "DUPLICATE_AGENT_EVENT",
+  "DUPLICATE_AGENT_RESOURCE",
+  "DUPLICATE_AGENT_TOOL",
+  "DUPLICATE_ASSET_MEDIA_TYPE",
+  "DUPLICATE_BLOB_ADAPTER_CONFIGURATION_KEY",
+  "DUPLICATE_BUDGET_CONSTRAINT",
+  "DUPLICATE_CONSENT_FIELD",
+  "DUPLICATE_DESIGN_SYSTEM_MODE",
+  "DUPLICATE_DESIGN_TOKEN_MODE",
+  "DUPLICATE_EVENT_FIELD",
+  "DUPLICATE_HANDOFF_TRANSFER",
+  "DUPLICATE_IDENTITY_CLAIM",
+  "DUPLICATE_INTEGRATION_OPERATION",
+  "DUPLICATE_LAYOUT_REGION",
+  "DUPLICATE_LOCAL_STATE_FIELD",
+  "DUPLICATE_MIGRATION_ADDITION",
+  "DUPLICATE_MIGRATION_BACKFILL",
+  "DUPLICATE_NODE_ID",
+  "DUPLICATE_OBSERVE_DIMENSION",
+  "DUPLICATE_OBSERVE_METRIC",
+  "DUPLICATE_OBSERVE_REDACTION",
+  "DUPLICATE_PROCESS_COMPENSATION",
+  "DUPLICATE_PROCESS_STATE",
+  "DUPLICATE_SAGA_STEP",
+  "DUPLICATE_SEMANTIC_TEST_ARGUMENT",
+  "DUPLICATE_SEMANTIC_TEST_BINDING",
+  "DUPLICATE_VECTOR_INDEX_FIELD",
+]
+`;
+
+exports[`canonical IR diagnostic inventory > machine-checks the exact remaining diagnostic trigger inventory 1`] = `[]`;
+
+exports[`canonical IR diagnostic inventory > maps asset multiplicity/ownership and each invalid schedule timing branch 1`] = `
+[
+  {
+    "code": "ASSET_WITH_MULTIPLE_BLOB_STORES",
+    "message": "Asset fixture must be stored by exactly one blob store",
+    "targetId": "asset.private",
+  },
+  {
+    "code": "OWNER_ACCESS_REQUIRES_OWNERSHIP",
+    "message": "Asset fixture uses owner access but does not record ownership",
+    "targetId": "asset.private",
+  },
+  {
+    "code": "INVALID_SCHEDULE_WORKFLOW",
+    "message": "Schedule schedule.cron must fire exactly one workflow",
+    "targetId": "schedule.cron",
+  },
+  {
+    "code": "INVALID_CRON_EXPRESSION",
+    "message": "Schedule schedule.cron: Invalid five-field cron expression: invalid",
+    "targetId": "schedule.cron",
+  },
+  {
+    "code": "INVALID_SCHEDULE_WORKFLOW",
+    "message": "Schedule schedule.interval must fire exactly one workflow",
+    "targetId": "schedule.interval",
+  },
+  {
+    "code": "INVALID_INTERVAL_EXPRESSION",
+    "message": "Schedule schedule.interval: Invalid interval expression: invalid",
+    "targetId": "schedule.interval",
+  },
+]
+`;
+
+exports[`canonical IR diagnostic inventory > maps authentication provider, operation, and both session transport failures 1`] = `
+[
+  "AUTHENTICATION_OPERATION_PROVIDER_KIND_MISMATCH",
+  "BEARER_SESSION_WITH_COOKIE",
+  "COOKIE_SESSION_WITHOUT_NAME",
+  "DUPLICATE_AUTHENTICATION_OPERATION",
+  "DUPLICATE_AUTHENTICATION_OPERATION_KIND",
+  "DUPLICATE_AUTHENTICATION_PROVIDER",
+  "DUPLICATE_OIDC_SCOPE",
+  "DUPLICATE_SESSION_ROTATION_TRIGGER",
+  "INSECURE_OIDC_ISSUER",
+  "INVALID_AUTHENTICATION_OPERATION_PROVIDER",
+  "INVALID_PASSWORD_IDENTIFIER_CLAIM",
+  "INVALID_PASSWORD_LENGTH_RANGE",
+  "INVALID_SESSION_TIMEOUTS",
+  "MISSING_AUTHENTICATION_OPERATION",
+  "OIDC_CONFIGURATION_KEY_COLLISION",
+  "OIDC_SCOPE_MISSING_OPENID",
+  "SESSION_DOES_NOT_ROTATE_ON_LOGIN",
+  "SESSION_OPERATION_HAS_PROVIDER",
+  "UNEXPECTED_AUTHENTICATION_OPERATION",
+]
+`;
+
+exports[`canonical IR diagnostic inventory > maps authentication provider, operation, and both session transport failures 2`] = `
+[
+  {
+    "code": "INVALID_PASSWORD_IDENTIFIER_CLAIM",
+    "message": "Password provider provider.password identifier must be a singular string claim on fixture",
+    "targetId": "provider.password",
+  },
+  {
+    "code": "INVALID_PASSWORD_LENGTH_RANGE",
+    "message": "Password provider provider.password minimum length exceeds its maximum length",
+    "targetId": "provider.password",
+  },
+  {
+    "code": "DUPLICATE_AUTHENTICATION_PROVIDER",
+    "message": "Authentication authentication.cookie repeats provider Password",
+    "targetId": "authentication.cookie",
+  },
+  {
+    "code": "INVALID_PASSWORD_IDENTIFIER_CLAIM",
+    "message": "Password provider provider.password identifier must be a singular string claim on fixture",
+    "targetId": "provider.password",
+  },
+  {
+    "code": "INVALID_PASSWORD_LENGTH_RANGE",
+    "message": "Password provider provider.password minimum length exceeds its maximum length",
+    "targetId": "provider.password",
+  },
+  {
+    "code": "INVALID_PASSWORD_IDENTIFIER_CLAIM",
+    "message": "Password provider provider.integer identifier must be a singular string claim on fixture",
+    "targetId": "provider.integer",
+  },
+  {
+    "code": "INVALID_PASSWORD_LENGTH_RANGE",
+    "message": "Password provider provider.integer minimum length exceeds its maximum length",
+    "targetId": "provider.integer",
+  },
+  {
+    "code": "INSECURE_OIDC_ISSUER",
+    "message": "OIDC provider provider.oidc issuer must use HTTPS",
+    "targetId": "provider.oidc",
+  },
+  {
+    "code": "OIDC_SCOPE_MISSING_OPENID",
+    "message": "OIDC provider provider.oidc must request the openid scope",
+    "targetId": "provider.oidc",
+  },
+  {
+    "code": "DUPLICATE_OIDC_SCOPE",
+    "message": "OIDC provider provider.oidc repeats a scope",
+    "targetId": "provider.oidc",
+  },
+  {
+    "code": "OIDC_CONFIGURATION_KEY_COLLISION",
+    "message": "OIDC provider provider.oidc client ID and secret must use different configuration keys",
+    "targetId": "provider.oidc",
+  },
+  {
+    "code": "AUTHENTICATION_OPERATION_PROVIDER_KIND_MISMATCH",
+    "message": "Password operation operation.one references non-password provider OIDC",
+    "targetId": "operation.one",
+  },
+  {
+    "code": "DUPLICATE_AUTHENTICATION_OPERATION",
+    "message": "Authentication authentication.cookie repeats operation Repeated",
+    "targetId": "operation.two",
+  },
+  {
+    "code": "AUTHENTICATION_OPERATION_PROVIDER_KIND_MISMATCH",
+    "message": "Password operation operation.two references non-password provider OIDC",
+    "targetId": "operation.two",
+  },
+  {
+    "code": "DUPLICATE_AUTHENTICATION_OPERATION_KIND",
+    "message": "Authentication authentication.cookie repeats operation binding provider.oidc:password-sign-in",
+    "targetId": "operation.two",
+  },
+  {
+    "code": "AUTHENTICATION_OPERATION_PROVIDER_KIND_MISMATCH",
+    "message": "OIDC operation operation.three references non-OIDC provider Password",
+    "targetId": "operation.three",
+  },
+  {
+    "code": "INVALID_AUTHENTICATION_OPERATION_PROVIDER",
+    "message": "Authentication operation operation.four must reference one declared provider by ID and name",
+    "targetId": "operation.four",
+  },
+  {
+    "code": "SESSION_OPERATION_HAS_PROVIDER",
+    "message": "Session operation operation.five cannot reference an authentication provider",
+    "targetId": "operation.five",
+  },
+  {
+    "code": "INVALID_AUTHENTICATION_OPERATION_PROVIDER",
+    "message": "Authentication operation operation.six must reference one declared provider by ID and name",
+    "targetId": "operation.six",
+  },
+  {
+    "code": "SESSION_OPERATION_HAS_PROVIDER",
+    "message": "Session operation operation.seven cannot reference an authentication provider",
+    "targetId": "operation.seven",
+  },
+  {
+    "code": "DUPLICATE_AUTHENTICATION_OPERATION_KIND",
+    "message": "Authentication authentication.cookie repeats operation binding session-resolve",
+    "targetId": "operation.seven",
+  },
+  {
+    "code": "MISSING_AUTHENTICATION_OPERATION",
+    "message": "Authentication authentication.cookie is missing operation binding session-sign-out",
+    "targetId": "authentication.cookie",
+  },
+  {
+    "code": "MISSING_AUTHENTICATION_OPERATION",
+    "message": "Authentication authentication.cookie is missing operation binding provider.password:password-sign-up",
+    "targetId": "authentication.cookie",
+  },
+  {
+    "code": "MISSING_AUTHENTICATION_OPERATION",
+    "message": "Authentication authentication.cookie is missing operation binding provider.password:password-sign-in",
+    "targetId": "authentication.cookie",
+  },
+  {
+    "code": "MISSING_AUTHENTICATION_OPERATION",
+    "message": "Authentication authentication.cookie is missing operation binding provider.password:password-verify-identifier",
+    "targetId": "authentication.cookie",
+  },
+  {
+    "code": "MISSING_AUTHENTICATION_OPERATION",
+    "message": "Authentication authentication.cookie is missing operation binding provider.password:password-request-reset",
+    "targetId": "authentication.cookie",
+  },
+  {
+    "code": "MISSING_AUTHENTICATION_OPERATION",
+    "message": "Authentication authentication.cookie is missing operation binding provider.password:password-reset",
+    "targetId": "authentication.cookie",
+  },
+  {
+    "code": "MISSING_AUTHENTICATION_OPERATION",
+    "message": "Authentication authentication.cookie is missing operation binding provider.integer:password-sign-up",
+    "targetId": "authentication.cookie",
+  },
+  {
+    "code": "MISSING_AUTHENTICATION_OPERATION",
+    "message": "Authentication authentication.cookie is missing operation binding provider.integer:password-sign-in",
+    "targetId": "authentication.cookie",
+  },
+  {
+    "code": "MISSING_AUTHENTICATION_OPERATION",
+    "message": "Authentication authentication.cookie is missing operation binding provider.oidc:oidc-start",
+    "targetId": "authentication.cookie",
+  },
+  {
+    "code": "MISSING_AUTHENTICATION_OPERATION",
+    "message": "Authentication authentication.cookie is missing operation binding provider.oidc:oidc-callback",
+    "targetId": "authentication.cookie",
+  },
+  {
+    "code": "UNEXPECTED_AUTHENTICATION_OPERATION",
+    "message": "Authentication authentication.cookie contains unsupported operation binding provider.oidc:password-sign-in",
+    "targetId": "authentication.cookie",
+  },
+  {
+    "code": "UNEXPECTED_AUTHENTICATION_OPERATION",
+    "message": "Authentication authentication.cookie contains unsupported operation binding provider.password:oidc-start",
+    "targetId": "authentication.cookie",
+  },
+  {
+    "code": "UNEXPECTED_AUTHENTICATION_OPERATION",
+    "message": "Authentication authentication.cookie contains unsupported operation binding provider.missing:oidc-callback",
+    "targetId": "authentication.cookie",
+  },
+  {
+    "code": "UNEXPECTED_AUTHENTICATION_OPERATION",
+    "message": "Authentication authentication.cookie contains unsupported operation binding undefined:password-sign-in",
+    "targetId": "authentication.cookie",
+  },
+  {
+    "code": "COOKIE_SESSION_WITHOUT_NAME",
+    "message": "Cookie session session.cookie must declare a cookie name",
+    "targetId": "session.cookie",
+  },
+  {
+    "code": "INVALID_SESSION_TIMEOUTS",
+    "message": "Session session.cookie idle timeout cannot exceed absolute timeout",
+    "targetId": "session.cookie",
+  },
+  {
+    "code": "SESSION_DOES_NOT_ROTATE_ON_LOGIN",
+    "message": "Session session.cookie must rotate on login",
+    "targetId": "session.cookie",
+  },
+  {
+    "code": "DUPLICATE_SESSION_ROTATION_TRIGGER",
+    "message": "Session session.cookie repeats a rotation trigger",
+    "targetId": "session.cookie",
+  },
+  {
+    "code": "INVALID_PASSWORD_IDENTIFIER_CLAIM",
+    "message": "Password provider provider.password identifier must be a singular string claim on fixture",
+    "targetId": "provider.password",
+  },
+  {
+    "code": "INVALID_PASSWORD_LENGTH_RANGE",
+    "message": "Password provider provider.password minimum length exceeds its maximum length",
+    "targetId": "provider.password",
+  },
+  {
+    "code": "DUPLICATE_AUTHENTICATION_PROVIDER",
+    "message": "Authentication authentication.bearer repeats provider Password",
+    "targetId": "authentication.bearer",
+  },
+  {
+    "code": "INVALID_PASSWORD_IDENTIFIER_CLAIM",
+    "message": "Password provider provider.password identifier must be a singular string claim on fixture",
+    "targetId": "provider.password",
+  },
+  {
+    "code": "INVALID_PASSWORD_LENGTH_RANGE",
+    "message": "Password provider provider.password minimum length exceeds its maximum length",
+    "targetId": "provider.password",
+  },
+  {
+    "code": "INVALID_PASSWORD_IDENTIFIER_CLAIM",
+    "message": "Password provider provider.integer identifier must be a singular string claim on fixture",
+    "targetId": "provider.integer",
+  },
+  {
+    "code": "INVALID_PASSWORD_LENGTH_RANGE",
+    "message": "Password provider provider.integer minimum length exceeds its maximum length",
+    "targetId": "provider.integer",
+  },
+  {
+    "code": "INSECURE_OIDC_ISSUER",
+    "message": "OIDC provider provider.oidc issuer must use HTTPS",
+    "targetId": "provider.oidc",
+  },
+  {
+    "code": "OIDC_SCOPE_MISSING_OPENID",
+    "message": "OIDC provider provider.oidc must request the openid scope",
+    "targetId": "provider.oidc",
+  },
+  {
+    "code": "DUPLICATE_OIDC_SCOPE",
+    "message": "OIDC provider provider.oidc repeats a scope",
+    "targetId": "provider.oidc",
+  },
+  {
+    "code": "OIDC_CONFIGURATION_KEY_COLLISION",
+    "message": "OIDC provider provider.oidc client ID and secret must use different configuration keys",
+    "targetId": "provider.oidc",
+  },
+  {
+    "code": "AUTHENTICATION_OPERATION_PROVIDER_KIND_MISMATCH",
+    "message": "Password operation operation.one references non-password provider OIDC",
+    "targetId": "operation.one",
+  },
+  {
+    "code": "DUPLICATE_AUTHENTICATION_OPERATION",
+    "message": "Authentication authentication.bearer repeats operation Repeated",
+    "targetId": "operation.two",
+  },
+  {
+    "code": "AUTHENTICATION_OPERATION_PROVIDER_KIND_MISMATCH",
+    "message": "Password operation operation.two references non-password provider OIDC",
+    "targetId": "operation.two",
+  },
+  {
+    "code": "DUPLICATE_AUTHENTICATION_OPERATION_KIND",
+    "message": "Authentication authentication.bearer repeats operation binding provider.oidc:password-sign-in",
+    "targetId": "operation.two",
+  },
+  {
+    "code": "AUTHENTICATION_OPERATION_PROVIDER_KIND_MISMATCH",
+    "message": "OIDC operation operation.three references non-OIDC provider Password",
+    "targetId": "operation.three",
+  },
+  {
+    "code": "INVALID_AUTHENTICATION_OPERATION_PROVIDER",
+    "message": "Authentication operation operation.four must reference one declared provider by ID and name",
+    "targetId": "operation.four",
+  },
+  {
+    "code": "SESSION_OPERATION_HAS_PROVIDER",
+    "message": "Session operation operation.five cannot reference an authentication provider",
+    "targetId": "operation.five",
+  },
+  {
+    "code": "INVALID_AUTHENTICATION_OPERATION_PROVIDER",
+    "message": "Authentication operation operation.six must reference one declared provider by ID and name",
+    "targetId": "operation.six",
+  },
+  {
+    "code": "SESSION_OPERATION_HAS_PROVIDER",
+    "message": "Session operation operation.seven cannot reference an authentication provider",
+    "targetId": "operation.seven",
+  },
+  {
+    "code": "DUPLICATE_AUTHENTICATION_OPERATION_KIND",
+    "message": "Authentication authentication.bearer repeats operation binding session-resolve",
+    "targetId": "operation.seven",
+  },
+  {
+    "code": "MISSING_AUTHENTICATION_OPERATION",
+    "message": "Authentication authentication.bearer is missing operation binding session-sign-out",
+    "targetId": "authentication.bearer",
+  },
+  {
+    "code": "MISSING_AUTHENTICATION_OPERATION",
+    "message": "Authentication authentication.bearer is missing operation binding provider.password:password-sign-up",
+    "targetId": "authentication.bearer",
+  },
+  {
+    "code": "MISSING_AUTHENTICATION_OPERATION",
+    "message": "Authentication authentication.bearer is missing operation binding provider.password:password-sign-in",
+    "targetId": "authentication.bearer",
+  },
+  {
+    "code": "MISSING_AUTHENTICATION_OPERATION",
+    "message": "Authentication authentication.bearer is missing operation binding provider.password:password-verify-identifier",
+    "targetId": "authentication.bearer",
+  },
+  {
+    "code": "MISSING_AUTHENTICATION_OPERATION",
+    "message": "Authentication authentication.bearer is missing operation binding provider.password:password-request-reset",
+    "targetId": "authentication.bearer",
+  },
+  {
+    "code": "MISSING_AUTHENTICATION_OPERATION",
+    "message": "Authentication authentication.bearer is missing operation binding provider.password:password-reset",
+    "targetId": "authentication.bearer",
+  },
+  {
+    "code": "MISSING_AUTHENTICATION_OPERATION",
+    "message": "Authentication authentication.bearer is missing operation binding provider.integer:password-sign-up",
+    "targetId": "authentication.bearer",
+  },
+  {
+    "code": "MISSING_AUTHENTICATION_OPERATION",
+    "message": "Authentication authentication.bearer is missing operation binding provider.integer:password-sign-in",
+    "targetId": "authentication.bearer",
+  },
+  {
+    "code": "MISSING_AUTHENTICATION_OPERATION",
+    "message": "Authentication authentication.bearer is missing operation binding provider.oidc:oidc-start",
+    "targetId": "authentication.bearer",
+  },
+  {
+    "code": "MISSING_AUTHENTICATION_OPERATION",
+    "message": "Authentication authentication.bearer is missing operation binding provider.oidc:oidc-callback",
+    "targetId": "authentication.bearer",
+  },
+  {
+    "code": "UNEXPECTED_AUTHENTICATION_OPERATION",
+    "message": "Authentication authentication.bearer contains unsupported operation binding provider.oidc:password-sign-in",
+    "targetId": "authentication.bearer",
+  },
+  {
+    "code": "UNEXPECTED_AUTHENTICATION_OPERATION",
+    "message": "Authentication authentication.bearer contains unsupported operation binding provider.password:oidc-start",
+    "targetId": "authentication.bearer",
+  },
+  {
+    "code": "UNEXPECTED_AUTHENTICATION_OPERATION",
+    "message": "Authentication authentication.bearer contains unsupported operation binding provider.missing:oidc-callback",
+    "targetId": "authentication.bearer",
+  },
+  {
+    "code": "UNEXPECTED_AUTHENTICATION_OPERATION",
+    "message": "Authentication authentication.bearer contains unsupported operation binding undefined:password-sign-in",
+    "targetId": "authentication.bearer",
+  },
+  {
+    "code": "BEARER_SESSION_WITH_COOKIE",
+    "message": "Bearer session session.bearer cannot declare a cookie name",
+    "targetId": "session.bearer",
+  },
+  {
+    "code": "INVALID_SESSION_TIMEOUTS",
+    "message": "Session session.bearer idle timeout cannot exceed absolute timeout",
+    "targetId": "session.bearer",
+  },
+  {
+    "code": "SESSION_DOES_NOT_ROTATE_ON_LOGIN",
+    "message": "Session session.bearer must rotate on login",
+    "targetId": "session.bearer",
+  },
+  {
+    "code": "DUPLICATE_SESSION_ROTATION_TRIGGER",
+    "message": "Session session.bearer repeats a rotation trigger",
+    "targetId": "session.bearer",
+  },
+]
+`;
+
+exports[`canonical IR diagnostic inventory > maps cache multiplicity and search/vector index projection refresh failures 1`] = `
+[
+  {
+    "code": "DUPLICATE_QUERY_CACHE_INVALIDATION_EVENT",
+    "message": "Query cache fixture repeats an invalidation event",
+    "targetId": "cache.first",
+  },
+  {
+    "code": "QUERY_WITH_MULTIPLE_CACHES",
+    "message": "Query query.cached may have only one cache policy",
+    "targetId": "query.cached",
+  },
+  {
+    "code": "INVALID_EDGE",
+    "message": "contains cannot connect entity to event",
+    "targetId": "entity.indexed",
+  },
+  {
+    "code": "DUPLICATE_EDGE",
+    "message": "Duplicate invalidatedBy edge from cache.first to event.refresh",
+    "targetId": "cache.first",
+  },
+  {
+    "code": "UNEMITTED_EVENT",
+    "message": "Event event.refresh must be emitted by a mutation or inbound webhook",
+    "targetId": "event.refresh",
+  },
+  {
+    "code": "SEARCH_INDEX_WITHOUT_SEARCHABLE_FIELD",
+    "message": "Search index search-index.no-search must expose at least one searchable field",
+    "targetId": "search-index.no-search",
+  },
+  {
+    "code": "SEARCH_REFRESH_EVENT_WITHOUT_DOCUMENT_ID",
+    "message": "Refresh event event.refresh must carry document ID field id",
+    "targetId": "search-index.no-search",
+  },
+  {
+    "code": "SEARCH_INDEX_WITHOUT_SEARCHABLE_FIELD",
+    "message": "Search index search-index.non-scalar must expose at least one searchable field",
+    "targetId": "search-index.non-scalar",
+  },
+  {
+    "code": "NON_SCALAR_SEARCH_FIELD",
+    "message": "Filterable or sortable field object on search-index.non-scalar must be scalar",
+    "targetId": "search-index.non-scalar",
+  },
+  {
+    "code": "VECTOR_REFRESH_EVENT_WITHOUT_DOCUMENT_ID",
+    "message": "Refresh event event.refresh must carry document ID field id",
+    "targetId": "vector-index.refresh",
+  },
+]
+`;
+
+exports[`canonical IR diagnostic inventory > maps component declaration, slot, recursive render, and dependency failures 1`] = `
+[
+  {
+    "code": "DUPLICATE_COMPONENT_PROP",
+    "message": "Component component.structural has duplicate prop names",
+    "targetId": "component.structural",
+  },
+  {
+    "code": "DUPLICATE_COMPONENT_SLOT",
+    "message": "Component component.structural has duplicate slot names",
+    "targetId": "component.structural",
+  },
+  {
+    "code": "DUPLICATE_COMPONENT_VARIANT",
+    "message": "Component component.structural has duplicate variant names",
+    "targetId": "component.structural",
+  },
+  {
+    "code": "MISSING_COMPONENT_BINDING",
+    "message": "Instance instance.self does not bind required prop same",
+    "targetId": "component.structural",
+  },
+  {
+    "code": "MISSING_COMPONENT_BINDING",
+    "message": "Instance instance.self does not bind required prop same",
+    "targetId": "component.structural",
+  },
+  {
+    "code": "UNDECLARED_COMPONENT_SLOT",
+    "message": "Component component.structural renders undeclared slot undeclared",
+    "targetId": "component.structural",
+  },
+  {
+    "code": "UNDECLARED_COMPONENT_SLOT",
+    "message": "Component component.structural renders undeclared slot undeclared",
+    "targetId": "component.structural",
+  },
+  {
+    "code": "DUPLICATE_RENDERED_SLOT",
+    "message": "Component component.structural renders slot undeclared more than once",
+    "targetId": "component.structural",
+  },
+  {
+    "code": "RECURSIVE_COMPONENT_RENDER",
+    "message": "Component component.structural cannot directly render itself",
+    "targetId": "component.structural",
+  },
+  {
+    "code": "UNRENDERED_COMPONENT_SLOT",
+    "message": "Component component.structural declares slot declared but does not render it",
+    "targetId": "component.structural",
+  },
+  {
+    "code": "UNRENDERED_COMPONENT_SLOT",
+    "message": "Component component.structural declares slot declared but does not render it",
+    "targetId": "component.structural",
+  },
+  {
+    "code": "UNKNOWN_COMPONENT_EVENT",
+    "message": "Component component.structural declares unknown emitted event event.missing",
+    "targetId": "component.structural",
+  },
+  {
+    "code": "UNKNOWN_COMPONENT_EVENT",
+    "message": "Component component.structural declares unknown emitted event entity.not-event",
+    "targetId": "component.structural",
+  },
+  {
+    "code": "MISSING_COMPONENT_DISPATCH_EDGE",
+    "message": "Component component.structural handles action action.missing without a dispatch edge",
+    "targetId": "component.structural",
+  },
+  {
+    "code": "MISSING_COMPONENT_RENDER_EDGE",
+    "message": "Component component.structural instantiates component.structural without a render edge",
+    "targetId": "component.structural",
+  },
+]
+`;
+
+exports[`canonical IR diagnostic inventory > maps component instances, forms, assets, images, and navigation render failures 1`] = `
+[
+  {
+    "code": "DUPLICATE_RENDER_IDENTITY",
+    "message": "Render identity same is already used by view.render",
+    "targetId": "view.render",
+  },
+  {
+    "code": "EMPTY_COMPONENT_RENDER_TREE",
+    "message": "Component component.definition must define a render tree",
+    "targetId": "component.definition",
+  },
+  {
+    "code": "UNRENDERED_COMPONENT_SLOT",
+    "message": "Component component.definition declares slot content but does not render it",
+    "targetId": "component.definition",
+  },
+  {
+    "code": "INVALID_MUTATION_TARGET",
+    "message": "Mutation mutation.form must write exactly one entity",
+    "targetId": "mutation.form",
+  },
+  {
+    "code": "UNKNOWN_RENDER_DESIGN_ASSET",
+    "message": "view view.render references unknown design asset design-asset.missing",
+    "targetId": "view.render",
+  },
+  {
+    "code": "IMAGE_LAYOUT_UNBOUNDED",
+    "message": "view view.render image must declare width, height, or aspect ratio",
+    "targetId": "view.render",
+  },
+  {
+    "code": "UNKNOWN_COMPONENT_PROP",
+    "message": "Instance instance.same binds unknown prop unknown",
+    "targetId": "view.render",
+  },
+  {
+    "code": "UNKNOWN_COMPONENT_PROP",
+    "message": "Instance instance.same binds unknown prop unknown",
+    "targetId": "view.render",
+  },
+  {
+    "code": "DUPLICATE_COMPONENT_BINDING",
+    "message": "Instance instance.same binds prop unknown more than once",
+    "targetId": "view.render",
+  },
+  {
+    "code": "MISSING_COMPONENT_BINDING",
+    "message": "Instance instance.same does not bind required prop required",
+    "targetId": "view.render",
+  },
+  {
+    "code": "UNKNOWN_COMPONENT_SLOT",
+    "message": "Instance instance.same fills unknown slot unknown",
+    "targetId": "view.render",
+  },
+  {
+    "code": "UNKNOWN_COMPONENT_SLOT",
+    "message": "Instance instance.same fills unknown slot unknown",
+    "targetId": "view.render",
+  },
+  {
+    "code": "DUPLICATE_SLOT_FILL",
+    "message": "Instance instance.same fills slot unknown more than once",
+    "targetId": "view.render",
+  },
+  {
+    "code": "UNKNOWN_COMPONENT_VARIANT",
+    "message": "Instance instance.same selects unknown variant unknown",
+    "targetId": "view.render",
+  },
+  {
+    "code": "DUPLICATE_COMPONENT_INSTANCE_ID",
+    "message": "view view.render contains duplicate component instance instance.same",
+    "targetId": "view.render",
+  },
+  {
+    "code": "UNKNOWN_COMPONENT_PROP",
+    "message": "Instance instance.same binds unknown prop unknown",
+    "targetId": "view.render",
+  },
+  {
+    "code": "UNKNOWN_COMPONENT_PROP",
+    "message": "Instance instance.same binds unknown prop unknown",
+    "targetId": "view.render",
+  },
+  {
+    "code": "DUPLICATE_COMPONENT_BINDING",
+    "message": "Instance instance.same binds prop unknown more than once",
+    "targetId": "view.render",
+  },
+  {
+    "code": "MISSING_COMPONENT_BINDING",
+    "message": "Instance instance.same does not bind required prop required",
+    "targetId": "view.render",
+  },
+  {
+    "code": "UNKNOWN_COMPONENT_SLOT",
+    "message": "Instance instance.same fills unknown slot unknown",
+    "targetId": "view.render",
+  },
+  {
+    "code": "UNKNOWN_COMPONENT_SLOT",
+    "message": "Instance instance.same fills unknown slot unknown",
+    "targetId": "view.render",
+  },
+  {
+    "code": "DUPLICATE_SLOT_FILL",
+    "message": "Instance instance.same fills slot unknown more than once",
+    "targetId": "view.render",
+  },
+  {
+    "code": "UNKNOWN_COMPONENT_VARIANT",
+    "message": "Instance instance.same selects unknown variant unknown",
+    "targetId": "view.render",
+  },
+  {
+    "code": "ENUM_FORM_OPTIONS_REQUIRED",
+    "message": "Form form.same enum field unknown must declare at least one option",
+    "targetId": "view.render",
+  },
+  {
+    "code": "UNKNOWN_FORM_FIELD",
+    "message": "Form form.same declares unknown FormAction input unknown",
+    "targetId": "view.render",
+  },
+  {
+    "code": "FORM_OPTIONS_REQUIRE_ENUM",
+    "message": "Form form.same field unknown declares options but is not an enum",
+    "targetId": "view.render",
+  },
+  {
+    "code": "DUPLICATE_FORM_OPTION",
+    "message": "Form form.same enum field unknown contains duplicate options",
+    "targetId": "view.render",
+  },
+  {
+    "code": "DUPLICATE_FORM_FIELD",
+    "message": "Form form.same declares unknown more than once",
+    "targetId": "view.render",
+  },
+  {
+    "code": "UNKNOWN_FORM_FIELD",
+    "message": "Form form.same declares unknown FormAction input unknown",
+    "targetId": "view.render",
+  },
+  {
+    "code": "MISSING_FORM_FIELD",
+    "message": "Form form.same is missing required FormAction input required",
+    "targetId": "view.render",
+  },
+  {
+    "code": "DUPLICATE_FORM_ID",
+    "message": "view view.render contains duplicate form form.same",
+    "targetId": "view.render",
+  },
+  {
+    "code": "ENUM_FORM_OPTIONS_REQUIRED",
+    "message": "Form form.same enum field unknown must declare at least one option",
+    "targetId": "view.render",
+  },
+  {
+    "code": "UNKNOWN_FORM_FIELD",
+    "message": "Form form.same declares unknown FormAction input unknown",
+    "targetId": "view.render",
+  },
+  {
+    "code": "FORM_OPTIONS_REQUIRE_ENUM",
+    "message": "Form form.same field unknown declares options but is not an enum",
+    "targetId": "view.render",
+  },
+  {
+    "code": "DUPLICATE_FORM_OPTION",
+    "message": "Form form.same enum field unknown contains duplicate options",
+    "targetId": "view.render",
+  },
+  {
+    "code": "DUPLICATE_FORM_FIELD",
+    "message": "Form form.same declares unknown more than once",
+    "targetId": "view.render",
+  },
+  {
+    "code": "UNKNOWN_FORM_FIELD",
+    "message": "Form form.same declares unknown FormAction input unknown",
+    "targetId": "view.render",
+  },
+  {
+    "code": "MISSING_FORM_FIELD",
+    "message": "Form form.same is missing required FormAction input required",
+    "targetId": "view.render",
+  },
+  {
+    "code": "UNKNOWN_NAVIGATION_ROUTE",
+    "message": "view view.render navigates to unknown route missing",
+    "targetId": "view.render",
+  },
+  {
+    "code": "UNKNOWN_FORM_ACTION_INPUT",
+    "message": "Form form.same field unknown is not an input of action FormAction",
+    "targetId": "view.render",
+  },
+  {
+    "code": "UNKNOWN_FORM_ACTION_INPUT",
+    "message": "Form form.same field unknown is not an input of action FormAction",
+    "targetId": "view.render",
+  },
+  {
+    "code": "MISSING_FORM_ACTION_INPUT",
+    "message": "Form form.same is missing required action input required",
+    "targetId": "view.render",
+  },
+  {
+    "code": "UNKNOWN_FORM_ACTION_INPUT",
+    "message": "Form form.same field unknown is not an input of action FormAction",
+    "targetId": "view.render",
+  },
+  {
+    "code": "UNKNOWN_FORM_ACTION_INPUT",
+    "message": "Form form.same field unknown is not an input of action FormAction",
+    "targetId": "view.render",
+  },
+  {
+    "code": "MISSING_FORM_ACTION_INPUT",
+    "message": "Form form.same is missing required action input required",
+    "targetId": "view.render",
+  },
+  {
+    "code": "INVALID_VIEW_BINDING",
+    "message": "View view.render must bind exactly one query or server state",
+    "targetId": "view.render",
+  },
+]
+`;
+
+exports[`canonical IR diagnostic inventory > maps configuration, design-token, and field declaration contradictions 1`] = `
+[
+  {
+    "code": "SECRET_CONFIGURATION_DEFAULT",
+    "message": "Secret configuration configuration.first cannot have a default",
+    "targetId": "configuration.first",
+  },
+  {
+    "code": "DUPLICATE_CONFIGURATION_ENVIRONMENT_KEY",
+    "message": "Configuration environment key SHARED_KEY is declared more than once",
+    "targetId": "configuration.second",
+  },
+  {
+    "code": "DUPLICATE_DESIGN_TOKEN_ROLE",
+    "message": "Semantic token role spacing.primary is defined more than once",
+    "targetId": "token.first",
+  },
+  {
+    "code": "NEGATIVE_DESIGN_TOKEN_VALUE",
+    "message": "Design token token.first cannot have a negative spacing value",
+    "targetId": "token.first",
+  },
+  {
+    "code": "INVALID_DESIGN_TOKEN_VALUE",
+    "message": "Design token token.first category spacing requires numeric values",
+    "targetId": "token.first",
+  },
+  {
+    "code": "DUPLICATE_DESIGN_TOKEN_MODE",
+    "message": "Design token token.second defines a theme mode more than once",
+    "targetId": "token.second",
+  },
+  {
+    "code": "MISSING_DESIGN_TOKEN_MODE",
+    "message": "Design token token.second must define dark mode",
+    "targetId": "token.second",
+  },
+  {
+    "code": "INCONSISTENT_DESIGN_TOKEN_MODES",
+    "message": "Design token token.second modes must match dark, light",
+    "targetId": "token.second",
+  },
+  {
+    "code": "DUPLICATE_DESIGN_TOKEN_ROLE",
+    "message": "Semantic token role spacing.primary is defined more than once",
+    "targetId": "token.second",
+  },
+  {
+    "code": "INVALID_FIELD_OWNER",
+    "message": "Field field.optional must belong to exactly one entity",
+    "targetId": "field.optional",
+  },
+  {
+    "code": "CONTRADICTORY_FIELD_OPTIONALITY",
+    "message": "Field field.optional cannot be both required and optional",
+    "targetId": "field.optional",
+  },
+]
+`;
+
+exports[`canonical IR diagnostic inventory > maps dangling, invalid, and duplicate edge diagnostics 1`] = `
+[
+  {
+    "code": "INVALID_EDGE",
+    "message": "contains cannot connect entity to application",
+    "targetId": "entity.from",
+  },
+  {
+    "code": "UNKNOWN_EDGE_SOURCE",
+    "message": "Unknown edge source: node.missing",
+    "targetId": "node.missing",
+  },
+  {
+    "code": "UNKNOWN_EDGE_TARGET",
+    "message": "Unknown edge target: node.also-missing",
+    "targetId": "node.also-missing",
+  },
+  {
+    "code": "UNKNOWN_EDGE_SOURCE",
+    "message": "Unknown edge source: node.missing",
+    "targetId": "node.missing",
+  },
+  {
+    "code": "UNKNOWN_EDGE_TARGET",
+    "message": "Unknown edge target: node.also-missing",
+    "targetId": "node.also-missing",
+  },
+  {
+    "code": "DUPLICATE_EDGE",
+    "message": "Duplicate contains edge from node.missing to node.also-missing",
+    "targetId": "node.missing",
+  },
+]
+`;
+
+exports[`canonical IR diagnostic inventory > maps derived-state scope/type/field and interface symbol/binding failures 1`] = `
+[
+  {
+    "code": "DUPLICATE_INTERFACE_STATE_SYMBOL",
+    "message": "Component component.state-owner exposes state symbol same more than once",
+    "targetId": "component.state-owner",
+  },
+  {
+    "code": "UNKNOWN_INTERFACE_SYMBOL",
+    "message": "Interface component.state-owner references unknown symbol missing",
+    "targetId": "component.state-owner",
+  },
+  {
+    "code": "UNKNOWN_INTERFACE_PATH",
+    "message": "Interface component.state-owner cannot resolve prop.missing",
+    "targetId": "component.state-owner",
+  },
+  {
+    "code": "COMPONENT_BINDING_TYPE_MISMATCH",
+    "message": "Instance instance.binding binding value has type integer, expected string",
+    "targetId": "component.state-owner",
+  },
+  {
+    "code": "MISSING_COMPONENT_RENDER_EDGE",
+    "message": "Component component.state-owner instantiates component.child without a render edge",
+    "targetId": "component.state-owner",
+  },
+  {
+    "code": "INVALID_COMPONENT_DISPATCH",
+    "message": "Legacy button component component.other must dispatch exactly one action",
+    "targetId": "component.other",
+  },
+  {
+    "code": "INVALID_COMPONENT_DISPATCH",
+    "message": "Legacy button component component.child must dispatch exactly one action",
+    "targetId": "component.child",
+  },
+  {
+    "code": "DUPLICATE_LOCAL_STATE_FIELD",
+    "message": "Local state state.local has duplicate field names",
+    "targetId": "state.local",
+  },
+  {
+    "code": "UNKNOWN_DERIVED_STATE_FIELD",
+    "message": "Derived state derived.unknown references unknown field missing",
+    "targetId": "derived.unknown",
+  },
+  {
+    "code": "DERIVED_STATE_SCOPE_LEAK",
+    "message": "Derived state derived.unknown can only be exposed to its local-state owner",
+    "targetId": "derived.unknown",
+  },
+  {
+    "code": "INVALID_DERIVED_STATE_TYPE",
+    "message": "Operator not requires a boolean field, received string",
+    "targetId": "derived.type",
+  },
+  {
+    "code": "INVALID_DERIVED_STATE_RESULT",
+    "message": "Derived state derived.result expression does not match integer",
+    "targetId": "derived.result",
+  },
+]
+`;
+
+exports[`canonical IR diagnostic inventory > maps dispatch, action-state, and navigation argument contracts 1`] = `
+[
+  {
+    "code": "UNKNOWN_ACTION_ARGUMENT",
+    "message": "Action TypedAction has no input unknown",
+    "targetId": "view.actions",
+  },
+  {
+    "code": "DUPLICATE_ACTION_ARGUMENT",
+    "message": "Dispatch TypedAction supplies unknown more than once",
+    "targetId": "view.actions",
+  },
+  {
+    "code": "UNKNOWN_ACTION_ARGUMENT",
+    "message": "Action TypedAction has no input unknown",
+    "targetId": "view.actions",
+  },
+  {
+    "code": "ACTION_ARGUMENT_TYPE_MISMATCH",
+    "message": "Action TypedAction input typed has an incompatible type",
+    "targetId": "view.actions",
+  },
+  {
+    "code": "MISSING_ACTION_ARGUMENT",
+    "message": "Dispatch TypedAction is missing required input required",
+    "targetId": "view.actions",
+  },
+  {
+    "code": "ACTION_STATE_NOT_DISPATCHED",
+    "message": "Interface view.actions reads state for action TypedAction without dispatching it",
+    "targetId": "view.actions",
+  },
+  {
+    "code": "UNKNOWN_ACTION_STATE_ARGUMENT",
+    "message": "Action TypedAction has no input unknown",
+    "targetId": "view.actions",
+  },
+  {
+    "code": "DUPLICATE_ACTION_STATE_ARGUMENT",
+    "message": "Action state TypedAction supplies unknown more than once",
+    "targetId": "view.actions",
+  },
+  {
+    "code": "UNKNOWN_ACTION_STATE_ARGUMENT",
+    "message": "Action TypedAction has no input unknown",
+    "targetId": "view.actions",
+  },
+  {
+    "code": "ACTION_STATE_ARGUMENT_TYPE_MISMATCH",
+    "message": "Action state TypedAction input typed has an incompatible type",
+    "targetId": "view.actions",
+  },
+  {
+    "code": "MISSING_ACTION_STATE_ARGUMENT",
+    "message": "Action state TypedAction is missing required input required",
+    "targetId": "view.actions",
+  },
+  {
+    "code": "INVALID_ACTION_STATE_REFERENCE",
+    "message": "Interface view.actions references invalid action state actionState.Missing.pending.extra",
+    "targetId": "view.actions",
+  },
+  {
+    "code": "ACTION_STATE_NOT_DISPATCHED",
+    "message": "Interface view.actions reads state for action TypedAction without dispatching it",
+    "targetId": "view.actions",
+  },
+  {
+    "code": "INVALID_ACTION_STATE_INPUT",
+    "message": "Action state TypedAction requires one object input matching its mutation",
+    "targetId": "view.actions",
+  },
+  {
+    "code": "UNKNOWN_NAVIGATION_ARGUMENT",
+    "message": "Route item has no parameter unknown",
+    "targetId": "view.actions",
+  },
+  {
+    "code": "NAVIGATION_ARGUMENT_TYPE_MISMATCH",
+    "message": "Route parameter unknown requires a string",
+    "targetId": "view.actions",
+  },
+  {
+    "code": "DUPLICATE_NAVIGATION_ARGUMENT",
+    "message": "Navigation to item supplies unknown more than once",
+    "targetId": "view.actions",
+  },
+  {
+    "code": "UNKNOWN_NAVIGATION_ARGUMENT",
+    "message": "Route item has no parameter unknown",
+    "targetId": "view.actions",
+  },
+  {
+    "code": "NAVIGATION_ARGUMENT_TYPE_MISMATCH",
+    "message": "Route parameter unknown requires a string",
+    "targetId": "view.actions",
+  },
+  {
+    "code": "MISSING_NAVIGATION_ARGUMENT",
+    "message": "Navigation to item is missing parameter id",
+    "targetId": "view.actions",
+  },
+  {
+    "code": "INVALID_VIEW_BINDING",
+    "message": "View view.actions must bind exactly one query or server state",
+    "targetId": "view.actions",
+  },
+]
+`;
+
+exports[`canonical IR diagnostic inventory > maps duplicate deployment bindings for every runtime adapter class 1`] = `
+[
+  {
+    "code": "DUPLICATE_EDGE",
+    "message": "Duplicate bindsBlobAdapter edge from deployment.duplicates to blob-adapter.one",
+    "targetId": "deployment.duplicates",
+  },
+  {
+    "code": "DUPLICATE_EDGE",
+    "message": "Duplicate bindsCacheAdapter edge from deployment.duplicates to cache-adapter.one",
+    "targetId": "deployment.duplicates",
+  },
+  {
+    "code": "DUPLICATE_EDGE",
+    "message": "Duplicate bindsKeyValueAdapter edge from deployment.duplicates to key-value-adapter.one",
+    "targetId": "deployment.duplicates",
+  },
+  {
+    "code": "DUPLICATE_EDGE",
+    "message": "Duplicate bindsSearchAdapter edge from deployment.duplicates to search-adapter.one",
+    "targetId": "deployment.duplicates",
+  },
+  {
+    "code": "DUPLICATE_DEPLOYMENT_INTEGRATION",
+    "message": "Deployment deployment.duplicates binds integration integration.one more than once",
+    "targetId": "deployment.duplicates",
+  },
+  {
+    "code": "DUPLICATE_DEPLOYMENT_CONFIGURATION_KEY",
+    "message": "Deployment deployment.duplicates reuses configuration key SHARED_KEY",
+    "targetId": "deployment.duplicates",
+  },
+  {
+    "code": "DUPLICATE_DEPLOYMENT_BLOB_ADAPTER",
+    "message": "Deployment deployment.duplicates binds a blob adapter more than once",
+    "targetId": "deployment.duplicates",
+  },
+  {
+    "code": "DUPLICATE_DEPLOYMENT_CACHE_ADAPTER",
+    "message": "Deployment deployment.duplicates binds a cache adapter more than once",
+    "targetId": "deployment.duplicates",
+  },
+  {
+    "code": "DUPLICATE_DEPLOYMENT_KEY_VALUE_ADAPTER",
+    "message": "Deployment deployment.duplicates binds a key-value adapter more than once",
+    "targetId": "deployment.duplicates",
+  },
+  {
+    "code": "MULTIPLE_DEPLOYMENT_SCHEDULER_ADAPTERS",
+    "message": "Deployment deployment.duplicates binds more than one scheduler adapter",
+    "targetId": "deployment.duplicates",
+  },
+  {
+    "code": "DUPLICATE_DEPLOYMENT_SEARCH_ADAPTER",
+    "message": "Deployment deployment.duplicates binds a search adapter more than once",
+    "targetId": "deployment.duplicates",
+  },
+  {
+    "code": "UNUSED_INTEGRATION",
+    "message": "Integration integration.one must be called by at least one job or mutation",
+    "targetId": "integration.one",
+  },
+  {
+    "code": "UNUSED_INTEGRATION",
+    "message": "Integration integration.two must be called by at least one job or mutation",
+    "targetId": "integration.two",
+  },
+  {
+    "code": "INVALID_BLOB_ADAPTER_STORE",
+    "message": "Blob adapter blob-adapter.one must adapt exactly one blob store",
+    "targetId": "blob-adapter.one",
+  },
+  {
+    "code": "DUPLICATE_BLOB_ADAPTER_CONFIGURATION_KEY",
+    "message": "Blob adapter blob-adapter.one must use distinct configuration keys",
+    "targetId": "blob-adapter.one",
+  },
+  {
+    "code": "INVALID_CACHE_ADAPTER_CACHE",
+    "message": "Cache adapter cache-adapter.one must adapt exactly one query cache",
+    "targetId": "cache-adapter.one",
+  },
+  {
+    "code": "INVALID_KEY_VALUE_ADAPTER_STORE",
+    "message": "Key-value adapter key-value-adapter.one must adapt exactly one store",
+    "targetId": "key-value-adapter.one",
+  },
+  {
+    "code": "INVALID_SEARCH_ADAPTER_INDEX",
+    "message": "Search adapter search-adapter.one must adapt exactly one search index",
+    "targetId": "search-adapter.one",
+  },
+]
+`;
+
+exports[`canonical IR diagnostic inventory > maps form input type, upload asset, and currency diagnostics 1`] = `
+[
+  {
+    "code": "ASSET_WITHOUT_BLOB_STORE",
+    "message": "Asset fixture must be stored by exactly one blob store",
+    "targetId": "asset.document",
+  },
+  {
+    "code": "CYCLIC_NAMED_TYPE",
+    "message": "Type expression on type.form-cycle contains a named type cycle through type.form-cycle",
+    "targetId": "type.form-cycle",
+  },
+  {
+    "code": "CYCLIC_NAMED_TYPE",
+    "message": "Type expression on mutation.form-types contains a named type cycle through type.form-cycle",
+    "targetId": "mutation.form-types",
+  },
+  {
+    "code": "EMPTY_MUTATION_STATEMENT_TREE",
+    "message": "Mutation mutation.form-types must contain at least one statement",
+    "targetId": "mutation.form-types",
+  },
+  {
+    "code": "FORM_INPUT_TYPE_MISMATCH",
+    "message": "Form form.types field badType uses boolean, incompatible with action fixture input integer",
+    "targetId": "view.form-types",
+  },
+  {
+    "code": "FORM_INPUT_TYPE_MISMATCH",
+    "message": "Form form.types field unknownType uses text, incompatible with action fixture input type.form-cycle",
+    "targetId": "view.form-types",
+  },
+  {
+    "code": "UNKNOWN_FORM_UPLOAD_ASSET",
+    "message": "Form form.types upload field uploadNoId must reference an asset declaration",
+    "targetId": "view.form-types",
+  },
+  {
+    "code": "UNKNOWN_FORM_UPLOAD_ASSET",
+    "message": "Form form.types upload field uploadMissing must reference an asset declaration",
+    "targetId": "view.form-types",
+  },
+  {
+    "code": "FORM_UPLOAD_ASSET_NOT_IMAGE",
+    "message": "Form form.types upload field uploadDocument references non-image asset fixture",
+    "targetId": "view.form-types",
+  },
+  {
+    "code": "FORM_INPUT_TYPE_MISMATCH",
+    "message": "Form form.types field moneyDecimal uses money, incompatible with action fixture input decimal",
+    "targetId": "view.form-types",
+  },
+  {
+    "code": "MISSING_FORM_CURRENCY",
+    "message": "Form form.types money field moneyMissing must declare an ISO currency",
+    "targetId": "view.form-types",
+  },
+  {
+    "code": "INVALID_FORM_CURRENCY",
+    "message": "Form form.types money field moneyInvalid declares unknown currency 123",
+    "targetId": "view.form-types",
+  },
+  {
+    "code": "INVALID_VIEW_BINDING",
+    "message": "View view.form-types must bind exactly one query or server state",
+    "targetId": "view.form-types",
+  },
+]
+`;
+
+exports[`canonical IR diagnostic inventory > maps invariant ordering/purity, cache-call safety, and unknown authentication identity 1`] = `
+[
+  {
+    "code": "UNKNOWN_AUTHENTICATION_IDENTITY",
+    "message": "Authentication authentication.unknown references unknown identity identity.missing",
+    "targetId": "authentication.unknown",
+  },
+  {
+    "code": "UNKNOWN_MUTATION_SYMBOL",
+    "message": "Mutation invariant.ordered references unknown value name",
+    "targetId": "invariant.ordered",
+  },
+  {
+    "code": "INVALID_INVARIANT_FIELD_TYPE",
+    "message": "Ordered invariant invariant.ordered requires an ordered field",
+    "targetId": "entity.safety",
+  },
+  {
+    "code": "UNSAFE_INVARIANT_CALL",
+    "message": "Invariant invariant.unsafe may call only pure deterministic functions",
+    "targetId": "invariant.unsafe",
+  },
+  {
+    "code": "INVALID_INVARIANT_CONDITION",
+    "message": "Invariant invariant.unsafe condition must be boolean",
+    "targetId": "invariant.unsafe",
+  },
+  {
+    "code": "UNSAFE_CACHEABLE_QUERY_CALL",
+    "message": "Cacheable query query.cache-unsafe may call only pure deterministic extern functions",
+    "targetId": "query.cache-unsafe",
+  },
+]
+`;
+
+exports[`canonical IR diagnostic inventory > maps layout/navigation ordering and session role/capability closure failures 1`] = `
+[
+  {
+    "code": "DUPLICATE_EDGE",
+    "message": "Duplicate places edge from layout.routes to view.placed",
+    "targetId": "layout.routes",
+  },
+  {
+    "code": "UNKNOWN_LAYOUT_REGION",
+    "message": "Layout layout.routes places a view in unknown region missing",
+    "targetId": "layout.routes",
+  },
+  {
+    "code": "UNKNOWN_LAYOUT_REGION",
+    "message": "Layout layout.routes places a view in unknown region missing",
+    "targetId": "layout.routes",
+  },
+  {
+    "code": "DUPLICATE_VIEW_PLACEMENT",
+    "message": "Layout layout.routes places view view.placed more than once",
+    "targetId": "layout.routes",
+  },
+  {
+    "code": "INVALID_VIEW_BINDING",
+    "message": "View view.placed must bind exactly one query or server state",
+    "targetId": "view.placed",
+  },
+  {
+    "code": "INVALID_VIEW_BINDING",
+    "message": "View view.outside must bind exactly one query or server state",
+    "targetId": "view.outside",
+  },
+  {
+    "code": "DUPLICATE_ROUTE_NAME",
+    "message": "Navigation navigation.routes has duplicate route name same",
+    "targetId": "navigation.routes",
+  },
+  {
+    "code": "DUPLICATE_ROUTE_PATH",
+    "message": "Navigation navigation.routes has duplicate route path /same",
+    "targetId": "navigation.routes",
+  },
+  {
+    "code": "INVALID_ROUTE_ORDER",
+    "message": "Navigation navigation.routes route order must be unique and contiguous from zero",
+    "targetId": "navigation.routes",
+  },
+  {
+    "code": "ROUTE_VIEW_OUTSIDE_LAYOUT",
+    "message": "Route same targets view view.outside outside layout layout.routes",
+    "targetId": "navigation.routes",
+  },
+  {
+    "code": "INVALID_SESSION_ROLE_CLAIM",
+    "message": "Session identity identity.session must declare roles as a many string claim",
+    "targetId": "session.invalid",
+  },
+  {
+    "code": "SESSION_ROLE_WITHOUT_POLICY",
+    "message": "Session session.invalid role role.session has no policy for identity identity.session",
+    "targetId": "session.invalid",
+  },
+  {
+    "code": "INVALID_SESSION_CAPABILITY_CLOSURE",
+    "message": "Session session.invalid capabilities must exactly match the grants of its roles",
+    "targetId": "session.invalid",
+  },
+  {
+    "code": "INVALID_COMPONENT_DISPATCH",
+    "message": "Legacy button component component.legacy must dispatch exactly one action",
+    "targetId": "component.legacy",
+  },
+]
+`;
+
+exports[`canonical IR diagnostic inventory > maps malformed authorization relationships, rules, operations, and visibility 1`] = `
+[
+  "AUTHORIZATION_RESOURCE_MISMATCH",
+  "COLLECTION_AUTHORIZATION_REQUIRES_QUERY",
+  "CYCLIC_PERMISSION",
+  "DUPLICATE_AUTHORIZATION_ID",
+  "DUPLICATE_PERMISSION_FIELD",
+  "INVALID_AUTHORIZATION_EXPRESSION_ROOT",
+  "INVALID_AUTHORIZATION_OPERATION",
+  "INVALID_PERMISSION_RELATIONSHIP",
+  "INVALID_PRINCIPAL_ASSIGNMENT",
+  "INVALID_RELATED_PERMISSION",
+  "INVALID_RELATIONSHIP_FIELD",
+  "INVALID_RELATIONSHIP_TRANSFER",
+  "INVALID_SCOPED_ROLE_RELATIONSHIP",
+  "INVALID_SERVER_RELATIONSHIP_ASSIGNMENT",
+  "INVALID_VISIBILITY_PREDICATE",
+  "INVALID_VISIBILITY_PREDICATE_COUNT",
+  "INVALID_VISIBILITY_RELATIONSHIP",
+  "MULTIPLE_AUTHORIZATION_BINDINGS",
+  "NON_PORTABLE_AUTHORIZATION_EXPRESSION",
+  "PERMISSION_WITHOUT_GRANT",
+  "UNKNOWN_AUTHORIZATION_KEY_INPUT",
+  "UNKNOWN_AUTHORIZATION_RESOURCE",
+  "UNKNOWN_PERMISSION_FIELD",
+  "UNKNOWN_PERMISSION_RESOURCE",
+  "UNKNOWN_PERMISSION_ROLE",
+  "UNKNOWN_RELATIONSHIP_SUBJECT",
+  "UNKNOWN_RELATIONSHIP_TRANSFER_INPUT",
+]
+`;
+
+exports[`canonical IR diagnostic inventory > maps malformed authorization relationships, rules, operations, and visibility 2`] = `
+[
+  {
+    "code": "DUPLICATE_AUTHORIZATION_ID",
+    "message": "Duplicate authorization id: duplicate",
+    "targetId": "duplicate",
+  },
+  {
+    "code": "UNKNOWN_AUTHORIZATION_RESOURCE",
+    "message": "Relationship duplicate references unknown resource entity entity.missing",
+    "targetId": "duplicate",
+  },
+  {
+    "code": "INVALID_RELATIONSHIP_FIELD",
+    "message": "Relationship duplicate field must belong to entity.missing",
+    "targetId": "duplicate",
+  },
+  {
+    "code": "UNKNOWN_RELATIONSHIP_SUBJECT",
+    "message": "Relationship duplicate references an unknown resource subject",
+    "targetId": "duplicate",
+  },
+  {
+    "code": "INVALID_PRINCIPAL_ASSIGNMENT",
+    "message": "Relationship duplicate can be assigned from principal only for a principal subject",
+    "targetId": "duplicate",
+  },
+  {
+    "code": "UNKNOWN_RELATIONSHIP_SUBJECT",
+    "message": "Relationship relationship.optional references an unknown principal subject",
+    "targetId": "relationship.optional",
+  },
+  {
+    "code": "UNKNOWN_PERMISSION_RESOURCE",
+    "message": "Permission duplicate references unknown entity entity.missing",
+    "targetId": "duplicate",
+  },
+  {
+    "code": "PERMISSION_WITHOUT_GRANT",
+    "message": "Permission duplicate must have at least one allow rule",
+    "targetId": "duplicate",
+  },
+  {
+    "code": "DUPLICATE_PERMISSION_FIELD",
+    "message": "Permission duplicate repeats a read field",
+    "targetId": "duplicate",
+  },
+  {
+    "code": "UNKNOWN_PERMISSION_FIELD",
+    "message": "Permission duplicate read mask references unknown resource field missing",
+    "targetId": "duplicate",
+  },
+  {
+    "code": "UNKNOWN_PERMISSION_FIELD",
+    "message": "Permission duplicate read mask references unknown resource field missing",
+    "targetId": "duplicate",
+  },
+  {
+    "code": "UNKNOWN_PERMISSION_RESOURCE",
+    "message": "Permission permission.rules references unknown entity entity.missing",
+    "targetId": "permission.rules",
+  },
+  {
+    "code": "UNKNOWN_PERMISSION_ROLE",
+    "message": "Permission permission.rules references unknown role role.missing",
+    "targetId": "permission.rules",
+  },
+  {
+    "code": "INVALID_PERMISSION_RELATIONSHIP",
+    "message": "Permission permission.rules relationship relationship.missing must belong to its resource entity",
+    "targetId": "permission.rules",
+  },
+  {
+    "code": "INVALID_RELATED_PERMISSION",
+    "message": "Permission permission.rules related rule must follow a resource relationship to a permission on its subject entity",
+    "targetId": "permission.rules",
+  },
+  {
+    "code": "UNKNOWN_PERMISSION_ROLE",
+    "message": "Permission permission.rules references unknown role role.missing",
+    "targetId": "permission.rules",
+  },
+  {
+    "code": "INVALID_SCOPED_ROLE_RELATIONSHIP",
+    "message": "Permission permission.rules scoped role must use a resource relationship on the permission resource",
+    "targetId": "permission.rules",
+  },
+  {
+    "code": "NON_PORTABLE_AUTHORIZATION_EXPRESSION",
+    "message": "Authorization permission.rules uses calls or aggregates that cannot be lowered consistently across storage targets",
+    "targetId": "permission.rules",
+  },
+  {
+    "code": "INVALID_AUTHORIZATION_EXPRESSION_ROOT",
+    "message": "Authorization permission.rules uses unsupported expression root outside",
+    "targetId": "permission.rules",
+  },
+  {
+    "code": "NON_PORTABLE_AUTHORIZATION_EXPRESSION",
+    "message": "Authorization permission.rules uses calls or aggregates that cannot be lowered consistently across storage targets",
+    "targetId": "permission.rules",
+  },
+  {
+    "code": "DUPLICATE_PERMISSION_FIELD",
+    "message": "Permission permission.rules repeats a read field",
+    "targetId": "permission.rules",
+  },
+  {
+    "code": "UNKNOWN_PERMISSION_FIELD",
+    "message": "Permission permission.rules read mask references unknown resource field missing",
+    "targetId": "permission.rules",
+  },
+  {
+    "code": "UNKNOWN_PERMISSION_FIELD",
+    "message": "Permission permission.rules read mask references unknown resource field missing",
+    "targetId": "permission.rules",
+  },
+  {
+    "code": "CYCLIC_PERMISSION",
+    "message": "Permission inclusion cycle reaches permission.rules",
+    "targetId": "permission.rules",
+  },
+  {
+    "code": "INVALID_AUTHORIZATION_OPERATION",
+    "message": "Authorization operation operation.one does not reference a mutation",
+    "targetId": "operation.one",
+  },
+  {
+    "code": "AUTHORIZATION_RESOURCE_MISMATCH",
+    "message": "Authorization operation operation.one permission and resource entity must match",
+    "targetId": "operation.one",
+  },
+  {
+    "code": "COLLECTION_AUTHORIZATION_REQUIRES_QUERY",
+    "message": "Collection authorization operation.one must bind a query",
+    "targetId": "operation.one",
+  },
+  {
+    "code": "INVALID_SERVER_RELATIONSHIP_ASSIGNMENT",
+    "message": "Authorization operation operation.one assignment must reference a principal relationship",
+    "targetId": "operation.one",
+  },
+  {
+    "code": "INVALID_RELATIONSHIP_TRANSFER",
+    "message": "Authorization operation operation.one transfer must target a transferable relationship on its authorization resource",
+    "targetId": "operation.one",
+  },
+  {
+    "code": "UNKNOWN_RELATIONSHIP_TRANSFER_INPUT",
+    "message": "Authorization operation operation.one transfer references unknown mutation input missing",
+    "targetId": "operation.one",
+  },
+  {
+    "code": "INVALID_AUTHORIZATION_OPERATION",
+    "message": "Authorization operation operation.two does not reference a mutation",
+    "targetId": "operation.two",
+  },
+  {
+    "code": "AUTHORIZATION_RESOURCE_MISMATCH",
+    "message": "Authorization operation operation.two permission and resource entity must match",
+    "targetId": "operation.two",
+  },
+  {
+    "code": "COLLECTION_AUTHORIZATION_REQUIRES_QUERY",
+    "message": "Collection authorization operation.two must bind a query",
+    "targetId": "operation.two",
+  },
+  {
+    "code": "INVALID_SERVER_RELATIONSHIP_ASSIGNMENT",
+    "message": "Authorization operation operation.two assignment must reference a principal relationship",
+    "targetId": "operation.two",
+  },
+  {
+    "code": "INVALID_RELATIONSHIP_TRANSFER",
+    "message": "Authorization operation operation.two transfer must target a transferable relationship on its authorization resource",
+    "targetId": "operation.two",
+  },
+  {
+    "code": "UNKNOWN_RELATIONSHIP_TRANSFER_INPUT",
+    "message": "Authorization operation operation.two transfer references unknown mutation input missing",
+    "targetId": "operation.two",
+  },
+  {
+    "code": "INVALID_AUTHORIZATION_OPERATION",
+    "message": "Authorization operation operation.existing-missing does not reference a mutation",
+    "targetId": "operation.existing-missing",
+  },
+  {
+    "code": "AUTHORIZATION_RESOURCE_MISMATCH",
+    "message": "Authorization operation operation.existing-missing permission and resource entity must match",
+    "targetId": "operation.existing-missing",
+  },
+  {
+    "code": "UNKNOWN_AUTHORIZATION_KEY_INPUT",
+    "message": "Authorization operation operation.existing-missing references unknown key input id",
+    "targetId": "operation.existing-missing",
+  },
+  {
+    "code": "INVALID_SERVER_RELATIONSHIP_ASSIGNMENT",
+    "message": "Authorization operation operation.existing-missing assignment must reference a principal relationship",
+    "targetId": "operation.existing-missing",
+  },
+  {
+    "code": "INVALID_RELATIONSHIP_TRANSFER",
+    "message": "Authorization operation operation.existing-missing transfer must target a transferable relationship on its authorization resource",
+    "targetId": "operation.existing-missing",
+  },
+  {
+    "code": "UNKNOWN_RELATIONSHIP_TRANSFER_INPUT",
+    "message": "Authorization operation operation.existing-missing transfer references unknown mutation input missing",
+    "targetId": "operation.existing-missing",
+  },
+  {
+    "code": "MULTIPLE_AUTHORIZATION_BINDINGS",
+    "message": "Operation mutation.missing has 3 authorization bindings; multi-resource authorization must be one explicit composite operation",
+    "targetId": "mutation.missing",
+  },
+  {
+    "code": "INVALID_VISIBILITY_PREDICATE_COUNT",
+    "message": "Collection authorization operation.one must compile to exactly one visibility predicate",
+    "targetId": "operation.one",
+  },
+  {
+    "code": "INVALID_VISIBILITY_PREDICATE_COUNT",
+    "message": "Collection authorization operation.two must compile to exactly one visibility predicate",
+    "targetId": "operation.two",
+  },
+  {
+    "code": "INVALID_VISIBILITY_PREDICATE",
+    "message": "Visibility predicate visibility.broken has invalid query, permission, or entity references",
+    "targetId": "visibility.broken",
+  },
+  {
+    "code": "INVALID_VISIBILITY_RELATIONSHIP",
+    "message": "Visibility predicate visibility.broken traverses invalid relationship relationship.missing",
+    "targetId": "visibility.broken",
+  },
+  {
+    "code": "INVALID_VISIBILITY_RELATIONSHIP",
+    "message": "Visibility predicate visibility.broken scopes a role through invalid relationship relationship.missing",
+    "targetId": "visibility.broken",
+  },
+]
+`;
+
+exports[`canonical IR diagnostic inventory > maps process state, migration lifecycle, sync merge, and budget failures 1`] = `
+[
+  {
+    "code": "UNKNOWN_PROCESS_START",
+    "message": "Process fixture starts in undeclared state missing",
+    "targetId": "process.invalid",
+  },
+  {
+    "code": "UNKNOWN_PROCESS_TRANSITION_STATE",
+    "message": "Process fixture transition missing -> alsoMissing references an undeclared state",
+    "targetId": "process.invalid",
+  },
+  {
+    "code": "INVALID_PROCESS_OPERATION",
+    "message": "Process fixture has an invalid transition operation name/ID binding",
+    "targetId": "process.invalid",
+  },
+  {
+    "code": "UNKNOWN_PROCESS_TIMEOUT_STATE",
+    "message": "Process fixture timeout references an undeclared state",
+    "targetId": "process.invalid",
+  },
+  {
+    "code": "INVALID_PROCESS_OPERATION",
+    "message": "Process fixture has an invalid timeout operation name/ID binding",
+    "targetId": "process.invalid",
+  },
+  {
+    "code": "INVALID_PROCESS_COMPENSATION",
+    "message": "Process fixture has an invalid compensation name/ID binding",
+    "targetId": "process.invalid",
+  },
+  {
+    "code": "MIGRATION_FIELD_ALREADY_EXISTS",
+    "message": "Migration fixture adds existing field entity.advanced.existing",
+    "targetId": "migration.invalid",
+  },
+  {
+    "code": "DUPLICATE_MIGRATION_ADDITION",
+    "message": "Migration fixture adds entity.advanced.existing more than once",
+    "targetId": "migration.invalid",
+  },
+  {
+    "code": "MIGRATION_FIELD_ALREADY_EXISTS",
+    "message": "Migration fixture adds existing field entity.advanced.existing",
+    "targetId": "migration.invalid",
+  },
+  {
+    "code": "UNKNOWN_MIGRATION_BACKFILL_FIELD",
+    "message": "Migration fixture backfills an unknown field",
+    "targetId": "migration.invalid",
+  },
+  {
+    "code": "INVALID_MIGRATION_VALIDATION",
+    "message": "Migration fixture validation must be boolean",
+    "targetId": "migration.invalid",
+  },
+  {
+    "code": "DUPLICATE_SYNC_MERGE_FIELD",
+    "message": "Sync fixture repeats a merge field",
+    "targetId": "sync.merge",
+  },
+  {
+    "code": "INVALID_SYNC_REMOTE",
+    "message": "Sync fixture has an invalid remote persistence",
+    "targetId": "sync.merge",
+  },
+  {
+    "code": "INVALID_SYNC_SCOPE",
+    "message": "Sync fixture scope must be boolean",
+    "targetId": "sync.merge",
+  },
+  {
+    "code": "INVALID_BUDGET_PERCENTILE",
+    "message": "Budget fixture has invalid percentile p50",
+    "targetId": "budget.invalid",
+  },
+]
+`;
+
+exports[`canonical IR diagnostic inventory > maps query symbols, traversals, grouping, results, pagination, and authorization 1`] = `
+[
+  {
+    "code": "DUPLICATE_EDGE",
+    "message": "Duplicate requires edge from query.structure to capability.read",
+    "targetId": "query.structure",
+  },
+  {
+    "code": "INVALID_FIELD_OWNER",
+    "message": "Field field.outside must belong to exactly one entity",
+    "targetId": "field.outside",
+  },
+  {
+    "code": "UNGRANTED_CAPABILITY",
+    "message": "Capability capability.read must be granted by at least one role",
+    "targetId": "capability.read",
+  },
+  {
+    "code": "QUERY_PARAMETER_DEFAULT_TYPE_MISMATCH",
+    "message": "Query query.structure default for source does not match its type",
+    "targetId": "query.structure",
+  },
+  {
+    "code": "DUPLICATE_QUERY_PARAMETER",
+    "message": "Query query.structure has duplicate parameter source",
+    "targetId": "query.structure",
+  },
+  {
+    "code": "QUERY_SYMBOL_COLLISION",
+    "message": "Query query.structure source alias source collides with a parameter",
+    "targetId": "query.structure",
+  },
+  {
+    "code": "DUPLICATE_QUERY_ALIAS",
+    "message": "Query query.structure has duplicate or colliding alias source",
+    "targetId": "query.structure",
+  },
+  {
+    "code": "INVALID_QUERY_TRAVERSAL",
+    "message": "Query query.structure traversal invalid must follow one relation from an existing alias",
+    "targetId": "query.structure",
+  },
+  {
+    "code": "UNKNOWN_QUERY_TRAVERSAL",
+    "message": "Query query.structure cannot traverse source.missing",
+    "targetId": "query.structure",
+  },
+  {
+    "code": "QUERY_PREDICATE_NOT_BOOLEAN",
+    "message": "Query query.structure predicate must be boolean",
+    "targetId": "query.structure",
+  },
+  {
+    "code": "INVALID_QUERY_PAGINATION_TYPE",
+    "message": "Query query.structure limit must be an integer expression",
+    "targetId": "query.structure",
+  },
+  {
+    "code": "INVALID_QUERY_PAGINATION_TYPE",
+    "message": "Query query.structure offset must be an integer expression",
+    "targetId": "query.structure",
+  },
+  {
+    "code": "UNKNOWN_QUERY_SYMBOL",
+    "message": "Query query.structure references unknown parameter missing",
+    "targetId": "query.structure",
+  },
+  {
+    "code": "UNGROUPED_QUERY_SELECTION",
+    "message": "Query query.structure selection same is neither grouped nor aggregated",
+    "targetId": "query.structure",
+  },
+  {
+    "code": "DUPLICATE_QUERY_SELECTION",
+    "message": "Query query.structure has duplicate selection same",
+    "targetId": "query.structure",
+  },
+  {
+    "code": "UNKNOWN_QUERY_PATH",
+    "message": "Query query.structure cannot resolve source.missing",
+    "targetId": "query.structure",
+  },
+  {
+    "code": "UNGROUPED_QUERY_SELECTION",
+    "message": "Query query.structure selection same is neither grouped nor aggregated",
+    "targetId": "query.structure",
+  },
+  {
+    "code": "QUERY_RESULT_TYPE_MISMATCH",
+    "message": "Query query.structure selection expected does not match its declared result type",
+    "targetId": "query.structure",
+  },
+  {
+    "code": "QUERY_RESULT_EXTRA_SELECTION",
+    "message": "Query query.structure selection same is absent from its declared result type",
+    "targetId": "query.structure",
+  },
+  {
+    "code": "QUERY_RESULT_EXTRA_SELECTION",
+    "message": "Query query.structure selection same is absent from its declared result type",
+    "targetId": "query.structure",
+  },
+  {
+    "code": "QUERY_FIELD_OUTSIDE_SOURCE",
+    "message": "Query query.structure selects a field outside its source and traversals: field.outside",
+    "targetId": "field.outside",
+  },
+  {
+    "code": "DUPLICATE_QUERY_REQUIREMENT",
+    "message": "Query query.structure requires the same capability more than once",
+    "targetId": "query.structure",
+  },
+  {
+    "code": "UNAUTHORIZED_QUERY",
+    "message": "Query query.structure requires capability.read but has no policy and role authorization path",
+    "targetId": "query.structure",
+  },
+  {
+    "code": "UNAUTHORIZED_QUERY",
+    "message": "Query query.structure requires capability.read but has no policy and role authorization path",
+    "targetId": "query.structure",
+  },
+  {
+    "code": "UNBOUNDED_PAGE_QUERY",
+    "message": "Page query query.unbounded must declare a limit",
+    "targetId": "query.unbounded",
+  },
+]
+`;
+
+exports[`canonical IR diagnostic inventory > maps rate-limit, idempotency, and inbound-webhook governance failures 1`] = `
+[
+  {
+    "code": "INVALID_ACTION_INVOCATION",
+    "message": "Action action.public must invoke exactly one mutation",
+    "targetId": "action.public",
+  },
+  {
+    "code": "UNKNOWN_RATE_LIMIT_NAMESPACE",
+    "message": "Rate limit rate.invalid uses undeclared namespace missing",
+    "targetId": "rate.invalid",
+  },
+  {
+    "code": "RATE_LIMIT_PRINCIPAL_UNAVAILABLE",
+    "message": "Rate limit rate.invalid uses a principal key on an unauthenticated target",
+    "targetId": "rate.invalid",
+  },
+  {
+    "code": "UNKNOWN_IDEMPOTENCY_NAMESPACE",
+    "message": "Idempotency policy idempotency.first uses undeclared namespace missing",
+    "targetId": "idempotency.first",
+  },
+  {
+    "code": "MULTIPLE_IDEMPOTENCY_POLICIES",
+    "message": "Runtime target action.public has multiple idempotency policies",
+    "targetId": "action.public",
+  },
+  {
+    "code": "UNKNOWN_IDEMPOTENCY_NAMESPACE",
+    "message": "Idempotency policy idempotency.second uses undeclared namespace missing",
+    "targetId": "idempotency.second",
+  },
+  {
+    "code": "INVALID_INBOUND_WEBHOOK",
+    "message": "Inbound webhook webhook.invalid must bind replay policy and exactly one key-value store",
+    "targetId": "webhook.invalid",
+  },
+  {
+    "code": "UNKNOWN_WEBHOOK_REPLAY_NAMESPACE",
+    "message": "Webhook webhook.namespace uses undeclared namespace missing",
+    "targetId": "webhook.namespace",
+  },
+  {
+    "code": "INVALID_OUTBOUND_WEBHOOK",
+    "message": "Outbound webhook webhook.outbound-endpoint has incomplete or invalid delivery policy",
+    "targetId": "webhook.outbound-endpoint",
+  },
+  {
+    "code": "INVALID_OUTBOUND_WEBHOOK",
+    "message": "Outbound webhook webhook.outbound-retries has incomplete or invalid delivery policy",
+    "targetId": "webhook.outbound-retries",
+  },
+  {
+    "code": "INVALID_OUTBOUND_WEBHOOK",
+    "message": "Outbound webhook webhook.outbound-backoff has incomplete or invalid delivery policy",
+    "targetId": "webhook.outbound-backoff",
+  },
+  {
+    "code": "INVALID_OUTBOUND_WEBHOOK",
+    "message": "Outbound webhook webhook.outbound-timeout has incomplete or invalid delivery policy",
+    "targetId": "webhook.outbound-timeout",
+  },
+  {
+    "code": "INVALID_OUTBOUND_WEBHOOK",
+    "message": "Outbound webhook webhook.outbound-dead-letter has incomplete or invalid delivery policy",
+    "targetId": "webhook.outbound-dead-letter",
+  },
+  {
+    "code": "INVALID_OUTBOUND_WEBHOOK",
+    "message": "Outbound webhook webhook.outbound-store has incomplete or invalid delivery policy",
+    "targetId": "webhook.outbound-store",
+  },
+]
+`;
+
+exports[`canonical IR diagnostic inventory > maps recursive interface expression, formatting, image, repeat, and condition diagnostics 1`] = `
+[
+  {
+    "code": "INVALID_INTERFACE_CONDITION",
+    "message": "Interface component.optional-condition conditional expression requires a boolean condition",
+    "targetId": "component.optional-condition",
+  },
+  {
+    "code": "CYCLIC_NAMED_TYPE",
+    "message": "Type expression on type.interface-cycle contains a named type cycle through type.interface-cycle",
+    "targetId": "type.interface-cycle",
+  },
+  {
+    "code": "CYCLIC_NAMED_TYPE",
+    "message": "Type expression on component.interface-cycle contains a named type cycle through type.interface-cycle",
+    "targetId": "component.interface-cycle",
+  },
+  {
+    "code": "CYCLIC_NAMED_TYPE",
+    "message": "Type expression on component.interface-cycle contains a named type cycle through type.interface-cycle",
+    "targetId": "component.interface-cycle",
+  },
+  {
+    "code": "INTERFACE_TEXT_FORMAT_TYPE_MISMATCH",
+    "message": "component component.interface-cycle date formatter cannot format type.interface-cycle",
+    "targetId": "component.interface-cycle",
+  },
+  {
+    "code": "EMPTY_COMPONENT_RENDER_TREE",
+    "message": "Component component.nullable must define a render tree",
+    "targetId": "component.nullable",
+  },
+  {
+    "code": "INVALID_ACTION_INVOCATION",
+    "message": "Action action.no-invoke must invoke exactly one mutation",
+    "targetId": "action.no-invoke",
+  },
+  {
+    "code": "UNKNOWN_RENDER_DESIGN_ASSET",
+    "message": "view view.expressions references unknown design asset entity.not-design-asset",
+    "targetId": "view.expressions",
+  },
+  {
+    "code": "UNKNOWN_COMPONENT_DEFINITION",
+    "message": "Instance instance.unknown references unknown component component.missing",
+    "targetId": "view.expressions",
+  },
+  {
+    "code": "COMPONENT_BINDING_TYPE_MISMATCH",
+    "message": "Instance instance.nullable binding required has type null, expected string",
+    "targetId": "view.expressions",
+  },
+  {
+    "code": "INVALID_INTERFACE_UNARY_OPERAND",
+    "message": "Interface view.expressions operator not requires boolean",
+    "targetId": "view.expressions",
+  },
+  {
+    "code": "INVALID_INTERFACE_AGGREGATE",
+    "message": "Interface view.expressions aggregate sum requires an integer",
+    "targetId": "view.expressions",
+  },
+  {
+    "code": "INVALID_INTERFACE_LOGICAL_OPERAND",
+    "message": "Interface view.expressions operator and requires booleans",
+    "targetId": "view.expressions",
+  },
+  {
+    "code": "INVALID_INTERFACE_ARITHMETIC_OPERAND",
+    "message": "Interface view.expressions operator + requires two integers or two strings for +",
+    "targetId": "view.expressions",
+  },
+  {
+    "code": "INVALID_INTERFACE_CONTAINS_OPERAND",
+    "message": "Interface view.expressions contains requires strings or a list and compatible item",
+    "targetId": "view.expressions",
+  },
+  {
+    "code": "INVALID_INTERFACE_NULL_COMPARISON",
+    "message": "Interface view.expressions compares null with a non-optional expression",
+    "targetId": "view.expressions",
+  },
+  {
+    "code": "INTERFACE_COMPARISON_TYPE_MISMATCH",
+    "message": "Interface view.expressions compares incompatible expression types",
+    "targetId": "view.expressions",
+  },
+  {
+    "code": "INVALID_INTERFACE_CONDITION",
+    "message": "Interface view.expressions conditional expression requires a boolean condition",
+    "targetId": "view.expressions",
+  },
+  {
+    "code": "INTERFACE_CONDITIONAL_TYPE_MISMATCH",
+    "message": "Interface view.expressions conditional branches have incompatible types",
+    "targetId": "view.expressions",
+  },
+  {
+    "code": "UNKNOWN_INTERFACE_SYMBOL",
+    "message": "Interface view.expressions references unknown symbol missing",
+    "targetId": "view.expressions",
+  },
+  {
+    "code": "INTERFACE_LIST_TYPE_MISMATCH",
+    "message": "Interface view.expressions list items have incompatible types",
+    "targetId": "view.expressions",
+  },
+  {
+    "code": "NON_RENDERABLE_TEXT_EXPRESSION",
+    "message": "view view.expressions text expression must produce a primitive value",
+    "targetId": "view.expressions",
+  },
+  {
+    "code": "NON_RENDERABLE_TEXT_EXPRESSION",
+    "message": "view view.expressions text expression must produce a primitive value",
+    "targetId": "view.expressions",
+  },
+  {
+    "code": "UNKNOWN_CALLABLE_TARGET",
+    "message": "Interface view.expressions references unknown callable Missing",
+    "targetId": "view.expressions",
+  },
+  {
+    "code": "UNKNOWN_CALLABLE_TARGET",
+    "message": "Interface view.expressions references unknown callable NotAsset",
+    "targetId": "view.expressions",
+  },
+  {
+    "code": "INVALID_ACTION_STATE_REFERENCE",
+    "message": "Interface view.expressions references invalid action state actionState.NoInvoke",
+    "targetId": "view.expressions",
+  },
+  {
+    "code": "ACTION_STATE_NOT_DISPATCHED",
+    "message": "Interface view.expressions reads state for action NoInvoke without dispatching it",
+    "targetId": "view.expressions",
+  },
+  {
+    "code": "INVALID_ACTION_STATE_INPUT",
+    "message": "Action state NoInvoke requires one object input matching its mutation",
+    "targetId": "view.expressions",
+  },
+  {
+    "code": "CALL_ARGUMENT_COUNT_MISMATCH",
+    "message": "Call to InterfaceInvalid expects 1 arguments but received 0",
+    "targetId": "view.expressions",
+  },
+  {
+    "code": "CALL_ARGUMENT_TYPE_MISMATCH",
+    "message": "Argument value of InterfaceInvalid has an incompatible type",
+    "targetId": "view.expressions",
+  },
+  {
+    "code": "INTERFACE_TEXT_FORMAT_TYPE_MISMATCH",
+    "message": "view view.expressions date formatter cannot format integer",
+    "targetId": "view.expressions",
+  },
+  {
+    "code": "INTERFACE_IMAGE_EXPRESSION_TYPE_MISMATCH",
+    "message": "view view.expressions image source must produce a string",
+    "targetId": "view.expressions",
+  },
+  {
+    "code": "INTERFACE_IMAGE_EXPRESSION_TYPE_MISMATCH",
+    "message": "view view.expressions image alt must produce a string",
+    "targetId": "view.expressions",
+  },
+  {
+    "code": "INTERFACE_REPEAT_NOT_LIST",
+    "message": "view view.expressions repeat source must be a list",
+    "targetId": "view.expressions",
+  },
+  {
+    "code": "INTERFACE_CONDITION_NOT_BOOLEAN",
+    "message": "view view.expressions render condition must be boolean",
+    "targetId": "view.expressions",
+  },
+  {
+    "code": "INVALID_VIEW_BINDING",
+    "message": "View view.expressions must bind exactly one query or server state",
+    "targetId": "view.expressions",
+  },
+]
+`;
+
+exports[`canonical IR diagnostic inventory > maps recursive mutation expression and return diagnostics 1`] = `
+[
+  {
+    "code": "UNHANDLED_EVENT",
+    "message": "Event event.expression must be consumed by an effect, subscription, workflow, or outbound webhook",
+    "targetId": "event.expression",
+  },
+  {
+    "code": "CYCLIC_NAMED_TYPE",
+    "message": "Type expression on type.mutation-cycle contains a named type cycle through type.mutation-cycle",
+    "targetId": "type.mutation-cycle",
+  },
+  {
+    "code": "CYCLIC_NAMED_TYPE",
+    "message": "Type expression on mutation.expressions contains a named type cycle through type.mutation-cycle",
+    "targetId": "mutation.expressions",
+  },
+  {
+    "code": "CYCLIC_NAMED_TYPE",
+    "message": "Type expression on mutation.expressions contains a named type cycle through type.mutation-cycle",
+    "targetId": "mutation.expressions",
+  },
+  {
+    "code": "MISSING_MUTATION_EMIT_EDGE",
+    "message": "Mutation mutation.expressions emits entity.expression without a dependency edge",
+    "targetId": "mutation.expressions",
+  },
+  {
+    "code": "INVALID_MUTATION_UNARY_OPERAND",
+    "message": "Mutation mutation.expressions operator not requires boolean",
+    "targetId": "mutation.expressions",
+  },
+  {
+    "code": "INVALID_MUTATION_UNARY_OPERAND",
+    "message": "Mutation mutation.expressions operator - requires integer",
+    "targetId": "mutation.expressions",
+  },
+  {
+    "code": "INVALID_MUTATION_AGGREGATE",
+    "message": "Mutation mutation.expressions aggregate sum requires a numeric scalar or list",
+    "targetId": "mutation.expressions",
+  },
+  {
+    "code": "INVALID_MUTATION_CONDITION",
+    "message": "Mutation mutation.expressions conditional requires a boolean condition",
+    "targetId": "mutation.expressions",
+  },
+  {
+    "code": "MUTATION_CONDITIONAL_TYPE_MISMATCH",
+    "message": "Mutation mutation.expressions conditional branches have incompatible types",
+    "targetId": "mutation.expressions",
+  },
+  {
+    "code": "UNKNOWN_MUTATION_SYMBOL",
+    "message": "Mutation mutation.expressions references unknown value missing",
+    "targetId": "mutation.expressions",
+  },
+  {
+    "code": "INVALID_MUTATION_LOGICAL_OPERAND",
+    "message": "Mutation mutation.expressions operator and requires booleans",
+    "targetId": "mutation.expressions",
+  },
+  {
+    "code": "INVALID_MUTATION_ARITHMETIC_OPERAND",
+    "message": "Mutation mutation.expressions operator + requires numeric scalar or list operands",
+    "targetId": "mutation.expressions",
+  },
+  {
+    "code": "UNKNOWN_MUTATION_SYMBOL",
+    "message": "Mutation mutation.expressions references unknown value missing",
+    "targetId": "mutation.expressions",
+  },
+  {
+    "code": "UNKNOWN_MUTATION_PATH",
+    "message": "Mutation mutation.expressions cannot resolve input.missing",
+    "targetId": "mutation.expressions",
+  },
+  {
+    "code": "UNKNOWN_CALLABLE_TARGET",
+    "message": "Expression in mutation.expressions references unknown callable Missing",
+    "targetId": "mutation.expressions",
+  },
+  {
+    "code": "CALL_ARGUMENT_COUNT_MISMATCH",
+    "message": "Call to MutationExpression expects 1 arguments but received 0",
+    "targetId": "mutation.expressions",
+  },
+  {
+    "code": "CALL_ARGUMENT_TYPE_MISMATCH",
+    "message": "Argument value of MutationExpression has an incompatible type",
+    "targetId": "mutation.expressions",
+  },
+  {
+    "code": "MUTATION_QUERY_ARGUMENT_TYPE_MISMATCH",
+    "message": "Mutation mutation.expressions passes an invalid argument to fixture",
+    "targetId": "mutation.expressions",
+  },
+  {
+    "code": "EVENT_PAYLOAD_TYPE_MISMATCH",
+    "message": "Mutation mutation.expressions emits the wrong type for value",
+    "targetId": "mutation.expressions",
+  },
+  {
+    "code": "UNKNOWN_EVENT_PAYLOAD_FIELD",
+    "message": "Emission of event.expression contains unknown field: unknown",
+    "targetId": "mutation.expressions",
+  },
+  {
+    "code": "MUTATION_RETURN_TYPE_MISMATCH",
+    "message": "Mutation mutation.expressions return does not match its declared result type",
+    "targetId": "mutation.expressions",
+  },
+  {
+    "code": "MISSING_EVENT_PAYLOAD_FIELD",
+    "message": "Emission of event.expression is missing required field: value",
+    "targetId": "mutation.expressions",
+  },
+]
+`;
+
+exports[`canonical IR diagnostic inventory > maps relation storage/join collisions and function/invariant purity contracts 1`] = `
+[
+  {
+    "code": "REFERENCE_TARGET_NOT_STORED",
+    "message": "Persistence persistence.source stores reference source entity.source-relation but not target entity.target-relation",
+    "targetId": "field.reference",
+  },
+  {
+    "code": "RELATION_PROPERTY_COLLISION",
+    "message": "Relation property owner collides with field field.owner-id",
+    "targetId": "relation.first",
+  },
+  {
+    "code": "RELATION_TARGET_NOT_STORED",
+    "message": "Persistence persistence.source stores relation source entity.source-relation but not target entity.target-relation",
+    "targetId": "relation.first",
+  },
+  {
+    "code": "INVALID_RELATION_JOIN_ENTITY",
+    "message": "Relation relation.first may use a join entity only with manyToMany cardinality",
+    "targetId": "relation.first",
+  },
+  {
+    "code": "RELATION_JOIN_ENTITY_NOT_STORED",
+    "message": "Persistence persistence.source does not store join entity entity.join",
+    "targetId": "relation.first",
+  },
+  {
+    "code": "DUPLICATE_RELATION_PROPERTY",
+    "message": "Entity entity.source-relation has more than one relation named owner",
+    "targetId": "relation.second",
+  },
+  {
+    "code": "DUPLICATE_RELATION_PROPERTY",
+    "message": "Entity entity.target-relation has more than one relation named sources",
+    "targetId": "relation.second",
+  },
+  {
+    "code": "RELATION_PROPERTY_COLLISION",
+    "message": "Relation property owner collides with field field.owner-id",
+    "targetId": "relation.second",
+  },
+  {
+    "code": "RELATION_TARGET_NOT_STORED",
+    "message": "Persistence persistence.source stores relation source entity.source-relation but not target entity.target-relation",
+    "targetId": "relation.second",
+  },
+  {
+    "code": "INVALID_RELATION_JOIN_ENTITY",
+    "message": "Relation relation.second may use a join entity only with manyToMany cardinality",
+    "targetId": "relation.second",
+  },
+  {
+    "code": "RELATION_JOIN_ENTITY_NOT_STORED",
+    "message": "Persistence persistence.source does not store join entity entity.join",
+    "targetId": "relation.second",
+  },
+  {
+    "code": "UNKNOWN_MUTATION_SYMBOL",
+    "message": "Mutation function.invalid references unknown value state",
+    "targetId": "function.invalid",
+  },
+  {
+    "code": "CALL_ARGUMENT_COUNT_MISMATCH",
+    "message": "Call to Impure expects 1 arguments but received 0",
+    "targetId": "function.invalid",
+  },
+  {
+    "code": "UNKNOWN_CALLABLE_TARGET",
+    "message": "Expression in function.invalid references unknown callable Missing",
+    "targetId": "function.invalid",
+  },
+  {
+    "code": "FUNCTION_RETURN_TYPE_MISMATCH",
+    "message": "Function function.invalid returns object but declares string",
+    "targetId": "function.invalid",
+  },
+  {
+    "code": "IMPURE_FUNCTION_REFERENCE",
+    "message": "Function function.invalid may reference only parameters and local values",
+    "targetId": "function.invalid",
+  },
+  {
+    "code": "NONPORTABLE_FUNCTION_CALL",
+    "message": "Function function.invalid cannot call UI builtin now",
+    "targetId": "function.invalid",
+  },
+  {
+    "code": "IMPURE_FUNCTION_CALL",
+    "message": "Function function.invalid requires pure deterministic callees",
+    "targetId": "function.invalid",
+  },
+  {
+    "code": "INVALID_INVARIANT_CONDITION",
+    "message": "Invariant invariant.type condition must be boolean",
+    "targetId": "invariant.type",
+  },
+]
+`;
+
+exports[`canonical IR diagnostic inventory > maps remaining query, search, design-system, form, and component graph boundaries 1`] = `
+[
+  {
+    "code": "MISSING_QUERY_TRAVERSAL_EDGE",
+    "message": "Query query.traversal traverses relation relation.boundary without a dependency edge",
+    "targetId": "query.traversal",
+  },
+  {
+    "code": "EMPTY_QUERY_SELECTION",
+    "message": "Query query.empty must select at least one value",
+    "targetId": "query.empty",
+  },
+  {
+    "code": "QUERY_ENTITY_RESULT_INCOMPLETE",
+    "message": "Query query.entity-result does not fully select entity result field id",
+    "targetId": "query.entity-result",
+  },
+  {
+    "code": "QUERY_ENTITY_RESULT_INCOMPLETE",
+    "message": "Query query.entity-result does not fully select entity result field target",
+    "targetId": "query.entity-result",
+  },
+  {
+    "code": "QUERY_RESULT_EXTRA_SELECTION",
+    "message": "Query query.entity-result selection extra is absent from entity result entity.boundary-source",
+    "targetId": "query.entity-result",
+  },
+  {
+    "code": "INVALID_SEARCH_ADAPTER_INDEX",
+    "message": "Search adapter search-adapter.incomplete must adapt exactly one search index",
+    "targetId": "search-adapter.incomplete",
+  },
+  {
+    "code": "UNBOUND_SEARCH_ADAPTER",
+    "message": "Search adapter search-adapter.incomplete must be bound by at least one deployment",
+    "targetId": "search-adapter.incomplete",
+  },
+  {
+    "code": "INCOMPLETE_SEARCH_ADAPTER_AUTHENTICATION",
+    "message": "Search adapter search-adapter.incomplete requires username and password configuration keys",
+    "targetId": "search-adapter.incomplete",
+  },
+  {
+    "code": "DUPLICATE_DESIGN_TOKEN_MODE",
+    "message": "Design token token.incomplete defines a theme mode more than once",
+    "targetId": "token.incomplete",
+  },
+  {
+    "code": "MISSING_DESIGN_TOKEN_MODE",
+    "message": "Design token token.incomplete must define dark mode",
+    "targetId": "token.incomplete",
+  },
+  {
+    "code": "UNKNOWN_DESIGN_SYSTEM_DEFAULT_MODE",
+    "message": "Design system design-system.invalid default mode missing is not declared",
+    "targetId": "design-system.invalid",
+  },
+  {
+    "code": "MISSING_DESIGN_SYSTEM_TOKEN_MODE",
+    "message": "Design token token.incomplete does not define design-system mode dark",
+    "targetId": "design-system.invalid",
+  },
+  {
+    "code": "INVALID_DESIGN_SYSTEM_ASSET",
+    "message": "Design system design-system.invalid references unknown design asset entity.boundary-source",
+    "targetId": "design-system.invalid",
+  },
+  {
+    "code": "INVALID_DESIGN_SYSTEM_ASSET",
+    "message": "Design system design-system.invalid references unknown design asset design-asset.missing",
+    "targetId": "design-system.invalid",
+  },
+  {
+    "code": "UNKNOWN_FORM_ACTION",
+    "message": "Form form.unknown references an unknown action",
+    "targetId": "view.unknowns",
+  },
+  {
+    "code": "UNKNOWN_COMPONENT_DEFINITION",
+    "message": "Instance instance.unknown references unknown component component.missing",
+    "targetId": "view.unknowns",
+  },
+  {
+    "code": "INVALID_VIEW_BINDING",
+    "message": "View view.unknowns must bind exactly one query or server state",
+    "targetId": "view.unknowns",
+  },
+]
+`;
+
+exports[`canonical IR diagnostic inventory > maps runtime adapter configuration and audit policy failures 1`] = `
+[
+  {
+    "code": "INVALID_EDGE",
+    "message": "audits cannot connect audit to deployment",
+    "targetId": "audit.first",
+  },
+  {
+    "code": "INVALID_SEARCH_ADAPTER_INDEX",
+    "message": "Search adapter search-adapter.invalid must adapt exactly one search index",
+    "targetId": "search-adapter.invalid",
+  },
+  {
+    "code": "DUPLICATE_SEARCH_ADAPTER_CONFIGURATION_KEY",
+    "message": "Search adapter search-adapter.invalid must use distinct configuration keys",
+    "targetId": "search-adapter.invalid",
+  },
+  {
+    "code": "INVALID_VECTOR_INDEX_SOURCE",
+    "message": "Vector index vector-index.runtime must project exactly one entity",
+    "targetId": "vector-index.runtime",
+  },
+  {
+    "code": "EMBEDDING_DIMENSION_MISMATCH",
+    "message": "Embedding provider embedding.invalid dimensions do not match vector-index.runtime",
+    "targetId": "embedding.invalid",
+  },
+  {
+    "code": "MISSING_EMBEDDING_PROVIDER_URL",
+    "message": "Embedding provider embedding.invalid requires a URL",
+    "targetId": "embedding.invalid",
+  },
+  {
+    "code": "MISSING_EMBEDDING_PROVIDER_KEY",
+    "message": "Embedding provider embedding.invalid requires an API key",
+    "targetId": "embedding.invalid",
+  },
+  {
+    "code": "MISSING_VECTOR_ADAPTER_KEY",
+    "message": "Vector adapter vector-adapter.invalid requires an API key",
+    "targetId": "vector-adapter.invalid",
+  },
+  {
+    "code": "NON_TRANSACTIONAL_STATEMENT_MUTATION",
+    "message": "Statement mutation mutation.audited must declare a transaction block",
+    "targetId": "mutation.audited",
+  },
+  {
+    "code": "AUDIT_PRINCIPAL_UNAVAILABLE",
+    "message": "Audit audit.first requires principal context but mutation mutation.audited is not authorized",
+    "targetId": "mutation.audited",
+  },
+  {
+    "code": "AUDIT_REQUIRES_TRANSACTION",
+    "message": "Audited mutation mutation.audited must execute in a persistence transaction",
+    "targetId": "mutation.audited",
+  },
+  {
+    "code": "UNKNOWN_AUDIT_SUBJECT_INPUT",
+    "message": "Audit audit.first subject input missing is not declared by mutation.audited",
+    "targetId": "audit.first",
+  },
+  {
+    "code": "UNKNOWN_AUDIT_REDACTION_INPUT",
+    "message": "Audit audit.first redacts undeclared input alsoMissing on mutation.audited",
+    "targetId": "audit.first",
+  },
+  {
+    "code": "MULTIPLE_AUDIT_POLICIES",
+    "message": "Mutation mutation.audited has multiple audit policies",
+    "targetId": "mutation.audited",
+  },
+  {
+    "code": "AUDIT_PRINCIPAL_UNAVAILABLE",
+    "message": "Audit audit.second requires principal context but mutation mutation.audited is not authorized",
+    "targetId": "mutation.audited",
+  },
+  {
+    "code": "AUDIT_REQUIRES_TRANSACTION",
+    "message": "Audited mutation mutation.audited must execute in a persistence transaction",
+    "targetId": "mutation.audited",
+  },
+  {
+    "code": "UNKNOWN_AUDIT_SUBJECT_INPUT",
+    "message": "Audit audit.second subject input missing is not declared by mutation.audited",
+    "targetId": "audit.second",
+  },
+]
+`;
+
+exports[`canonical IR diagnostic inventory > maps statement mutation dataflow, dependency, payload, and transaction failures 1`] = `
+[
+  {
+    "code": "UNUSED_INTEGRATION",
+    "message": "Integration integration.api must be called by at least one job or mutation",
+    "targetId": "integration.api",
+  },
+  {
+    "code": "UNBOUND_INTEGRATION",
+    "message": "Integration integration.api must be bound by at least one deployment",
+    "targetId": "integration.api",
+  },
+  {
+    "code": "UNEMITTED_EVENT",
+    "message": "Event event.changed must be emitted by a mutation or inbound webhook",
+    "targetId": "event.changed",
+  },
+  {
+    "code": "UNHANDLED_EVENT",
+    "message": "Event event.changed must be consumed by an effect, subscription, workflow, or outbound webhook",
+    "targetId": "event.changed",
+  },
+  {
+    "code": "DUPLICATE_MUTATION_INPUT",
+    "message": "Mutation mutation.statements has duplicate input names",
+    "targetId": "mutation.statements",
+  },
+  {
+    "code": "NON_TRANSACTIONAL_STATEMENT_MUTATION",
+    "message": "Statement mutation mutation.statements must declare a transaction block",
+    "targetId": "mutation.statements",
+  },
+  {
+    "code": "MISSING_MUTATION_WRITE_EDGE",
+    "message": "Mutation mutation.statements writes entity.mutation without a dependency edge",
+    "targetId": "mutation.statements",
+  },
+  {
+    "code": "MISSING_MUTATION_QUERY_EDGE",
+    "message": "Mutation mutation.statements queries query.called without a dependency edge",
+    "targetId": "mutation.statements",
+  },
+  {
+    "code": "MISSING_MUTATION_QUERY_EDGE",
+    "message": "Mutation mutation.statements queries query.missing without a dependency edge",
+    "targetId": "mutation.statements",
+  },
+  {
+    "code": "MISSING_MUTATION_CALL_EDGE",
+    "message": "Mutation mutation.statements calls integration.api:fixture without a dependency edge",
+    "targetId": "mutation.statements",
+  },
+  {
+    "code": "MISSING_MUTATION_CALL_EDGE",
+    "message": "Mutation mutation.statements calls integration.missing:missing without a dependency edge",
+    "targetId": "mutation.statements",
+  },
+  {
+    "code": "MISSING_MUTATION_EMIT_EDGE",
+    "message": "Mutation mutation.statements emits event.changed without a dependency edge",
+    "targetId": "mutation.statements",
+  },
+  {
+    "code": "DUPLICATE_MUTATION_BINDING",
+    "message": "Mutation mutation.statements redeclares same",
+    "targetId": "mutation.statements",
+  },
+  {
+    "code": "UNKNOWN_MUTATION_FIELD",
+    "message": "Mutation mutation.statements writes unknown field Entity.unknown",
+    "targetId": "mutation.statements",
+  },
+  {
+    "code": "DUPLICATE_MUTATION_FIELD",
+    "message": "Mutation mutation.statements supplies unknown more than once",
+    "targetId": "mutation.statements",
+  },
+  {
+    "code": "UNKNOWN_MUTATION_FIELD",
+    "message": "Mutation mutation.statements writes unknown field Entity.unknown",
+    "targetId": "mutation.statements",
+  },
+  {
+    "code": "MISSING_CREATE_FIELD",
+    "message": "Mutation mutation.statements create Entity is missing required",
+    "targetId": "mutation.statements",
+  },
+  {
+    "code": "MUTATION_QUERY_ARGUMENT_COUNT",
+    "message": "Mutation mutation.statements passes the wrong number of arguments to Called",
+    "targetId": "mutation.statements",
+  },
+  {
+    "code": "UNKNOWN_MUTATION_QUERY",
+    "message": "Mutation mutation.statements calls unknown query query.missing",
+    "targetId": "mutation.statements",
+  },
+  {
+    "code": "INTEGRATION_ARGUMENT_MISMATCH",
+    "message": "Mutation mutation.statements supplies invalid argument value to fixture",
+    "targetId": "mutation.statements",
+  },
+  {
+    "code": "INTEGRATION_ARGUMENT_MISMATCH",
+    "message": "Mutation mutation.statements supplies invalid argument unknown to fixture",
+    "targetId": "mutation.statements",
+  },
+  {
+    "code": "INTEGRATION_ARGUMENT_MISMATCH",
+    "message": "Mutation mutation.statements supplies invalid argument unknown to fixture",
+    "targetId": "mutation.statements",
+  },
+  {
+    "code": "MISSING_INTEGRATION_ARGUMENT",
+    "message": "Mutation mutation.statements is missing argument value for fixture",
+    "targetId": "mutation.statements",
+  },
+  {
+    "code": "UNKNOWN_MUTATION_INTEGRATION_OPERATION",
+    "message": "Mutation mutation.statements invokes unknown integration operation missing",
+    "targetId": "mutation.statements",
+  },
+  {
+    "code": "INVALID_MUTATION_KEY_TYPE",
+    "message": "Mutation mutation.statements update key must be a string",
+    "targetId": "mutation.statements",
+  },
+  {
+    "code": "MUTATION_FIELD_TYPE_MISMATCH",
+    "message": "Mutation mutation.statements value for Entity.required has the wrong type",
+    "targetId": "mutation.statements",
+  },
+  {
+    "code": "MUTATION_ASSERT_NOT_BOOLEAN",
+    "message": "Mutation mutation.statements assertion must be boolean",
+    "targetId": "mutation.statements",
+  },
+  {
+    "code": "MISSING_EVENT_PAYLOAD_FIELD",
+    "message": "Emission of event.changed is missing required field: required",
+    "targetId": "mutation.statements",
+  },
+  {
+    "code": "UNKNOWN_EVENT_PAYLOAD_FIELD",
+    "message": "Emission of event.changed contains unknown field: unknown",
+    "targetId": "mutation.statements",
+  },
+  {
+    "code": "NON_TERMINAL_MUTATION_RETURN",
+    "message": "Mutation mutation.statements return must be the final statement",
+    "targetId": "mutation.statements",
+  },
+  {
+    "code": "INVALID_MUTATION_RETURN_COUNT",
+    "message": "Mutation mutation.statements with a result type must return exactly once",
+    "targetId": "mutation.statements",
+  },
+  {
+    "code": "MULTIPLE_MUTATION_TRANSACTIONS",
+    "message": "Mutation mutation.statements cannot belong to more than one transaction",
+    "targetId": "mutation.statements",
+  },
+  {
+    "code": "DUPLICATE_MUTATION_TRANSACTION_SCOPE",
+    "message": "Statement mutation mutation.statements cannot also belong to an external transaction",
+    "targetId": "mutation.statements",
+  },
+  {
+    "code": "UNDECLARED_MUTATION_RESULT",
+    "message": "Mutation mutation.undeclared returns a value without a result type",
+    "targetId": "mutation.undeclared",
+  },
+  {
+    "code": "INVALID_TRANSACTION_PERSISTENCE",
+    "message": "Transaction transaction.first must use exactly one persistence boundary",
+    "targetId": "transaction.first",
+  },
+  {
+    "code": "INVALID_TRANSACTION_PERSISTENCE",
+    "message": "Transaction transaction.second must use exactly one persistence boundary",
+    "targetId": "transaction.second",
+  },
+]
+`;
+
+exports[`canonical IR diagnostic inventory > maps the recursive query expression algebra diagnostics 1`] = `
+[
+  "CALL_ARGUMENT_COUNT_MISMATCH",
+  "CALL_ARGUMENT_TYPE_MISMATCH",
+  "CONDITIONAL_BRANCH_TYPE_MISMATCH",
+  "CYCLIC_NAMED_TYPE",
+  "INVALID_CONDITIONAL_EXPRESSION",
+  "INVALID_QUERY_AGGREGATE_OPERAND",
+  "INVALID_QUERY_ARITHMETIC_OPERAND",
+  "INVALID_QUERY_CONTAINS_OPERAND",
+  "INVALID_QUERY_LOGICAL_OPERAND",
+  "INVALID_QUERY_NULL_COMPARISON",
+  "INVALID_QUERY_UNARY_OPERAND",
+  "LIST_EXPRESSION_TYPE_MISMATCH",
+  "QUERY_COMPARISON_TYPE_MISMATCH",
+  "QUERY_PARAMETER_DEFAULT_TYPE_MISMATCH",
+  "QUERY_PREDICATE_NOT_BOOLEAN",
+  "UNKNOWN_CALLABLE_TARGET",
+  "UNKNOWN_NAMED_TYPE",
+  "UNKNOWN_QUERY_PATH",
+  "UNKNOWN_QUERY_SYMBOL",
+]
+`;
+
+exports[`canonical IR diagnostic inventory > maps the recursive query expression algebra diagnostics 2`] = `
+[
+  {
+    "code": "CYCLIC_NAMED_TYPE",
+    "message": "Type expression on type.query-cycle contains a named type cycle through type.query-cycle",
+    "targetId": "type.query-cycle",
+  },
+  {
+    "code": "UNKNOWN_NAMED_TYPE",
+    "message": "Type expression on query.expressions references unknown type entity.source",
+    "targetId": "query.expressions",
+  },
+  {
+    "code": "CYCLIC_NAMED_TYPE",
+    "message": "Type expression on query.expressions contains a named type cycle through type.query-cycle",
+    "targetId": "query.expressions",
+  },
+  {
+    "code": "CYCLIC_NAMED_TYPE",
+    "message": "Type expression on query.expressions contains a named type cycle through type.query-cycle",
+    "targetId": "query.expressions",
+  },
+  {
+    "code": "CYCLIC_NAMED_TYPE",
+    "message": "Type expression on query.expressions contains a named type cycle through type.query-cycle",
+    "targetId": "query.expressions",
+  },
+  {
+    "code": "CYCLIC_NAMED_TYPE",
+    "message": "Type expression on query.expressions contains a named type cycle through type.query-cycle",
+    "targetId": "query.expressions",
+  },
+  {
+    "code": "QUERY_PARAMETER_DEFAULT_TYPE_MISMATCH",
+    "message": "Query query.expressions default for wrongKind does not match its type",
+    "targetId": "query.expressions",
+  },
+  {
+    "code": "QUERY_PARAMETER_DEFAULT_TYPE_MISMATCH",
+    "message": "Query query.expressions default for fractionalInteger does not match its type",
+    "targetId": "query.expressions",
+  },
+  {
+    "code": "QUERY_PREDICATE_NOT_BOOLEAN",
+    "message": "Query query.expressions predicate must be boolean",
+    "targetId": "query.expressions",
+  },
+  {
+    "code": "INVALID_QUERY_UNARY_OPERAND",
+    "message": "Query query.expressions operator not requires boolean",
+    "targetId": "query.expressions",
+  },
+  {
+    "code": "INVALID_QUERY_AGGREGATE_OPERAND",
+    "message": "Query query.expressions aggregate sum requires a numeric scalar or list",
+    "targetId": "query.expressions",
+  },
+  {
+    "code": "CALL_ARGUMENT_COUNT_MISMATCH",
+    "message": "Call to AcceptInteger expects 1 arguments but received 0",
+    "targetId": "query.expressions",
+  },
+  {
+    "code": "CALL_ARGUMENT_TYPE_MISMATCH",
+    "message": "Argument value of AcceptInteger has an incompatible type",
+    "targetId": "query.expressions",
+  },
+  {
+    "code": "UNKNOWN_CALLABLE_TARGET",
+    "message": "Expression in query.expressions references unknown callable Missing",
+    "targetId": "query.expressions",
+  },
+  {
+    "code": "UNKNOWN_QUERY_SYMBOL",
+    "message": "Query query.expressions references unknown parameter or alias missingAlias",
+    "targetId": "query.expressions",
+  },
+  {
+    "code": "UNKNOWN_QUERY_SYMBOL",
+    "message": "Query query.expressions references invalid builtin symbol invalid",
+    "targetId": "query.expressions",
+  },
+  {
+    "code": "INVALID_CONDITIONAL_EXPRESSION",
+    "message": "Query query.expressions conditional requires a boolean condition",
+    "targetId": "query.expressions",
+  },
+  {
+    "code": "CONDITIONAL_BRANCH_TYPE_MISMATCH",
+    "message": "Query query.expressions conditional branches have incompatible types",
+    "targetId": "query.expressions",
+  },
+  {
+    "code": "LIST_EXPRESSION_TYPE_MISMATCH",
+    "message": "Query query.expressions list items have incompatible types",
+    "targetId": "query.expressions",
+  },
+  {
+    "code": "INVALID_QUERY_LOGICAL_OPERAND",
+    "message": "Query query.expressions operator and requires boolean operands",
+    "targetId": "query.expressions",
+  },
+  {
+    "code": "INVALID_QUERY_ARITHMETIC_OPERAND",
+    "message": "Query query.expressions operator + requires numeric scalar or list operands",
+    "targetId": "query.expressions",
+  },
+  {
+    "code": "INVALID_QUERY_CONTAINS_OPERAND",
+    "message": "Query query.expressions contains requires string operands",
+    "targetId": "query.expressions",
+  },
+  {
+    "code": "INVALID_QUERY_NULL_COMPARISON",
+    "message": "Query query.expressions compares null with a non-optional expression",
+    "targetId": "query.expressions",
+  },
+  {
+    "code": "QUERY_COMPARISON_TYPE_MISMATCH",
+    "message": "Query query.expressions compares incompatible expression types",
+    "targetId": "query.expressions",
+  },
+  {
+    "code": "UNKNOWN_QUERY_PATH",
+    "message": "Query query.expressions cannot resolve objects.missing",
+    "targetId": "query.expressions",
+  },
+  {
+    "code": "UNKNOWN_QUERY_PATH",
+    "message": "Query query.expressions cannot resolve cycles.value",
+    "targetId": "query.expressions",
+  },
+  {
+    "code": "UNKNOWN_QUERY_PATH",
+    "message": "Query query.expressions cannot resolve optionalCycles.value",
+    "targetId": "query.expressions",
+  },
+  {
+    "code": "INVALID_QUERY_AGGREGATE_OPERAND",
+    "message": "Query query.expressions aggregate sum requires a numeric scalar or list",
+    "targetId": "query.expressions",
+  },
+]
+`;
+
+exports[`canonical IR diagnostic inventory > maps the remaining resource authorization query, field, assignment, and transfer contracts 1`] = `
+[
+  {
+    "code": "RELATIONSHIP_FIELD_TYPE_MISMATCH",
+    "message": "Relationship relationship.owner field type does not match its one principal subject",
+    "targetId": "relationship.owner",
+  },
+  {
+    "code": "INVALID_INCLUDED_PERMISSION",
+    "message": "Permission permission.included may include only a permission on the same resource entity",
+    "targetId": "permission.included",
+  },
+  {
+    "code": "UNREADABLE_QUERY_FIELD",
+    "message": "Query query.authorized selects field title excluded by permission permission.resource",
+    "targetId": "authorization.query",
+  },
+  {
+    "code": "UNAUTHORIZED_RELATED_FIELD_SELECTION",
+    "message": "Authorized query query.authorized selects a related resource field without a separate field policy",
+    "targetId": "authorization.query",
+  },
+  {
+    "code": "UNREADABLE_QUERY_FIELD",
+    "message": "Query query.authorized selects field related excluded by permission permission.resource",
+    "targetId": "authorization.query",
+  },
+  {
+    "code": "UNKNOWN_AUTHORIZATION_KEY_INPUT",
+    "message": "Authorization operation authorization.query references unknown key input missing",
+    "targetId": "authorization.query",
+  },
+  {
+    "code": "AUTHORIZATION_QUERY_RESOURCE_MISMATCH",
+    "message": "Authorization operation authorization.mismatch resource must be the query source",
+    "targetId": "authorization.mismatch",
+  },
+  {
+    "code": "UNWRITABLE_MUTATION_FIELD",
+    "message": "Mutation mutation.authorized writes field title excluded by permission permission.resource",
+    "targetId": "authorization.update",
+  },
+  {
+    "code": "RELATIONSHIP_TRANSFER_NOT_APPLIED",
+    "message": "Authorization operation authorization.update declares transfer owner but its mutation does not assign input transfer",
+    "targetId": "authorization.update",
+  },
+  {
+    "code": "SERVER_ASSIGNMENT_WITHOUT_CREATE",
+    "message": "Authorization operation authorization.server assigns owner but does not create its resource entity",
+    "targetId": "authorization.server",
+  },
+  {
+    "code": "UNWRITABLE_MUTATION_FIELD",
+    "message": "Mutation mutation.create-server writes field owner excluded by permission permission.resource",
+    "targetId": "authorization.create",
+  },
+  {
+    "code": "UNWRITABLE_MUTATION_FIELD",
+    "message": "Mutation mutation.create-server writes field title excluded by permission permission.resource",
+    "targetId": "authorization.create",
+  },
+  {
+    "code": "UNKNOWN_AUTHORIZATION_KEY_INPUT",
+    "message": "Authorization operation authorization.create references unknown key input id",
+    "targetId": "authorization.create",
+  },
+  {
+    "code": "UNWRITABLE_MUTATION_FIELD",
+    "message": "Mutation mutation.statement-transfer writes field owner excluded by permission permission.resource",
+    "targetId": "authorization.statement-transfer",
+  },
+  {
+    "code": "UNKNOWN_AUTHORIZATION_KEY_INPUT",
+    "message": "Authorization operation authorization.statement-transfer references unknown key input id",
+    "targetId": "authorization.statement-transfer",
+  },
+  {
+    "code": "UNWRITABLE_MUTATION_FIELD",
+    "message": "Mutation mutation.let-create writes field title excluded by permission permission.resource",
+    "targetId": "authorization.let-create",
+  },
+  {
+    "code": "UNKNOWN_AUTHORIZATION_KEY_INPUT",
+    "message": "Authorization operation authorization.let-create references unknown key input id",
+    "targetId": "authorization.let-create",
+  },
+  {
+    "code": "UNWRITABLE_MUTATION_FIELD",
+    "message": "Mutation mutation.client-create writes field owner excluded by permission permission.resource",
+    "targetId": "authorization.client-create",
+  },
+  {
+    "code": "UNWRITABLE_MUTATION_FIELD",
+    "message": "Mutation mutation.client-create writes field title excluded by permission permission.resource",
+    "targetId": "authorization.client-create",
+  },
+  {
+    "code": "UNKNOWN_AUTHORIZATION_KEY_INPUT",
+    "message": "Authorization operation authorization.client-create references unknown key input id",
+    "targetId": "authorization.client-create",
+  },
+  {
+    "code": "UNWRITABLE_MUTATION_FIELD",
+    "message": "Mutation mutation.statement-protected writes field owner excluded by permission permission.resource",
+    "targetId": "authorization.statement-protected",
+  },
+  {
+    "code": "UNKNOWN_AUTHORIZATION_KEY_INPUT",
+    "message": "Authorization operation authorization.statement-protected references unknown key input id",
+    "targetId": "authorization.statement-protected",
+  },
+  {
+    "code": "PROTECTED_RELATIONSHIP_MUTATION",
+    "message": "Mutation mutation.authorized changes protected relationship derivedTitle without an explicit transfer",
+    "targetId": "mutation.authorized",
+  },
+  {
+    "code": "PROTECTED_RELATIONSHIP_MUTATION",
+    "message": "Mutation mutation.protected changes protected relationship owner without an explicit transfer",
+    "targetId": "mutation.protected",
+  },
+  {
+    "code": "PROTECTED_RELATIONSHIP_MUTATION",
+    "message": "Mutation mutation.statement-protected changes protected relationship owner without an explicit transfer",
+    "targetId": "mutation.statement-protected",
+  },
+  {
+    "code": "QUERY_FIELD_OUTSIDE_SOURCE",
+    "message": "Query query.authorized selects a field outside its source and traversals: field.related",
+    "targetId": "field.related",
+  },
+  {
+    "code": "MISSING_MUTATION_WRITE_EDGE",
+    "message": "Mutation mutation.create-server writes entity.resource without a dependency edge",
+    "targetId": "mutation.create-server",
+  },
+  {
+    "code": "CLIENT_ASSIGNMENT_TO_SERVER_FIELD",
+    "message": "Mutation mutation.create-server cannot supply server-assigned field Resource.owner",
+    "targetId": "mutation.create-server",
+  },
+  {
+    "code": "CLIENT_ASSIGNMENT_TO_SERVER_FIELD",
+    "message": "Mutation mutation.create-server cannot supply derived-assigned field Resource.title",
+    "targetId": "mutation.create-server",
+  },
+  {
+    "code": "MISSING_CREATE_FIELD",
+    "message": "Mutation mutation.create-server create Resource is missing principalMembers",
+    "targetId": "mutation.create-server",
+  },
+  {
+    "code": "MISSING_CREATE_FIELD",
+    "message": "Mutation mutation.create-server create Resource is missing resourceMembers",
+    "targetId": "mutation.create-server",
+  },
+  {
+    "code": "MISSING_CREATE_FIELD",
+    "message": "Mutation mutation.create-server create Resource is missing resourceMemberIds",
+    "targetId": "mutation.create-server",
+  },
+  {
+    "code": "MISSING_MUTATION_WRITE_EDGE",
+    "message": "Mutation mutation.statement-transfer writes entity.resource without a dependency edge",
+    "targetId": "mutation.statement-transfer",
+  },
+  {
+    "code": "MISSING_MUTATION_WRITE_EDGE",
+    "message": "Mutation mutation.let-create writes entity.resource without a dependency edge",
+    "targetId": "mutation.let-create",
+  },
+  {
+    "code": "CLIENT_ASSIGNMENT_TO_SERVER_FIELD",
+    "message": "Mutation mutation.let-create cannot supply derived-assigned field Resource.title",
+    "targetId": "mutation.let-create",
+  },
+  {
+    "code": "MISSING_CREATE_FIELD",
+    "message": "Mutation mutation.let-create create Resource is missing owner",
+    "targetId": "mutation.let-create",
+  },
+  {
+    "code": "MISSING_CREATE_FIELD",
+    "message": "Mutation mutation.let-create create Resource is missing principalMembers",
+    "targetId": "mutation.let-create",
+  },
+  {
+    "code": "MISSING_CREATE_FIELD",
+    "message": "Mutation mutation.let-create create Resource is missing resourceMembers",
+    "targetId": "mutation.let-create",
+  },
+  {
+    "code": "MISSING_CREATE_FIELD",
+    "message": "Mutation mutation.let-create create Resource is missing resourceMemberIds",
+    "targetId": "mutation.let-create",
+  },
+  {
+    "code": "MISSING_MUTATION_WRITE_EDGE",
+    "message": "Mutation mutation.client-create writes entity.resource without a dependency edge",
+    "targetId": "mutation.client-create",
+  },
+  {
+    "code": "CLIENT_ASSIGNMENT_TO_SERVER_FIELD",
+    "message": "Mutation mutation.client-create cannot supply principal-assigned field Resource.owner",
+    "targetId": "mutation.client-create",
+  },
+  {
+    "code": "CLIENT_ASSIGNMENT_TO_SERVER_FIELD",
+    "message": "Mutation mutation.client-create cannot supply derived-assigned field Resource.title",
+    "targetId": "mutation.client-create",
+  },
+  {
+    "code": "MISSING_CREATE_FIELD",
+    "message": "Mutation mutation.client-create create Resource is missing principalMembers",
+    "targetId": "mutation.client-create",
+  },
+  {
+    "code": "MISSING_CREATE_FIELD",
+    "message": "Mutation mutation.client-create create Resource is missing resourceMembers",
+    "targetId": "mutation.client-create",
+  },
+  {
+    "code": "MISSING_CREATE_FIELD",
+    "message": "Mutation mutation.client-create create Resource is missing resourceMemberIds",
+    "targetId": "mutation.client-create",
+  },
+  {
+    "code": "MISSING_MUTATION_WRITE_EDGE",
+    "message": "Mutation mutation.statement-protected writes entity.resource without a dependency edge",
+    "targetId": "mutation.statement-protected",
+  },
+  {
+    "code": "PROTECTED_RELATIONSHIP_MUTATION",
+    "message": "Mutation mutation.statement-protected must use an explicit relationship operation to change transferable relationship owner",
+    "targetId": "mutation.statement-protected",
+  },
+]
+`;
+
+exports[`canonical IR diagnostic inventory > maps update assignment, event input, mutation capability, and unknown entity failures 1`] = `
+[
+  {
+    "code": "INVALID_EDGE",
+    "message": "emits cannot connect mutation to entity",
+    "targetId": "mutation.update",
+  },
+  {
+    "code": "INVALID_FIELD_OWNER",
+    "message": "Field field.outside-update must belong to exactly one entity",
+    "targetId": "field.outside-update",
+  },
+  {
+    "code": "UNGRANTED_CAPABILITY",
+    "message": "Capability capability.update must be granted by at least one role",
+    "targetId": "capability.update",
+  },
+  {
+    "code": "UNHANDLED_EVENT",
+    "message": "Event event.inputs must be consumed by an effect, subscription, workflow, or outbound webhook",
+    "targetId": "event.inputs",
+  },
+  {
+    "code": "UNKNOWN_MUTATION_KEY_INPUT",
+    "message": "Mutation mutation.update references unknown key input: unknown",
+    "targetId": "mutation.update",
+  },
+  {
+    "code": "MUTATION_FIELD_OUTSIDE_TARGET",
+    "message": "Mutation mutation.update assigns a field outside entity.update: field.outside-update",
+    "targetId": "field.outside-update",
+  },
+  {
+    "code": "UNKNOWN_ASSIGNMENT_INPUT",
+    "message": "Mutation mutation.update references unknown input: missing",
+    "targetId": "mutation.update",
+  },
+  {
+    "code": "ASSIGNMENT_TYPE_MISMATCH",
+    "message": "Cannot assign integer input number to string field field.update",
+    "targetId": "field.update",
+  },
+  {
+    "code": "EVENT_PAYLOAD_TYPE_MISMATCH",
+    "message": "Cannot map integer input number to string event field typed",
+    "targetId": "mutation.update",
+  },
+  {
+    "code": "UNKNOWN_EVENT_PAYLOAD_INPUT",
+    "message": "Emission of event.inputs references unknown input: missing",
+    "targetId": "mutation.update",
+  },
+  {
+    "code": "UNKNOWN_EVENT_PAYLOAD_FIELD",
+    "message": "Emission of event.inputs contains unknown field: unknown",
+    "targetId": "mutation.update",
+  },
+  {
+    "code": "UNAUTHORIZED_MUTATION",
+    "message": "Mutation mutation.update requires capability.update but has no policy and role authorization path",
+    "targetId": "mutation.update",
+  },
+  {
+    "code": "UNAUTHORIZED_QUERY",
+    "message": "Query query.protected requires capability.update but has no policy and role authorization path",
+    "targetId": "query.protected",
+  },
+  {
+    "code": "MISSING_MUTATION_WRITE_EDGE",
+    "message": "Mutation mutation.unknown-entity writes entity.missing without a dependency edge",
+    "targetId": "mutation.unknown-entity",
+  },
+  {
+    "code": "UNKNOWN_MUTATION_ENTITY",
+    "message": "Mutation mutation.unknown-entity references unknown entity entity.missing",
+    "targetId": "mutation.unknown-entity",
+  },
+  {
+    "code": "MUTATION_QUERY_CAPABILITY_LEAK",
+    "message": "Mutation mutation.unknown-entity calls protected query query.protected without requiring capability.update",
+    "targetId": "mutation.unknown-entity",
+  },
+]
+`;
+
+exports[`canonical IR diagnostic inventory > maps workflow ordering and typed job integration call failures 1`] = `
+[
+  {
+    "code": "UNEMITTED_EVENT",
+    "message": "Event event.workflow must be emitted by a mutation or inbound webhook",
+    "targetId": "event.workflow",
+  },
+  {
+    "code": "INVALID_WORKFLOW_STEP_ORDER",
+    "message": "Workflow workflow.invalid step order must be unique and contiguous from zero",
+    "targetId": "workflow.invalid",
+  },
+  {
+    "code": "JOB_INTEGRATION_ARGUMENT_MISMATCH",
+    "message": "Job job.first supplies invalid argument value to run",
+    "targetId": "job.first",
+  },
+  {
+    "code": "JOB_INTEGRATION_ARGUMENT_MISMATCH",
+    "message": "Job job.first supplies invalid argument value to run",
+    "targetId": "job.first",
+  },
+  {
+    "code": "UNKNOWN_MUTATION_SYMBOL",
+    "message": "Mutation job.first references unknown value missing",
+    "targetId": "job.first",
+  },
+  {
+    "code": "JOB_INTEGRATION_ARGUMENT_MISMATCH",
+    "message": "Job job.first supplies invalid argument value to run",
+    "targetId": "job.first",
+  },
+  {
+    "code": "JOB_INTEGRATION_ARGUMENT_MISMATCH",
+    "message": "Job job.first supplies invalid argument value to run",
+    "targetId": "job.first",
+  },
+  {
+    "code": "JOB_INTEGRATION_ARGUMENT_MISMATCH",
+    "message": "Job job.first supplies invalid argument value to run",
+    "targetId": "job.first",
+  },
+  {
+    "code": "JOB_INTEGRATION_ARGUMENT_MISMATCH",
+    "message": "Job job.first supplies invalid argument value to run",
+    "targetId": "job.first",
+  },
+  {
+    "code": "JOB_INTEGRATION_ARGUMENT_MISMATCH",
+    "message": "Job job.first supplies invalid argument unknown to run",
+    "targetId": "job.first",
+  },
+  {
+    "code": "UNKNOWN_INTEGRATION_OPERATION",
+    "message": "Caller job.second calls unknown operation missing on integration.typed",
+    "targetId": "job.second",
+  },
+  {
+    "code": "MISSING_JOB_INTEGRATION_ARGUMENT",
+    "message": "Job job.second is missing argument value for run",
+    "targetId": "job.second",
+  },
+]
+`;
+
+exports[`canonical IR diagnostic inventory > runs every semantic node payload through analyze and builds a stable trigger index 1`] = `
+[
+  "ASSET_WITHOUT_BLOB_STORE",
+  "AUDIT_WITHOUT_MUTATIONS",
+  "DUPLICATE_BLOB_ADAPTER_CONFIGURATION_KEY",
+  "EMPTY_BLOB_STORE",
+  "EMPTY_COMPONENT_RENDER_TREE",
+  "EMPTY_DEPLOYMENT",
+  "EMPTY_LAYOUT",
+  "EMPTY_NAVIGATION",
+  "EMPTY_OUTBOX",
+  "EMPTY_PERSISTENCE",
+  "EMPTY_TRANSACTION",
+  "EMPTY_WORKFLOW",
+  "INERT_PROCESS_TRANSITION",
+  "INVALID_ACTION_INVOCATION",
+  "INVALID_AGENT_CAPABILITY",
+  "INVALID_AGENT_EVENT",
+  "INVALID_AGENT_GUARD_CONDITION",
+  "INVALID_AGENT_HANDOFF",
+  "INVALID_AGENT_RESOURCE",
+  "INVALID_AGENT_TOOL",
+  "INVALID_BLOB_ADAPTER_STORE",
+  "INVALID_CACHE_ADAPTER_CACHE",
+  "INVALID_COLLABORATION_PERMISSION",
+  "INVALID_CONSENT_PRINCIPAL",
+  "INVALID_CONSISTENCY_INVARIANT",
+  "INVALID_DERIVED_STATE_SOURCE",
+  "INVALID_DESIGN_SYSTEM_ASSET",
+  "INVALID_DESIGN_SYSTEM_TOKEN",
+  "INVALID_EFFECT_EVENT",
+  "INVALID_EMBEDDING_PROVIDER_INDEX",
+  "INVALID_FEATURE_TARGETING",
+  "INVALID_FEATURE_VALUE",
+  "INVALID_FIELD_OWNER",
+  "INVALID_HANDOFF_CONDITION",
+  "INVALID_IDEMPOTENCY_POLICY_BINDING",
+  "INVALID_INVARIANT_CONDITION",
+  "INVALID_INVARIANT_TARGET",
+  "INVALID_KEY_VALUE_ADAPTER_STORE",
+  "INVALID_LOCAL_STATE_OWNER",
+  "INVALID_MIGRATION_ENTITY",
+  "INVALID_MIGRATION_VALIDATION",
+  "INVALID_MUTATION_TARGET",
+  "INVALID_NAVIGATION_LAYOUT",
+  "INVALID_OUTBOUND_WEBHOOK",
+  "INVALID_OUTBOX_PERSISTENCE",
+  "INVALID_POLICY_PRINCIPAL",
+  "INVALID_POLICY_ROLE",
+  "INVALID_PROCESS_COMPENSATION",
+  "INVALID_PROCESS_OPERATION",
+  "INVALID_PROPERTY_ASSERTION",
+  "INVALID_QUERY_CACHE_QUERY",
+  "INVALID_QUERY_SOURCE",
+  "INVALID_RATE_LIMIT_BINDING",
+  "INVALID_RELATION_SOURCE",
+  "INVALID_RELATION_TARGET",
+  "INVALID_SAGA_OPERATION",
+  "INVALID_SCHEDULE_TIMEZONE",
+  "INVALID_SCHEDULE_WORKFLOW",
+  "INVALID_SEARCH_ADAPTER_INDEX",
+  "INVALID_SEARCH_INDEX_SOURCE",
+  "INVALID_SEMANTIC_TEST_FACTORY",
+  "INVALID_SERVER_STATE_QUERY",
+  "INVALID_SESSION_IDENTITY",
+  "INVALID_SPEC_ASSERTION",
+  "INVALID_SPEC_ENTITY",
+  "INVALID_SUBSCRIPTION_EVENT",
+  "INVALID_SYNC_REMOTE",
+  "INVALID_SYNC_SCOPE",
+  "INVALID_TRANSACTION_PERSISTENCE",
+  "INVALID_VECTOR_ADAPTER_INDEX",
+  "INVALID_VECTOR_INDEX_SOURCE",
+  "INVALID_VIEW_BINDING",
+  "INVALID_WORKFLOW_TRIGGER",
+  "NON_SEQUENTIAL_MIGRATION",
+  "NON_STRING_SEARCHABLE_FIELD",
+  "POLICY_WITHOUT_RESOURCE",
+  "SELF_AGENT_HANDOFF",
+  "SERVER_STATE_WITHOUT_REFRESH",
+  "SESSION_WITHOUT_ROLE",
+  "UNBOUND_BLOB_ADAPTER",
+  "UNBOUND_CACHE_ADAPTER",
+  "UNBOUND_EMBEDDING_PROVIDER",
+  "UNBOUND_INTEGRATION",
+  "UNBOUND_KEY_VALUE_ADAPTER",
+  "UNBOUND_SCHEDULER_ADAPTER",
+  "UNBOUND_SEARCH_ADAPTER",
+  "UNBOUND_VECTOR_ADAPTER",
+  "UNEMITTED_EVENT",
+  "UNEXPOSED_DERIVED_STATE",
+  "UNGRANTED_CAPABILITY",
+  "UNHANDLED_EVENT",
+  "UNKNOWN_ADVANCED_FIELD",
+  "UNKNOWN_START_ROUTE",
+  "UNSCHEDULED_JOB",
+  "UNUSED_INTEGRATION",
+  "UNUSED_LAYOUT",
+  "UNUSED_LOCAL_STATE",
+  "UNUSED_ROLE",
+  "UNUSED_SUBSCRIPTION",
+  "WEBHOOK_WITHOUT_EVENTS",
+]
+`;

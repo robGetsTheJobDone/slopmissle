@@ -1,0 +1,47 @@
+app OutboxWorker
+
+entity OutboxRecord { value: string required }
+
+event RecordChanged { id: string required }
+
+extern handler projectChange(id: string): boolean
+
+job ProjectChange {
+  handler projectChange
+  retries 2
+  backoff exponential
+}
+
+workflow ProjectChanges {
+  on RecordChanged
+  steps ProjectChange
+  failure halt
+}
+
+mutation UpdateRecord(id: string, value: string) {
+  transaction {
+    update OutboxRecord by id { value: value }
+    emit RecordChanged { id: id }
+  }
+}
+
+persistence MainStore {
+  stores OutboxRecord
+  consistency transactional
+}
+
+outbox DurableEvents {
+  using MainStore
+  retries 8
+  backoff exponential
+}
+
+target Production {
+  persistence MainStore
+  dialect postgres
+}
+
+target Local {
+  persistence MainStore
+  dialect sqlite
+}

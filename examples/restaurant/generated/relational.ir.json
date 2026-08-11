@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "databases": [
+    {
+      "id": "database:persistence.primary",
+      "sourceNodeId": "persistence.primary",
+      "name": "primary_store",
+      "tables": [
+        {
+          "id": "table:entity.restaurant",
+          "sourceNodeId": "entity.restaurant",
+          "name": "restaurant",
+          "columns": [
+            {
+              "id": "column:entity.restaurant:id",
+              "name": "id",
+              "type": "uuid",
+              "nullable": false
+            },
+            {
+              "id": "column:field.restaurant.name",
+              "sourceNodeId": "field.restaurant.name",
+              "name": "name",
+              "type": "text",
+              "nullable": false
+            },
+            {
+              "id": "column:field.restaurant.capacity",
+              "sourceNodeId": "field.restaurant.capacity",
+              "name": "capacity",
+              "type": "integer",
+              "nullable": false
+            },
+            {
+              "id": "column:field.restaurant.active",
+              "sourceNodeId": "field.restaurant.active",
+              "name": "active",
+              "type": "boolean",
+              "nullable": false
+            },
+            {
+              "id": "column:field.restaurant.metadata",
+              "sourceNodeId": "field.restaurant.metadata",
+              "name": "metadata",
+              "type": "json",
+              "nullable": true
+            },
+            {
+              "id": "column:entity.restaurant:created-at",
+              "sourceNodeId": "entity.restaurant",
+              "name": "created_at",
+              "type": "timestamp",
+              "nullable": false,
+              "systemManaged": "createdAt"
+            },
+            {
+              "id": "column:entity.restaurant:updated-at",
+              "sourceNodeId": "entity.restaurant",
+              "name": "updated_at",
+              "type": "timestamp",
+              "nullable": false,
+              "systemManaged": "updatedAt"
+            },
+            {
+              "id": "column:relation.restaurant.group",
+              "sourceNodeId": "relation.restaurant.group",
+              "name": "group_id",
+              "type": "uuid",
+              "nullable": false
+            }
+          ],
+          "primaryKey": [
+            "column:entity.restaurant:id"
+          ],
+          "indexes": [
+            {
+              "id": "index:relation.restaurant.group",
+              "name": "restaurant_group_idx",
+              "columns": [
+                "column:relation.restaurant.group"
+              ],
+              "unique": false
+            }
+          ],
+          "foreignKeys": [
+            {
+              "id": "foreign-key:relation.restaurant.group",
+              "sourceNodeId": "relation.restaurant.group",
+              "name": "restaurant_group_fk",
+              "columns": [
+                "column:relation.restaurant.group"
+              ],
+              "targetTableId": "table:entity.restaurant-group",
+              "targetTableName": "restaurant_group",
+              "targetColumns": [
+                "column:entity.restaurant-group:id"
+              ],
+              "targetColumnNames": [
+                "id"
+              ]
+            }
+          ],
+          "checks": [
+            {
+              "id": "check:invariant.restaurant.capacity-positive",
+              "sourceNodeId": "invariant.restaurant.capacity-positive",
+              "name": "restaurant_restaurant_capacity_positive_check",
+              "expression": {
+                "kind": "binary",
+                "operator": ">",
+                "left": {
+                  "kind": "path",
+                  "root": "capacity",
+                  "segments": [],
+                  "target": {
+                    "kind": "local",
+                    "name": "capacity",
+                    "ownerId": "invariant.restaurant.capacity-positive"
+                  }
+                },
+                "right": {
+                  "kind": "literal",
+                  "value": 0
+                }
+              },
+              "columnId": "column:field.restaurant.capacity",
+              "operator": "gt",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": "table:entity.restaurant-group",
+          "sourceNodeId": "entity.restaurant-group",
+          "name": "restaurant_group",
+          "columns": [
+            {
+              "id": "column:entity.restaurant-group:id",
+              "name": "id",
+              "type": "uuid",
+              "nullable": false
+            },
+            {
+              "id": "column:field.restaurant-group.name",
+              "sourceNodeId": "field.restaurant-group.name",
+              "name": "name",
+              "type": "text",
+              "nullable": false
+            },
+            {
+              "id": "column:entity.restaurant-group:created-at",
+              "sourceNodeId": "entity.restaurant-group",
+              "name": "created_at",
+              "type": "timestamp",
+              "nullable": false,
+              "systemManaged": "createdAt"
+            },
+            {
+              "id": "column:entity.restaurant-group:updated-at",
+              "sourceNodeId": "entity.restaurant-group",
+              "name": "updated_at",
+              "type": "timestamp",
+              "nullable": false,
+              "systemManaged": "updatedAt"
+            }
+          ],
+          "primaryKey": [
+            "column:entity.restaurant-group:id"
+          ],
+          "indexes": [],
+          "foreignKeys": [],
+          "checks": []
+        }
+      ]
+    }
+  ]
+}

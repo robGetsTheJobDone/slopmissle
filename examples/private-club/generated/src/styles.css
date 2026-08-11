@@ -1,0 +1,420 @@
+/* Project-owned styles for AlderClub. Generated once; safe to edit. */
+/* Target one node with [data-slopmissle-id="<canonical-surface-id>.<render-path>"]. */
+/* Actions, forms, components, collections, and routes expose their canonical IDs too. */
+@import "./theme.generated.css";
+
+:root {
+  font-family: var(--slopmissle-content-typography, Inter), ui-sans-serif, system-ui, sans-serif;
+  color: var(--slopmissle-content-foreground, #17211b);
+  background: var(--slopmissle-surface-canvas, #f4f7f3);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--slopmissle-surface-canvas, #f4f7f3);
+}
+
+button, input {
+  font: inherit;
+}
+
+button {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+}
+
+button:hover {
+  transform: translateY(-1px);
+}
+
+button:focus-visible, input:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--slopmissle-accent-background, #176b45) 25%, transparent);
+  outline-offset: 2px;
+}
+
+#root {
+  width: min(1120px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 56px 0 80px;
+}
+
+.slopmissle-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--slopmissle-control-radius, 10px);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.slopmissle-button-default {
+  background: var(--slopmissle-control-background, #176b45);
+  color: var(--slopmissle-control-foreground, #fff);
+}
+
+.slopmissle-button-outline {
+  border: 1px solid var(--slopmissle-border-default, #dce5dc);
+  background: var(--slopmissle-surface-card, #fff);
+  color: var(--slopmissle-content-foreground, #17211b);
+}
+
+.slopmissle-button-default-size {
+  padding: 12px 16px;
+}
+
+.slopmissle-button-sm {
+  padding: 8px 11px;
+  font-size: .8rem;
+}
+
+.slopmissle-button-lg {
+  padding: 14px 20px;
+}
+
+.slopmissle-button-icon {
+  width: 40px;
+  height: 40px;
+}
+
+.slopmissle-input {
+  width: 100%;
+  padding: 12px 13px;
+  color: var(--slopmissle-content-foreground, #17211b);
+  background: var(--slopmissle-surface-subtle, #f7f9f7);
+  border: 1px solid var(--slopmissle-border-default, #dce5dc);
+  border-radius: var(--slopmissle-control-radius, 10px);
+}
+
+.slopmissle-label {
+  display: grid;
+  gap: 7px;
+  font-size: .86rem;
+  font-weight: 700;
+  color: var(--slopmissle-content-muted, #637067);
+}
+
+.slopmissle-card {
+  background: var(--slopmissle-surface-card, #fff);
+  border: 1px solid var(--slopmissle-border-default, #dce5dc);
+  border-radius: var(--slopmissle-component-radius, 18px);
+  box-shadow: 0 1px 2px #15251a0a, 0 18px 50px #15251a0b;
+}
+
+.slopmissle-card-title {
+  margin: 0;
+  font-size: 1.25rem;
+  letter-spacing: -.02em;
+}
+
+.slopmissle-form-card {
+  display: grid;
+  gap: 18px;
+  padding: 24px;
+}
+
+[data-slopmissle-variant="badge-muted"] {
+  display: inline-flex;
+  padding: 5px 9px;
+  border-radius: 999px;
+  color: #69736d;
+  background: #eef1ef;
+}
+
+[data-slopmissle-variant="badge-positive"] {
+  display: inline-flex;
+  padding: 5px 9px;
+  border-radius: 999px;
+  color: #12633d;
+  background: #e8f7ee;
+}
+
+[data-slopmissle-variant="card"] {
+  overflow: hidden;
+  padding: 8px !important;
+}
+
+[data-slopmissle-variant="display"] {
+  display: block;
+  font-size: clamp(2.5rem, 7vw, 5rem);
+  line-height: .94;
+  letter-spacing: -.055em;
+  font-weight: 850;
+}
+
+[data-slopmissle-variant="empty"] {
+  padding: 48px 20px;
+  text-align: center;
+  color: var(--slopmissle-content-muted, #637067);
+}
+
+[data-slopmissle-variant="eyebrow"] {
+  font-size: .75rem;
+  font-weight: 800;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--slopmissle-accent-background, #176b45);
+}
+
+[data-slopmissle-variant="hero"] {
+  max-width: 760px;
+  gap: 12px !important;
+}
+
+[data-slopmissle-variant="item-title"] {
+  flex: 1;
+  min-width: 0;
+  font-weight: 780;
+}
+
+[data-slopmissle-variant="lede"] {
+  display: block;
+  max-width: 660px;
+  font-size: 1.08rem;
+  line-height: 1.7;
+  color: var(--slopmissle-content-muted, #637067);
+}
+
+[data-slopmissle-variant="list-row"] {
+  align-items: center !important;
+  gap: 14px !important;
+  padding: 14px 16px !important;
+  border-radius: 13px;
+  transition: background .15s ease;
+}
+
+[data-slopmissle-variant="list-row"]:hover {
+  background: var(--slopmissle-surface-subtle, #f7f9f7);
+}
+
+[data-slopmissle-variant="record-card"] {
+  align-items: stretch !important;
+  gap: 10px !important;
+  padding: 14px 16px !important;
+  border-radius: 13px;
+  background: var(--slopmissle-surface-subtle, #f7f9f7);
+}
+
+[data-slopmissle-variant="numeric"] {
+  font-variant-numeric: tabular-nums;
+  font-weight: 750;
+  color: var(--slopmissle-content-muted, #637067);
+}
+
+[data-slopmissle-variant="page"] {
+  gap: 32px !important;
+}
+
+[data-slopmissle-variant="section-heading"] {
+  display: block;
+  padding: 18px 18px 8px;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -.02em;
+}
+
+[data-slopmissle-variant="workspace"] {
+  align-items: flex-start !important;
+  gap: 24px !important;
+}
+
+[data-slopmissle-variant="workspace"] > [data-slopmissle-variant="card"] {
+  flex: 1;
+  min-width: 0;
+}
+
+[data-slopmissle-variant="workspace"] > [data-slopmissle-form-id] {
+  width: 360px;
+  position: sticky;
+  top: 24px;
+}
+
+/* Alder Club project layer — intentionally owned by this generated application. */
+:root {
+  font-synthesis: none;
+  background: #f2f0e9;
+}
+
+body {
+  background:
+    radial-gradient(circle at 12% 0%, #fffdf8 0 18%, transparent 42%),
+    linear-gradient(180deg, #ebe8df 0, #f5f3ed 430px, #f2f0e9 100%);
+}
+
+#root {
+  width: min(1240px, calc(100% - 40px));
+  padding-top: 28px;
+}
+
+[data-slopmissle-variant="page"] {
+  gap: 38px !important;
+}
+
+[data-slopmissle-variant="navigation"] {
+  position: sticky;
+  z-index: 20;
+  top: 16px;
+  align-items: center !important;
+  justify-content: space-between;
+  padding: 12px 14px !important;
+  border: 1px solid color-mix(in srgb, var(--slopmissle-border-default) 75%, transparent);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--slopmissle-surface-card) 86%, transparent);
+  box-shadow: 0 14px 40px #1b261f12;
+  backdrop-filter: blur(18px);
+}
+
+[data-slopmissle-variant="nav-brand"],
+[data-slopmissle-variant="nav-actions"],
+[data-slopmissle-variant="meta-row"] {
+  display: flex;
+  align-items: center;
+}
+
+[data-slopmissle-variant="nav-mark"] {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+}
+
+[data-slopmissle-variant="nav-name"] {
+  font-size: 1rem;
+  font-weight: 900;
+  letter-spacing: -.025em;
+}
+
+[data-slopmissle-variant="nav-link"] {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--slopmissle-link-foreground);
+  font-size: .84rem;
+  font-weight: 800;
+}
+
+[data-slopmissle-variant="nav-link"]:hover {
+  background: var(--slopmissle-surface-subtle);
+}
+
+[data-slopmissle-variant="hero"] {
+  max-width: 920px;
+  padding: 48px 4px 12px;
+}
+
+[data-slopmissle-variant="display"] {
+  max-width: 980px;
+  font-size: clamp(3.4rem, 8vw, 7.4rem);
+  line-height: .88;
+  letter-spacing: -.07em;
+}
+
+[data-slopmissle-variant="lede"] {
+  max-width: 760px;
+  font-size: 1.16rem;
+}
+
+[data-slopmissle-variant="card"],
+[data-slopmissle-variant="principle-card"],
+[data-slopmissle-variant="event-card"],
+[data-slopmissle-variant="post-card"] {
+  border: 1px solid color-mix(in srgb, var(--slopmissle-border-default) 82%, transparent);
+  background: color-mix(in srgb, var(--slopmissle-surface-card) 94%, transparent);
+  box-shadow: 0 2px 3px #17231e08, 0 28px 70px #17231e0b;
+}
+
+[data-slopmissle-variant="event-card"],
+[data-slopmissle-variant="post-card"] {
+  border-radius: 16px;
+}
+
+[data-slopmissle-variant="body-copy"] {
+  max-width: 68ch;
+  color: var(--slopmissle-content-muted);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+[data-slopmissle-variant="muted"] {
+  color: var(--slopmissle-content-muted);
+  font-size: .88rem;
+}
+
+[data-slopmissle-variant="badge-warning"] {
+  display: inline-flex;
+  padding: 5px 9px;
+  border-radius: 999px;
+  color: #8b4b0f;
+  background: #fff0d2;
+  font-size: .78rem;
+  font-weight: 800;
+}
+
+[data-slopmissle-variant="principle-card"] {
+  min-height: 230px;
+  border-radius: 20px;
+}
+
+[data-slopmissle-variant="principle-number"] {
+  color: var(--slopmissle-accent-background);
+  font-size: .8rem;
+  font-weight: 900;
+  letter-spacing: .16em;
+}
+
+[data-slopmissle-variant="principle-title"] {
+  font-size: 1.45rem;
+  font-weight: 900;
+  letter-spacing: -.035em;
+}
+
+[data-slopmissle-variant="principle-copy"] {
+  color: var(--slopmissle-content-muted);
+  line-height: 1.65;
+}
+
+[data-slopmissle-style-id="ui.members.identity"] {
+  flex: 1;
+  min-width: 180px;
+}
+
+[data-slopmissle-style-id="ui.billing.balance"] {
+  min-width: 90px;
+  color: var(--slopmissle-content-foreground);
+}
+
+@media (max-width: 820px) {
+  #root {
+    width: min(100% - 24px, 720px);
+    padding-top: 12px;
+  }
+
+  [data-slopmissle-variant="navigation"] {
+    position: static;
+    align-items: flex-start !important;
+    gap: 10px !important;
+  }
+
+  [data-slopmissle-variant="nav-actions"] {
+    flex-wrap: wrap;
+  }
+
+  [data-slopmissle-variant="workspace"] {
+    flex-direction: column !important;
+  }
+
+  [data-slopmissle-variant="workspace"] > [data-slopmissle-form-id] {
+    position: static;
+    width: 100%;
+  }
+
+  [data-slopmissle-variant="list-row"] {
+    flex-wrap: wrap;
+  }
+}

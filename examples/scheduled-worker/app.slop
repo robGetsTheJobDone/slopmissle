@@ -1,0 +1,73 @@
+app ScheduledWorker
+
+configuration RedisUrl: url secret key "REDIS_URL"
+configuration DatabaseUrl: url secret key "DATABASE_URL"
+
+entity SweepRecord {
+  occurrenceId: string required
+}
+
+extern handler sweepExpired(): boolean
+
+job SweepExpired {
+  handler sweepExpired
+  retries 2
+  backoff exponential
+}
+
+workflow ExpirySweep {
+  steps SweepExpired
+  failure halt
+}
+
+schedule EveryHour {
+  cron "0 * * * *"
+  timezone "America/Sao_Paulo"
+  missedRuns latest
+  overlap skip
+  fires ExpirySweep
+}
+
+keyValueStore RuntimeState {
+  namespace scheduled
+  durability recoverable
+}
+
+keyValueAdapter RuntimeRedis {
+  for RuntimeState
+  protocol redis
+  url RedisUrl
+  prefix "scheduled-worker"
+}
+
+idempotencyPolicy ScheduledSweep {
+  on SweepExpired
+  store RuntimeState.scheduled
+  requirement required
+  retention 7 days
+}
+
+schedulerAdapter DurableScheduler {
+  protocol postgres
+  url DatabaseUrl
+  batchSize 32
+  lease 5 minutes
+  pollInterval 1 seconds
+}
+
+deployment ProductionRuntime {
+  environment production
+  bindKeyValue RuntimeRedis
+  bindScheduler DurableScheduler
+}
+
+persistence MainStore {
+  stores SweepRecord
+  consistency transactional
+}
+
+target Production {
+  persistence MainStore
+  dialect postgres
+  deployment ProductionRuntime
+}

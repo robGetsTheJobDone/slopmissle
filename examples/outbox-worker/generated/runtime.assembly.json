@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "target": {
+    "name": "Production"
+  },
+  "persistence": {
+    "id": "persistence.main-store",
+    "name": "MainStore",
+    "dialect": "postgres",
+    "consistency": "transactional",
+    "operations": [
+      "transaction",
+      "update"
+    ]
+  },
+  "integrations": [],
+  "blobAdapters": [],
+  "cacheAdapters": [],
+  "keyValueAdapters": [],
+  "rateLimits": [],
+  "idempotencyPolicies": [],
+  "webhooks": [],
+  "audits": [],
+  "searchIndexes": [],
+  "vectorIndexes": [],
+  "outbox": {
+    "id": "outbox.durable-events",
+    "name": "DurableEvents",
+    "persistenceId": "persistence.main-store",
+    "retries": 8,
+    "backoff": "exponential",
+    "events": [
+      {
+        "id": "event.record-changed",
+        "name": "RecordChanged",
+        "workflows": [
+          "ProjectChanges"
+        ],
+        "subscriptions": [],
+        "webhooks": [],
+        "searchIndexes": []
+      }
+    ]
+  },
+  "featureFlags": [],
+  "configurations": [],
+  "configurationKeys": []
+}

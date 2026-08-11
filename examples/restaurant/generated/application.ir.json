@@ -1,0 +1,3446 @@
+{
+  "schemaVersion": 1,
+  "root": "app.bistro",
+  "nodes": [
+    {
+      "id": "action.restaurant.toggle-active",
+      "name": "ToggleRestaurantActive",
+      "kind": "action"
+    },
+    {
+      "id": "app.bistro",
+      "kind": "application",
+      "name": "Bistro"
+    },
+    {
+      "id": "asset.restaurant-image",
+      "name": "RestaurantImage",
+      "kind": "asset",
+      "content": "image",
+      "mediaTypes": [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+      ],
+      "maximumBytes": 10485760,
+      "access": "owner",
+      "ownership": "uploader",
+      "scan": "required",
+      "retention": {
+        "kind": "permanent"
+      }
+    },
+    {
+      "id": "audit.restaurant-administration",
+      "name": "RestaurantAdministration",
+      "kind": "audit",
+      "actor": "principal",
+      "subjectInput": "id",
+      "retentionSeconds": 220752000,
+      "redactInputs": [],
+      "captureInput": true,
+      "captureResult": false,
+      "unavailable": "deny"
+    },
+    {
+      "id": "blob-adapter.local-media",
+      "name": "LocalMedia",
+      "kind": "blobAdapter",
+      "protocol": "s3",
+      "endpointConfigurationKey": "S3_ENDPOINT",
+      "regionConfigurationKey": "S3_REGION",
+      "bucketConfigurationKey": "S3_BUCKET",
+      "accessKeyConfigurationKey": "S3_ACCESS_KEY_ID",
+      "secretKeyConfigurationKey": "S3_SECRET_ACCESS_KEY",
+      "forcePathStyle": true
+    },
+    {
+      "id": "blob-adapter.production-media",
+      "name": "ProductionMedia",
+      "kind": "blobAdapter",
+      "protocol": "s3",
+      "regionConfigurationKey": "S3_REGION",
+      "bucketConfigurationKey": "S3_BUCKET",
+      "accessKeyConfigurationKey": "S3_ACCESS_KEY_ID",
+      "secretKeyConfigurationKey": "S3_SECRET_ACCESS_KEY",
+      "forcePathStyle": false
+    },
+    {
+      "id": "blob-store.media-store",
+      "name": "MediaStore",
+      "kind": "blobStore",
+      "encryption": "none",
+      "versioning": "enabled",
+      "transfer": "direct",
+      "capabilities": [
+        "checksums",
+        "versioning",
+        "directUpload",
+        "directDownload"
+      ]
+    },
+    {
+      "id": "cache-adapter.local-restaurant",
+      "name": "LocalRestaurantCache",
+      "kind": "cacheAdapter",
+      "protocol": "redis",
+      "urlConfigurationKey": "REDIS_URL",
+      "namespace": "bistro-local"
+    },
+    {
+      "id": "cache-adapter.production-restaurant",
+      "name": "ProductionRestaurantCache",
+      "kind": "cacheAdapter",
+      "protocol": "redis",
+      "urlConfigurationKey": "REDIS_URL",
+      "namespace": "bistro-production"
+    },
+    {
+      "id": "capability.restaurant.manage",
+      "name": "ManageRestaurants",
+      "kind": "capability"
+    },
+    {
+      "id": "component.restaurant.toggle",
+      "name": "RestaurantToggle",
+      "kind": "component",
+      "props": [
+        {
+          "name": "restaurant",
+          "valueType": {
+            "kind": "named",
+            "typeId": "type.restaurant-summary"
+          }
+        }
+      ],
+      "slots": [
+        "context"
+      ],
+      "variants": [
+        "compact"
+      ],
+      "renderTree": [
+        {
+          "kind": "stack",
+          "direction": "horizontal",
+          "gap": 8,
+          "padding": 4,
+          "alignment": "center",
+          "children": [
+            {
+              "kind": "text",
+              "value": {
+                "kind": "binary",
+                "operator": "+",
+                "left": {
+                  "kind": "path",
+                  "root": "restaurant",
+                  "segments": [
+                    "name"
+                  ],
+                  "target": {
+                    "kind": "prop",
+                    "name": "restaurant",
+                    "componentId": "component.restaurant.toggle"
+                  }
+                },
+                "right": {
+                  "kind": "literal",
+                  "value": " restaurant"
+                }
+              }
+            },
+            {
+              "kind": "slot",
+              "name": "context",
+              "fallback": [
+                {
+                  "kind": "text",
+                  "value": {
+                    "kind": "literal",
+                    "value": "Restaurant status"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "conditional",
+              "condition": {
+                "kind": "call",
+                "callee": {
+                  "kind": "builtinFunction",
+                  "name": "actionState.ToggleRestaurantActive.pending"
+                },
+                "arguments": [
+                  {
+                    "kind": "object",
+                    "fields": [
+                      {
+                        "name": "id",
+                        "value": {
+                          "kind": "path",
+                          "root": "restaurant",
+                          "segments": [
+                            "id"
+                          ],
+                          "target": {
+                            "kind": "prop",
+                            "name": "restaurant",
+                            "componentId": "component.restaurant.toggle"
+                          }
+                        }
+                      },
+                      {
+                        "name": "active",
+                        "value": {
+                          "kind": "unary",
+                          "operator": "not",
+                          "operand": {
+                            "kind": "path",
+                            "root": "restaurant",
+                            "segments": [
+                              "active"
+                            ],
+                            "target": {
+                              "kind": "prop",
+                              "name": "restaurant",
+                              "componentId": "component.restaurant.toggle"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "children": [
+                {
+                  "kind": "text",
+                  "value": {
+                    "kind": "literal",
+                    "value": "Saving restaurant"
+                  }
+                }
+              ],
+              "alternate": []
+            },
+            {
+              "kind": "text",
+              "value": {
+                "kind": "call",
+                "callee": {
+                  "kind": "builtinFunction",
+                  "name": "actionState.ToggleRestaurantActive.error"
+                },
+                "arguments": [
+                  {
+                    "kind": "object",
+                    "fields": [
+                      {
+                        "name": "id",
+                        "value": {
+                          "kind": "path",
+                          "root": "restaurant",
+                          "segments": [
+                            "id"
+                          ],
+                          "target": {
+                            "kind": "prop",
+                            "name": "restaurant",
+                            "componentId": "component.restaurant.toggle"
+                          }
+                        }
+                      },
+                      {
+                        "name": "active",
+                        "value": {
+                          "kind": "unary",
+                          "operator": "not",
+                          "operand": {
+                            "kind": "path",
+                            "root": "restaurant",
+                            "segments": [
+                              "active"
+                            ],
+                            "target": {
+                              "kind": "prop",
+                              "name": "restaurant",
+                              "componentId": "component.restaurant.toggle"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "conditional",
+              "condition": {
+                "kind": "path",
+                "root": "restaurant",
+                "segments": [
+                  "active"
+                ],
+                "target": {
+                  "kind": "prop",
+                  "name": "restaurant",
+                  "componentId": "component.restaurant.toggle"
+                }
+              },
+              "children": [
+                {
+                  "kind": "button",
+                  "label": "Toggle active",
+                  "handler": {
+                    "kind": "dispatch",
+                    "actionId": "action.restaurant.toggle-active",
+                    "arguments": [
+                      {
+                        "name": "id",
+                        "value": {
+                          "kind": "path",
+                          "root": "restaurant",
+                          "segments": [
+                            "id"
+                          ],
+                          "target": {
+                            "kind": "prop",
+                            "name": "restaurant",
+                            "componentId": "component.restaurant.toggle"
+                          }
+                        }
+                      },
+                      {
+                        "name": "active",
+                        "value": {
+                          "kind": "unary",
+                          "operator": "not",
+                          "operand": {
+                            "kind": "path",
+                            "root": "restaurant",
+                            "segments": [
+                              "active"
+                            ],
+                            "target": {
+                              "kind": "prop",
+                              "name": "restaurant",
+                              "componentId": "component.restaurant.toggle"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ],
+              "alternate": []
+            }
+          ]
+        }
+      ],
+      "emittedEventIds": [
+        "event.restaurant.active-changed"
+      ]
+    },
+    {
+      "id": "deployment.local-runtime",
+      "name": "LocalRuntime",
+      "kind": "deployment",
+      "environment": "local"
+    },
+    {
+      "id": "deployment.production-runtime",
+      "name": "ProductionRuntime",
+      "kind": "deployment",
+      "environment": "production"
+    },
+    {
+      "id": "derived-state.hide-inactive",
+      "name": "HideInactive",
+      "kind": "derivedState",
+      "expression": {
+        "kind": "unary",
+        "operator": "not",
+        "operand": {
+          "kind": "path",
+          "root": "state",
+          "segments": [
+            "showInactive"
+          ],
+          "target": {
+            "kind": "state",
+            "name": "state",
+            "stateId": "local-state.restaurant-toggle-ui"
+          }
+        }
+      },
+      "valueType": {
+        "kind": "primitive",
+        "name": "boolean"
+      }
+    },
+    {
+      "id": "design-token.collection-spacing",
+      "name": "CollectionSpacing",
+      "kind": "designToken",
+      "role": "collection.spacing",
+      "category": "spacing",
+      "values": [
+        {
+          "mode": "light",
+          "value": 8
+        },
+        {
+          "mode": "dark",
+          "value": 8
+        }
+      ]
+    },
+    {
+      "id": "design-token.component-background",
+      "name": "ComponentBackground",
+      "kind": "designToken",
+      "role": "component.background",
+      "category": "color",
+      "values": [
+        {
+          "mode": "light",
+          "value": "#ffffff"
+        },
+        {
+          "mode": "dark",
+          "value": "#09090b"
+        }
+      ]
+    },
+    {
+      "id": "design-token.component-foreground",
+      "name": "ComponentForeground",
+      "kind": "designToken",
+      "role": "component.foreground",
+      "category": "color",
+      "values": [
+        {
+          "mode": "light",
+          "value": "#18181b"
+        },
+        {
+          "mode": "dark",
+          "value": "#fafafa"
+        }
+      ]
+    },
+    {
+      "id": "design-token.component-radius",
+      "name": "ComponentRadius",
+      "kind": "designToken",
+      "role": "component.radius",
+      "category": "radius",
+      "values": [
+        {
+          "mode": "light",
+          "value": 8
+        },
+        {
+          "mode": "dark",
+          "value": 8
+        }
+      ]
+    },
+    {
+      "id": "design-token.content-foreground",
+      "name": "ContentForeground",
+      "kind": "designToken",
+      "role": "content.foreground",
+      "category": "color",
+      "values": [
+        {
+          "mode": "light",
+          "value": "#18181b"
+        },
+        {
+          "mode": "dark",
+          "value": "#fafafa"
+        }
+      ]
+    },
+    {
+      "id": "design-token.content-typography",
+      "name": "ContentTypography",
+      "kind": "designToken",
+      "role": "content.typography",
+      "category": "typography",
+      "values": [
+        {
+          "mode": "light",
+          "value": "system-ui"
+        },
+        {
+          "mode": "dark",
+          "value": "system-ui"
+        }
+      ]
+    },
+    {
+      "id": "design-token.control-background",
+      "name": "ControlBackground",
+      "kind": "designToken",
+      "role": "control.background",
+      "category": "color",
+      "values": [
+        {
+          "mode": "light",
+          "value": "#18181b"
+        },
+        {
+          "mode": "dark",
+          "value": "#fafafa"
+        }
+      ]
+    },
+    {
+      "id": "design-token.control-foreground",
+      "name": "ControlForeground",
+      "kind": "designToken",
+      "role": "control.foreground",
+      "category": "color",
+      "values": [
+        {
+          "mode": "light",
+          "value": "#fafafa"
+        },
+        {
+          "mode": "dark",
+          "value": "#18181b"
+        }
+      ]
+    },
+    {
+      "id": "design-token.control-radius",
+      "name": "ControlRadius",
+      "kind": "designToken",
+      "role": "control.radius",
+      "category": "radius",
+      "values": [
+        {
+          "mode": "light",
+          "value": 6
+        },
+        {
+          "mode": "dark",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "id": "design-token.control-spacing",
+      "name": "ControlSpacing",
+      "kind": "designToken",
+      "role": "control.spacing",
+      "category": "spacing",
+      "values": [
+        {
+          "mode": "light",
+          "value": 8
+        },
+        {
+          "mode": "dark",
+          "value": 8
+        }
+      ]
+    },
+    {
+      "id": "design-token.layout-spacing",
+      "name": "LayoutSpacing",
+      "kind": "designToken",
+      "role": "layout.spacing",
+      "category": "spacing",
+      "values": [
+        {
+          "mode": "light",
+          "value": 12
+        },
+        {
+          "mode": "dark",
+          "value": 12
+        }
+      ]
+    },
+    {
+      "id": "design-token.slot-spacing",
+      "name": "SlotSpacing",
+      "kind": "designToken",
+      "role": "slot.spacing",
+      "category": "spacing",
+      "values": [
+        {
+          "mode": "light",
+          "value": 8
+        },
+        {
+          "mode": "dark",
+          "value": 8
+        }
+      ]
+    },
+    {
+      "id": "effect.restaurant.refresh-views",
+      "name": "RefreshRestaurantViews",
+      "kind": "effect",
+      "handlerId": "extern-handler.refresh-restaurant-views"
+    },
+    {
+      "id": "embedding-provider.local-restaurant",
+      "name": "LocalRestaurantEmbeddings",
+      "kind": "embeddingProvider",
+      "protocol": "local",
+      "model": "deterministic-development-v1",
+      "dimensions": 3,
+      "authentication": "none"
+    },
+    {
+      "id": "embedding-provider.production-restaurant",
+      "name": "ProductionRestaurantEmbeddings",
+      "kind": "embeddingProvider",
+      "protocol": "openai",
+      "model": "text-embedding-3-small",
+      "dimensions": 3,
+      "urlConfigurationKey": "EMBEDDING_URL",
+      "authentication": "apiKey",
+      "apiKeyConfigurationKey": "EMBEDDING_API_KEY"
+    },
+    {
+      "id": "entity.restaurant",
+      "kind": "entity",
+      "name": "Restaurant"
+    },
+    {
+      "id": "entity.restaurant-group",
+      "kind": "entity",
+      "name": "RestaurantGroup"
+    },
+    {
+      "id": "event.restaurant.active-changed",
+      "name": "RestaurantActiveChanged",
+      "kind": "event",
+      "fields": [
+        {
+          "name": "id",
+          "valueType": {
+            "kind": "primitive",
+            "name": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "active",
+          "valueType": {
+            "kind": "primitive",
+            "name": "boolean"
+          },
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "extern-handler.audit-restaurant-status",
+      "name": "auditRestaurantStatus",
+      "kind": "externHandler",
+      "parameters": [],
+      "resultType": {
+        "kind": "primitive",
+        "name": "boolean"
+      }
+    },
+    {
+      "id": "extern-handler.notify-restaurant-subscribers",
+      "name": "notifyRestaurantSubscribers",
+      "kind": "externHandler",
+      "parameters": [],
+      "resultType": {
+        "kind": "primitive",
+        "name": "boolean"
+      }
+    },
+    {
+      "id": "extern-handler.refresh-restaurant-views",
+      "name": "refreshRestaurantViews",
+      "kind": "externHandler",
+      "parameters": [],
+      "resultType": {
+        "kind": "primitive",
+        "name": "boolean"
+      }
+    },
+    {
+      "id": "field.restaurant-group.name",
+      "kind": "field",
+      "name": "name",
+      "valueType": {
+        "kind": "primitive",
+        "name": "string"
+      },
+      "required": true
+    },
+    {
+      "id": "field.restaurant.active",
+      "kind": "field",
+      "name": "active",
+      "valueType": {
+        "kind": "primitive",
+        "name": "boolean"
+      },
+      "required": true
+    },
+    {
+      "id": "field.restaurant.capacity",
+      "kind": "field",
+      "name": "capacity",
+      "valueType": {
+        "kind": "primitive",
+        "name": "integer"
+      },
+      "required": true
+    },
+    {
+      "id": "field.restaurant.metadata",
+      "kind": "field",
+      "name": "metadata",
+      "valueType": {
+        "kind": "optional",
+        "value": {
+          "kind": "named",
+          "typeId": "type.restaurant-metadata"
+        }
+      },
+      "required": false
+    },
+    {
+      "id": "field.restaurant.name",
+      "kind": "field",
+      "name": "name",
+      "valueType": {
+        "kind": "named",
+        "typeId": "type.restaurant-name"
+      },
+      "required": true
+    },
+    {
+      "id": "idempotency-policy.restaurant-toggle",
+      "name": "RestaurantToggleIdempotency",
+      "kind": "idempotencyPolicy",
+      "namespace": "idempotency",
+      "requirement": "required",
+      "retentionSeconds": 86400
+    },
+    {
+      "id": "identity.user",
+      "name": "User",
+      "kind": "identity",
+      "claims": [
+        {
+          "name": "email",
+          "valueType": {
+            "kind": "primitive",
+            "name": "string"
+          },
+          "many": false
+        },
+        {
+          "name": "roles",
+          "valueType": {
+            "kind": "primitive",
+            "name": "string"
+          },
+          "many": true
+        }
+      ]
+    },
+    {
+      "id": "integration.notification-gateway",
+      "name": "NotificationGateway",
+      "kind": "integration",
+      "operations": [
+        {
+          "name": "notifyRestaurantSubscribers",
+          "parameters": [],
+          "resultType": {
+            "kind": "primitive",
+            "name": "boolean"
+          },
+          "legacy": true
+        }
+      ]
+    },
+    {
+      "id": "invariant.restaurant.capacity-positive",
+      "name": "RestaurantCapacityPositive",
+      "kind": "invariant",
+      "entityId": "entity.restaurant",
+      "condition": {
+        "kind": "binary",
+        "operator": ">",
+        "left": {
+          "kind": "path",
+          "root": "capacity",
+          "segments": [],
+          "target": {
+            "kind": "local",
+            "name": "capacity",
+            "ownerId": "invariant.restaurant.capacity-positive"
+          }
+        },
+        "right": {
+          "kind": "literal",
+          "value": 0
+        }
+      },
+      "message": "Restaurant capacity must be positive"
+    },
+    {
+      "id": "job.restaurant.audit-status",
+      "name": "AuditRestaurantStatus",
+      "kind": "job",
+      "handlerId": "extern-handler.audit-restaurant-status",
+      "execution": "background",
+      "retry": {
+        "retries": 3,
+        "backoff": "exponential"
+      }
+    },
+    {
+      "id": "job.restaurant.notify-subscribers",
+      "name": "NotifyRestaurantSubscribers",
+      "kind": "job",
+      "handlerId": "extern-handler.notify-restaurant-subscribers",
+      "execution": "background",
+      "retry": {
+        "retries": 5,
+        "backoff": "exponential"
+      }
+    },
+    {
+      "id": "key-value-adapter.local-runtime-state",
+      "name": "LocalRuntimeState",
+      "kind": "keyValueAdapter",
+      "protocol": "redis",
+      "urlConfigurationKey": "REDIS_URL",
+      "prefix": "bistro-local-state"
+    },
+    {
+      "id": "key-value-adapter.production-runtime-state",
+      "name": "ProductionRuntimeState",
+      "kind": "keyValueAdapter",
+      "protocol": "redis",
+      "urlConfigurationKey": "REDIS_URL",
+      "prefix": "bistro-production-state"
+    },
+    {
+      "id": "key-value-store.runtime-state",
+      "name": "RuntimeState",
+      "kind": "keyValueStore",
+      "namespaces": [
+        "idempotency",
+        "rateLimits",
+        "webhookReplay"
+      ],
+      "durability": "recoverable",
+      "operations": [
+        "get",
+        "set",
+        "delete",
+        "setIfAbsent",
+        "compareAndSet",
+        "increment",
+        "ttl"
+      ]
+    },
+    {
+      "id": "layout.main-shell",
+      "name": "MainShell",
+      "kind": "layout",
+      "layoutType": "shell",
+      "regions": [
+        "main"
+      ]
+    },
+    {
+      "id": "local-state.restaurant-toggle-ui",
+      "name": "RestaurantToggleUi",
+      "kind": "localState",
+      "fields": [
+        {
+          "name": "showInactive",
+          "valueType": {
+            "kind": "primitive",
+            "name": "boolean"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mutation.restaurant.set-active",
+      "name": "SetRestaurantActive",
+      "kind": "mutation",
+      "operation": "statements",
+      "inputs": [
+        {
+          "name": "id",
+          "valueType": {
+            "kind": "primitive",
+            "name": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "active",
+          "valueType": {
+            "kind": "primitive",
+            "name": "boolean"
+          },
+          "required": true
+        }
+      ],
+      "transactional": true,
+      "statements": [
+        {
+          "kind": "assert",
+          "condition": {
+            "kind": "binary",
+            "operator": "!=",
+            "left": {
+              "kind": "path",
+              "root": "id",
+              "segments": [],
+              "target": {
+                "kind": "parameter",
+                "name": "id",
+                "ownerId": "mutation.restaurant.set-active"
+              }
+            },
+            "right": {
+              "kind": "literal",
+              "value": ""
+            }
+          },
+          "message": "Restaurant id is required"
+        },
+        {
+          "kind": "update",
+          "entityId": "entity.restaurant",
+          "key": {
+            "kind": "path",
+            "root": "id",
+            "segments": [],
+            "target": {
+              "kind": "parameter",
+              "name": "id",
+              "ownerId": "mutation.restaurant.set-active"
+            }
+          },
+          "fields": [
+            {
+              "name": "active",
+              "value": {
+                "kind": "path",
+                "root": "active",
+                "segments": [],
+                "target": {
+                  "kind": "parameter",
+                  "name": "active",
+                  "ownerId": "mutation.restaurant.set-active"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "emit",
+          "eventId": "event.restaurant.active-changed",
+          "fields": [
+            {
+              "name": "id",
+              "value": {
+                "kind": "path",
+                "root": "id",
+                "segments": [],
+                "target": {
+                  "kind": "parameter",
+                  "name": "id",
+                  "ownerId": "mutation.restaurant.set-active"
+                }
+              }
+            },
+            {
+              "name": "active",
+              "value": {
+                "kind": "path",
+                "root": "active",
+                "segments": [],
+                "target": {
+                  "kind": "parameter",
+                  "name": "active",
+                  "ownerId": "mutation.restaurant.set-active"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "navigation.app",
+      "name": "AppNavigation",
+      "kind": "navigation",
+      "startRoute": "restaurants",
+      "presentation": "embedded",
+      "placement": "top"
+    },
+    {
+      "id": "persistence.primary",
+      "name": "PrimaryStore",
+      "kind": "persistence",
+      "consistency": "transactional"
+    },
+    {
+      "id": "policy.restaurant.admin-manage",
+      "name": "RestaurantAdminsCanManage",
+      "kind": "policy",
+      "effect": "allow"
+    },
+    {
+      "id": "query-cache.restaurant-search",
+      "name": "RestaurantSearchCache",
+      "kind": "queryCache",
+      "keyFields": [
+        "search",
+        "limit",
+        "offset"
+      ],
+      "ttlSeconds": 60,
+      "staleWhileRevalidateSeconds": 30,
+      "stampede": "singleFlight"
+    },
+    {
+      "id": "query.restaurant.search",
+      "name": "SearchRestaurants",
+      "kind": "query",
+      "parameters": [
+        {
+          "name": "search",
+          "valueType": {
+            "kind": "optional",
+            "value": {
+              "kind": "primitive",
+              "name": "string"
+            }
+          },
+          "defaultValue": null
+        },
+        {
+          "name": "limit",
+          "valueType": {
+            "kind": "primitive",
+            "name": "integer"
+          },
+          "defaultValue": 20
+        },
+        {
+          "name": "offset",
+          "valueType": {
+            "kind": "primitive",
+            "name": "integer"
+          },
+          "defaultValue": 0
+        }
+      ],
+      "sourceAlias": "restaurant",
+      "traversals": [
+        {
+          "path": {
+            "kind": "path",
+            "root": "restaurant",
+            "segments": [
+              "group"
+            ]
+          },
+          "alias": "group",
+          "optional": false
+        }
+      ],
+      "predicate": {
+        "kind": "binary",
+        "operator": "or",
+        "left": {
+          "kind": "binary",
+          "operator": "==",
+          "left": {
+            "kind": "path",
+            "root": "search",
+            "segments": [],
+            "target": {
+              "kind": "parameter",
+              "name": "search",
+              "ownerId": "query.restaurant.search"
+            }
+          },
+          "right": {
+            "kind": "literal",
+            "value": null
+          }
+        },
+        "right": {
+          "kind": "binary",
+          "operator": "contains",
+          "left": {
+            "kind": "path",
+            "root": "restaurant",
+            "segments": [
+              "name"
+            ],
+            "target": {
+              "kind": "queryAlias",
+              "name": "restaurant",
+              "queryId": "query.restaurant.search",
+              "entityId": "entity.restaurant"
+            }
+          },
+          "right": {
+            "kind": "path",
+            "root": "search",
+            "segments": [],
+            "target": {
+              "kind": "parameter",
+              "name": "search",
+              "ownerId": "query.restaurant.search"
+            }
+          }
+        }
+      },
+      "orderBy": [
+        {
+          "expression": {
+            "kind": "path",
+            "root": "restaurant",
+            "segments": [
+              "name"
+            ],
+            "target": {
+              "kind": "queryAlias",
+              "name": "restaurant",
+              "queryId": "query.restaurant.search",
+              "entityId": "entity.restaurant"
+            }
+          },
+          "direction": "ascending"
+        }
+      ],
+      "pagination": {
+        "limit": {
+          "kind": "path",
+          "root": "limit",
+          "segments": [],
+          "target": {
+            "kind": "parameter",
+            "name": "limit",
+            "ownerId": "query.restaurant.search"
+          }
+        },
+        "offset": {
+          "kind": "path",
+          "root": "offset",
+          "segments": [],
+          "target": {
+            "kind": "parameter",
+            "name": "offset",
+            "ownerId": "query.restaurant.search"
+          }
+        }
+      },
+      "groupBy": [
+        {
+          "kind": "path",
+          "root": "restaurant",
+          "segments": [
+            "id"
+          ],
+          "target": {
+            "kind": "queryAlias",
+            "name": "restaurant",
+            "queryId": "query.restaurant.search",
+            "entityId": "entity.restaurant"
+          }
+        },
+        {
+          "kind": "path",
+          "root": "restaurant",
+          "segments": [
+            "name"
+          ],
+          "target": {
+            "kind": "queryAlias",
+            "name": "restaurant",
+            "queryId": "query.restaurant.search",
+            "entityId": "entity.restaurant"
+          }
+        },
+        {
+          "kind": "path",
+          "root": "restaurant",
+          "segments": [
+            "capacity"
+          ],
+          "target": {
+            "kind": "queryAlias",
+            "name": "restaurant",
+            "queryId": "query.restaurant.search",
+            "entityId": "entity.restaurant"
+          }
+        },
+        {
+          "kind": "path",
+          "root": "restaurant",
+          "segments": [
+            "active"
+          ],
+          "target": {
+            "kind": "queryAlias",
+            "name": "restaurant",
+            "queryId": "query.restaurant.search",
+            "entityId": "entity.restaurant"
+          }
+        },
+        {
+          "kind": "path",
+          "root": "group",
+          "segments": [
+            "name"
+          ],
+          "target": {
+            "kind": "queryAlias",
+            "name": "group",
+            "queryId": "query.restaurant.search",
+            "entityId": "entity.restaurant-group"
+          }
+        }
+      ],
+      "selections": [
+        {
+          "name": "id",
+          "expression": {
+            "kind": "path",
+            "root": "restaurant",
+            "segments": [
+              "id"
+            ],
+            "target": {
+              "kind": "queryAlias",
+              "name": "restaurant",
+              "queryId": "query.restaurant.search",
+              "entityId": "entity.restaurant"
+            }
+          }
+        },
+        {
+          "name": "name",
+          "expression": {
+            "kind": "path",
+            "root": "restaurant",
+            "segments": [
+              "name"
+            ],
+            "target": {
+              "kind": "queryAlias",
+              "name": "restaurant",
+              "queryId": "query.restaurant.search",
+              "entityId": "entity.restaurant"
+            }
+          }
+        },
+        {
+          "name": "capacity",
+          "expression": {
+            "kind": "path",
+            "root": "restaurant",
+            "segments": [
+              "capacity"
+            ],
+            "target": {
+              "kind": "queryAlias",
+              "name": "restaurant",
+              "queryId": "query.restaurant.search",
+              "entityId": "entity.restaurant"
+            }
+          }
+        },
+        {
+          "name": "active",
+          "expression": {
+            "kind": "path",
+            "root": "restaurant",
+            "segments": [
+              "active"
+            ],
+            "target": {
+              "kind": "queryAlias",
+              "name": "restaurant",
+              "queryId": "query.restaurant.search",
+              "entityId": "entity.restaurant"
+            }
+          }
+        },
+        {
+          "name": "groupName",
+          "expression": {
+            "kind": "path",
+            "root": "group",
+            "segments": [
+              "name"
+            ],
+            "target": {
+              "kind": "queryAlias",
+              "name": "group",
+              "queryId": "query.restaurant.search",
+              "entityId": "entity.restaurant-group"
+            }
+          }
+        },
+        {
+          "name": "groupCount",
+          "expression": {
+            "kind": "aggregate",
+            "function": "count",
+            "operand": {
+              "kind": "path",
+              "root": "restaurant",
+              "segments": [
+                "group"
+              ],
+              "target": {
+                "kind": "queryAlias",
+                "name": "restaurant",
+                "queryId": "query.restaurant.search",
+                "entityId": "entity.restaurant"
+              }
+            }
+          }
+        }
+      ],
+      "cardinality": "page",
+      "resultType": {
+        "kind": "named",
+        "typeId": "type.restaurant-summary"
+      }
+    },
+    {
+      "id": "rate-limit.restaurant-search",
+      "name": "RestaurantSearchLimit",
+      "kind": "rateLimit",
+      "namespace": "rateLimits",
+      "key": "principal",
+      "permits": 60,
+      "windowSeconds": 60,
+      "burst": 20,
+      "unavailable": "deny"
+    },
+    {
+      "id": "relation.restaurant.group",
+      "name": "RestaurantBelongsToGroup",
+      "kind": "relation",
+      "relationType": "manyToOne",
+      "property": "group",
+      "inverse": "restaurants",
+      "required": true
+    },
+    {
+      "id": "role.restaurant-admin",
+      "name": "RestaurantAdmin",
+      "kind": "role"
+    },
+    {
+      "id": "search-adapter.local-restaurant",
+      "name": "LocalRestaurantSearch",
+      "kind": "searchAdapter",
+      "protocol": "opensearch",
+      "urlConfigurationKey": "OPENSEARCH_URL",
+      "indexPrefix": "bistro-local",
+      "authentication": "none"
+    },
+    {
+      "id": "search-adapter.production-restaurant",
+      "name": "ProductionRestaurantSearch",
+      "kind": "searchAdapter",
+      "protocol": "opensearch",
+      "urlConfigurationKey": "OPENSEARCH_URL",
+      "indexPrefix": "bistro-production",
+      "authentication": "basic",
+      "usernameConfigurationKey": "OPENSEARCH_USERNAME",
+      "passwordConfigurationKey": "OPENSEARCH_PASSWORD"
+    },
+    {
+      "id": "search-index.restaurant",
+      "name": "RestaurantSearchProjection",
+      "kind": "searchIndex",
+      "documentId": "id",
+      "fields": [
+        {
+          "name": "name",
+          "type": "text",
+          "capabilities": [
+            "searchable",
+            "stored"
+          ]
+        },
+        {
+          "name": "capacity",
+          "type": "integer",
+          "capabilities": [
+            "filterable",
+            "sortable",
+            "stored"
+          ]
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "capabilities": [
+            "filterable",
+            "stored"
+          ]
+        }
+      ],
+      "consistency": "eventual"
+    },
+    {
+      "id": "server-state.restaurants",
+      "name": "Restaurants",
+      "kind": "serverState"
+    },
+    {
+      "id": "session-state.user",
+      "name": "UserSession",
+      "kind": "sessionState",
+      "mode": "authenticated"
+    },
+    {
+      "id": "subscription.restaurant.updates",
+      "name": "RestaurantUpdates",
+      "kind": "subscription"
+    },
+    {
+      "id": "type.restaurant-metadata",
+      "name": "RestaurantMetadata",
+      "kind": "type",
+      "value": {
+        "kind": "object",
+        "fields": [
+          {
+            "name": "tags",
+            "valueType": {
+              "kind": "list",
+              "item": {
+                "kind": "primitive",
+                "name": "string"
+              }
+            }
+          },
+          {
+            "name": "note",
+            "valueType": {
+              "kind": "optional",
+              "value": {
+                "kind": "primitive",
+                "name": "string"
+              }
+            }
+          },
+          {
+            "name": "group",
+            "valueType": {
+              "kind": "reference",
+              "entityId": "entity.restaurant-group"
+            }
+          },
+          {
+            "name": "status",
+            "valueType": {
+              "kind": "union",
+              "members": [
+                {
+                  "kind": "primitive",
+                  "name": "string"
+                },
+                {
+                  "kind": "primitive",
+                  "name": "integer"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "type.restaurant-name",
+      "name": "RestaurantName",
+      "kind": "type",
+      "value": {
+        "kind": "primitive",
+        "name": "string"
+      }
+    },
+    {
+      "id": "type.restaurant-summary",
+      "name": "RestaurantSummary",
+      "kind": "type",
+      "value": {
+        "kind": "object",
+        "fields": [
+          {
+            "name": "id",
+            "valueType": {
+              "kind": "primitive",
+              "name": "string"
+            }
+          },
+          {
+            "name": "name",
+            "valueType": {
+              "kind": "named",
+              "typeId": "type.restaurant-name"
+            }
+          },
+          {
+            "name": "capacity",
+            "valueType": {
+              "kind": "primitive",
+              "name": "integer"
+            }
+          },
+          {
+            "name": "active",
+            "valueType": {
+              "kind": "primitive",
+              "name": "boolean"
+            }
+          },
+          {
+            "name": "groupName",
+            "valueType": {
+              "kind": "primitive",
+              "name": "string"
+            }
+          },
+          {
+            "name": "groupCount",
+            "valueType": {
+              "kind": "primitive",
+              "name": "integer"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "vector-adapter.local-restaurant",
+      "name": "LocalRestaurantVectors",
+      "kind": "vectorAdapter",
+      "protocol": "qdrant",
+      "urlConfigurationKey": "QDRANT_URL",
+      "namespace": "bistro-local",
+      "authentication": "none"
+    },
+    {
+      "id": "vector-adapter.production-restaurant",
+      "name": "ProductionRestaurantVectors",
+      "kind": "vectorAdapter",
+      "protocol": "pgvector",
+      "urlConfigurationKey": "DATABASE_URL",
+      "namespace": "bistro-production",
+      "authentication": "none"
+    },
+    {
+      "id": "vector-index.restaurant",
+      "name": "RestaurantMeaning",
+      "kind": "vectorIndex",
+      "documentId": "id",
+      "inputFields": [
+        "name"
+      ],
+      "dimensions": 3,
+      "metric": "cosine",
+      "metadataFields": [
+        "active",
+        "capacity"
+      ],
+      "consistency": "eventual"
+    },
+    {
+      "id": "view.restaurant.list",
+      "kind": "view",
+      "name": "RestaurantList",
+      "title": "Restaurants",
+      "renderTree": [
+        {
+          "kind": "scroll",
+          "axis": "vertical",
+          "children": [
+            {
+              "kind": "repeat",
+              "item": "restaurant",
+              "collection": {
+                "kind": "path",
+                "root": "data",
+                "segments": [
+                  "items"
+                ],
+                "target": {
+                  "kind": "builtin",
+                  "name": "data"
+                }
+              },
+              "children": [
+                {
+                  "kind": "componentInstance",
+                  "id": "view.restaurant.list.instance.restaurant-toggle",
+                  "componentId": "component.restaurant.toggle",
+                  "bindings": [
+                    {
+                      "prop": "restaurant",
+                      "value": {
+                        "kind": "path",
+                        "root": "restaurant",
+                        "segments": [],
+                        "target": {
+                          "kind": "local",
+                          "name": "restaurant",
+                          "ownerId": "view.restaurant.list"
+                        }
+                      }
+                    }
+                  ],
+                  "slots": [
+                    {
+                      "slot": "context",
+                      "children": [
+                        {
+                          "kind": "text",
+                          "value": {
+                            "kind": "path",
+                            "root": "restaurant",
+                            "segments": [
+                              "active"
+                            ],
+                            "target": {
+                              "kind": "local",
+                              "name": "restaurant",
+                              "ownerId": "view.restaurant.list"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "children": [],
+                  "variants": [
+                    "compact"
+                  ]
+                }
+              ],
+              "loading": [],
+              "empty": [],
+              "error": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "webhook.partner-status-inbound",
+      "name": "PartnerStatusInbound",
+      "kind": "webhook",
+      "direction": "receives",
+      "signing": "hmacSha256",
+      "secretConfigurationKeys": [
+        "PARTNER_WEBHOOK_SECRET",
+        "PARTNER_WEBHOOK_PREVIOUS_SECRET"
+      ],
+      "replayWindowSeconds": 300,
+      "replayNamespace": "webhookReplay"
+    },
+    {
+      "id": "webhook.restaurant-status-outbound",
+      "name": "RestaurantStatusOutbound",
+      "kind": "webhook",
+      "direction": "sends",
+      "signing": "hmacSha256",
+      "secretConfigurationKeys": [
+        "RESTAURANT_WEBHOOK_SECRET",
+        "RESTAURANT_WEBHOOK_PREVIOUS_SECRET"
+      ],
+      "endpointConfigurationKey": "RESTAURANT_WEBHOOK_ENDPOINT",
+      "retries": 8,
+      "backoff": "exponential",
+      "timeoutSeconds": 10,
+      "deadLetter": true
+    },
+    {
+      "id": "workflow.restaurant.status-propagation",
+      "name": "RestaurantStatusPropagation",
+      "kind": "workflow",
+      "failurePolicy": "halt"
+    }
+  ],
+  "edges": [
+    {
+      "kind": "adaptsBlobStore",
+      "from": "blob-adapter.local-media",
+      "to": "blob-store.media-store"
+    },
+    {
+      "kind": "adaptsBlobStore",
+      "from": "blob-adapter.production-media",
+      "to": "blob-store.media-store"
+    },
+    {
+      "kind": "adaptsKeyValueStore",
+      "from": "key-value-adapter.local-runtime-state",
+      "to": "key-value-store.runtime-state"
+    },
+    {
+      "kind": "adaptsKeyValueStore",
+      "from": "key-value-adapter.production-runtime-state",
+      "to": "key-value-store.runtime-state"
+    },
+    {
+      "kind": "adaptsQueryCache",
+      "from": "cache-adapter.local-restaurant",
+      "to": "query-cache.restaurant-search"
+    },
+    {
+      "kind": "adaptsQueryCache",
+      "from": "cache-adapter.production-restaurant",
+      "to": "query-cache.restaurant-search"
+    },
+    {
+      "kind": "adaptsSearchIndex",
+      "from": "search-adapter.local-restaurant",
+      "to": "search-index.restaurant"
+    },
+    {
+      "kind": "adaptsSearchIndex",
+      "from": "search-adapter.production-restaurant",
+      "to": "search-index.restaurant"
+    },
+    {
+      "kind": "adaptsVectorIndex",
+      "from": "vector-adapter.local-restaurant",
+      "to": "vector-index.restaurant"
+    },
+    {
+      "kind": "adaptsVectorIndex",
+      "from": "vector-adapter.production-restaurant",
+      "to": "vector-index.restaurant"
+    },
+    {
+      "kind": "appliesTo",
+      "from": "policy.restaurant.admin-manage",
+      "to": "identity.user"
+    },
+    {
+      "kind": "audits",
+      "from": "audit.restaurant-administration",
+      "to": "mutation.restaurant.set-active"
+    },
+    {
+      "kind": "authorizes",
+      "from": "policy.restaurant.admin-manage",
+      "to": "mutation.restaurant.set-active"
+    },
+    {
+      "kind": "authorizes",
+      "from": "policy.restaurant.admin-manage",
+      "to": "query.restaurant.search"
+    },
+    {
+      "kind": "binds",
+      "from": "server-state.restaurants",
+      "to": "query.restaurant.search"
+    },
+    {
+      "kind": "binds",
+      "from": "view.restaurant.list",
+      "to": "server-state.restaurants"
+    },
+    {
+      "kind": "bindsBlobAdapter",
+      "from": "deployment.local-runtime",
+      "to": "blob-adapter.local-media"
+    },
+    {
+      "kind": "bindsBlobAdapter",
+      "from": "deployment.production-runtime",
+      "to": "blob-adapter.production-media"
+    },
+    {
+      "kind": "bindsCacheAdapter",
+      "from": "deployment.local-runtime",
+      "to": "cache-adapter.local-restaurant"
+    },
+    {
+      "kind": "bindsCacheAdapter",
+      "from": "deployment.production-runtime",
+      "to": "cache-adapter.production-restaurant"
+    },
+    {
+      "kind": "bindsEmbeddingProvider",
+      "from": "deployment.local-runtime",
+      "to": "embedding-provider.local-restaurant"
+    },
+    {
+      "kind": "bindsEmbeddingProvider",
+      "from": "deployment.production-runtime",
+      "to": "embedding-provider.production-restaurant"
+    },
+    {
+      "kind": "bindsIntegration",
+      "from": "deployment.local-runtime",
+      "to": "integration.notification-gateway",
+      "configurationKey": "NOTIFICATION_ENDPOINT"
+    },
+    {
+      "kind": "bindsIntegration",
+      "from": "deployment.production-runtime",
+      "to": "integration.notification-gateway",
+      "configurationKey": "NOTIFICATION_ENDPOINT"
+    },
+    {
+      "kind": "bindsKeyValueAdapter",
+      "from": "deployment.local-runtime",
+      "to": "key-value-adapter.local-runtime-state"
+    },
+    {
+      "kind": "bindsKeyValueAdapter",
+      "from": "deployment.production-runtime",
+      "to": "key-value-adapter.production-runtime-state"
+    },
+    {
+      "kind": "bindsSearchAdapter",
+      "from": "deployment.local-runtime",
+      "to": "search-adapter.local-restaurant"
+    },
+    {
+      "kind": "bindsSearchAdapter",
+      "from": "deployment.production-runtime",
+      "to": "search-adapter.production-restaurant"
+    },
+    {
+      "kind": "bindsVectorAdapter",
+      "from": "deployment.local-runtime",
+      "to": "vector-adapter.local-restaurant"
+    },
+    {
+      "kind": "bindsVectorAdapter",
+      "from": "deployment.production-runtime",
+      "to": "vector-adapter.production-restaurant"
+    },
+    {
+      "kind": "cachesQuery",
+      "from": "query-cache.restaurant-search",
+      "to": "query.restaurant.search"
+    },
+    {
+      "kind": "calls",
+      "from": "job.restaurant.notify-subscribers",
+      "to": "integration.notification-gateway",
+      "operation": "notifyRestaurantSubscribers"
+    },
+    {
+      "kind": "constrains",
+      "from": "invariant.restaurant.capacity-positive",
+      "to": "field.restaurant.capacity"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "action.restaurant.toggle-active"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "asset.restaurant-image"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "audit.restaurant-administration"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "blob-adapter.local-media"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "blob-adapter.production-media"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "blob-store.media-store"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "cache-adapter.local-restaurant"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "cache-adapter.production-restaurant"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "capability.restaurant.manage"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "component.restaurant.toggle"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "deployment.local-runtime"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "deployment.production-runtime"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "derived-state.hide-inactive"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "design-token.collection-spacing"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "design-token.component-background"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "design-token.component-foreground"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "design-token.component-radius"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "design-token.content-foreground"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "design-token.content-typography"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "design-token.control-background"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "design-token.control-foreground"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "design-token.control-radius"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "design-token.control-spacing"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "design-token.layout-spacing"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "design-token.slot-spacing"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "effect.restaurant.refresh-views"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "embedding-provider.local-restaurant"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "embedding-provider.production-restaurant"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "entity.restaurant-group"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "entity.restaurant"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "event.restaurant.active-changed"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "extern-handler.audit-restaurant-status"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "extern-handler.notify-restaurant-subscribers"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "extern-handler.refresh-restaurant-views"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "idempotency-policy.restaurant-toggle"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "identity.user"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "integration.notification-gateway"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "invariant.restaurant.capacity-positive"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "job.restaurant.audit-status"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "job.restaurant.notify-subscribers"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "key-value-adapter.local-runtime-state"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "key-value-adapter.production-runtime-state"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "key-value-store.runtime-state"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "layout.main-shell"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "local-state.restaurant-toggle-ui"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "mutation.restaurant.set-active"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "navigation.app"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "persistence.primary"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "policy.restaurant.admin-manage"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "query-cache.restaurant-search"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "query.restaurant.search"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "rate-limit.restaurant-search"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "relation.restaurant.group"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "role.restaurant-admin"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "search-adapter.local-restaurant"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "search-adapter.production-restaurant"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "search-index.restaurant"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "server-state.restaurants"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "session-state.user"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "subscription.restaurant.updates"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "type.restaurant-metadata"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "type.restaurant-name"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "type.restaurant-summary"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "vector-adapter.local-restaurant"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "vector-adapter.production-restaurant"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "vector-index.restaurant"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "view.restaurant.list"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "webhook.partner-status-inbound"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "webhook.restaurant-status-outbound"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "workflow.restaurant.status-propagation"
+    },
+    {
+      "kind": "contains",
+      "from": "entity.restaurant-group",
+      "to": "field.restaurant-group.name"
+    },
+    {
+      "kind": "contains",
+      "from": "entity.restaurant",
+      "to": "field.restaurant.active"
+    },
+    {
+      "kind": "contains",
+      "from": "entity.restaurant",
+      "to": "field.restaurant.capacity"
+    },
+    {
+      "kind": "contains",
+      "from": "entity.restaurant",
+      "to": "field.restaurant.metadata"
+    },
+    {
+      "kind": "contains",
+      "from": "entity.restaurant",
+      "to": "field.restaurant.name"
+    },
+    {
+      "kind": "derivesFrom",
+      "from": "derived-state.hide-inactive",
+      "to": "local-state.restaurant-toggle-ui",
+      "field": "showInactive"
+    },
+    {
+      "kind": "dispatches",
+      "from": "component.restaurant.toggle",
+      "to": "action.restaurant.toggle-active"
+    },
+    {
+      "kind": "embedsVectorIndex",
+      "from": "embedding-provider.local-restaurant",
+      "to": "vector-index.restaurant"
+    },
+    {
+      "kind": "embedsVectorIndex",
+      "from": "embedding-provider.production-restaurant",
+      "to": "vector-index.restaurant"
+    },
+    {
+      "kind": "emits",
+      "from": "mutation.restaurant.set-active",
+      "to": "event.restaurant.active-changed",
+      "payload": {
+        "id": {
+          "kind": "expression",
+          "value": {
+            "kind": "path",
+            "root": "id",
+            "segments": [],
+            "target": {
+              "kind": "parameter",
+              "name": "id",
+              "ownerId": "mutation.restaurant.set-active"
+            }
+          }
+        },
+        "active": {
+          "kind": "expression",
+          "value": {
+            "kind": "path",
+            "root": "active",
+            "segments": [],
+            "target": {
+              "kind": "parameter",
+              "name": "active",
+              "ownerId": "mutation.restaurant.set-active"
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "exposesTo",
+      "from": "derived-state.hide-inactive",
+      "to": "component.restaurant.toggle"
+    },
+    {
+      "kind": "governsIdempotency",
+      "from": "idempotency-policy.restaurant-toggle",
+      "to": "action.restaurant.toggle-active"
+    },
+    {
+      "kind": "grants",
+      "from": "role.restaurant-admin",
+      "to": "capability.restaurant.manage"
+    },
+    {
+      "kind": "handles",
+      "from": "effect.restaurant.refresh-views",
+      "to": "event.restaurant.active-changed"
+    },
+    {
+      "kind": "holdsRole",
+      "from": "session-state.user",
+      "to": "role.restaurant-admin"
+    },
+    {
+      "kind": "indexesEntity",
+      "from": "search-index.restaurant",
+      "to": "entity.restaurant"
+    },
+    {
+      "kind": "indexesVectorEntity",
+      "from": "vector-index.restaurant",
+      "to": "entity.restaurant"
+    },
+    {
+      "kind": "invalidatedBy",
+      "from": "query-cache.restaurant-search",
+      "to": "event.restaurant.active-changed"
+    },
+    {
+      "kind": "invokes",
+      "from": "action.restaurant.toggle-active",
+      "to": "mutation.restaurant.set-active"
+    },
+    {
+      "kind": "limits",
+      "from": "rate-limit.restaurant-search",
+      "to": "query.restaurant.search"
+    },
+    {
+      "kind": "ownedBy",
+      "from": "local-state.restaurant-toggle-ui",
+      "to": "component.restaurant.toggle"
+    },
+    {
+      "kind": "places",
+      "from": "layout.main-shell",
+      "to": "view.restaurant.list",
+      "region": "main"
+    },
+    {
+      "kind": "provides",
+      "from": "session-state.user",
+      "to": "capability.restaurant.manage"
+    },
+    {
+      "kind": "reads",
+      "from": "query.restaurant.search",
+      "to": "entity.restaurant"
+    },
+    {
+      "kind": "refreshes",
+      "from": "subscription.restaurant.updates",
+      "to": "server-state.restaurants"
+    },
+    {
+      "kind": "refreshesSearchIndex",
+      "from": "search-index.restaurant",
+      "to": "event.restaurant.active-changed"
+    },
+    {
+      "kind": "refreshesVectorIndex",
+      "from": "vector-index.restaurant",
+      "to": "event.restaurant.active-changed"
+    },
+    {
+      "kind": "relatesFrom",
+      "from": "relation.restaurant.group",
+      "to": "entity.restaurant"
+    },
+    {
+      "kind": "relatesTo",
+      "from": "relation.restaurant.group",
+      "to": "entity.restaurant-group"
+    },
+    {
+      "kind": "renders",
+      "from": "view.restaurant.list",
+      "to": "component.restaurant.toggle"
+    },
+    {
+      "kind": "represents",
+      "from": "session-state.user",
+      "to": "identity.user"
+    },
+    {
+      "kind": "requires",
+      "from": "mutation.restaurant.set-active",
+      "to": "capability.restaurant.manage"
+    },
+    {
+      "kind": "requires",
+      "from": "query.restaurant.search",
+      "to": "capability.restaurant.manage"
+    },
+    {
+      "kind": "requiresRole",
+      "from": "policy.restaurant.admin-manage",
+      "to": "role.restaurant-admin"
+    },
+    {
+      "kind": "routes",
+      "from": "navigation.app",
+      "to": "view.restaurant.list",
+      "name": "restaurants",
+      "path": "/restaurants",
+      "order": 0,
+      "tab": false
+    },
+    {
+      "kind": "schedules",
+      "from": "workflow.restaurant.status-propagation",
+      "to": "job.restaurant.audit-status",
+      "order": 0
+    },
+    {
+      "kind": "schedules",
+      "from": "workflow.restaurant.status-propagation",
+      "to": "job.restaurant.notify-subscribers",
+      "order": 1
+    },
+    {
+      "kind": "selects",
+      "from": "query.restaurant.search",
+      "to": "field.restaurant-group.name"
+    },
+    {
+      "kind": "selects",
+      "from": "query.restaurant.search",
+      "to": "field.restaurant.active"
+    },
+    {
+      "kind": "selects",
+      "from": "query.restaurant.search",
+      "to": "field.restaurant.capacity"
+    },
+    {
+      "kind": "selects",
+      "from": "query.restaurant.search",
+      "to": "field.restaurant.name"
+    },
+    {
+      "kind": "stores",
+      "from": "persistence.primary",
+      "to": "entity.restaurant-group"
+    },
+    {
+      "kind": "stores",
+      "from": "persistence.primary",
+      "to": "entity.restaurant"
+    },
+    {
+      "kind": "storesAsset",
+      "from": "blob-store.media-store",
+      "to": "asset.restaurant-image"
+    },
+    {
+      "kind": "subscribes",
+      "from": "subscription.restaurant.updates",
+      "to": "event.restaurant.active-changed"
+    },
+    {
+      "kind": "traverses",
+      "from": "query.restaurant.search",
+      "to": "relation.restaurant.group"
+    },
+    {
+      "kind": "triggeredBy",
+      "from": "workflow.restaurant.status-propagation",
+      "to": "event.restaurant.active-changed"
+    },
+    {
+      "kind": "usesHandler",
+      "from": "effect.restaurant.refresh-views",
+      "to": "extern-handler.refresh-restaurant-views"
+    },
+    {
+      "kind": "usesHandler",
+      "from": "job.restaurant.audit-status",
+      "to": "extern-handler.audit-restaurant-status"
+    },
+    {
+      "kind": "usesHandler",
+      "from": "job.restaurant.notify-subscribers",
+      "to": "extern-handler.notify-restaurant-subscribers"
+    },
+    {
+      "kind": "usesKeyValueStore",
+      "from": "idempotency-policy.restaurant-toggle",
+      "to": "key-value-store.runtime-state"
+    },
+    {
+      "kind": "usesKeyValueStore",
+      "from": "rate-limit.restaurant-search",
+      "to": "key-value-store.runtime-state"
+    },
+    {
+      "kind": "usesKeyValueStore",
+      "from": "webhook.partner-status-inbound",
+      "to": "key-value-store.runtime-state"
+    },
+    {
+      "kind": "usesLayout",
+      "from": "navigation.app",
+      "to": "layout.main-shell"
+    },
+    {
+      "kind": "webhookEvent",
+      "from": "webhook.partner-status-inbound",
+      "to": "event.restaurant.active-changed"
+    },
+    {
+      "kind": "webhookEvent",
+      "from": "webhook.restaurant-status-outbound",
+      "to": "event.restaurant.active-changed"
+    },
+    {
+      "kind": "writes",
+      "from": "mutation.restaurant.set-active",
+      "to": "entity.restaurant"
+    }
+  ],
+  "authorization": {
+    "schemaVersion": 1,
+    "defaultEffect": "deny",
+    "relationships": [],
+    "permissions": [],
+    "operations": [],
+    "visibilityPredicates": []
+  },
+  "authentication": {
+    "schemaVersion": 1,
+    "id": "authentication.app-auth",
+    "name": "AppAuth",
+    "identityId": "identity.user",
+    "providers": [
+      {
+        "kind": "password",
+        "id": "authentication.app-auth.provider.email-password",
+        "name": "EmailPassword",
+        "identifierClaim": "email",
+        "identifierInput": "email",
+        "requireVerifiedIdentifier": true,
+        "passwordReset": true,
+        "minimumLength": 12,
+        "maximumLength": 128
+      },
+      {
+        "kind": "oidc",
+        "id": "authentication.app-auth.provider.google",
+        "name": "Google",
+        "issuer": "https://accounts.google.com",
+        "clientIdConfigurationKey": "GOOGLE_CLIENT_ID",
+        "clientSecretConfigurationKey": "GOOGLE_CLIENT_SECRET",
+        "scopes": [
+          "openid",
+          "email",
+          "profile"
+        ],
+        "accountLinking": "explicit"
+      }
+    ],
+    "operations": [
+      {
+        "id": "authentication.app-auth.operation.email-password.sign-up",
+        "name": "EmailPasswordSignUp",
+        "kind": "password-sign-up",
+        "providerId": "authentication.app-auth.provider.email-password",
+        "providerName": "EmailPassword",
+        "authorization": {
+          "kind": "public"
+        },
+        "parameters": [
+          {
+            "name": "identifier",
+            "valueType": "string",
+            "required": true
+          },
+          {
+            "name": "password",
+            "valueType": "password",
+            "required": true
+          }
+        ],
+        "result": "registration"
+      },
+      {
+        "id": "authentication.app-auth.operation.email-password.sign-in",
+        "name": "EmailPasswordSignIn",
+        "kind": "password-sign-in",
+        "providerId": "authentication.app-auth.provider.email-password",
+        "providerName": "EmailPassword",
+        "authorization": {
+          "kind": "public"
+        },
+        "parameters": [
+          {
+            "name": "identifier",
+            "valueType": "string",
+            "required": true
+          },
+          {
+            "name": "password",
+            "valueType": "password",
+            "required": true
+          }
+        ],
+        "result": "session"
+      },
+      {
+        "id": "authentication.app-auth.operation.email-password.verify-identifier",
+        "name": "EmailPasswordVerifyIdentifier",
+        "kind": "password-verify-identifier",
+        "providerId": "authentication.app-auth.provider.email-password",
+        "providerName": "EmailPassword",
+        "authorization": {
+          "kind": "public"
+        },
+        "parameters": [
+          {
+            "name": "token",
+            "valueType": "string",
+            "required": true
+          }
+        ],
+        "result": "none"
+      },
+      {
+        "id": "authentication.app-auth.operation.email-password.request-reset",
+        "name": "EmailPasswordRequestReset",
+        "kind": "password-request-reset",
+        "providerId": "authentication.app-auth.provider.email-password",
+        "providerName": "EmailPassword",
+        "authorization": {
+          "kind": "public"
+        },
+        "parameters": [
+          {
+            "name": "identifier",
+            "valueType": "string",
+            "required": true
+          }
+        ],
+        "result": "none"
+      },
+      {
+        "id": "authentication.app-auth.operation.email-password.reset",
+        "name": "EmailPasswordReset",
+        "kind": "password-reset",
+        "providerId": "authentication.app-auth.provider.email-password",
+        "providerName": "EmailPassword",
+        "authorization": {
+          "kind": "public"
+        },
+        "parameters": [
+          {
+            "name": "token",
+            "valueType": "string",
+            "required": true
+          },
+          {
+            "name": "password",
+            "valueType": "password",
+            "required": true
+          }
+        ],
+        "result": "none"
+      },
+      {
+        "id": "authentication.app-auth.operation.google.start",
+        "name": "GoogleStart",
+        "kind": "oidc-start",
+        "providerId": "authentication.app-auth.provider.google",
+        "providerName": "Google",
+        "authorization": {
+          "kind": "public"
+        },
+        "parameters": [
+          {
+            "name": "redirectUri",
+            "valueType": "string",
+            "required": true
+          }
+        ],
+        "result": "oidc-authorization"
+      },
+      {
+        "id": "authentication.app-auth.operation.google.callback",
+        "name": "GoogleCallback",
+        "kind": "oidc-callback",
+        "providerId": "authentication.app-auth.provider.google",
+        "providerName": "Google",
+        "authorization": {
+          "kind": "public"
+        },
+        "parameters": [
+          {
+            "name": "redirectUri",
+            "valueType": "string",
+            "required": true
+          },
+          {
+            "name": "transaction",
+            "valueType": "string",
+            "required": true
+          },
+          {
+            "name": "parameters",
+            "valueType": "string-record",
+            "required": true
+          }
+        ],
+        "result": "session"
+      },
+      {
+        "id": "authentication.app-auth.operation.session.resolve",
+        "name": "ResolveSession",
+        "kind": "session-resolve",
+        "authorization": {
+          "kind": "public"
+        },
+        "parameters": [],
+        "result": "optional-principal"
+      },
+      {
+        "id": "authentication.app-auth.operation.session.sign-out",
+        "name": "SignOut",
+        "kind": "session-sign-out",
+        "authorization": {
+          "kind": "public"
+        },
+        "parameters": [],
+        "result": "none"
+      }
+    ],
+    "session": {
+      "id": "authentication.app-auth.session.browser-session",
+      "name": "BrowserSession",
+      "transport": "cookie",
+      "cookieName": "slopmissle_session",
+      "sameSite": "lax",
+      "secure": true,
+      "httpOnly": true,
+      "idleTimeoutSeconds": 604800,
+      "absoluteTimeoutSeconds": 2592000,
+      "rotateOn": [
+        "login",
+        "privilegeChange",
+        "passwordChange"
+      ]
+    }
+  },
+  "provider": {
+    "schemaVersion": 1,
+    "applicationId": "app.bistro",
+    "functions": [],
+    "externFunctions": [],
+    "expressions": [
+      {
+        "ownerId": "invariant.restaurant.capacity-positive",
+        "ownerKind": "invariant",
+        "location": "condition",
+        "expression": {
+          "kind": "binary",
+          "operator": ">",
+          "left": {
+            "kind": "reference",
+            "target": {
+              "kind": "local",
+              "name": "capacity",
+              "ownerId": "invariant.restaurant.capacity-positive"
+            },
+            "path": [],
+            "valueType": {
+              "kind": "primitive",
+              "name": "integer"
+            },
+            "origin": "local"
+          },
+          "right": {
+            "kind": "literal",
+            "value": 0,
+            "valueType": {
+              "kind": "primitive",
+              "name": "integer"
+            }
+          },
+          "valueType": {
+            "kind": "primitive",
+            "name": "boolean"
+          }
+        },
+        "dependencies": [],
+        "requirements": []
+      },
+      {
+        "ownerId": "query.restaurant.search",
+        "ownerKind": "query",
+        "location": "predicate",
+        "expression": {
+          "kind": "binary",
+          "operator": "or",
+          "left": {
+            "kind": "binary",
+            "operator": "==",
+            "left": {
+              "kind": "reference",
+              "target": {
+                "kind": "parameter",
+                "name": "search",
+                "ownerId": "query.restaurant.search"
+              },
+              "path": [],
+              "valueType": {
+                "kind": "optional",
+                "value": {
+                  "kind": "primitive",
+                  "name": "string"
+                }
+              },
+              "origin": "parameter"
+            },
+            "right": {
+              "kind": "literal",
+              "value": null,
+              "valueType": null
+            },
+            "valueType": {
+              "kind": "primitive",
+              "name": "boolean"
+            }
+          },
+          "right": {
+            "kind": "binary",
+            "operator": "contains",
+            "left": {
+              "kind": "member",
+              "object": {
+                "kind": "reference",
+                "target": {
+                  "kind": "queryAlias",
+                  "name": "restaurant",
+                  "queryId": "query.restaurant.search",
+                  "entityId": "entity.restaurant"
+                },
+                "path": [],
+                "valueType": {
+                  "kind": "reference",
+                  "entityId": "entity.restaurant"
+                },
+                "origin": "queryAlias"
+              },
+              "member": "name",
+              "valueType": {
+                "kind": "named",
+                "typeId": "type.restaurant-name"
+              }
+            },
+            "right": {
+              "kind": "reference",
+              "target": {
+                "kind": "parameter",
+                "name": "search",
+                "ownerId": "query.restaurant.search"
+              },
+              "path": [],
+              "valueType": {
+                "kind": "optional",
+                "value": {
+                  "kind": "primitive",
+                  "name": "string"
+                }
+              },
+              "origin": "parameter"
+            },
+            "valueType": {
+              "kind": "primitive",
+              "name": "boolean"
+            }
+          },
+          "valueType": {
+            "kind": "primitive",
+            "name": "boolean"
+          }
+        },
+        "dependencies": [],
+        "requirements": []
+      },
+      {
+        "ownerId": "query.restaurant.search",
+        "ownerKind": "query",
+        "location": "orderBy.0",
+        "expression": {
+          "kind": "member",
+          "object": {
+            "kind": "reference",
+            "target": {
+              "kind": "queryAlias",
+              "name": "restaurant",
+              "queryId": "query.restaurant.search",
+              "entityId": "entity.restaurant"
+            },
+            "path": [],
+            "valueType": {
+              "kind": "reference",
+              "entityId": "entity.restaurant"
+            },
+            "origin": "queryAlias"
+          },
+          "member": "name",
+          "valueType": {
+            "kind": "named",
+            "typeId": "type.restaurant-name"
+          }
+        },
+        "dependencies": [],
+        "requirements": []
+      },
+      {
+        "ownerId": "query.restaurant.search",
+        "ownerKind": "query",
+        "location": "pagination.limit",
+        "expression": {
+          "kind": "reference",
+          "target": {
+            "kind": "parameter",
+            "name": "limit",
+            "ownerId": "query.restaurant.search"
+          },
+          "path": [],
+          "valueType": {
+            "kind": "primitive",
+            "name": "integer"
+          },
+          "origin": "parameter"
+        },
+        "dependencies": [],
+        "requirements": []
+      },
+      {
+        "ownerId": "query.restaurant.search",
+        "ownerKind": "query",
+        "location": "pagination.offset",
+        "expression": {
+          "kind": "reference",
+          "target": {
+            "kind": "parameter",
+            "name": "offset",
+            "ownerId": "query.restaurant.search"
+          },
+          "path": [],
+          "valueType": {
+            "kind": "primitive",
+            "name": "integer"
+          },
+          "origin": "parameter"
+        },
+        "dependencies": [],
+        "requirements": []
+      },
+      {
+        "ownerId": "query.restaurant.search",
+        "ownerKind": "query",
+        "location": "groupBy.0",
+        "expression": {
+          "kind": "member",
+          "object": {
+            "kind": "reference",
+            "target": {
+              "kind": "queryAlias",
+              "name": "restaurant",
+              "queryId": "query.restaurant.search",
+              "entityId": "entity.restaurant"
+            },
+            "path": [],
+            "valueType": {
+              "kind": "reference",
+              "entityId": "entity.restaurant"
+            },
+            "origin": "queryAlias"
+          },
+          "member": "id",
+          "valueType": {
+            "kind": "primitive",
+            "name": "string"
+          }
+        },
+        "dependencies": [],
+        "requirements": []
+      },
+      {
+        "ownerId": "query.restaurant.search",
+        "ownerKind": "query",
+        "location": "groupBy.1",
+        "expression": {
+          "kind": "member",
+          "object": {
+            "kind": "reference",
+            "target": {
+              "kind": "queryAlias",
+              "name": "restaurant",
+              "queryId": "query.restaurant.search",
+              "entityId": "entity.restaurant"
+            },
+            "path": [],
+            "valueType": {
+              "kind": "reference",
+              "entityId": "entity.restaurant"
+            },
+            "origin": "queryAlias"
+          },
+          "member": "name",
+          "valueType": {
+            "kind": "named",
+            "typeId": "type.restaurant-name"
+          }
+        },
+        "dependencies": [],
+        "requirements": []
+      },
+      {
+        "ownerId": "query.restaurant.search",
+        "ownerKind": "query",
+        "location": "groupBy.2",
+        "expression": {
+          "kind": "member",
+          "object": {
+            "kind": "reference",
+            "target": {
+              "kind": "queryAlias",
+              "name": "restaurant",
+              "queryId": "query.restaurant.search",
+              "entityId": "entity.restaurant"
+            },
+            "path": [],
+            "valueType": {
+              "kind": "reference",
+              "entityId": "entity.restaurant"
+            },
+            "origin": "queryAlias"
+          },
+          "member": "capacity",
+          "valueType": {
+            "kind": "primitive",
+            "name": "integer"
+          }
+        },
+        "dependencies": [],
+        "requirements": []
+      },
+      {
+        "ownerId": "query.restaurant.search",
+        "ownerKind": "query",
+        "location": "groupBy.3",
+        "expression": {
+          "kind": "member",
+          "object": {
+            "kind": "reference",
+            "target": {
+              "kind": "queryAlias",
+              "name": "restaurant",
+              "queryId": "query.restaurant.search",
+              "entityId": "entity.restaurant"
+            },
+            "path": [],
+            "valueType": {
+              "kind": "reference",
+              "entityId": "entity.restaurant"
+            },
+            "origin": "queryAlias"
+          },
+          "member": "active",
+          "valueType": {
+            "kind": "primitive",
+            "name": "boolean"
+          }
+        },
+        "dependencies": [],
+        "requirements": []
+      },
+      {
+        "ownerId": "query.restaurant.search",
+        "ownerKind": "query",
+        "location": "groupBy.4",
+        "expression": {
+          "kind": "member",
+          "object": {
+            "kind": "reference",
+            "target": {
+              "kind": "queryAlias",
+              "name": "group",
+              "queryId": "query.restaurant.search",
+              "entityId": "entity.restaurant-group"
+            },
+            "path": [],
+            "valueType": {
+              "kind": "reference",
+              "entityId": "entity.restaurant-group"
+            },
+            "origin": "queryAlias"
+          },
+          "member": "name",
+          "valueType": {
+            "kind": "primitive",
+            "name": "string"
+          }
+        },
+        "dependencies": [],
+        "requirements": []
+      },
+      {
+        "ownerId": "query.restaurant.search",
+        "ownerKind": "query",
+        "location": "selection.id",
+        "expression": {
+          "kind": "member",
+          "object": {
+            "kind": "reference",
+            "target": {
+              "kind": "queryAlias",
+              "name": "restaurant",
+              "queryId": "query.restaurant.search",
+              "entityId": "entity.restaurant"
+            },
+            "path": [],
+            "valueType": {
+              "kind": "reference",
+              "entityId": "entity.restaurant"
+            },
+            "origin": "queryAlias"
+          },
+          "member": "id",
+          "valueType": {
+            "kind": "primitive",
+            "name": "string"
+          }
+        },
+        "dependencies": [],
+        "requirements": []
+      },
+      {
+        "ownerId": "query.restaurant.search",
+        "ownerKind": "query",
+        "location": "selection.name",
+        "expression": {
+          "kind": "member",
+          "object": {
+            "kind": "reference",
+            "target": {
+              "kind": "queryAlias",
+              "name": "restaurant",
+              "queryId": "query.restaurant.search",
+              "entityId": "entity.restaurant"
+            },
+            "path": [],
+            "valueType": {
+              "kind": "reference",
+              "entityId": "entity.restaurant"
+            },
+            "origin": "queryAlias"
+          },
+          "member": "name",
+          "valueType": {
+            "kind": "named",
+            "typeId": "type.restaurant-name"
+          }
+        },
+        "dependencies": [],
+        "requirements": []
+      },
+      {
+        "ownerId": "query.restaurant.search",
+        "ownerKind": "query",
+        "location": "selection.capacity",
+        "expression": {
+          "kind": "member",
+          "object": {
+            "kind": "reference",
+            "target": {
+              "kind": "queryAlias",
+              "name": "restaurant",
+              "queryId": "query.restaurant.search",
+              "entityId": "entity.restaurant"
+            },
+            "path": [],
+            "valueType": {
+              "kind": "reference",
+              "entityId": "entity.restaurant"
+            },
+            "origin": "queryAlias"
+          },
+          "member": "capacity",
+          "valueType": {
+            "kind": "primitive",
+            "name": "integer"
+          }
+        },
+        "dependencies": [],
+        "requirements": []
+      },
+      {
+        "ownerId": "query.restaurant.search",
+        "ownerKind": "query",
+        "location": "selection.active",
+        "expression": {
+          "kind": "member",
+          "object": {
+            "kind": "reference",
+            "target": {
+              "kind": "queryAlias",
+              "name": "restaurant",
+              "queryId": "query.restaurant.search",
+              "entityId": "entity.restaurant"
+            },
+            "path": [],
+            "valueType": {
+              "kind": "reference",
+              "entityId": "entity.restaurant"
+            },
+            "origin": "queryAlias"
+          },
+          "member": "active",
+          "valueType": {
+            "kind": "primitive",
+            "name": "boolean"
+          }
+        },
+        "dependencies": [],
+        "requirements": []
+      },
+      {
+        "ownerId": "query.restaurant.search",
+        "ownerKind": "query",
+        "location": "selection.groupName",
+        "expression": {
+          "kind": "member",
+          "object": {
+            "kind": "reference",
+            "target": {
+              "kind": "queryAlias",
+              "name": "group",
+              "queryId": "query.restaurant.search",
+              "entityId": "entity.restaurant-group"
+            },
+            "path": [],
+            "valueType": {
+              "kind": "reference",
+              "entityId": "entity.restaurant-group"
+            },
+            "origin": "queryAlias"
+          },
+          "member": "name",
+          "valueType": {
+            "kind": "primitive",
+            "name": "string"
+          }
+        },
+        "dependencies": [],
+        "requirements": []
+      },
+      {
+        "ownerId": "query.restaurant.search",
+        "ownerKind": "query",
+        "location": "selection.groupCount",
+        "expression": {
+          "kind": "aggregate",
+          "function": "count",
+          "operand": {
+            "kind": "relation",
+            "source": {
+              "kind": "reference",
+              "target": {
+                "kind": "queryAlias",
+                "name": "restaurant",
+                "queryId": "query.restaurant.search",
+                "entityId": "entity.restaurant"
+              },
+              "path": [],
+              "valueType": {
+                "kind": "reference",
+                "entityId": "entity.restaurant"
+              },
+              "origin": "queryAlias"
+            },
+            "relationId": "relation.restaurant.group",
+            "property": "group",
+            "cardinality": "one",
+            "valueType": {
+              "kind": "reference",
+              "entityId": "entity.restaurant-group"
+            }
+          },
+          "empty": "zero",
+          "valueType": {
+            "kind": "primitive",
+            "name": "integer"
+          }
+        },
+        "dependencies": [],
+        "requirements": [
+          "aggregation",
+          "relationCollection"
+        ]
+      },
+      {
+        "ownerId": "mutation.restaurant.set-active",
+        "ownerKind": "mutation",
+        "location": "statement.0.condition",
+        "expression": {
+          "kind": "binary",
+          "operator": "!=",
+          "left": {
+            "kind": "reference",
+            "target": {
+              "kind": "parameter",
+              "name": "id",
+              "ownerId": "mutation.restaurant.set-active"
+            },
+            "path": [],
+            "valueType": {
+              "kind": "primitive",
+              "name": "string"
+            },
+            "origin": "parameter"
+          },
+          "right": {
+            "kind": "literal",
+            "value": "",
+            "valueType": {
+              "kind": "primitive",
+              "name": "string"
+            }
+          },
+          "valueType": {
+            "kind": "primitive",
+            "name": "boolean"
+          }
+        },
+        "dependencies": [],
+        "requirements": []
+      },
+      {
+        "ownerId": "mutation.restaurant.set-active",
+        "ownerKind": "mutation",
+        "location": "statement.1.key",
+        "expression": {
+          "kind": "reference",
+          "target": {
+            "kind": "parameter",
+            "name": "id",
+            "ownerId": "mutation.restaurant.set-active"
+          },
+          "path": [],
+          "valueType": {
+            "kind": "primitive",
+            "name": "string"
+          },
+          "origin": "parameter"
+        },
+        "dependencies": [],
+        "requirements": []
+      },
+      {
+        "ownerId": "mutation.restaurant.set-active",
+        "ownerKind": "mutation",
+        "location": "statement.1.update.active",
+        "expression": {
+          "kind": "reference",
+          "target": {
+            "kind": "parameter",
+            "name": "active",
+            "ownerId": "mutation.restaurant.set-active"
+          },
+          "path": [],
+          "valueType": {
+            "kind": "primitive",
+            "name": "boolean"
+          },
+          "origin": "parameter"
+        },
+        "dependencies": [],
+        "requirements": []
+      },
+      {
+        "ownerId": "mutation.restaurant.set-active",
+        "ownerKind": "mutation",
+        "location": "statement.2.emit.id",
+        "expression": {
+          "kind": "reference",
+          "target": {
+            "kind": "parameter",
+            "name": "id",
+            "ownerId": "mutation.restaurant.set-active"
+          },
+          "path": [],
+          "valueType": {
+            "kind": "primitive",
+            "name": "string"
+          },
+          "origin": "parameter"
+        },
+        "dependencies": [],
+        "requirements": []
+      },
+      {
+        "ownerId": "mutation.restaurant.set-active",
+        "ownerKind": "mutation",
+        "location": "statement.2.emit.active",
+        "expression": {
+          "kind": "reference",
+          "target": {
+            "kind": "parameter",
+            "name": "active",
+            "ownerId": "mutation.restaurant.set-active"
+          },
+          "path": [],
+          "valueType": {
+            "kind": "primitive",
+            "name": "boolean"
+          },
+          "origin": "parameter"
+        },
+        "dependencies": [],
+        "requirements": []
+      }
+    ],
+    "requirements": [
+      "aggregation",
+      "relationCollection"
+    ]
+  }
+}

@@ -1,0 +1,293 @@
+/* Project-owned styles for Kindred. Generated once; safe to edit. */
+/* Target one node with [data-slopmissle-id="<canonical-surface-id>.<render-path>"]. */
+/* Actions, forms, components, collections, and routes expose their canonical IDs too. */
+/* Authored variants (project vocabulary, intentionally unstyled by the framework): actions, avatar, badge-positive, body, card, card-copy, default, display, empty, eyebrow, grid, hero, hero-image, item-title, lede, list, list-copy, list-row, nav-actions, nav-brand, nav-link, nav-mark, nav-name, navigation, numeric, page, primary, retry, secondary, section-heading, swipe */
+@import "./theme.generated.css";
+
+:root {
+  font-family: var(--slopmissle-content-typography, Inter), ui-sans-serif, system-ui, sans-serif;
+  color: var(--slopmissle-content-foreground, #17211b);
+  background: var(--slopmissle-surface-canvas, #f4f7f3);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--slopmissle-surface-canvas, #f4f7f3);
+}
+
+button, input {
+  font: inherit;
+}
+
+button {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+}
+
+button:hover {
+  transform: translateY(-1px);
+}
+
+button:focus-visible, input:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--slopmissle-accent-background, #176b45) 25%, transparent);
+  outline-offset: 2px;
+}
+
+#root {
+  width: min(1120px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 56px 0 80px;
+}
+
+.slopmissle-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--slopmissle-control-radius, 10px);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.slopmissle-button-default {
+  background: var(--slopmissle-control-background, #176b45);
+  color: var(--slopmissle-control-foreground, #fff);
+}
+
+.slopmissle-button-outline {
+  border: 1px solid var(--slopmissle-border-default, #dce5dc);
+  background: var(--slopmissle-surface-card, #fff);
+  color: var(--slopmissle-content-foreground, #17211b);
+}
+
+.slopmissle-button-default-size {
+  padding: 12px 16px;
+}
+
+.slopmissle-button-sm {
+  padding: 8px 11px;
+  font-size: .8rem;
+}
+
+.slopmissle-button-lg {
+  padding: 14px 20px;
+}
+
+.slopmissle-button-icon {
+  width: 40px;
+  height: 40px;
+}
+
+.slopmissle-input {
+  width: 100%;
+  padding: 12px 13px;
+  color: var(--slopmissle-content-foreground, #17211b);
+  background: var(--slopmissle-surface-subtle, #f7f9f7);
+  border: 1px solid var(--slopmissle-border-default, #dce5dc);
+  border-radius: var(--slopmissle-control-radius, 10px);
+}
+
+.slopmissle-label {
+  display: grid;
+  gap: 7px;
+  font-size: .86rem;
+  font-weight: 700;
+  color: var(--slopmissle-content-muted, #637067);
+}
+
+.slopmissle-card {
+  background: var(--slopmissle-surface-card, #fff);
+  border: 1px solid var(--slopmissle-border-default, #dce5dc);
+  border-radius: var(--slopmissle-component-radius, 18px);
+  box-shadow: 0 1px 2px #15251a0a, 0 18px 50px #15251a0b;
+}
+
+.slopmissle-card-title {
+  margin: 0;
+  font-size: 1.25rem;
+  letter-spacing: -.02em;
+}
+
+.slopmissle-form-card {
+  display: grid;
+  gap: 18px;
+  padding: 24px;
+}
+
+[data-slopmissle-recipe="text"] {
+  color: var(--slopmissle-content-foreground);
+}
+
+[data-slopmissle-recipe="text"][data-slopmissle-tone="accent"] {
+  color: var(--slopmissle-accent-background);
+}
+
+[data-slopmissle-recipe="text"][data-slopmissle-tone="positive"] {
+  color: var(--slopmissle-positive-background, var(--slopmissle-accent-background));
+}
+
+[data-slopmissle-recipe="text"][data-slopmissle-tone="warning"] {
+  color: var(--slopmissle-warning-background, var(--slopmissle-accent-background));
+}
+
+[data-slopmissle-recipe="text"][data-slopmissle-tone="critical"] {
+  color: var(--slopmissle-critical-background, var(--slopmissle-accent-background));
+}
+
+[data-slopmissle-emphasis="high"] {
+  font-weight: 800;
+}
+
+[data-slopmissle-emphasis="low"] {
+  opacity: .72;
+}
+
+[data-slopmissle-recipe="component"] {
+  padding: var(--slopmissle-layout-spacing);
+  border-radius: var(--slopmissle-component-radius);
+  background: var(--slopmissle-component-background, var(--slopmissle-surface-card));
+}
+
+[data-slopmissle-recipe="control"] {
+  border-radius: var(--slopmissle-control-radius);
+}
+
+[data-slopmissle-recipe="control"][data-slopmissle-density="compact"] {
+  min-height: 40px;
+}
+
+[data-slopmissle-recipe="control"][data-slopmissle-density="comfortable"] {
+  min-height: 48px;
+}
+
+[data-slopmissle-recipe="collection"] {
+  gap: var(--slopmissle-collection-spacing);
+}
+
+/* Kindred's product skin. This file is intentionally project-owned. */
+#root {
+  width: min(980px, calc(100% - 28px));
+}
+
+[data-slopmissle-variant="page"] {
+  gap: 28px !important;
+}
+
+[data-slopmissle-variant="navigation"] {
+  position: sticky;
+  top: 14px;
+  z-index: 20;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--slopmissle-border-default) 76%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--slopmissle-surface-card) 88%, transparent);
+  box-shadow: 0 14px 45px #72152b14;
+  backdrop-filter: blur(18px);
+}
+
+[data-slopmissle-variant="nav-mark"] img,
+[data-slopmissle-variant="nav-mark"] {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+}
+
+[data-slopmissle-variant="nav-name"] {
+  color: var(--slopmissle-accent-background);
+  font-size: 1.15rem;
+  letter-spacing: -.03em;
+}
+
+[data-slopmissle-variant="nav-link"] {
+  padding: 9px 13px;
+  color: var(--slopmissle-content-muted);
+  background: transparent;
+}
+
+[data-slopmissle-variant="hero"] {
+  max-width: 760px;
+  margin: 28px auto 0;
+  text-align: center;
+  align-items: center;
+}
+
+[data-slopmissle-variant="display"] {
+  font-size: clamp(2.6rem, 7vw, 5.5rem);
+  line-height: .96;
+  letter-spacing: -.065em;
+}
+
+[data-slopmissle-variant="lede"] {
+  max-width: 680px;
+  font-size: 1.05rem;
+  line-height: 1.65;
+}
+
+[data-slopmissle-id="ui.kindred.discover.demo-card"] {
+  width: min(100%, 430px);
+  margin: 0 auto;
+}
+
+[data-slopmissle-id="ui.kindred.swipe-card"] {
+  overflow: hidden;
+  padding: 12px;
+  border: 0;
+  border-radius: 34px;
+  box-shadow: 0 30px 90px #72152b26, 0 3px 14px #72152b1a;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+[data-slopmissle-id="ui.kindred.swipe-card.photo"] {
+  width: 100%;
+  min-height: 430px;
+  border-radius: 25px;
+  object-fit: cover;
+}
+
+[data-slopmissle-id="ui.kindred.swipe-card.copy"] {
+  padding: 6px 12px 2px;
+}
+
+[data-slopmissle-id="ui.kindred.swipe-card.controls"] {
+  justify-content: center;
+  padding: 4px 8px 10px;
+}
+
+[data-slopmissle-variant="primary"] {
+  padding: 12px 20px;
+  background: linear-gradient(135deg, #ff6036, #ff1764);
+  color: white;
+  box-shadow: 0 10px 26px #ff385c35;
+}
+
+[data-slopmissle-variant="secondary"] {
+  padding: 12px 18px;
+  border: 1px solid var(--slopmissle-border-default);
+  background: var(--slopmissle-surface-card);
+  color: var(--slopmissle-content-foreground);
+}
+
+[data-slopmissle-variant="card"] {
+  padding: 20px;
+}
+
+[data-slopmissle-variant="avatar"] {
+  border-radius: 22px;
+  box-shadow: 0 8px 24px #72152b18;
+}
+
+@media (max-width: 700px) {
+  #root { padding-top: 18px; }
+  [data-slopmissle-variant="navigation"] { position: static; border-radius: 24px; }
+  [data-slopmissle-variant="nav-actions"] { flex-wrap: wrap; justify-content: flex-end; }
+  [data-slopmissle-id="ui.kindred.swipe-card.photo"] { min-height: 350px; }
+}

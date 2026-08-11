@@ -1,0 +1,706 @@
+import type { ApplicationIr, Node } from "@slopmissle/ir";
+import { lowerToUi, type UiCapability } from "@slopmissle/ui";
+import { createHash } from "node:crypto";
+import { extname, posix } from "node:path";
+import ts from "typescript";
+
+export interface GeneratedApplicationFile {
+  path: string;
+  contents: string;
+  writeMode?: "overwrite" | "preserve";
+  encoding?: "utf8" | "base64";
+}
+
+export function assertPreservedScaffoldCompatibility(path: string, current: string, scaffold: string): void {
+  const extension = extname(path).toLowerCase();
+  if (![".ts", ".tsx", ".js", ".jsx", ".mts", ".cts", ".mjs", ".cjs"].includes(extension)) return;
+  const exportedConstants = (source: string): Set<string> => {
+    const sourceFile = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true,
+      path.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+    const parseDiagnostics = (sourceFile as ts.SourceFile & {
+      readonly parseDiagnostics: readonly ts.Diagnostic[];
+    }).parseDiagnostics;
+    if (parseDiagnostics.length > 0) {
+      throw new Error(`Preserved project file ${path} is not valid TypeScript`);
+    }
+    const names = new Set<string>();
+    for (const statement of sourceFile.statements) {
+      if (!ts.isVariableStatement(statement) ||
+        !statement.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword) ||
+        statement.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.DeclareKeyword) ||
+        (statement.declarationList.flags & ts.NodeFlags.Const) === 0) continue;
+      for (const declaration of statement.declarationList.declarations) {
+        if (declaration.initializer && ts.isIdentifier(declaration.name)) names.add(declaration.name.text);
+      }
+    }
+    return names;
+  };
+  const requiredExports = exportedConstants(scaffold);
+  const currentExports = exportedConstants(current);
+  const missing = [...requiredExports].filter((name) => !currentExports.has(name));
+  if (missing.length > 0) {
+    throw new Error(`Preserved project file ${path} is missing required exports: ${missing.join(", ")}. Merge the current generated scaffold contract into the project-owned file.`);
+  }
+}
+
+function validateOutputPath(path: string): string {
+  if (!path || path.includes("\\") || path.includes("\0") || path.startsWith("/") || /^[A-Za-z]:/.test(path) ||
+    path.split("/").some((segment) => segment === "" || segment === "." || segment === "..") || posix.normalize(path) !== path) {
+    throw new ApplicationTargetCompatibilityError([`Generated output path must be a normalized relative path: ${path || "<empty>"}`]);
+  }
+  return path;
+}
+
+const identifier = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
+
+function escapeHtmlAttribute(value: string): string {
+  return value.replaceAll("&", "&amp;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
+
+function serializeStructuredJson(path: string, value: unknown): string {
+  try {
+    const seen = new Set<object>();
+    const snapshot = (candidate: unknown): unknown => {
+      if (candidate === null || typeof candidate === "string" || typeof candidate === "boolean") return candidate;
+      if (typeof candidate === "number") {
+        if (!Number.isFinite(candidate)) throw new TypeError("non-finite number");
+        return candidate;
+      }
+      if (typeof candidate !== "object") {
+        throw new TypeError(`unsupported ${candidate === undefined ? "undefined" : typeof candidate} value`);
+      }
+      if (seen.has(candidate)) throw new TypeError("cyclic value");
+      seen.add(candidate);
+      try {
+        const prototype = Object.getPrototypeOf(candidate);
+        const keys = Reflect.ownKeys(candidate);
+        if (Array.isArray(candidate)) {
+          if (prototype !== Array.prototype) throw new TypeError("non-plain array");
+          const lengthDescriptor = Object.getOwnPropertyDescriptor(candidate, "length");
+          const length = lengthDescriptor && "value" in lengthDescriptor ? lengthDescriptor.value as unknown : undefined;
+          if (!Number.isSafeInteger(length) || (length as number) < 0 || keys.length !== (length as number) + 1) {
+            throw new TypeError("sparse or extended array");
+          }
+          return Array.from({ length: length as number }, (_, index) => {
+            const descriptor = Object.getOwnPropertyDescriptor(candidate, String(index));
+            if (!descriptor || !("value" in descriptor) || !descriptor.enumerable) {
+              throw new TypeError("array entries must be own enumerable data properties");
+            }
+            return snapshot(descriptor.value);
+          });
+        }
+        if (prototype !== Object.prototype && prototype !== null) throw new TypeError("non-plain object");
+        const result = Object.create(null) as Record<string, unknown>;
+        for (const key of keys) {
+          if (typeof key !== "string") throw new TypeError("symbol-keyed property");
+          const descriptor = Object.getOwnPropertyDescriptor(candidate, key);
+          if (!descriptor || !("value" in descriptor) || !descriptor.enumerable) {
+            throw new TypeError("object entries must be own enumerable data properties");
+          }
+          result[key] = snapshot(descriptor.value);
+        }
+        return result;
+      } finally {
+        seen.delete(candidate);
+      }
+    };
+    const serialized = JSON.stringify(snapshot(value), null, 2);
+    return `${serialized}\n`;
+  } catch (error) {
+    throw new ApplicationTargetCompatibilityError([
+      `Structured JSON artifact ${path} is not JSON-compatible: ${error instanceof Error ? error.message : String(error)}`,
+    ]);
+  }
+}
+
+function sortedRecord(values: Readonly<Record<string, string>>): Record<string, string> {
+  return Object.fromEntries(Object.entries(values).sort(([left], [right]) => left.localeCompare(right)));
+}
+
+export type ApplicationTargetRole = "renderer" | "persistence" | "host" | "template" | "asset";
+
+export interface ApplicationPackageContribution {
+  files?: GeneratedApplicationFile[];
+  structuredFiles?: Array<
+    | { kind: "json"; path: string; value: unknown }
+    | { kind: "import"; path: string; module: string }
+    | { kind: "commonjs-proxy"; path: string; module: string }
+    | { kind: "document"; path: string; rootId: string; module: string }
+    | { kind: "module-reexport"; path: string; module: string; exportName: string }
+  >;
+  bootstrap?: {
+    applicationHost?: {
+      module: string;
+      exportName: string;
+      style:
+        | { kind: "module"; module: string }
+        | { kind: "side-effect"; modules: readonly string[] };
+    };
+    applicationClient?: { module: string; exportName: string };
+  };
+  scripts?: Record<string, string>;
+  dependencies?: Record<string, string>;
+  devDependencies?: Record<string, string>;
+}
+
+export interface ApplicationPackageContext {
+  application: ApplicationIr;
+  applicationName: string;
+  targetName: string;
+  ui: ReturnType<typeof lowerToUi>;
+  manifest: {
+    applicationName: string;
+    target: string;
+    startRoute: string;
+    startSurface: string;
+    navigation: {
+      presentation: "embedded" | "tabs";
+      placement: "top" | "bottom";
+    };
+    routes: Array<{
+      name: string;
+      path: string;
+      surface: string;
+      label: string;
+      requiredCapability: string | null;
+      tab: boolean;
+      tabRoles: string[];
+    }>;
+    designSystem: {
+      id: string;
+      name: string;
+      template: string;
+      modes: string[];
+      defaultMode: string;
+      tokenRoles: string[];
+      assets: Array<{ id: string; name: string; kind: string; source: string; alt: string }>;
+    } | null;
+    surfaceQueries: Record<string, {
+      query: string;
+      defaults: Record<string, string | number | boolean | null>;
+      pageSize: number;
+    }>;
+    actions: Record<string, string>;
+    eventRoutes: Record<string, { queries: string[] }>;
+    authentication: ApplicationIr["authentication"];
+    security: {
+      roleCapabilities: Record<string, string[]>;
+      queryCapabilities: Record<string, string[]>;
+      actionCapabilities: Record<string, string[]>;
+      policyEnforced: boolean;
+      queryRoles: Record<string, string[]>;
+      actionRoles: Record<string, string[]>;
+      queryAuthorization: Record<string, { permission: string; predicateId: string }>;
+      actionAuthorization: Record<string, {
+        permission: string;
+        resource: { kind: "existing" | "parent" | "collection"; entity: string; keyInput?: string };
+      }>;
+      authorization: ApplicationIr["authorization"];
+    };
+  };
+}
+
+export interface ApplicationTargetContributor {
+  id: string;
+  role: ApplicationTargetRole;
+  provides: readonly string[];
+  requires?: readonly string[];
+  uiCapabilities?: readonly UiCapability[];
+  /** Operations the application host can execute from canonical Application IR. */
+  applicationHostCapabilities?: readonly ("identity")[];
+  emit(context: ApplicationPackageContext): ApplicationPackageContribution;
+}
+
+export interface GenerateApplicationPackageOptions {
+  application: ApplicationIr;
+  targetName: string;
+  targets: readonly ApplicationTargetContributor[];
+  designSystemId?: string;
+  designAssetFiles?: Readonly<Record<string, { fileName: string; contentsBase64: string }>>;
+}
+
+export class ApplicationTargetCompatibilityError extends Error {
+  constructor(readonly issues: readonly string[]) {
+    super(issues.join("\n"));
+    this.name = "ApplicationTargetCompatibilityError";
+  }
+}
+
+function createContext(
+  application: ApplicationIr,
+  targetName: string,
+  selectedDesignSystemId?: string,
+  designAssetSources: Readonly<Record<string, string>> = {},
+): ApplicationPackageContext {
+  const resolvedApplication: ApplicationIr = {
+    ...application,
+    nodes: application.nodes.map((node) =>
+      node.kind === "designAsset" && designAssetSources[node.id]
+        ? { ...node, source: designAssetSources[node.id]! }
+        : node
+    ),
+  };
+  const ui = lowerToUi(resolvedApplication);
+  const nodes = new Map(resolvedApplication.nodes.map((node) => [node.id, node]));
+  const root = application.nodes.find((node) => node.kind === "application");
+  const applicationName = root?.name ?? "SlopmissleApplication";
+  const actions = Object.fromEntries(application.nodes
+    .filter((node): node is Extract<Node, { kind: "action" }> => node.kind === "action")
+    .map((action) => {
+      const invocation = application.edges.find((edge) =>
+        edge.kind === "invokes" && edge.from === action.id
+      );
+      const mutation = invocation ? nodes.get(invocation.to) : undefined;
+      if (mutation?.kind !== "mutation") {
+        throw new ApplicationTargetCompatibilityError([
+          `Action ${action.name} does not resolve to a mutation`,
+        ]);
+      }
+      return [action.name, mutation.name];
+    }));
+  const surfaceQueries = Object.fromEntries(ui.surfaces
+    .filter((surface) => surface.kind === "view")
+    .flatMap((surface) => {
+      const binding = application.edges.find((edge) =>
+        edge.kind === "binds" && edge.from === surface.id
+      );
+      const state = binding ? nodes.get(binding.to) : undefined;
+      const query = state?.kind === "query" ? state : state?.kind === "serverState"
+        ? (() => {
+            const edge = application.edges.find((candidate) =>
+              candidate.kind === "binds" && candidate.from === state.id
+            );
+            const value = edge ? nodes.get(edge.to) : undefined;
+            return value?.kind === "query" ? value : undefined;
+          })()
+        : undefined;
+      if (!query) return [];
+      return [[surface.name, {
+        query: query.name,
+        defaults: Object.fromEntries(query.parameters
+          .filter((parameter) => parameter.defaultValue !== undefined)
+          .map((parameter) => [parameter.name, parameter.defaultValue!])),
+        pageSize: Number(query.parameters.find((parameter) => parameter.name === "limit")?.defaultValue ?? 50),
+      }]];
+    }));
+  const eventRoutes = Object.fromEntries(application.nodes
+    .filter((node): node is Extract<Node, { kind: "event" }> => node.kind === "event")
+    .map((event) => {
+      const subscriptions = application.edges
+        .filter((edge) => edge.kind === "subscribes" && edge.to === event.id)
+        .map((edge) => edge.from);
+      const states = application.edges
+        .filter((edge) => edge.kind === "refreshes" && subscriptions.includes(edge.from))
+        .map((edge) => edge.to);
+      const queries = application.edges
+        .filter((edge) => edge.kind === "binds" && states.includes(edge.from))
+        .map((edge) => nodes.get(edge.to))
+        .filter((node): node is Extract<Node, { kind: "query" }> => node?.kind === "query")
+        .map((query) => query.name);
+      return [event.name, { queries: [...new Set(queries)].sort() }];
+    }));
+  const capabilityName = (id: string): string | undefined => {
+    const node = nodes.get(id);
+    return node?.kind === "capability" ? node.name : undefined;
+  };
+  const requiredCapabilities = (id: string): string[] => application.edges
+    .filter((edge) => edge.kind === "requires" && edge.from === id)
+    .map((edge) => capabilityName(edge.to))
+    .filter((name): name is string => name !== undefined)
+    .sort();
+  const roleCapabilities = Object.fromEntries(application.nodes
+    .filter((node): node is Extract<Node, { kind: "role" }> => node.kind === "role")
+    .map((role) => [role.name, application.edges
+      .filter((edge) => edge.kind === "grants" && edge.from === role.id)
+      .map((edge) => capabilityName(edge.to))
+      .filter((name): name is string => name !== undefined)
+      .sort()]));
+  const queryCapabilities = Object.fromEntries(application.nodes
+    .filter((node): node is Extract<Node, { kind: "query" }> => node.kind === "query")
+    .map((query) => [query.name, requiredCapabilities(query.id)]));
+  const actionCapabilities = Object.fromEntries(application.nodes
+    .filter((node): node is Extract<Node, { kind: "action" }> => node.kind === "action")
+    .map((action) => {
+      const invocation = application.edges.find((edge) => edge.kind === "invokes" && edge.from === action.id);
+      return [action.name, invocation ? requiredCapabilities(invocation.to) : []];
+    }));
+  const policies = application.nodes.filter(
+    (node): node is Extract<Node, { kind: "policy" }> => node.kind === "policy",
+  );
+  const authorizedRoles = (operationId: string): string[] => [...new Set(
+    application.edges
+      .filter((edge) => edge.kind === "authorizes" && edge.to === operationId)
+      .flatMap((edge) => application.edges
+        .filter((candidate) => candidate.kind === "requiresRole" && candidate.from === edge.from)
+        .map((candidate) => nodes.get(candidate.to)?.name)
+        .filter((name): name is string => name !== undefined)),
+  )].sort();
+  const queryRoles = Object.fromEntries(application.nodes
+    .filter((node): node is Extract<Node, { kind: "query" }> => node.kind === "query")
+    .map((query) => [query.name, authorizedRoles(query.id)]));
+  const actionRoles = Object.fromEntries(application.nodes
+    .filter((node): node is Extract<Node, { kind: "action" }> => node.kind === "action")
+    .map((action) => {
+      const invocation = application.edges.find((edge) => edge.kind === "invokes" && edge.from === action.id);
+      return [action.name, invocation ? authorizedRoles(invocation.to) : []];
+    }));
+  const permissionName = (permissionId: string): string =>
+    application.authorization.permissions.find((permission) => permission.id === permissionId)?.name ?? permissionId;
+  const queryAuthorization = Object.fromEntries(application.authorization.visibilityPredicates.map((predicate) => {
+    const query = nodes.get(predicate.queryId);
+    return [query?.name ?? predicate.queryId, {
+      permission: permissionName(predicate.permissionId),
+      predicateId: predicate.id,
+    }];
+  }));
+  const actionAuthorization = Object.fromEntries(application.nodes
+    .filter((node): node is Extract<Node, { kind: "action" }> => node.kind === "action")
+    .flatMap((action) => {
+      const invocation = application.edges.find((edge) => edge.kind === "invokes" && edge.from === action.id);
+      const authorization = invocation && application.authorization.operations.find((operation) =>
+        operation.operationKind === "mutation" && operation.operationId === invocation.to
+      );
+      if (!authorization) return [];
+      const entity = nodes.get(authorization.resource.entityId);
+      return [[action.name, {
+        permission: permissionName(authorization.permissionId),
+        resource: {
+          kind: authorization.resource.kind,
+          entity: entity?.name ?? authorization.resource.entityId,
+          ...(authorization.resource.kind === "collection" ? {} : { keyInput: authorization.resource.keyInput }),
+        },
+      }]];
+    }));
+  const navigation = application.nodes.find(
+    (node): node is Extract<Node, { kind: "navigation" }> => node.kind === "navigation",
+  );
+  const route = navigation && application.edges.find((edge) =>
+    edge.kind === "routes" && edge.from === navigation.id && edge.name === navigation.startRoute
+  );
+  const startView = route ? nodes.get(route.to) : undefined;
+  const startSurface = startView?.kind === "view"
+    ? startView.name
+    : ui.surfaces.find((surface) => surface.kind === "view")?.name;
+  if (!startSurface) {
+    throw new ApplicationTargetCompatibilityError([
+      "Runnable generation requires at least one view surface",
+    ]);
+  }
+  const designSystems = application.nodes.filter(
+    (node): node is Extract<Node, { kind: "designSystem" }> => node.kind === "designSystem",
+  );
+  const designSystem = selectedDesignSystemId
+    ? designSystems.find((candidate) => candidate.id === selectedDesignSystemId)
+    : designSystems.length === 1 ? designSystems[0] : undefined;
+  const designSystemManifest = designSystem
+    ? {
+        id: designSystem.id,
+        name: designSystem.name,
+        template: designSystem.template,
+        modes: [...designSystem.modes],
+        defaultMode: designSystem.defaultMode,
+        tokenRoles: designSystem.tokenIds.flatMap((id) => {
+          const token = nodes.get(id);
+          return token?.kind === "designToken" ? [token.role] : [];
+        }),
+        assets: designSystem.assetIds.flatMap((id) => {
+          const asset = nodes.get(id);
+          return asset?.kind === "designAsset"
+            ? [{ id: asset.id, name: asset.name, kind: asset.assetKind, source: asset.source, alt: asset.alt }]
+            : [];
+        }),
+      }
+    : null;
+  const routes = navigation
+    ? application.edges
+        .filter((edge): edge is Extract<typeof edge, { kind: "routes" }> =>
+          edge.kind === "routes" && edge.from === navigation.id
+        )
+        .sort((left, right) => left.order - right.order)
+        .flatMap((edge) => {
+          const view = nodes.get(edge.to);
+          const requiredCapability = edge.requiredCapabilityId === undefined
+            ? undefined
+            : nodes.get(edge.requiredCapabilityId);
+          return view?.kind === "view"
+            ? [{
+                name: edge.name,
+                path: edge.path,
+                surface: view.name,
+                label: edge.label ?? view.title,
+                requiredCapability: requiredCapability?.kind === "capability"
+                  ? requiredCapability.name
+                  : null,
+                tab: edge.tab,
+                tabRoles: (edge.tabRoleIds ?? []).flatMap((id) => {
+                  const role = nodes.get(id);
+                  return role?.kind === "role" ? [role.name] : [];
+                }),
+              }]
+            : [];
+        })
+    : [{
+        name: "index",
+        path: "/",
+        surface: startSurface,
+        label: startView?.kind === "view" ? startView.title : startSurface,
+        requiredCapability: null,
+        tab: false,
+        tabRoles: [],
+      }];
+  return {
+    application: resolvedApplication,
+    applicationName,
+    targetName,
+    ui,
+    manifest: {
+      applicationName,
+      target: targetName,
+      startRoute: navigation?.startRoute ?? routes[0]!.name,
+      startSurface,
+      navigation: {
+        presentation: navigation?.presentation ?? "embedded",
+        placement: navigation?.placement ?? "top",
+      },
+      routes,
+      designSystem: designSystemManifest,
+      surfaceQueries,
+      actions,
+      eventRoutes,
+      authentication: resolvedApplication.authentication,
+      security: {
+        roleCapabilities,
+        queryCapabilities,
+        actionCapabilities,
+        policyEnforced: policies.length > 0,
+        queryRoles,
+        actionRoles,
+        queryAuthorization,
+        actionAuthorization,
+        authorization: application.authorization,
+      },
+    },
+  };
+}
+
+export function generateApplicationPackage(
+  options: GenerateApplicationPackageOptions,
+): GeneratedApplicationFile[] {
+  const roles = new Map<ApplicationTargetRole, string[]>();
+  const issues: string[] = [];
+  if (!options.targetName) throw new ApplicationTargetCompatibilityError(["Application target name is required"]);
+  for (const target of options.targets) {
+    if (!target.id) issues.push("Application target id must be non-empty");
+    roles.set(target.role, [...(roles.get(target.role) ?? []), target.id]);
+  }
+  for (const role of ["renderer", "persistence", "host"] as const) {
+    const selected = roles.get(role) ?? [];
+    if (selected.length !== 1) issues.push(
+      `Application generation requires exactly one ${role} target; selected ${selected.join(", ") || "none"}`,
+    );
+  }
+  const templates = roles.get("template") ?? [];
+  if (templates.length > 1) issues.push(
+    `Application generation accepts at most one template target; selected ${templates.join(", ")}`,
+  );
+  const capabilities = new Set(options.targets.flatMap((target) => [...target.provides]));
+  if (
+    options.application.nodes.some((node) => node.kind === "asset") &&
+    !capabilities.has("assets:runtime")
+  ) issues.push("Application declares assets but the selected target has no asset runtime adapter");
+  for (const target of options.targets) for (const requirement of target.requires ?? []) {
+    if (!capabilities.has(requirement)) issues.push(
+      `Target ${target.id} requires unavailable capability ${requirement}`,
+    );
+  }
+  const packagedDesignAssets = Object.entries(options.designAssetFiles ?? {}).map(
+    ([assetId, file]) => {
+      const declared = options.application.nodes.some((node) => node.kind === "designAsset" && node.id === assetId);
+      if (!declared) issues.push(`Packaged design asset ${assetId} is not declared by the application`);
+      if (!file.fileName || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(file.contentsBase64)) {
+        issues.push(`Packaged design asset ${assetId} has invalid filename or base64 contents`);
+      }
+      const bytes = Buffer.from(file.contentsBase64, "base64");
+      const fingerprint = createHash("sha256").update(bytes).digest("hex").slice(0, 12);
+      const extension = extname(file.fileName).toLowerCase();
+      const stem = file.fileName.slice(0, extension ? -extension.length : undefined)
+        .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "asset";
+      const outputName = `${stem}.${fingerprint}${extension}`;
+      return {
+        assetId,
+        source: `/assets/${outputName}`,
+        file: {
+          path: `public/assets/${outputName}`,
+          contents: file.contentsBase64,
+          encoding: "base64" as const,
+        },
+      };
+    },
+  );
+  const context = createContext(
+    options.application,
+    options.targetName,
+    options.designSystemId,
+    Object.fromEntries(packagedDesignAssets.map((asset) => [asset.assetId, asset.source])),
+  );
+  if (options.designSystemId && context.manifest.designSystem?.id !== options.designSystemId) {
+    issues.push(`Unknown design system ${options.designSystemId}`);
+  }
+  const renderer = options.targets.find((target) => target.role === "renderer");
+  if (renderer) {
+    const supported = new Set(renderer.uiCapabilities ?? []);
+    for (const capability of context.ui.capabilities) if (!supported.has(capability)) {
+      issues.push(`Renderer target ${renderer.id} does not support UI capability ${capability}`);
+    }
+  }
+  if (
+    context.application.authentication &&
+    !renderer?.applicationHostCapabilities?.includes("identity")
+  ) {
+    issues.push(
+      `Renderer target ${renderer?.id ?? "<missing>"} cannot generate an authenticated application because it does not implement canonical identity operations`,
+    );
+  }
+  if (issues.length > 0) throw new ApplicationTargetCompatibilityError(issues);
+  const contributions = options.targets.map((target) => {
+    try {
+      return target.emit(structuredClone(context));
+    } catch (error) {
+      throw new ApplicationTargetCompatibilityError([
+        `Target ${target.id} failed to emit: ${error instanceof Error ? error.message : String(error)}`,
+      ]);
+    }
+  });
+  const structuredFiles: GeneratedApplicationFile[] = contributions.flatMap(
+    (contribution) => (contribution.structuredFiles ?? []).map((artifact) => {
+      if (artifact.kind === "json") {
+        return { path: artifact.path, contents: serializeStructuredJson(artifact.path, artifact.value) };
+      }
+      if (artifact.kind === "import") {
+        return { path: artifact.path, contents: `import ${JSON.stringify(artifact.module)};\n` };
+      }
+      if (artifact.kind === "commonjs-proxy") {
+        return { path: artifact.path, contents: `module.exports = require(${JSON.stringify(artifact.module)});\n` };
+      }
+      if (artifact.kind === "module-reexport") {
+        if (!identifier.test(artifact.exportName)) throw new ApplicationTargetCompatibilityError([`Invalid module re-export name ${artifact.exportName}`]);
+        return { path: artifact.path, contents: `export { ${artifact.exportName} } from ${JSON.stringify(artifact.module)};\n` };
+      }
+      if (!identifier.test(artifact.rootId)) throw new ApplicationTargetCompatibilityError([`Invalid document root id ${artifact.rootId}`]);
+      return {
+        path: artifact.path,
+        contents: "<!doctype html>\n" +
+          `<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>` +
+          `<body><div id="${artifact.rootId}"></div><script type="module" src="${escapeHtmlAttribute(artifact.module)}"></script></body></html>\n`,
+      };
+    }),
+  );
+  const applicationHosts = contributions.flatMap((contribution) =>
+    contribution.bootstrap?.applicationHost ? [contribution.bootstrap.applicationHost] : []
+  );
+  const applicationClients = contributions.flatMap((contribution) =>
+    contribution.bootstrap?.applicationClient ? [contribution.bootstrap.applicationClient] : []
+  );
+  if (applicationHosts.length > 1) issues.push("Application targets selected multiple bootstrap hosts");
+  if (applicationClients.length > 1) issues.push("Application targets selected multiple application clients");
+  if (applicationHosts.length === 1 && applicationClients.length !== 1) {
+    issues.push("Application bootstrap requires exactly one application client");
+  }
+  if (issues.length > 0) throw new ApplicationTargetCompatibilityError(issues);
+  const bootstrapFiles: GeneratedApplicationFile[] = applicationHosts.length === 1
+    ? (() => {
+        const applicationHost = applicationHosts[0]!;
+        const applicationClient = applicationClients[0]!;
+        if (!identifier.test(applicationHost.exportName) || !identifier.test(applicationClient.exportName)) {
+          throw new ApplicationTargetCompatibilityError(["Application bootstrap export names must be valid identifiers"]);
+        }
+        const styleImports = applicationHost.style.kind === "module"
+          ? `import * as styleModule from ${JSON.stringify(applicationHost.style.module)};\n` +
+            `const styles = styleModule as Record<string, unknown>;\n` +
+            `const shellStyles = styles.shellStyles ?? styles.accountStyles;\n` +
+            `const breakpoints = styles.breakpoints as Record<string, number> | undefined;\n` +
+            `if (!styles.projectStyles || !shellStyles) throw new Error("Generated application styles are incomplete");\n`
+          : applicationHost.style.modules.map((module) => `import ${JSON.stringify(module)};\n`).join("");
+        const styleArguments = applicationHost.style.kind === "module"
+          ? ", projectStyles: styles.projectStyles, shellStyles, breakpoints"
+          : "";
+        return [{
+        path: "src/application.generated.ts",
+        contents: `// Generated by Slopmissle. Do not edit.\n` +
+          `import { ${applicationHost.exportName} as startApplication } from ${JSON.stringify(applicationHost.module)};\n` +
+          `import { ${applicationClient.exportName} as createApplicationClient } from ${JSON.stringify(applicationClient.module)};\n` +
+          `import { manifest, ui } from "./generated.js";\n` +
+          `import { componentCatalog, rendererTemplatePackage, templateMode } from "./renderer-template.generated.js";\n` +
+          styleImports +
+          `startApplication({ manifest, ui, componentCatalog, rendererTemplatePackage, templateMode, createApplicationClient${styleArguments} });\n`,
+      }];
+      })()
+    : [];
+  const files = [
+    ...contributions.flatMap((contribution) => contribution.files ?? []),
+    ...structuredFiles,
+    ...bootstrapFiles,
+  ];
+  const merge = (key: "scripts" | "dependencies" | "devDependencies") => {
+    const merged: Record<string, string> = {};
+    for (const contribution of contributions) for (const [name, value] of Object.entries(contribution[key] ?? {})) {
+      if (Object.hasOwn(merged, name) && merged[name] !== value) issues.push(`Application targets disagree on ${key}.${name}: ${merged[name]} versus ${value}`);
+      else merged[name] = value;
+    }
+    return sortedRecord(merged);
+  };
+  const scripts = merge("scripts");
+  const dependencies = merge("dependencies");
+  const devDependencies = merge("devDependencies");
+  const packageName = context.applicationName.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  const generated = [
+    {
+      path: "src/generated.ts",
+      contents: `// Generated by Slopmissle. Do not edit.\nexport const ui = ${JSON.stringify(context.ui, null, 2)} as const;\nexport const manifest = ${JSON.stringify(context.manifest, null, 2)} as const;\n`,
+    },
+    ...packagedDesignAssets.map((asset) => asset.file),
+    ...files,
+    {
+      path: "tsconfig.json",
+      contents: `${JSON.stringify({
+        compilerOptions: {
+          target: "ES2022",
+          module: "NodeNext",
+          moduleResolution: "NodeNext",
+          strict: true,
+          noEmit: true,
+          skipLibCheck: true,
+          exactOptionalPropertyTypes: true,
+          jsx: "react-jsx",
+          allowJs: true,
+          resolveJsonModule: true,
+        },
+        include: ["src/**/*", "server.ts", "vite.config.ts"],
+      }, null, 2)}\n`,
+    },
+    {
+      path: "package.json",
+      contents: `${JSON.stringify({
+        name: `generated-${packageName}`,
+        private: true,
+        type: "module",
+        scripts,
+        dependencies,
+        devDependencies,
+      }, null, 2)}\n`,
+    },
+  ];
+  const seenPaths = new Set<string>();
+  for (const file of generated) {
+    validateOutputPath(file.path);
+    if (seenPaths.has(file.path)) issues.push(`Application targets both emit ${file.path}`);
+    seenPaths.add(file.path);
+    if (file.encoding !== undefined && file.encoding !== "utf8" && file.encoding !== "base64") issues.push(`Generated file ${file.path} has invalid encoding`);
+  }
+  if (issues.length > 0) throw new ApplicationTargetCompatibilityError([...new Set(issues)]);
+  return generated.sort((left, right) => left.path.localeCompare(right.path));
+}

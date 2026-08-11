@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Local Bistro</title>
+  <rect width="64" height="64" rx="18" fill="#dbff85"/>
+  <path d="M17 16v32h22v-8H26V16h-9Z" fill="#173d29"/>
+  <path d="M34 16h8.5C51 16 55 20 55 26c0 3.8-1.9 6.8-5.2 8.3C53.8 35.6 56 38.7 56 43c0 3.1-1 5.7-3 7.7L46.8 45c.8-.7 1.2-1.7 1.2-3 0-2.6-1.8-4-5.6-4H34V16Zm8 14c3.4 0 5.1-1.2 5.1-3.7 0-2.3-1.7-3.5-5.1-3.5h-.2V30h.2Z" fill="#ec754f"/>
+</svg>

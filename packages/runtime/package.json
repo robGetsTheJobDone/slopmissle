@@ -1,0 +1,12 @@
+{
+  "name": "@slopmissle/runtime",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@slopmissle/ir": "workspace:*",
+    "@slopmissle/ui": "workspace:*",
+    "zod": "^4.0.17"
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "target": {
+    "name": "Production"
+  },
+  "persistence": {
+    "id": "persistence.main-store",
+    "name": "MainStore",
+    "dialect": "postgres",
+    "consistency": "transactional",
+    "operations": []
+  },
+  "deployment": {
+    "id": "deployment.production-runtime",
+    "name": "ProductionRuntime",
+    "environment": "production"
+  },
+  "integrations": [],
+  "blobAdapters": [],
+  "cacheAdapters": [],
+  "keyValueAdapters": [
+    {
+      "id": "key-value-adapter.runtime-redis",
+      "name": "RuntimeRedis",
+      "storeId": "key-value-store.runtime-state",
+      "storeName": "RuntimeState",
+      "protocol": "redis",
+      "urlConfigurationKey": "REDIS_URL",
+      "prefix": "scheduled-worker",
+      "namespaces": [
+        "scheduled"
+      ],
+      "durability": "recoverable",
+      "operations": [
+        "get",
+        "set",
+        "delete",
+        "setIfAbsent",
+        "compareAndSet",
+        "increment",
+        "ttl"
+      ]
+    }
+  ],
+  "schedulerAdapter": {
+    "id": "scheduler-adapter.durable-scheduler",
+    "name": "DurableScheduler",
+    "protocol": "postgres",
+    "connectionConfigurationKey": "DATABASE_URL",
+    "pollIntervalMs": 1000,
+    "leaseMs": 300000,
+    "batchSize": 32
+  },
+  "rateLimits": [],
+  "idempotencyPolicies": [
+    {
+      "id": "idempotency-policy.scheduled-sweep",
+      "name": "ScheduledSweep",
+      "targetId": "job.sweep-expired",
+      "targetName": "SweepExpired",
+      "targetKind": "job",
+      "storeId": "key-value-store.runtime-state",
+      "namespace": "scheduled",
+      "requirement": "required",
+      "retentionSeconds": 604800
+    }
+  ],
+  "webhooks": [],
+  "audits": [],
+  "searchIndexes": [],
+  "vectorIndexes": [],
+  "schedules": [
+    {
+      "id": "schedule.every-hour",
+      "name": "EveryHour",
+      "timing": "cron",
+      "expression": "0 * * * *",
+      "timezone": "America/Sao_Paulo",
+      "missedRuns": "latest",
+      "overlap": "skip",
+      "workflowId": "workflow.expiry-sweep",
+      "jobs": [
+        "SweepExpired"
+      ],
+      "failurePolicy": "halt"
+    }
+  ],
+  "featureFlags": [],
+  "configurations": [
+    {
+      "id": "configuration.redis-url",
+      "name": "RedisUrl",
+      "environmentKey": "REDIS_URL",
+      "valueKind": "url",
+      "secret": true,
+      "required": true,
+      "environmentScopes": []
+    },
+    {
+      "id": "configuration.database-url",
+      "name": "DatabaseUrl",
+      "environmentKey": "DATABASE_URL",
+      "valueKind": "url",
+      "secret": true,
+      "required": true,
+      "environmentScopes": []
+    }
+  ],
+  "configurationKeys": [
+    "REDIS_URL",
+    "DATABASE_URL"
+  ]
+}

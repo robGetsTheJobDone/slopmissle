@@ -1,0 +1,11 @@
+{
+  "name": "@slopmissle/migration",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@slopmissle/relational": "workspace:*",
+    "zod": "^4.0.17"
+  }
+}

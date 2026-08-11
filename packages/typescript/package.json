@@ -1,0 +1,12 @@
+{
+  "name": "@slopmissle/typescript",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@slopmissle/ir": "workspace:*",
+    "@slopmissle/runtime": "workspace:*",
+    "@slopmissle/ui": "workspace:*"
+  }
+}

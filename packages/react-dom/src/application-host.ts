@@ -1,0 +1,345 @@
+import type { RendererCommand, ReactiveRendererInstance } from "@slopmissle/renderer";
+import type { RendererTemplatePackage } from "@slopmissle/renderer-template";
+import {
+  createRuntimeActionStateStore,
+  createRuntimePaginatedCollection,
+  createRuntimeReactiveViewModel,
+  type RuntimePaginatedCollection,
+  type RuntimeReactiveViewModel,
+} from "@slopmissle/runtime";
+import { parseUiIr } from "@slopmissle/ui";
+import {
+  mountReactDomRenderer,
+  type ReactDomComponentCatalog,
+} from "./index.js";
+
+export interface ReactDomApplicationEvent {
+  revision: number;
+  invalidates: readonly string[];
+}
+
+export interface ReactDomApplicationClient {
+  query<TResult>(name: string, input: Readonly<Record<string, unknown>>): Promise<TResult>;
+  action<TResult>(name: string, input: Readonly<Record<string, unknown>>): Promise<TResult>;
+  assetUrl(source: string): string;
+  resolveAssetSource(source: string): Promise<{ uri: string; expiresAt?: number | undefined }>;
+  uploadAsset(asset: string, input: { filename: string; contentType: string; size: number; bytes: Blob | Uint8Array }): Promise<{ id: string }>;
+  subscribe?(listener: (event: ReactDomApplicationEvent) => void): () => void;
+  authentication: {
+    password: {
+      signUp(provider: string, input: { identifier: string; password: string }): Promise<{ verificationRequired: true } | { principal: unknown }>;
+      signIn(provider: string, input: { identifier: string; password: string }): Promise<{ principal: unknown }>;
+    };
+    session(): Promise<unknown | null>;
+    signOut(): Promise<void>;
+  };
+}
+
+interface ReactDomApplicationRoute {
+  name: string;
+  path: string;
+  surface: string;
+  requiredCapability: string | null;
+  tabRoles: readonly string[];
+}
+
+interface ReactDomSurfaceQuery {
+  query: string;
+  defaults: Record<string, string | number | boolean | null>;
+  pageSize: number;
+}
+
+export interface ReactDomApplicationHostOptions {
+  manifest: {
+    applicationName: string;
+    startRoute: string;
+    routes: readonly ReactDomApplicationRoute[];
+    designSystem?: { id: string; defaultMode: string } | null;
+    surfaceQueries: Readonly<Record<string, ReactDomSurfaceQuery>>;
+    authentication?: {
+      providers: ReadonlyArray<{ kind: "password" | "oidc"; name: string }>;
+      presentation?: {
+        brand: string;
+        signInTitle: string;
+        signInCopy: string;
+        signInSubmit: string;
+        createAccount: string;
+        signUpTitle: string;
+        signUpCopy: string;
+        signUpSubmit: string;
+        existingAccount: string;
+        identifierLabel: string;
+        passwordLabel: string;
+      };
+    } | null;
+    security: { roleCapabilities: Readonly<Record<string, readonly string[]>> };
+  };
+  ui: unknown;
+  componentCatalog: ReactDomComponentCatalog;
+  rendererTemplatePackage: RendererTemplatePackage;
+  templateMode: string;
+  createApplicationClient(): ReactDomApplicationClient;
+  mountRenderer?: typeof mountReactDomRenderer | undefined;
+}
+
+function routePath(
+  routes: readonly ReactDomApplicationRoute[],
+  name: string,
+  arguments_: Readonly<Record<string, unknown>>,
+): string {
+  const route = routes.find((candidate) => candidate.name === name);
+  if (!route) throw new Error(`Unknown generated route ${name}`);
+  return route.path.replace(/:([A-Za-z][A-Za-z0-9_]*)/g, (_match, parameter: string) => {
+    const value = arguments_[parameter];
+    if (value === undefined || value === null) {
+      throw new Error(`Route ${name} requires ${parameter}`);
+    }
+    return encodeURIComponent(String(value));
+  });
+}
+
+function matchRoute(
+  routes: readonly ReactDomApplicationRoute[],
+  pathname: string,
+): ReactDomApplicationRoute | undefined {
+  const actual = pathname.split("/").filter(Boolean);
+  return routes.find((route) => {
+    const expected = route.path.split("/").filter(Boolean);
+    if (expected.length !== actual.length) return false;
+    try {
+      return expected.every((segment, index) =>
+        segment.startsWith(":") || decodeURIComponent(actual[index] ?? "") === segment
+      );
+    } catch {
+      return false;
+    }
+  });
+}
+
+/** Maps generated application contracts onto browser and React DOM primitives. */
+export function startReactDomApplication(options: ReactDomApplicationHostOptions): () => void {
+  const ui = parseUiIr(options.ui);
+  const target = globalThis.document.getElementById("root");
+  if (!target) throw new Error("React DOM application host cannot find root");
+  const theme = ui.themes[0];
+  if (!theme) throw new Error("React DOM application host requires a generated theme");
+  const routes = options.manifest.routes;
+  const client = options.createApplicationClient();
+  const mountRenderer = options.mountRenderer ?? mountReactDomRenderer;
+  const collections = new Map<string, RuntimePaginatedCollection<Record<string, unknown>>>();
+  const components = Object.fromEntries(
+    ui.surfaces.filter((surface) => surface.kind === "component").map((surface) => [surface.id, surface.nodes]),
+  );
+  const actionState = createRuntimeActionStateStore();
+  let activeRenderer: ReactiveRendererInstance | undefined;
+  let activeModel: RuntimeReactiveViewModel | undefined;
+  let principal: { id: string; roles: string[]; claims?: Readonly<Record<string, unknown>> } | null = null;
+  let disposed = false;
+
+  globalThis.document.title = options.manifest.applicationName;
+  if (options.manifest.designSystem) {
+    globalThis.document.documentElement.dataset.slopmissleDesignSystem = options.manifest.designSystem.id;
+    globalThis.document.documentElement.dataset.slopmissleDesignMode = options.manifest.designSystem.defaultMode;
+  }
+
+  const collectionFor = (surfaceName: string) => {
+    const binding = options.manifest.surfaceQueries[surfaceName];
+    if (!binding) return undefined;
+    const existing = collections.get(surfaceName);
+    if (existing) return existing;
+    const collection = createRuntimePaginatedCollection<Record<string, unknown>>({
+      id: surfaceName,
+      pageSize: binding.pageSize,
+      load: ({ limit, offset }) => client.query(binding.query, {
+        ...binding.defaults,
+        limit,
+        offset,
+      }),
+    });
+    collections.set(surfaceName, collection);
+    void collection.loadInitial();
+    return collection;
+  };
+
+  const capabilitiesFor = (value: typeof principal): Set<string> => new Set(
+    (value?.roles ?? []).flatMap((role) => options.manifest.security.roleCapabilities[role] ?? []),
+  );
+  const routeAllowed = (route: ReactDomApplicationRoute): boolean => {
+    if (!options.manifest.authentication) return true;
+    if (!principal) return false;
+    return !route.requiredCapability || capabilitiesFor(principal).has(route.requiredCapability);
+  };
+
+  const mountRoute = (route: ReactDomApplicationRoute): void => {
+    if (disposed) return;
+    if (!routeAllowed(route)) throw new Error(`Generated route ${route.name} is not available to the current principal`);
+    const surface = ui.surfaces.find((candidate) => candidate.name === route.surface);
+    if (!surface) throw new Error(`Generated route ${route.name} cannot resolve surface ${route.surface}`);
+    activeRenderer?.dispose();
+    activeModel?.dispose();
+    const data = collectionFor(surface.name);
+    const session = principal
+      ? { principal: { ...principal.claims, id: principal.id, roles: principal.roles } }
+      : undefined;
+    const model = createRuntimeReactiveViewModel(surface.nodes, {
+      roots: { ...(data ? { data } : {}), ...(session ? { session } : {}) },
+      components,
+      actionState,
+    });
+    const navigation = {
+      href: (command: Extract<RendererCommand, { kind: "navigation" }>) =>
+        routePath(routes, command.route, command.arguments),
+      navigate: (command: Extract<RendererCommand, { kind: "navigation" }>) => {
+        const path = routePath(routes, command.route, command.arguments);
+        const next = routes.find((candidate) => candidate.name === command.route && routeAllowed(candidate));
+        if (!next) throw new Error(`Unknown generated route ${command.route}`);
+        globalThis.history.pushState({}, "", path);
+        mountRoute(next);
+      },
+    };
+    activeModel = model;
+    activeRenderer = mountRenderer(
+      model,
+      { surfaceId: surface.id, surfaceName: surface.name, capabilities: ui.capabilities },
+      target,
+      {
+        dispatch: async (command: Extract<RendererCommand, { kind: "action" }>) => {
+          const invocation = actionState.begin(command.action, command.input);
+          try {
+            const result = await client.action(command.action, command.input);
+            invocation.succeed(result);
+            await data?.refresh();
+          } catch (error) {
+            invocation.fail(error);
+            throw error;
+          }
+        },
+        navigate: navigation.navigate,
+        uploadAsset: (asset, selection) => client.uploadAsset(asset, selection),
+      },
+      {
+        package_: options.rendererTemplatePackage,
+        theme,
+        mode: options.templateMode,
+        catalog: options.componentCatalog,
+        navigation,
+        resolveAssetSource: client.resolveAssetSource,
+      },
+    );
+    globalThis.document.documentElement.dataset.slopmissleRoute = route.name;
+  };
+
+  const mountInitialRoute = () => {
+    const available = routes.filter(routeAllowed);
+    const startRoute = available.find((route) => route.name === options.manifest.startRoute) ?? available[0];
+    if (!startRoute) throw new Error("The current principal has no generated application route");
+    const matched = matchRoute(available, globalThis.location.pathname);
+    const initialRoute = matched ?? startRoute;
+    if (!matched) globalThis.history.replaceState({}, "", initialRoute.path);
+    mountRoute(initialRoute);
+  };
+  const authentication = options.manifest.authentication;
+  if (authentication && (!authentication.presentation || !authentication.providers.some((candidate) => candidate.kind === "password"))) {
+    throw new Error("Generated authentication requires presentation copy and a supported provider");
+  }
+  const renderAuthentication = (message?: string) => {
+    if (disposed) return;
+    const copy = authentication?.presentation;
+    const provider = authentication?.providers.find((candidate) => candidate.kind === "password");
+    if (!copy || !provider) throw new Error("Generated authentication requires presentation copy and a supported provider");
+    activeRenderer?.dispose();
+    activeModel?.dispose();
+    target.replaceChildren();
+    let signUp = false;
+    const render = () => {
+      target.replaceChildren();
+      const form = globalThis.document.createElement("form");
+      form.dataset.slopmissleAuthentication = signUp ? "sign-up" : "sign-in";
+      form.style.cssText = "max-width:28rem;margin:10vh auto;padding:2rem;display:grid;gap:1rem";
+      const heading = globalThis.document.createElement("h1");
+      heading.textContent = signUp ? copy.signUpTitle : copy.signInTitle;
+      const description = globalThis.document.createElement("p");
+      description.textContent = message ?? (signUp ? copy.signUpCopy : copy.signInCopy);
+      const identifier = globalThis.document.createElement("input");
+      identifier.name = "identifier";
+      identifier.type = "email";
+      identifier.required = true;
+      identifier.placeholder = copy.identifierLabel;
+      const password = globalThis.document.createElement("input");
+      password.name = "password";
+      password.type = "password";
+      password.required = true;
+      password.placeholder = copy.passwordLabel;
+      const submit = globalThis.document.createElement("button");
+      submit.type = "submit";
+      submit.textContent = signUp ? copy.signUpSubmit : copy.signInSubmit;
+      const toggle = globalThis.document.createElement("button");
+      toggle.type = "button";
+      toggle.textContent = signUp ? copy.existingAccount : copy.createAccount;
+      toggle.onclick = () => { signUp = !signUp; render(); };
+      form.append(heading, description, identifier, password, submit, toggle);
+      form.onsubmit = (event) => {
+        event.preventDefault();
+        submit.disabled = true;
+        const operation = signUp
+          ? client.authentication.password.signUp(provider.name, { identifier: identifier.value, password: password.value })
+          : client.authentication.password.signIn(provider.name, { identifier: identifier.value, password: password.value });
+        void operation.then((result) => {
+          if (disposed) return;
+          if ("verificationRequired" in result) { renderAuthentication(copy.signUpCopy); return; }
+          principal = result.principal as typeof principal;
+          mountInitialRoute();
+        }).catch((error) => renderAuthentication(error instanceof Error ? error.message : String(error)));
+      };
+      target.append(form);
+    };
+    render();
+  };
+  if (authentication) {
+    void client.authentication.session().then((value) => {
+      if (disposed) return;
+      principal = value as typeof principal;
+      if (principal) mountInitialRoute(); else renderAuthentication();
+    }).catch((error) => {
+      if (!disposed) renderAuthentication(error instanceof Error ? error.message : String(error));
+    });
+  } else {
+    mountInitialRoute();
+  }
+  const onPopState = () => {
+    if (disposed) return;
+    const available = routes.filter(routeAllowed);
+    const fallback = available.find((route) => route.name === options.manifest.startRoute) ?? available[0];
+    if (fallback) mountRoute(matchRoute(available, globalThis.location.pathname) ?? fallback);
+  };
+  globalThis.addEventListener("popstate", onPopState);
+  const unsubscribe = client.subscribe?.((event) => {
+    if (disposed) return;
+    for (const [surfaceName, collection] of collections) {
+      const binding = options.manifest.surfaceQueries[surfaceName];
+      if (binding && event.invalidates.includes(binding.query)) void collection.refresh();
+    }
+  });
+  const dispose = () => {
+    if (disposed) return;
+    disposed = true;
+    let failure: unknown;
+    const attempt = (operation: () => void) => {
+      try {
+        operation();
+      } catch (error) {
+        failure ??= error;
+      }
+    };
+    attempt(() => unsubscribe?.());
+    attempt(() => globalThis.removeEventListener("popstate", onPopState));
+    attempt(() => globalThis.removeEventListener("pagehide", dispose));
+    attempt(() => activeRenderer?.dispose());
+    attempt(() => activeModel?.dispose());
+    for (const collection of collections.values()) attempt(() => collection.dispose());
+    collections.clear();
+    if (failure !== undefined) throw failure;
+  };
+  globalThis.addEventListener("pagehide", dispose, { once: true });
+  return dispose;
+}

@@ -1,0 +1,45 @@
+// Generated from canonical design tokens and renderer shell semantics. Do not edit.
+export { projectStyles } from "./styles.js";
+export const shellStyles = {
+  "tabBar": {
+    "minHeight": 64,
+    "flexDirection": "row",
+    "alignItems": "stretch",
+    "padding": 6,
+    "gap": 4,
+    "marginHorizontal": 12,
+    "marginVertical": 8,
+    "borderRadius": 20,
+    "borderWidth": 1,
+    "borderColor": "#f0dce5",
+    "backgroundColor": "#ffffff"
+  },
+  "tab": {
+    "flex": 1,
+    "minHeight": 50,
+    "alignItems": "center",
+    "justifyContent": "center",
+    "paddingHorizontal": 6,
+    "borderRadius": 14
+  },
+  "tabSelected": {
+    "backgroundColor": "#ff385c"
+  },
+  "tabText": {
+    "color": "#786873",
+    "fontSize": 12,
+    "fontWeight": "800"
+  },
+  "tabTextSelected": {
+    "color": "#ffffff"
+  },
+  "applicationRoot": {
+    "flex": 1,
+    "backgroundColor": "#fff7fa"
+  }
+} as const;
+export const breakpoints = {
+  "desktop": 1200,
+  "phone": 0,
+  "tablet": 768
+} as const;

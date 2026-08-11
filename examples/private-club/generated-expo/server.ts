@@ -1,0 +1,187 @@
+import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { createAuthorizationEngineFromManifest, type AuthenticationRuntime } from "@slopmissle/runtime";
+import { createHttpJsonAssetRequestHandler, createHttpJsonAuthenticationRequestHandler } from "@slopmissle/http-json";
+import { manifest, ui } from "./src/generated.js";
+import { createGeneratedPersistence } from "./src/persistence.generated.js";
+
+
+const directory = dirname(fileURLToPath(import.meta.url));
+const port = Number(process.env.PORT ?? 4173);
+const hostname = process.env.HOST ?? "0.0.0.0";
+const runtime = await createGeneratedPersistence(directory);
+const { persistence } = runtime;
+const authentication: { runtime: AuthenticationRuntime } | undefined =
+  "authentication" in runtime ? runtime.authentication as { runtime: AuthenticationRuntime } : undefined;
+const authenticationHandler = authentication ? createHttpJsonAuthenticationRequestHandler({ runtime: authentication.runtime }) : undefined;
+const events = "events" in runtime ? runtime.events : undefined;
+
+const authorizationEngine = createAuthorizationEngineFromManifest(manifest.security.authorization);
+const eventClients = new Set<ServerResponse>();
+let eventRevision = 0;
+const eventRegistration = events
+  ? await events.register(Object.keys(manifest.eventRoutes), async (event) => {
+      const route = manifest.eventRoutes[event.event as keyof typeof manifest.eventRoutes];
+      const envelope = { revision: ++eventRevision, event: event.event, payload: event.payload, invalidates: route?.queries ?? [] };
+      const frame = `id: ${eventRevision}\ndata: ${JSON.stringify(envelope)}\n\n`;
+      for (const client of eventClients) client.write(frame);
+    })
+  : undefined;
+if (events) await events.start();
+
+async function readJson(request: IncomingMessage): Promise<Record<string, unknown>> {
+  const mediaType = request.headers["content-type"]?.split(";", 1)[0]?.trim().toLowerCase();
+  if (mediaType !== "application/json") {
+    throw Object.assign(new Error("JSON requests require application/json"), { status: 415, code: "unsupported_media_type" });
+  }
+  const chunks: Buffer[] = [];
+  for await (const chunk of request) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+  const value: unknown = JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Expected JSON object");
+  return value as Record<string, unknown>;
+}
+function json(response: ServerResponse, status: number, value: unknown): void {
+  response.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "access-control-allow-origin": "*", "access-control-allow-headers": "content-type, authorization" });
+  response.end(JSON.stringify(value));
+}
+type RequestPrincipal = { id: string; roles: readonly string[]; claims?: Readonly<Record<string, unknown>> };
+function bearerToken(request: IncomingMessage): string | undefined {
+  const value = request.headers.authorization;
+  return value?.startsWith("Bearer ") ? value.slice(7) : undefined;
+}
+async function requestPrincipal(request: IncomingMessage): Promise<RequestPrincipal | undefined> {
+  const token = bearerToken(request);
+  return authentication && token ? authentication.runtime.resolveSession(token) : undefined;
+}
+async function requirePrincipal(request: IncomingMessage): Promise<RequestPrincipal> {
+  const principal = await requestPrincipal(request);
+  if (!principal) throw Object.assign(new Error("Authentication is required"), { status: 401, code: "authentication_required" });
+  return principal;
+}
+function requireCapabilities(principal: RequestPrincipal, required: readonly string[]): void {
+  const capabilities = new Set(principal.roles.flatMap((role) => (manifest.security.roleCapabilities as Record<string, readonly string[]>)[role] ?? []));
+  const missing = required.filter((capability) => !capabilities.has(capability));
+  if (missing.length) throw Object.assign(new Error(`Missing capabilities: ${missing.join(", ")}`), { status: 403, code: "forbidden" });
+}
+function applicationPrincipal(principal: RequestPrincipal): { id: string; roles: string[]; [key: string]: unknown } {
+  return { ...principal.claims, id: principal.id, roles: [...principal.roles] };
+}
+function requireOperationRole(principal: RequestPrincipal, allowed: readonly string[]): void {
+  if (!allowed.some((role) => principal.roles.includes(role))) {
+    throw Object.assign(new Error("Operation is not authorized for this role"), { status: 403, code: "forbidden" });
+  }
+}
+
+const server = createServer((request, response) => { void (async () => {
+  try {
+    const url = new URL(request.url ?? "/", `http://${request.headers.host ?? "localhost"}`);
+    if (request.method === "OPTIONS") {
+      response.writeHead(204, { "access-control-allow-origin": "*", "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS", "access-control-allow-headers": "content-type, authorization, x-content-sha256" });
+      response.end();
+      return;
+    }
+    if (authenticationHandler && (url.pathname === "/auth" || url.pathname.startsWith("/auth/"))) {
+      const headers = new Headers();
+      for (const [name, value] of Object.entries(request.headers)) {
+        if (Array.isArray(value)) for (const item of value) headers.append(name, item);
+        else if (value !== undefined) headers.set(name, value);
+      }
+      const method = request.method ?? "GET";
+      const body = method === "GET" || method === "HEAD"
+        ? undefined
+        : Buffer.concat(await (async () => { const chunks: Buffer[] = []; for await (const chunk of request) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)); return chunks; })());
+      const authenticationResponse = await authenticationHandler(new Request(url, { method, headers, ...(body ? { body } : {}) }));
+      if (authenticationResponse) {
+        response.writeHead(authenticationResponse.status, Object.fromEntries(authenticationResponse.headers.entries()));
+        response.end(Buffer.from(await authenticationResponse.arrayBuffer()));
+        return;
+      }
+    }
+
+    if (request.method === "GET" && url.pathname === "/health") {
+      const persistenceHealth = await persistence.health();
+      const eventHealth = events ? await events.health() : { status: "healthy" as const };
+      const healthy = persistenceHealth.status === "healthy" && eventHealth.status === "healthy";
+      json(response, healthy ? 200 : 503, { ...persistenceHealth, ...("location" in runtime && typeof runtime.location === "string" ? { location: runtime.location } : {}), events: eventHealth });
+      return;
+    }
+    if (request.method === "GET" && url.pathname === "/api/ui") { json(response, 200, ui); return; }
+    if (request.method === "GET" && url.pathname === "/api/events") {
+      response.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache", connection: "keep-alive", "access-control-allow-origin": "*" });
+      response.write(": connected\n\n");
+      eventClients.add(response);
+      request.once("close", () => eventClients.delete(response));
+      return;
+    }
+    const query = /^\/api\/queries\/([^/]+)$/.exec(url.pathname);
+    if (request.method === "POST" && query) {
+      const name = decodeURIComponent(query[1]!);
+      const required = (manifest.security.queryCapabilities as Record<string, readonly string[]>)[name] ?? [];
+      const allowedRoles = (manifest.security.queryRoles as Record<string, readonly string[]>)[name] ?? [];
+      const authorization = (manifest.security.queryAuthorization as Record<string, { permission: string; predicateId: string }>)[name];
+      const principal = required.length || manifest.security.policyEnforced || authorization
+        ? await requirePrincipal(request)
+        : undefined;
+      if (required.length) requireCapabilities(principal!, required);
+      if (manifest.security.policyEnforced) requireOperationRole(principal!, allowedRoles);
+      json(response, 200, await persistence.query({
+        query: name,
+        descriptor: null,
+        parameters: await readJson(request),
+        ...(authorization ? {
+          authorization: {
+            principal: applicationPrincipal(principal!),
+            permission: authorization.permission,
+            predicate: { id: authorization.predicateId },
+          },
+        } : {}),
+      }));
+      return;
+    }
+    const action = /^\/api\/actions\/([^/]+)$/.exec(url.pathname);
+    if (request.method === "POST" && action) {
+      const name = decodeURIComponent(action[1]!);
+      const mutation = (manifest.actions as Record<string, string>)[name];
+      if (!mutation) { json(response, 404, { error: `Unknown action ${name}` }); return; }
+      const required = (manifest.security.actionCapabilities as Record<string, readonly string[]>)[name] ?? [];
+      const allowedRoles = (manifest.security.actionRoles as Record<string, readonly string[]>)[name] ?? [];
+      const authorization = (manifest.security.actionAuthorization as Record<string, { permission: string; resource: { kind: "existing" | "parent" | "collection"; entity: string; keyInput?: string } }>)[name];
+      const principal = required.length || manifest.security.policyEnforced || authorization
+        ? await requirePrincipal(request)
+        : undefined;
+      if (required.length) requireCapabilities(principal!, required);
+      if (manifest.security.policyEnforced) requireOperationRole(principal!, allowedRoles);
+      const input = await readJson(request);
+      if (authorization) {
+        if (authorization.resource.kind === "collection" || !authorization.resource.keyInput) {
+          throw Object.assign(new Error("Unsupported action authorization resource selector"), { status: 500, code: "authorization_configuration" });
+        }
+        const key = input[authorization.resource.keyInput];
+        if (key === undefined || key === null) throw Object.assign(new Error(`Missing authorization key ${authorization.resource.keyInput}`), { status: 400, code: "invalid_request" });
+        const resource = await persistence.get<Record<string, unknown>>(authorization.resource.entity, key);
+        authorizationEngine.assert(authorization.permission, {
+          principal: applicationPrincipal(principal!),
+          resource,
+        });
+      }
+      json(response, 200, { result: await persistence.executeMutation(mutation, input) });
+      return;
+    }
+    json(response, 404, { error: "Route not found" });
+  } catch (error) {
+    const value = error as { status?: unknown; code?: unknown; message?: unknown };
+    const status = typeof value?.status === "number" ? value.status : value?.code === "AUTHORIZATION_DENIED" ? 403 : 400;
+    json(response, status, { error: typeof value?.message === "string" ? value.message : String(error), ...(typeof value?.code === "string" ? { code: value.code } : {}) });
+  }
+})(); });
+server.listen(port, hostname, () => console.log(`${manifest.applicationName}: http://${hostname}:${port}`));
+
+async function shutdown(): Promise<void> {
+  for (const client of eventClients) client.end();
+  if (events) { await events.drain(); await eventRegistration?.unregister(); await events.stop(); }
+  server.close(async () => { await runtime.close(); });
+}
+process.once("SIGINT", () => { void shutdown(); });
+process.once("SIGTERM", () => { void shutdown(); });

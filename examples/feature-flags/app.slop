@@ -1,0 +1,24 @@
+app FeatureRollout
+
+feature NewRestaurantSearch {
+  type boolean
+  default enabled
+  environment staging = enabled
+  environment production = enabled
+  rollout 10 percent
+  key tenant
+  whenUnavailable useDefault
+}
+
+feature SearchVariant {
+  type string
+  default "classic"
+  environment production = "semantic"
+  rollout 100 percent
+  key global
+  whenUnavailable fail
+}
+
+entity Restaurant { name: string required }
+persistence MainStore { stores Restaurant consistency transactional }
+target Production { persistence MainStore dialect postgres }

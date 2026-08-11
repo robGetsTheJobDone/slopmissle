@@ -1,0 +1,54 @@
+{
+  "name": "slopmissle-language",
+  "displayName": "Slopmissle Language",
+  "description": "Language support for Slopmissle .slop application files",
+  "version": "0.1.0",
+  "private": true,
+  "publisher": "slopmissle",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.91.0"
+  },
+  "categories": ["Programming Languages"],
+  "keywords": ["slopmissle", "dsl", "langium"],
+  "activationEvents": ["onLanguage:slopmissle"],
+  "main": "./dist/extension.cjs",
+  "scripts": {
+    "build": "pnpm --filter @slopmissle/dsl langium:generate && node build.mjs",
+    "smoke": "pnpm build && node smoke.mjs",
+    "package": "pnpm build && vsce package --no-dependencies --out slopmissle-language-0.1.0.vsix"
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "slopmissle",
+        "aliases": ["Slopmissle", "slopmissle"],
+        "extensions": [".slop"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "slopmissle",
+        "scopeName": "source.slopmissle",
+        "path": "./syntaxes/slopmissle.tmLanguage.json"
+      }
+    ]
+  },
+  "files": [
+    "dist/**",
+    "syntaxes/**",
+    "language-configuration.json",
+    "README.md"
+  ],
+  "dependencies": {
+    "langium": "4.3.1",
+    "vscode-languageserver": "10.0.1",
+    "vscode-languageclient": "10.1.0"
+  },
+  "devDependencies": {
+    "@types/vscode": "1.91.0",
+    "@vscode/vsce": "3.9.2",
+    "esbuild": "0.28.1"
+  }
+}

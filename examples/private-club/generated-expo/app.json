@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "AlderClub",
+    "slug": "alderclub",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}
