@@ -17,96 +17,160 @@ Most application stacks ask you to describe the same restaurant seventeen times:
 - once to the authorization layer;
 - and once more at 2:13 a.m. when the migration disagrees with production.
 
-Slopmissle asks you to describe the restaurant once:
+Slopmissle asks you to describe the product once:
 
 ```slopmissle
-app Bistro
+app MissionControl
 
-type RestaurantSummary = object {
+type MissionCard = object {
   id: string
-  name: string
-  capacity: integer
-  active: boolean
+  headline: string
+  pilot: string
+  priority: integer
 }
 
-entity Restaurant {
-  name: string required
-  capacity: integer required
-  active: boolean required
+designToken Ink {
+  role "content.foreground"
+  category color
+  light "#172033"
+  dark "#f7f8ff"
 }
 
-invariant PositiveCapacity {
-  on Restaurant.capacity
-  check greaterThan 0
-  message "A restaurant cannot seat negative people, even disruptively"
+designToken Canvas {
+  role "surface.canvas"
+  category color
+  light "#f4f6ff"
+  dark "#090b14"
 }
 
-persistence PrimaryStore {
-  stores Restaurant
+designToken Plasma {
+  role "accent.background"
+  category color
+  light "#6d3cff"
+  dark "#a78bfa"
+}
+
+designToken Orbit {
+  role "layout.spacing"
+  category spacing
+  light 16
+  dark 16
+}
+
+designToken Capsule {
+  role "component.radius"
+  category radius
+  light 18
+  dark 18
+}
+
+designAsset MissionMark {
+  kind icon
+  source "./assets/slopmissle-mark.svg"
+  alt "Slopmissle in flight"
+}
+
+designSystem FlightDeck {
+  template "shadcn"
+  assets MissionMark
+  tokens Ink, Canvas, Plasma, Orbit, Capsule
+  modes light, dark
+  default dark
+}
+
+entity Mission {
+  headline: string required
+  pilot: string required
+  priority: integer required
+  status: string required
+}
+
+persistence Hangar {
+  stores Mission
   consistency transactional
 }
 
-event RestaurantChanged {
-  id: string required
-  active: boolean required
-}
-
-query ListRestaurants(
-  limit: integer = 50,
-  offset: integer = 0
-): page<RestaurantSummary> {
-  from Restaurant as restaurant
-  order by restaurant.name ascending
+query ReadyMissions(limit: integer = 12): page<MissionCard> {
+  from Mission as mission
+  where mission.status == "ready"
+  order by mission.priority descending
   limit limit
-  offset offset
+  offset 0
   select {
-    id: restaurant.id
-    name: restaurant.name
-    capacity: restaurant.capacity
-    active: restaurant.active
+    id: mission.id
+    headline: mission.headline
+    pilot: mission.pilot
+    priority: mission.priority
   }
 }
 
-mutation ToggleRestaurant(id: string, active: boolean) {
+event MissionQueued {
+  id: string required
+}
+
+mutation QueueMission(headline: string, pilot: string, priority: integer): string {
   transaction {
-    update Restaurant by id {
-      active: active
+    assert headline != "" message "Every missile needs a mission"
+    let mission = create Mission {
+      headline: headline
+      pilot: pilot
+      priority: priority
+      status: "ready"
     }
-    emit RestaurantChanged {
-      id: id
-      active: active
+    emit MissionQueued { id: mission.id }
+    return mission.id
+  }
+}
+
+action AddMission {
+  invokes QueueMission
+}
+
+subscription MissionUpdates {
+  on MissionQueued
+}
+
+serverState LaunchQueue {
+  query ReadyMissions
+  refreshOn MissionUpdates
+}
+
+view FlightDeck {
+  title "Mission Control"
+  data LaunchQueue
+  stack vertical gap 24 style "page" {
+    stack vertical gap 8 style "hero" {
+      asset MissionMark style "mission-mark"
+      text "SLOPMISSLE FLIGHT DECK" style "eyebrow" emphasis high
+      text "Ship ideas at irresponsible velocity." style "display" emphasis high
+      text "One source file. An unreasonable amount of application." style "lede" emphasis low
+    }
+    grid columns 3 gap 16 responsive phone: 1, tablet: 2, desktop: 3 {
+      repeat mission in data.items {
+        stack vertical gap 8 padding 16 style "mission-card" {
+          text mission.headline style "card-title" emphasis high
+          text mission.pilot style "label" emphasis low
+          text mission.priority style "priority" tone positive
+        }
+      } empty {
+        text "The launch queue is suspiciously peaceful."
+      }
+    }
+    form NewMission title "Queue a mission" style "panel" dispatch AddMission {
+      field headline: string required label "Mission" placeholder "Replace the CRUD layer"
+      field pilot: string required label "Pilot" placeholder "Ada"
+      field priority: integer required label "Priority" placeholder "9001"
+      submit "Arm the slopmissle"
     }
   }
 }
 
-action ToggleRestaurantActive {
-  invokes ToggleRestaurant
-}
-
-subscription RestaurantUpdates {
-  on RestaurantChanged
-}
-
-serverState Restaurants {
-  query ListRestaurants
-  refreshOn RestaurantUpdates
-}
-
-view RestaurantList {
-  title "Restaurants"
-  data Restaurants
-  scroll vertical {
-    repeat restaurant in data.items {
-      text restaurant.name
-    }
-  }
-}
-
-target Local {
-  persistence PrimaryStore
+target Web {
+  persistence Hangar
   dialect sqlite
   renderer "react-dom"
   host "local-node"
+  designSystem FlightDeck
 }
 ```
 

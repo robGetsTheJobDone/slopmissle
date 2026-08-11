@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="title">
+  <title id="title">Slopmissle in flight</title>
+  <path fill="#6d3cff" d="M57 8c15 4 27 16 31 31L62 65 31 34 57 8Z"/>
+  <path fill="#a78bfa" d="m31 34 31 31-18 6-19-19 6-18Z"/>
+  <path fill="#172033" d="m25 52 19 19-15 4-8-8 4-15Z"/>
+  <path fill="#ffca5c" d="m21 67 8 8-18 10 10-18Z"/>
+  <circle cx="61" cy="35" r="7" fill="#f7f8ff"/>
+</svg>
