@@ -49,6 +49,7 @@
     "examples/**/*.ts",
     "examples/**/*.tsx",
     "packages/**/*.ts",
+    "packages/**/*.tsx",
     "tests/**/*.ts"
   ]
 }
