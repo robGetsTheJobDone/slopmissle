@@ -36,59 +36,62 @@ export interface ButtonProps
   asChild?: boolean;
 }
 
-export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
-    const Component = asChild ? Slot : "button";
-    return (
-      <Component
-        className={cn(buttonVariants({ variant, size }), className)}
-        ref={ref}
-        {...props}
-      />
-    );
-  },
-);
-Button.displayName = "Button";
+export function Button({
+  className,
+  variant,
+  size,
+  asChild = false,
+  ...props
+}: ButtonProps) {
+  const Component = asChild ? Slot : "button";
+  return (
+    <Component
+      className={cn(buttonVariants({ variant, size }), className)}
+      {...props}
+    />
+  );
+}
 
-export const Input = React.forwardRef<
-  HTMLInputElement,
-  React.ComponentProps<"input">
->(({ className, type, ...props }, ref) => (
-  <input type={type} className={cn("slopmissle-input", className)} ref={ref} {...props} />
-));
-Input.displayName = "Input";
+export function Input({
+  className,
+  type,
+  ...props
+}: React.ComponentProps<"input">) {
+  return (
+    <input
+      type={type}
+      className={cn("slopmissle-input", className)}
+      {...props}
+    />
+  );
+}
 
-export const Label = React.forwardRef<
-  HTMLLabelElement,
-  React.ComponentProps<"label">
->(({ className, ...props }, ref) => (
-  <label className={cn("slopmissle-label", className)} ref={ref} {...props} />
-));
-Label.displayName = "Label";
+export function Label({ className, ...props }: React.ComponentProps<"label">) {
+  return <label className={cn("slopmissle-label", className)} {...props} />;
+}
 
-export const Card = React.forwardRef<
-  HTMLDivElement,
-  React.ComponentProps<"div">
->(({ className, ...props }, ref) => (
-  <div className={cn("slopmissle-card", className)} ref={ref} {...props} />
-));
-Card.displayName = "Card";
+export function Card({ className, ...props }: React.ComponentProps<"div">) {
+  return <div className={cn("slopmissle-card", className)} {...props} />;
+}
 
-export const FormCard = React.forwardRef<
-  HTMLFormElement,
-  React.ComponentProps<"form">
->(({ className, ...props }, ref) => (
-  <form className={cn("slopmissle-card slopmissle-form-card", className)} ref={ref} {...props} />
-));
-FormCard.displayName = "FormCard";
+export function FormCard({
+  className,
+  ...props
+}: React.ComponentProps<"form">) {
+  return (
+    <form
+      className={cn("slopmissle-card slopmissle-form-card", className)}
+      {...props}
+    />
+  );
+}
 
-export const CardTitle = React.forwardRef<
-  HTMLHeadingElement,
-  React.ComponentProps<"h2">
->(({ className, ...props }, ref) => (
-  <h2 className={cn("slopmissle-card-title", className)} ref={ref} {...props} />
-));
-CardTitle.displayName = "CardTitle";
+export function CardTitle({
+  className,
+  ...props
+}: React.ComponentProps<"h2">) {
+  return <h2 className={cn("slopmissle-card-title", className)} {...props} />;
+}
 
 export const componentCatalog = {
   Button,
