@@ -562,7 +562,7 @@ describe("slopmissle SQLite migration CLI", () => {
   }, 20_000);
 
   // CI runners are slower than dev machines; this CLI round-trip can exceed the default 30s.
-  it("rejects invalid migration state without destructive or partial writes", { timeout: 120_000 }, async () => {
+  it("rejects invalid migration state without destructive or partial writes", async () => {
     const directory = await temporaryDirectory();
     const migrations = resolve(directory, "migrations");
     const baseArgs = ["migration", "create", application, "--target", "Local", "--dir", migrations] as const;
@@ -609,7 +609,7 @@ describe("slopmissle SQLite migration CLI", () => {
     expectFailure(run([
       "migration", "status", application, "--target", "Local", "--dir", missingEnvironmentDirectory,
     ], { DATABASE_PATH: undefined }), "SQLite migrations require DATABASE_PATH");
-  }, 30_000);
+  }, 120_000);
 
   it("requires declared manual migrations and preserves reviewed SQL", async () => {
     const directory = await temporaryDirectory();
