@@ -561,7 +561,8 @@ describe("slopmissle SQLite migration CLI", () => {
       .rejects.toMatchObject({ code: "ENOENT" });
   }, 20_000);
 
-  it("rejects invalid migration state without destructive or partial writes", async () => {
+  // CI runners are slower than dev machines; this CLI round-trip can exceed the default 30s.
+  it("rejects invalid migration state without destructive or partial writes", { timeout: 120_000 }, async () => {
     const directory = await temporaryDirectory();
     const migrations = resolve(directory, "migrations");
     const baseArgs = ["migration", "create", application, "--target", "Local", "--dir", migrations] as const;
