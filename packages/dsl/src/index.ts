@@ -4242,3 +4242,6 @@ export type {
   ViewDeclaration,
   WorkflowDeclaration,
 } from "./generated/ast.js";
+
+export * from "./workspace-model.js";
+export * from "./semantic-edits.js";
