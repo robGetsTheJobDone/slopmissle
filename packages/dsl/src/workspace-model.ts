@@ -1,4 +1,4 @@
-/**
+ /**
  * Workspace model: the studio-facing semantic view of a `.slop` source file.
  *
  * This is the single contract the studio consumes. It is derived from the
@@ -8,6 +8,7 @@
  * extend with optional fields only.
  */
 import type { BuildTargetProfile } from "./index.js";
+import { analyzeWorkspace } from "./workspace-ast.js";
 
 export type WorkspaceCategory = "application" | "data" | "behavior" | "interface" | "security" | "runtime";
 
@@ -121,6 +122,6 @@ export interface WorkspaceModel {
  * Build the workspace model from source. Must succeed (with diagnostics) even
  * when the source has syntax errors — best-effort partial model.
  */
-export function buildWorkspaceModel(_source: string): WorkspaceModel {
-  throw new Error("buildWorkspaceModel is not implemented yet");
+export function buildWorkspaceModel(source: string): WorkspaceModel {
+  return analyzeWorkspace(source).model;
 }

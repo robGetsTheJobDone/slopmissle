@@ -187,6 +187,7 @@ import {
 } from "./generated/ast.js";
 export { semanticRenameReferenceSpans, type SemanticReferenceSpan, type SemanticRenameTarget } from "./semantic-references.js";
 import { createSlopmissleServices } from "./slopmissle-module.js";
+import { buildTargetProfiles, slug } from "./build-targets.js";
 import { IrGraphBuilder } from "./lowering/ir-graph-builder.js";
 import {
   lowerConfigurationDeclaration,
@@ -236,14 +237,6 @@ export interface CompiledProject {
 }
 
 const services = createSlopmissleServices();
-
-function slug(value: string): string {
-  return value
-    .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
-    .replace(/[^a-zA-Z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-    .toLowerCase();
-}
 
 function syntaxDiagnostics(source: string): {
   model: Model;
@@ -4095,84 +4088,7 @@ export function compileProject(source: string): CompiledProject {
   const diagnostics = analyze(ir);
   if (diagnostics.length > 0) throw new CompileError(diagnostics);
 
-  const persistenceDeclarations = new Map(
-    parsed.model.declarations
-      .filter(isPersistenceDeclaration)
-      .map((declaration) => [declaration.name, declaration]),
-  );
-  const deploymentDeclarations = new Map(
-    parsed.model.declarations
-      .filter(isDeploymentDeclaration)
-      .map((declaration) => [declaration.name, declaration]),
-  );
-  const designSystemDeclarations = new Map(
-    parsed.model.declarations
-      .filter(isDesignSystemDeclaration)
-      .map((declaration) => [declaration.name, declaration]),
-  );
-  const targetNames = new Set<string>();
-  const targetDiagnostics: CompileDiagnostic[] = [];
-  const targets = parsed.model.targets.map((target): BuildTargetProfile => {
-    if (targetNames.has(target.name)) {
-      targetDiagnostics.push({
-        code: "DUPLICATE_BUILD_TARGET",
-        message: `Duplicate build target: ${target.name}`,
-      });
-    }
-    targetNames.add(target.name);
-    const persistenceName = target.persistence.$refText;
-    const persistence = persistenceDeclarations.get(persistenceName);
-    if (!persistence) {
-      targetDiagnostics.push({
-        code: "UNKNOWN_TARGET_PERSISTENCE",
-        message: `Build target ${target.name} references unknown persistence: ${persistenceName}`,
-      });
-    }
-    const deploymentName = target.deployment?.$refText;
-    const deployment = deploymentName
-      ? deploymentDeclarations.get(deploymentName)
-      : undefined;
-    if (deploymentName && !deployment) {
-      targetDiagnostics.push({
-        code: "UNKNOWN_TARGET_DEPLOYMENT",
-        message: `Build target ${target.name} references unknown deployment: ${deploymentName}`,
-      });
-    }
-    const designSystemName = target.designSystem?.$refText;
-    const designSystem = designSystemName
-      ? designSystemDeclarations.get(designSystemName)
-      : undefined;
-    if (designSystemName && !designSystem) {
-      targetDiagnostics.push({
-        code: "UNKNOWN_TARGET_DESIGN_SYSTEM",
-        message: `Build target ${target.name} references unknown design system: ${designSystemName}`,
-      });
-    }
-    if (target.template && designSystem) {
-      targetDiagnostics.push({
-        code: "AMBIGUOUS_TARGET_DESIGN_SYSTEM",
-        message: `Build target ${target.name} cannot select both template and designSystem`,
-      });
-    }
-    return {
-      name: target.name,
-      persistenceId:
-        persistence?.identity ?? `persistence.${slug(persistenceName)}`,
-      dialect: target.dialect as RelationalDialect,
-      ...(deploymentName
-        ? {
-            deploymentId:
-              deployment?.identity ?? `deployment.${slug(deploymentName)}`,
-          }
-        : {}),
-      ...(target.renderer ? { renderer: target.renderer } : {}),
-      ...(target.host ? { host: target.host } : {}),
-      ...(target.template || designSystem ? { template: target.template ?? designSystem!.template } : {}),
-      ...(designSystemName
-        ? { designSystemId: designSystem?.identity ?? `design-system.${slug(designSystemName)}` }
-        : {}),
-    };
-  });
+  const { targets, diagnostics: targetDiagnostics } = buildTargetProfiles(parsed.model);
   if (targetDiagnostics.length > 0) throw new CompileError(targetDiagnostics);
 
   return { application: ir, targets };

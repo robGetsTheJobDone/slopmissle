@@ -7,7 +7,7 @@ import { extname, join, resolve } from "node:path";
 const root = new URL(".", import.meta.url).pathname;
 const dist = join(root, "dist");
 const workspaceRoot = resolve(root, "../..");
-const aiLanguageGuide = await readFile(join(root, "ai-language-guide.md"), "utf8");
+const aiLanguageGuide = await readFile(join(root, "ai-language-guide.generated.md"), "utf8");
 const aiLanguageArchitecture = await readFile(join(root, "ai-language-architecture.md"), "utf8");
 const canonicalSlopmissleGrammar = await readFile(join(workspaceRoot, "packages/dsl/src/slopmissle.langium"), "utf8");
 
@@ -116,7 +116,7 @@ async function planWithOpenAI(input, environment) {
         "Use only stable IDs and declarations present in context, except identities introduced inside a new declaration.",
         "Fill the typed payload envelope for every operation. Use strings for fields required by that operation and null for every unused field. Do not include operationId or expectedSourceVersion.",
         "Payload values are logical values: do not add Slopmissle source quotes around updateProperty values; the semantic operation layer preserves the target property's literal type.",
-        "Supported payloads: createDeclaration/replaceDeclaration {source}; deleteDeclaration {}; renameDeclaration {name}; updateProperty {path,value}; connectDeclarations/bindQuery/createDeploymentBinding {property,value}; disconnectDeclarations {property,value}; addField {name,type}; bindAction {value,label?}; moveToSlot {slot,beforeStableId?}; wrapLayout {layout}; changeVariant {value}; applyDesignToken {token}; setVisibilityPermission {value}; addStateBoundary {state,label?}; extractComponent {name,identity?}.",
+        "The supported operation kinds and their payloads are listed in the language guide's semantic operation catalog; map the user's wording with its intent table.",
         "Only use updateProperty paths supported by the editor, especially renderTree.0.direction and renderTree.0.gap.",
         "Design tokens are referenced by their authored name. A proposal is subsequently compiler-validated, so keep it small and precise.",
         "Slopmissle UI syntax is declarative and is not JSX or function-call syntax. Never add render wrappers, parentheses around UI properties, commas, or semicolons.",

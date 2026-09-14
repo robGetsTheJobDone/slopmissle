@@ -42,6 +42,7 @@
     "vscode:smoke": "pnpm --filter slopmissle-language smoke",
     "vscode:package": "pnpm --filter slopmissle-language package",
     "vscode:install": "pnpm vscode:package && code --install-extension apps/vscode/slopmissle-language-0.1.0.vsix --force",
+    "ai-guide:generate": "tsx scripts/generate-ai-guide.ts",
     "test": "vitest run",
     "test:examples": "vitest run tests/example-freshness.test.ts tests/tinder-example.test.ts tests/restaurant-sqlite.test.ts tests/private-club.test.ts tests/private-club-migrations.test.ts tests/application-target-parity.test.ts tests/scheduler-runtime.test.ts tests/scheduler-sqlite.test.ts tests/outbox-runtime.test.ts tests/outbox-sqlite.test.ts tests/process-runtime.test.ts tests/process-sqlite.test.ts tests/feature-flags.test.ts",
     "test:coverage": "vitest run --coverage && node scripts/verify-coverage.mjs",

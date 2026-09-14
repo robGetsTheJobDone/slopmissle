@@ -1,3 +1,5 @@
+> **DEPRECATED.** This handwritten guide is no longer sent to the copilot. The system prompt is `ai-language-guide.generated.md`, produced by `pnpm ai-guide:generate` from the grammar, the examples, `semantic-edits.ts`, and the prose fragments in `ai-guide-sections/`. Edit those instead.
+
 # Slopmissle language guide for semantic edit planning
 
 Slopmissle is a declarative application language, not TypeScript, JSX, SQL, or pseudocode. Produce only syntax demonstrated by this guide or by the current application source.
