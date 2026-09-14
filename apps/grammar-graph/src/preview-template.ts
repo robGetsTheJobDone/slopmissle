@@ -8,14 +8,17 @@
  *   3. a renderer template package + component catalog (`Button`, `Card`, `FormCard`, …)
  * This module reproduces exactly those layers for the design system the
  * application declares, and falls back to the semantic reference template plus
- * a minimal parity stylesheet when no design system is declared.
+ * a minimal parity stylesheet when no design system is declared. The shadcn
+ * layers come from `@slopmissle/template-shadcn` itself — the same package the
+ * generator uses — rather than from a local mirror; build.mjs aliases that
+ * package's generator-only `node:fs` import to a browser stub.
  */
 import type { ApplicationIr } from "@slopmissle/ir";
-import { extendRendererStyleTemplate, semanticRendererStyleTemplate } from "@slopmissle/renderer";
+import { semanticRendererStyleTemplate } from "@slopmissle/renderer";
 import { createRendererTemplatePackage, type RendererTemplatePackage } from "@slopmissle/renderer-template";
+import { emitShadcnProjectStyles, shadcnRendererTemplatePackage } from "@slopmissle/template-shadcn";
 import type { UiIr, UiTheme } from "@slopmissle/ui";
 import { createElement, forwardRef, type ElementType, type ForwardedRef } from "react";
-import { emitShadcnProjectStyles } from "../../../packages/template-shadcn/src/project-styles.js";
 import { createPreviewRendererPackage } from "./preview-package.js";
 
 export type PreviewTemplateId = "shadcn" | "expo-native" | "semantic-reference";
@@ -93,56 +96,13 @@ export const shadcnPreviewCatalog: Readonly<Record<string, ElementType>> = {
   CardTitle: catalogComponent("h2", "slopmissle-card-title", "CardTitle"),
 };
 
-const shadcnStyleTemplate = extendRendererStyleTemplate(semanticRendererStyleTemplate, {
-  id: "shadcn.styles",
-  name: "shadcn semantic styles",
-  entries: [
-    {
-      selector: { primitive: "control", recipe: "control", variant: "primary" },
-      component: "Button",
-      resolvedVariant: "default",
-      tokenBindings: {
-        "control.background": "control.background",
-        "control.foreground": "control.foreground",
-        "control.radius": "control.radius",
-        "control.spacing": "control.spacing",
-      },
-      properties: { variant: "default", size: "default" },
-    },
-    { selector: { primitive: "control", recipe: "control", variant: "secondary" }, component: "Button", resolvedVariant: "outline", tokenBindings: {}, properties: { variant: "outline", size: "sm" } },
-    { selector: { primitive: "container", recipe: "layout", variant: "card" }, component: "Card", tokenBindings: {}, properties: {} },
-    { selector: { primitive: "form", recipe: "control", variant: "card" }, component: "FormCard", tokenBindings: {}, properties: {} },
-  ],
-});
-
-/** Mirrors `shadcnRendererTemplatePackage` from @slopmissle/template-shadcn (whose entry module needs node:fs). */
-export const shadcnPreviewTemplatePackage: RendererTemplatePackage = createRendererTemplatePackage({
-  schemaVersion: 1,
-  id: "shadcn",
-  name: "shadcn",
-  version: "1.0.0",
-  description: "DOM template package mapping semantic recipes to shadcn component keys and assets",
-  compatibility: { rendererContract: 1, uiIr: 1, rendererPlan: 1 },
-  platforms: ["dom"],
-  requiredHostCapabilities: ["accessibility", "actions", "semantic-styling"],
-  dependencies: [
-    { name: "@radix-ui/react-slot", optional: false },
-    { name: "class-variance-authority", optional: false },
-    { name: "clsx", optional: false },
-    { name: "tailwind-merge", optional: false },
-  ],
-  catalog: [
-    ...["container", "text", "image", "control", "form", "component", "slot", "fragment", "collection"].map((component) => ({ component, platforms: ["dom" as const] })),
-    ...["Button", "Input", "Label", "Card", "CardTitle", "FormCard"].map((component) => ({ component, description: `shadcn ${component} source component`, platforms: ["dom" as const] })),
-  ],
-  tokenRequirements: [
-    { role: "control.background", category: "color" },
-    { role: "control.foreground", category: "color" },
-    { role: "control.radius", category: "radius" },
-    { role: "control.spacing", category: "spacing" },
-  ],
-  styleTemplate: shadcnStyleTemplate,
-});
+/**
+ * The real shadcn renderer template package. `@slopmissle/template-shadcn` also
+ * exposes a generator-only asset reader that imports `node:fs`; build.mjs
+ * aliases that module to `node-fs-browser.ts` so the preview can depend on the
+ * package the generator itself uses instead of mirroring it here.
+ */
+export const shadcnPreviewTemplatePackage: RendererTemplatePackage = shadcnRendererTemplatePackage;
 
 export function resolvePreviewTemplate(options: ResolvePreviewTemplateOptions): ResolvedPreviewTemplate {
   const theme = options.ui.themes[0];

@@ -10,10 +10,13 @@
   },
   "dependencies": {
     "@slopmissle/dsl": "workspace:*",
+    "@slopmissle/ir": "workspace:*",
     "@slopmissle/react-dom": "workspace:*",
     "@slopmissle/renderer": "workspace:*",
     "@slopmissle/renderer-template": "workspace:*",
     "@slopmissle/runtime": "workspace:*",
+    "@slopmissle/studio-telemetry": "workspace:*",
+    "@slopmissle/template-shadcn": "workspace:*",
     "@slopmissle/ui": "workspace:*",
     "d3": "^7.9.0",
     "monaco-editor": "^0.52.2",

@@ -7,11 +7,20 @@
     <title>Slopmissle Studio</title>
     <link rel="stylesheet" href="./style.css" />
     <link rel="stylesheet" href="./app.css" />
+    <link rel="stylesheet" href="./strip.css" />
+    <link rel="stylesheet" href="./app-tier.css" />
+    <link rel="stylesheet" href="./consequence.css" />
   </head>
   <body>
     <main class="app-shell">
       <header class="topbar">
         <div class="brand"><span class="brand-mark">S</span><div><h1>Slopmissle Studio</h1><p id="file-summary">Loading restaurant/app.slop…</p></div></div>
+        <div class="header-controls">
+          <label class="control"><span>Target</span><select id="target-select" aria-label="Build target"></select></label>
+          <label class="control"><span>Role</span><select id="role-select" aria-label="Preview identity role"></select></label>
+          <label class="control"><span>Theme</span><select id="theme-select" aria-label="Theme"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+          <label class="control"><span>Viewport</span><select id="viewport-select" aria-label="Viewport"><option value="desktop">Desktop</option><option value="tablet">Tablet</option><option value="phone">Phone</option></select></label>
+        </div>
         <div class="header-actions">
           <span id="compile-status" class="status status-working">Compiling</span>
           <button id="undo-button" title="Undo semantic edit" disabled>↶</button><button id="redo-button" title="Redo semantic edit" disabled>↷</button>
@@ -20,6 +29,7 @@
         </div>
       </header>
       <section class="studio" id="drop-target">
+        <aside class="flow-rail pane" id="flow-rail"></aside>
         <aside class="source-pane pane">
           <div class="pane-heading"><div><span class="eyebrow">Authoritative source</span><strong id="source-filename">app.slop</strong></div><span id="source-version">v0</span></div>
           <div id="source-editor" aria-label="Slopmissle application source editor"></div>
@@ -27,14 +37,12 @@
         </aside>
 
         <section class="center-pane pane">
-          <nav class="surface-tabs" aria-label="Editor surface"><button class="active" data-surface="preview">React preview</button><button data-surface="canvas">Visual canvas</button><button data-surface="graph">App graph</button></nav>
-          <div id="preview-surface" class="surface active">
+          <nav class="surface-tabs" aria-label="Editor surface"><button class="active" data-surface="flow">Flows</button><button data-surface="preview">React preview</button><button data-surface="canvas">Visual canvas</button><button data-surface="graph">App graph</button></nav>
+          <div id="preview-surface" class="surface">
             <div class="preview-toolbar">
-              <select id="preview-component" aria-label="Preview component"></select>
+              <select id="preview-component" aria-label="Preview surface"></select>
               <select id="preview-state" aria-label="Preview state"><option value="ready">Fixture</option><option value="loading">Loading</option><option value="empty">Empty</option><option value="error">Error</option><option value="unauthorized">Unauthorized</option></select>
-              <select id="preview-role" aria-label="Preview identity"><option value="owner">Owner</option><option value="member">Member</option><option value="anonymous">Anonymous</option></select>
-              <select id="preview-viewport" aria-label="Preview viewport"><option value="desktop">Desktop</option><option value="tablet">Tablet</option><option value="mobile">Mobile</option></select>
-              <select id="preview-mode" aria-label="Theme mode"><option value="light">Light</option><option value="dark">Dark</option></select>
+              <span id="preview-badge" class="preview-badge" hidden></span>
             </div>
             <div class="preview-shell desktop" id="preview-shell"><iframe id="react-preview" src="./preview.html" title="Sandboxed React preview" sandbox="allow-scripts allow-same-origin"></iframe></div>
             <div id="runtime-error" class="runtime-error" hidden></div>
@@ -43,6 +51,10 @@
           <div id="graph-surface" class="surface">
             <div class="graph-toolbar"><input id="graph-search" type="search" placeholder="Find a declaration…" /><span><strong id="node-count">0</strong> nodes · <strong id="edge-count">0</strong> edges</span><button id="fit-button">Fit</button></div>
             <svg id="graph" role="img"><title>Slopmissle application graph</title></svg>
+          </div>
+          <div id="flow-surface" class="surface active">
+            <section id="flow-strip" class="flow-strip-surface"></section>
+            <section id="app-tier" class="app-tier-surface"></section>
           </div>
           <div id="drop-message" class="drop-message" hidden>Drop a .slop application to edit it</div>
         </section>
@@ -54,29 +66,18 @@
             <article id="node-inspector" hidden>
               <span class="eyebrow" id="selected-kind"></span><h2 id="selected-name"></h2><p id="selected-location" class="muted"></p>
               <div class="inspector-actions"><button id="reveal-button">Reveal source</button><button id="focus-button">Focus graph</button></div>
-              <form id="property-form">
-                <label>Name<input id="property-name" name="name" /></label>
-                <label>Layout direction<select id="property-direction" name="direction"><option value="">Unchanged</option><option>vertical</option><option>horizontal</option></select></label>
-                <label>Gap<input id="property-gap" name="gap" type="number" min="0" placeholder="e.g. 12" /></label>
-                <label>Design style/token<input id="property-style" name="style" placeholder="e.g. card" /></label>
-                <label>Variant<input id="property-variant" name="variant" placeholder="e.g. compact" /></label>
-                <label>Query binding<input id="property-query" name="query" placeholder="Existing query" /></label>
-                <label>Action binding<input id="property-action" name="action" placeholder="Existing action" /></label>
-                <label>Visibility permission<input id="property-visibility" name="visibility" placeholder="Permission name" /></label>
-                <div class="inline-fields"><label>New prop/field<input id="property-field-name" placeholder="name" /></label><label>Type<input id="property-field-type" placeholder="string" /></label></div>
-                <button type="submit" class="primary">Propose visual edit</button>
-              </form>
-              <div class="visual-tools"><button id="wrap-button" type="button">Wrap layout</button><button id="slot-button" type="button">Move to slot</button><button id="extract-button" type="button">Extract component</button><button id="boundary-button" type="button">Add empty state</button></div>
+              <div id="inspector-fields" class="inspector-fields"></div>
+              <div id="inspector-target" class="inspector-target" hidden></div>
               <h3>Connections</h3><div id="connection-list"></div>
             </article>
           </section>
           <section id="ai-panel" class="right-panel">
             <span class="eyebrow">Semantic copilot</span><h2>Describe a component change</h2>
-            <p class="muted">The copilot emits typed operations. It cannot touch accepted source until you approve the diff.</p>
-            <textarea id="ai-prompt" rows="7" placeholder="Create an admin restaurant table with search, pagination and owner-only edit actions"></textarea>
+            <p class="muted">The copilot emits typed semantic edits. It cannot touch accepted source until you approve the diff.</p>
+            <textarea id="ai-prompt" rows="7" placeholder="Make the restaurant name bold"></textarea>
             <button id="ai-propose" class="primary">Generate proposal</button>
             <div id="ai-status" class="ai-status" hidden></div>
-            <div class="prompt-examples"><button data-prompt="Create a component named AdminTable with a vertical layout and a title">Create component</button><button data-prompt="Make the selected component horizontal with gap 16 and card styling">Change layout</button><button data-prompt="Bind the selected view to Restaurants and require ManageRestaurants">Bind + secure</button></div>
+            <div class="prompt-examples"><button data-prompt="Create a component named AdminTable with a vertical layout and a title">Create component</button><button data-prompt="Make the selected component horizontal with gap 16 and card styling">Change layout</button><button data-prompt="Make the restaurant name bold">Emphasize text</button></div>
           </section>
           <section id="history-panel" class="right-panel"><span class="eyebrow">Audit history</span><h2>Accepted operations</h2><div id="audit-list"><p class="muted">No semantic edits accepted yet.</p></div></section>
         </aside>
@@ -84,12 +85,15 @@
 
       <section id="proposal-drawer" class="proposal-drawer" hidden>
         <header><div><span class="eyebrow">Unapplied proposal</span><h2 id="proposal-title">Review changes</h2></div><button id="proposal-close">×</button></header>
-        <div class="proposal-summary"><span id="proposal-operation-count"></span><span id="proposal-graph-diff"></span><span id="proposal-validation"></span></div>
+        <div class="proposal-summary"><span id="proposal-operation-count"></span><span id="proposal-changed"></span><span id="proposal-validation"></span></div>
+        <div id="proposal-assumptions" class="proposal-assumptions" hidden></div>
         <div id="proposal-operations" class="operation-list"></div>
         <div class="diff-grid"><div><h3>Before</h3><pre id="diff-before"></pre></div><div><h3>After</h3><pre id="diff-after"></pre></div></div>
         <div class="preview-diff"><div><h3>Accepted preview</h3><iframe id="proposal-before-preview" title="Accepted React preview" sandbox="allow-scripts allow-same-origin"></iframe></div><div><h3>Proposed preview</h3><iframe id="proposal-after-preview" title="Proposed React preview" sandbox="allow-scripts allow-same-origin"></iframe></div></div>
         <footer><button id="proposal-reject">Reject</button><button id="proposal-revise">Revise</button><button id="proposal-accept" class="primary">Accept selected</button></footer>
       </section>
+
+      <section id="consequence-drawer" class="consequence-drawer"></section>
     </main>
     <script type="module" src="./app.js"></script>
   </body>

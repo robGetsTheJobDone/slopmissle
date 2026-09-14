@@ -14,6 +14,8 @@ import {
 import { readFileSync } from "node:fs";
 import { emitShadcnProjectStyles } from "./project-styles.js";
 
+export { emitShadcnProjectStyles } from "./project-styles.js";
+
 const styleTemplate = extendRendererStyleTemplate(semanticRendererStyleTemplate, {
   id: "shadcn.styles",
   name: "shadcn semantic styles",

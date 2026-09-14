@@ -1,12 +1,12 @@
 /// <reference lib="webworker" />
-import { handleCompileRequest, type CompileRequest } from "./compiler-protocol.js";
-export type { CompileRequest } from "./compiler-protocol.js";
+import { handleWorkerMessage, type WorkerRequest } from "./compiler-protocol.js";
+export type { CompileRequest, EditRequest, WorkerRequest } from "./compiler-protocol.js";
 
 export interface CompilerWorkerPort {
-  addEventListener(kind: "message", listener: (event: MessageEvent<CompileRequest>) => void): void;
+  addEventListener(kind: "message", listener: (event: MessageEvent<WorkerRequest>) => void): void;
   postMessage(value: unknown): void;
 }
 
 export function registerCompilerWorker(worker: CompilerWorkerPort): void {
-  worker.addEventListener("message", (event) => worker.postMessage(handleCompileRequest(event.data)));
+  worker.addEventListener("message", (event) => worker.postMessage(handleWorkerMessage(event.data)));
 }

@@ -1,4 +1,4 @@
-import { build, context } from "esbuild";
+import { build, context, transform } from "esbuild";
 import { randomUUID } from "node:crypto";
 import { cp, mkdir, readFile } from "node:fs/promises";
 import { createServer } from "node:http";
@@ -52,43 +52,22 @@ function outputText(result) {
   throw new Error("The model returned no plan.");
 }
 
-const semanticOperationKinds = [
-  "createDeclaration", "replaceDeclaration", "deleteDeclaration", "renameDeclaration", "updateProperty",
-  "connectDeclarations", "disconnectDeclarations", "addField", "bindQuery", "bindAction",
-  "moveToSlot", "wrapLayout", "changeVariant", "applyDesignToken",
-  "setVisibilityPermission", "addStateBoundary", "extractComponent", "createDeploymentBinding",
-];
+/**
+ * The 22 semantic edit kinds and their payload requirements come from the same
+ * `semantic-edit-schema.ts` the studio uses, so the OpenAI plan schema can never
+ * drift from the compiler contract. It carries only a type-only dependency on
+ * @slopmissle/dsl, so transpiling it here keeps Langium out of the build.
+ */
+const { code: semanticEditSchemaCode } = await transform(await readFile(join(root, "src/semantic-edit-schema.ts"), "utf8"), { loader: "ts", format: "esm" });
+const { semanticEditKinds, semanticEditPayloadSchema, semanticPayloadFields, missingPayloadFields } =
+  await import(`data:text/javascript;base64,${Buffer.from(semanticEditSchemaCode).toString("base64")}`);
 
-const requiredPayloadFields = {
-  createDeclaration: ["source"],
-  replaceDeclaration: ["source"],
-  deleteDeclaration: [],
-  renameDeclaration: ["name"],
-  updateProperty: ["path", "value"],
-  connectDeclarations: ["property", "value"],
-  disconnectDeclarations: ["property", "value"],
-  addField: ["name", "type"],
-  bindQuery: ["property", "value"],
-  bindAction: ["value"],
-  moveToSlot: [],
-  wrapLayout: ["layout"],
-  changeVariant: ["value"],
-  applyDesignToken: ["token"],
-  setVisibilityPermission: ["value"],
-  addStateBoundary: ["state"],
-  extractComponent: ["name"],
-  createDeploymentBinding: ["property", "value"],
-};
-
-const semanticPayloadProperties = Object.fromEntries([
-  "source", "name", "type", "path", "value", "property", "token", "slot",
-  "beforeStableId", "layout", "state", "label", "identity",
-].map((field) => [field, { type: ["string", "null"] }]));
+const semanticPayloadProperties = Object.fromEntries(semanticPayloadFields.map((field) => [field, { type: ["string", "null"] }]));
 
 function semanticPayload(kind, envelope) {
-  const payload = Object.fromEntries(Object.entries(envelope).filter(([, value]) => typeof value === "string"));
-  const missing = (requiredPayloadFields[kind] ?? []).filter((field) => typeof payload[field] !== "string" || payload[field].length === 0);
-  if (kind === "moveToSlot" && !payload.slot && !payload.beforeStableId) missing.push("slot or beforeStableId");
+  if (!Object.hasOwn(semanticEditPayloadSchema, kind)) throw new Error(`Unsupported semantic edit kind: ${kind}.`);
+  const payload = Object.fromEntries(Object.entries(envelope).filter(([, value]) => typeof value === "string" && value.length > 0));
+  const missing = missingPayloadFields(kind, payload);
   if (missing.length) throw new Error(`${kind} requires payload.${missing.join(", payload.")}.`);
   return payload;
 }
@@ -117,10 +96,11 @@ async function planWithOpenAI(input, environment) {
         "Fill the typed payload envelope for every operation. Use strings for fields required by that operation and null for every unused field. Do not include operationId or expectedSourceVersion.",
         "Payload values are logical values: do not add Slopmissle source quotes around updateProperty values; the semantic operation layer preserves the target property's literal type.",
         "The supported operation kinds and their payloads are listed in the language guide's semantic operation catalog; map the user's wording with its intent table.",
-        "Only use updateProperty paths supported by the editor, especially renderTree.0.direction and renderTree.0.gap.",
+        "Use setRenderProperty to change a scalar property on a render node (emphasis, tone, density, style, gap, direction, text). Use updateProperty only for declaration-level properties.",
+        "The grammar orders render-node properties: a node must carry style \"variant\" before emphasis, tone, or density. Emit the style operation first when the node has no style yet.",
         "Design tokens are referenced by their authored name. A proposal is subsequently compiler-validated, so keep it small and precise.",
         "Slopmissle UI syntax is declarative and is not JSX or function-call syntax. Never add render wrappers, parentheses around UI properties, commas, or semicolons.",
-        "A valid standalone component looks exactly like: component WelcomeCard identity \"component.welcome-card\" { stack vertical identity \"ui.welcome-card.root\" gap 12 { text \"Welcome\" identity \"ui.welcome-card.title\" emphasis high } }.",
+        "A valid standalone component looks exactly like: component WelcomeCard identity \"component.welcome-card\" { stack vertical identity \"ui.welcome-card.root\" gap 12 { text \"Welcome\" identity \"ui.welcome-card.title\" style \"title\" emphasis high } }.",
         "Copy syntax patterns from editorContext.source whenever creating a declaration; every authored UI node should have a unique quoted identity.",
         "When compilerFeedback is present, the previous candidate was rejected. Repair the listed diagnostics rather than repeating the same plan. Treat compiler diagnostics as authoritative.",
         "--- BEGIN SLOPMISSLE LANGUAGE GUIDE ---",
@@ -161,7 +141,7 @@ async function planWithOpenAI(input, environment) {
                   additionalProperties: false,
                   required: ["kind", "targetStableId", "payload"],
                   properties: {
-                    kind: { type: "string", enum: semanticOperationKinds },
+                    kind: { type: "string", enum: semanticEditKinds },
                     targetStableId: { type: "string", minLength: 1 },
                     payload: {
                       type: "object",
@@ -192,6 +172,9 @@ await Promise.all([
   cp(join(root, "index.html"), join(dist, "index.html")),
   cp(join(root, "preview.html"), join(dist, "preview.html")),
   cp(join(root, "src/style.css"), join(dist, "style.css")),
+  cp(join(root, "src/strip.css"), join(dist, "strip.css")),
+  cp(join(root, "src/app-tier.css"), join(dist, "app-tier.css")),
+  cp(join(root, "src/consequence.css"), join(dist, "consequence.css")),
   cp(join(root, "src/preview.css"), join(dist, "preview.css")),
   cp(resolve(root, "../../examples/restaurant/app.slop"), join(dist, "sample-app.slop")),
 ]);
@@ -210,7 +193,12 @@ const options = {
   outdir: dist,
   entryNames: "[name]",
   loader: { ".ttf": "file" },
-  alias: { "node:crypto": resolve(root, "../../packages/react-dom/src/node-crypto-browser.ts") },
+  alias: {
+    "node:crypto": resolve(root, "../../packages/react-dom/src/node-crypto-browser.ts"),
+    // @slopmissle/template-shadcn reads its generator assets with node:fs; the
+    // preview only uses its renderer template package, so the stub is inert.
+    "node:fs": resolve(root, "src/node-fs-browser.ts"),
+  },
 };
 
 if (!process.argv.includes("--serve")) {
@@ -219,9 +207,22 @@ if (!process.argv.includes("--serve")) {
 } else {
   const buildContext = await context(options);
   await buildContext.watch();
+  /**
+   * Studio telemetry is a dev-server-only surface: the module is bundled in
+   * memory here, inside the `--serve` branch, so `pnpm grammar-graph:build`
+   * never emits a route handler or a ring buffer into dist/.
+   */
+  const telemetryBundle = await build({
+    entryPoints: [resolve(workspaceRoot, "packages/studio-telemetry/src/server.ts")],
+    bundle: true, write: false, format: "esm", platform: "node", target: "node20",
+  });
+  const { createTelemetryServer } = await import(`data:text/javascript;base64,${Buffer.from(telemetryBundle.outputFiles[0].text).toString("base64")}`);
+  const telemetry = createTelemetryServer();
   const mime = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".map": "application/json", ".langium": "text/plain" };
   const server = createServer(async (request, response) => {
     const pathname = request.url === "/" ? "/index.html" : (request.url ?? "/index.html").split("?")[0];
+    telemetry.instrument(request, response);
+    if (await telemetry.handle(request, response)) return;
     if (pathname === "/api/ai/status" && request.method === "GET") {
       const environment = await localEnvironment();
       json(response, 200, { configured: Boolean(environment.OPENAI_API_KEY?.trim()), model: environment.OPENAI_MODEL?.trim() || "gpt-5.6-sol" });

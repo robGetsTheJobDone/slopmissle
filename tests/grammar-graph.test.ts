@@ -1,199 +1,237 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { parseGrammar } from "../apps/grammar-graph/src/grammar-parser.js";
-import { parseSlopmissleApplication } from "../apps/grammar-graph/src/slopmissle-parser.js";
+import { buildWorkspaceModel, type WorkspaceModel } from "@slopmissle/dsl";
+import { canvasSurfaces, nodeSummary, reorderOperation } from "../apps/grammar-graph/src/canvas-model.js";
+import { defaultStyleVariant, resolveOperations, styleDependentProperties } from "../apps/grammar-graph/src/edit-resolution.js";
+import { annotateForTarget, connectedIds, graphCoordinate, graphFromModel, graphNodeRadius, graphSelectionState, isTargetScoped } from "../apps/grammar-graph/src/graph-model.js";
+import { inspectorPresentation, propertyEditOperations, renderNodeSchema, targetPresentation } from "../apps/grammar-graph/src/inspector-model.js";
+import { completionSuggestions, declarationAt, definitionAt, diagnosticMarkers, formatSource, hoverAt, languageKeywords, referencesAt } from "../apps/grammar-graph/src/language-support.js";
 import { createPreviewRendererPackage } from "../apps/grammar-graph/src/preview-package.js";
+import { declarationAtOffset, findDeclaration, findUiNode, ownerDeclaration, selectionAtOffset, walkUi } from "../apps/grammar-graph/src/store.js";
 
-describe("grammar graph parser", () => {
-  it("extracts declarations and aggregates typed connections without treating interface fields as rules", () => {
-    const graph = parseGrammar(`grammar Demo
-interface Named extends Base { name: string }
-interface Base { id: string }
-type Choice = Named | Base;
-entry Model returns Named: items+=Item*;
-Item returns Base: target=[Named:ID] value=Choice;
-terminal ID: /[a-z]+/;
-`);
-    expect(graph.name).toBe("Demo");
-    expect(graph.nodes.map((node) => `${node.kind}:${node.name}`)).toEqual([
-      "grammar:Demo",
-      "interface:Named",
-      "interface:Base",
-      "type:Choice",
-      "rule:Model",
-      "rule:Item",
-      "terminal:ID",
-    ]);
-    expect(graph.edges).toEqual(expect.arrayContaining([
-      expect.objectContaining({ source: "interface:Named", target: "interface:Base", kind: "extends" }),
-      expect.objectContaining({ source: "rule:Model", target: "interface:Named", kind: "returns" }),
-      expect.objectContaining({ source: "rule:Item", target: "interface:Named", kind: "cross-reference" }),
-      expect.objectContaining({ source: "rule:Item", target: "type:Choice", kind: "uses" }),
-    ]));
+const clubSource = readFileSync("examples/private-club/app.slop", "utf8");
+const restaurantSource = readFileSync("examples/restaurant/app.slop", "utf8");
+const club = buildWorkspaceModel(clubSource);
+const restaurant = buildWorkspaceModel(restaurantSource);
+const toggleTitle = "component.restaurant.toggle#renderTree.0.children.0";
+
+const selection = (model: WorkspaceModel, stableId: string | undefined) => ({ model, selection: { stableId, origin: "graph" as const } });
+
+describe("workspace graph adapter", () => {
+  it("projects declarations, aggregated references, and containment edges", () => {
+    const graph = graphFromModel(restaurant);
+    expect(graph.name).toBe(restaurant.app!.name);
+    expect(graph.nodes.some((node) => node.kind === "app")).toBe(true);
+    expect(graph.nodes.map((node) => node.name)).toEqual(expect.arrayContaining(["Restaurant", "Restaurants", "RestaurantToggle"]));
+    expect(graph.edges.every((edge) => edge.count >= 1)).toBe(true);
+    expect(graph.edges.some((edge) => edge.kind === "contains")).toBe(true);
+    const entity = graph.nodes.find((node) => node.name === "Restaurant")!;
+    expect(connectedIds(graph, entity.id).size).toBeGreaterThan(0);
+    expect(connectedIds(graph, undefined).size).toBe(0);
+    expect(graphSelectionState(entity, undefined, graph)).toEqual({ selected: false, muted: false });
+    expect(graphSelectionState(entity, entity.stableId, graph)).toEqual({ selected: true, muted: false });
+    const unrelated = graph.nodes.find((node) => node.kind === "designToken")!;
+    expect(graphSelectionState(unrelated, entity.stableId, graph).muted).toBe(true);
+    expect(graphNodeRadius("application")).toBe(12);
+    expect(graphNodeRadius("runtime")).toBe(8);
+    expect(graphCoordinate(undefined)).toBe(0);
+    expect(graphCoordinate(-2)).toBe(-2);
   });
 
-  it("ignores identifiers inside comments and quoted grammar literals", () => {
-    const graph = parseGrammar(`grammar Clean
-Rule: 'Other' /* Other */ value=Other;
-Other: name=ID;
-terminal ID: /[a-z]+/;
-`);
-    const uses = graph.edges.filter((edge) => edge.source === "rule:Rule" && edge.target === "rule:Other");
-    expect(uses).toHaveLength(1);
-    expect(uses[0]?.count).toBe(1);
+  it("filters by query without leaving dangling edges", () => {
+    const filtered = graphFromModel(restaurant, { query: "restaurant" });
+    expect(filtered.nodes.length).toBeGreaterThan(0);
+    expect(filtered.nodes.length).toBeLessThan(graphFromModel(restaurant).nodes.length);
+    const ids = new Set(filtered.nodes.map((node) => node.id));
+    for (const edge of filtered.edges) {
+      expect(ids.has(edge.source)).toBe(true);
+      expect(ids.has(edge.target)).toBe(true);
+    }
+    expect(filtered.edges.some((edge) => edge.kind === "contains")).toBe(false);
   });
 
-  it("bounds unterminated and nested declarations at EOF without leaking masked tokens", () => {
-    const open = parseGrammar("grammar Open\ninterface Record {\n  value: string\n");
-    expect(open.nodes.find((node) => node.name === "Record")?.source).toContain("value: string");
-    const semicolonless = parseGrammar("grammar Open\ntype Shape = { nested: [Record] }\n");
-    expect(semicolonless.nodes.find((node) => node.name === "Shape")?.source).toContain("nested");
-    const lexical = parseGrammar(`grammar Lexical
-// final-line-like comment
-Rule: first=Other second=Other own=Rule text='escaped \\' Other' other="escaped \\" Other";
-Other: name=ID;
-terminal ID: /[a-z]+/; // eof comment`);
-    expect(lexical.edges.find((edge) => edge.source === "rule:Rule" && edge.target === "rule:Other")).toMatchObject({ count: 2 });
-    expect(lexical.edges.some((edge) => edge.source === "rule:Rule" && edge.target === "rule:Rule")).toBe(false);
-  });
+  it("annotates declarations against the selected build target", () => {
+    expect(club.targets.map((target) => target.name)).toEqual(["Local", "Expo", "PostgresReact", "PostgresExpo"]);
+    const annotation = annotateForTarget(club, "PostgresExpo");
+    expect(annotation.targetName).toBe("PostgresExpo");
+    expect(annotation.boundIds).toContain("target:PostgresExpo");
+    expect(annotation.boundIds).toContain("deployment:ProductionClubRuntime");
+    expect(annotation.boundIds).toContain("integration:PaymentGateway");
+    expect(annotation.dimmedIds).toContain("deployment:LocalClubRuntime");
+    expect(annotation.dimmedIds).toContain("target:Local");
+    expect(annotation.boundIds.has("deployment:LocalClubRuntime")).toBe(false);
 
-  it("handles every lexical state, nested delimiter, duplicate, and relationship branch", () => {
-    const graph = parseGrammar(`grammar Branches
-interface Base {}
-interface Other {}
-interface Child extends Base, Other {
-  literal: string
-}
-type Shape = ({ left: Base; tuple: [Other] });
-entry Model infers Child: call=(items=[Other] values=(Shape)) repeated=Other repeatedAgain=Other;
-fragment Piece: 'unterminated
-hidden terminal WS: /\\s+/;
-// line comment at eof`);
-    expect(graph.nodes.map((node) => `${node.kind}:${node.name}`)).toEqual(expect.arrayContaining([
-      "interface:Child", "type:Shape", "rule:Model", "terminal:Piece",
-    ]));
-    expect(graph.edges).toEqual(expect.arrayContaining([
-      expect.objectContaining({ source: "interface:Child", target: "interface:Base", kind: "extends" }),
-      expect.objectContaining({ source: "interface:Child", target: "interface:Other", kind: "extends" }),
-      expect.objectContaining({ source: "rule:Model", target: "interface:Child", kind: "returns" }),
-      expect.objectContaining({ source: "rule:Model", target: "interface:Other", kind: "cross-reference" }),
-      expect.objectContaining({ source: "rule:Model", target: "type:Shape", kind: "uses" }),
-    ]));
-    expect(parseGrammar("/* unterminated\n grammar Hidden", "Fallback")).toMatchObject({ name: "Fallback", nodes: [] });
-    expect(parseGrammar("grammar Quoted\nRule: text='unterminated\\\\", "Fallback").nodes.map((node) => node.name)).toEqual(["Quoted", "Rule"]);
-    expect(parseGrammar("grammar Terminals\nhidden terminal WS: /\\s+/;").nodes.map((node) => node.name)).toEqual(["Terminals", "WS"]);
+    const graph = graphFromModel(club, { targetName: "PostgresExpo" });
+    expect(graph.nodes.find((node) => node.id === "target:PostgresExpo")!.state).toBe("bound");
+    expect(graph.nodes.find((node) => node.id === "deployment:LocalClubRuntime")!.state).toBe("dimmed");
+    expect(graph.nodes.find((node) => node.id === "deployment:ProductionClubRuntime")!.state).toBe("bound");
+    expect(graph.nodes.find((node) => node.kind === "entity")!.state).toBe("normal");
+
+    expect(annotateForTarget(club, "Nope")).toEqual({ targetName: undefined, boundIds: new Set(), dimmedIds: new Set() });
+    expect(isTargetScoped("target")).toBe(true);
+    expect(isTargetScoped("searchAdapter")).toBe(true);
+    expect(isTargetScoped("entity")).toBe(false);
   });
 });
 
-describe("Slopmissle application graph parser", () => {
-  it("masks multiline comments, escaped strings, and comment terminators", () => {
-    const graph = parseSlopmissleApplication(`app Masked\n/* entity Hidden { id: string }\n   still hidden */\nentity Visible { note: string }\ncomponent Card { text "escaped \\\" entity AlsoHidden" }\n`);
-    expect(graph.nodes.map((node) => node.name)).toEqual(["Masked", "Visible", "Card"]);
+describe("workspace selection helpers", () => {
+  it("resolves declarations, render nodes, and offsets to stable ids", () => {
+    const component = findDeclaration(restaurant, "component.restaurant.toggle")!;
+    expect(component.kind).toBe("component");
+    expect(findDeclaration(restaurant, component.id)).toBe(component);
+    expect(findDeclaration(restaurant, undefined)).toBeUndefined();
+    expect(findUiNode(restaurant, "missing")).toBeUndefined();
+    const located = findUiNode(restaurant, toggleTitle)!;
+    expect(located.declaration).toBe(component);
+    expect(located.node.kind).toBe("text");
+    expect(located.parent?.kind).toBe("stack");
+    expect(located.index).toBe(0);
+    expect(ownerDeclaration(restaurant, toggleTitle)).toBe(component);
+    expect(ownerDeclaration(restaurant, component.stableId)).toBe(component);
+    expect(declarationAtOffset(restaurant, component.span.start + 1)).toBe(component);
+    expect(declarationAtOffset(restaurant, -1)).toBeUndefined();
+    expect(selectionAtOffset(restaurant, located.node.span.start + 1)).toBe(toggleTitle);
+    expect(selectionAtOffset(restaurant, component.span.start)).toBe(component.stableId);
+    expect(selectionAtOffset(restaurant, -1)).toBeUndefined();
+    const visited: string[] = [];
+    walkUi(component.ui, (node) => visited.push(node.stableId));
+    expect(visited[0]).toBe(component.ui[0]!.stableId);
+    expect(visited).toContain(toggleTitle);
+  });
+});
+
+describe("canvas model", () => {
+  it("flattens render trees into depth-ordered rows with readable summaries", () => {
+    const surfaces = canvasSurfaces(restaurant);
+    expect(surfaces.length).toBeGreaterThan(0);
+    const toggle = surfaces.find((surface) => surface.declaration.stableId === "component.restaurant.toggle")!;
+    expect(toggle.rows[0]!.depth).toBe(0);
+    expect(toggle.rows.some((row) => row.depth === 1)).toBe(true);
+    expect(toggle.rows.every((row) => row.derived)).toBe(true);
+    expect(nodeSummary(toggle.rows[0]!.node)).toContain("direction horizontal");
+    expect(nodeSummary({ ...toggle.rows[1]!.node, properties: { text: "Hi", style: "title", emphasis: "high" } })).toBe('Hi · style "title" · emphasis high');
   });
 
-  it("connects data, behavior, events, adapters, and deployments from a .slop file", () => {
-    const graph = parseSlopmissleApplication(`app Bistro
-entity Restaurant { name: string required }
-event RestaurantChanged { id: string required }
-mutation RenameRestaurant(
-  id: string,
-  name: string
-) {
-  transaction {
-    update Restaurant by id { name: name }
-    emit RestaurantChanged { id: id }
-  }
-}
-searchIndex RestaurantSearch {
-  source Restaurant
-  documentId id
-  field name searchable
-  refreshOn RestaurantChanged
-  consistency eventual
-}
-searchAdapter LocalSearch {
-  for RestaurantSearch
-  protocol opensearch
-  url "OPENSEARCH_URL"
-  indexPrefix "bistro"
-  authentication none
-}
-deployment LocalRuntime {
-  environment local
-  bindSearch LocalSearch
-}
-`);
-    expect(graph.name).toBe("Bistro");
-    expect(graph.nodes.map((node) => `${node.kind}:${node.name}`)).toEqual([
-      "app:Bistro", "entity:Restaurant", "event:RestaurantChanged", "mutation:RenameRestaurant",
-      "searchIndex:RestaurantSearch", "searchAdapter:LocalSearch", "deployment:LocalRuntime",
+  it("reorders siblings only, and never across parents or onto itself", () => {
+    const source = 'app Order\ncomponent Cards identity "component.cards" {\n  stack vertical identity "ui.root" {\n    text "A" identity "ui.a"\n    text "B" identity "ui.b"\n    stack vertical identity "ui.nested" { text "C" identity "ui.c" }\n  }\n}\n';
+    const model = buildWorkspaceModel(source);
+    expect(reorderOperation(model, "ui.b", "ui.a", 3)).toMatchObject({ kind: "reorderRenderNode", targetStableId: "ui.b", expectedSourceVersion: 3, payload: { index: 0 } });
+    expect(reorderOperation(model, "ui.a", "ui.a", 0)).toBeUndefined();
+    expect(reorderOperation(model, "ui.a", "ui.c", 0)).toBeUndefined();
+    expect(reorderOperation(model, "ui.missing", "ui.a", 0)).toBeUndefined();
+  });
+});
+
+describe("inspector model", () => {
+  it("presents declarations, render nodes, and unknown selections", () => {
+    expect(inspectorPresentation(selection(restaurant, undefined))).toEqual({ empty: true, fields: [], connections: [] });
+    const declaration = inspectorPresentation(selection(restaurant, "component.restaurant.toggle"));
+    expect(declaration).toMatchObject({ empty: false, name: "RestaurantToggle", kind: "component · interface" });
+    expect(declaration.location).toContain("component.restaurant.toggle");
+    expect(declaration.connections.length).toBeGreaterThan(0);
+    expect(declaration.target).toBeUndefined();
+
+    const node = inspectorPresentation(selection(restaurant, toggleTitle));
+    expect(node.kind).toBe("text · render node");
+    expect(node.owner).toEqual({ name: "RestaurantToggle", stableId: "component.restaurant.toggle" });
+    const keys = node.fields.map((field) => field.key);
+    expect(keys).toContain("text");
+    for (const entry of renderNodeSchema.text!) expect(keys).toContain(entry.key);
+    expect(node.fields.find((field) => field.key === "emphasis")).toMatchObject({ value: "", editable: true, options: ["low", "regular", "high"] });
+
+    expect(inspectorPresentation(selection(restaurant, "nothing.here"))).toMatchObject({ empty: false, kind: "Unknown selection", fields: [], connections: [] });
+  });
+
+  it("presents the selected build target with its bindings and environment keys", () => {
+    const target = club.targets.find((candidate) => candidate.name === "PostgresExpo")!;
+    const presentation = targetPresentation(club, target);
+    expect(presentation).toMatchObject({ name: "PostgresExpo", dialect: "postgres", template: "expo-native", deploymentId: "deployment.club.production", environment: "production" });
+    expect(presentation.bindings.map((binding) => binding.adapterName)).toEqual(["PaymentGateway", "MemberMessaging"]);
+    expect(presentation.environmentKeys).toEqual(["PAYMENT_GATEWAY_ENDPOINT", "MEMBER_MESSAGING_ENDPOINT"]);
+    const inspected = inspectorPresentation(selection(club, target.stableId));
+    expect(inspected.target?.environmentKeys).toEqual(presentation.environmentKeys);
+  });
+
+  it("builds property edits only for real changes, and repairs style-dependent ones", () => {
+    const state = { ...selection(restaurant, toggleTitle), sourceVersion: 4 };
+    expect(propertyEditOperations(state, "text", 'restaurant.name + " restaurant"')).toBeUndefined();
+    expect(propertyEditOperations(state, "identity", "nope")).toBeUndefined();
+    const emphasis = propertyEditOperations(state, "emphasis", "high")!;
+    expect(emphasis.operations.map((operation) => operation.payload.property)).toEqual(["style", "emphasis"]);
+    expect(emphasis.operations.every((operation) => operation.expectedSourceVersion === 4)).toBe(true);
+    expect(emphasis.assumptions).toHaveLength(1);
+    const gap = propertyEditOperations({ ...selection(restaurant, "component.restaurant.toggle#renderTree.0"), sourceVersion: 0 }, "gap", "16")!;
+    expect(gap.operations).toEqual([expect.objectContaining({ kind: "setRenderProperty", payload: { property: "gap", value: 16 } })]);
+    const cleared = propertyEditOperations({ ...selection(restaurant, "component.restaurant.toggle#renderTree.0"), sourceVersion: 0 }, "padding", "")!;
+    expect(cleared.operations[0]!.payload).toEqual({ property: "padding" });
+
+    const declarationState = { ...selection(restaurant, "component.restaurant.toggle"), sourceVersion: 1 };
+    expect(propertyEditOperations(declarationState, "name", "RestaurantSwitch")!.operations[0]).toMatchObject({ kind: "renameDeclaration", payload: { name: "RestaurantSwitch" } });
+    expect(propertyEditOperations(declarationState, "name", "RestaurantToggle")).toBeUndefined();
+    expect(propertyEditOperations({ ...selection(restaurant, undefined), sourceVersion: 0 }, "name", "X")).toBeUndefined();
+  });
+});
+
+describe("edit resolution", () => {
+  it("inserts a style variant exactly once before style-dependent properties", () => {
+    expect([...styleDependentProperties]).toEqual(["emphasis", "tone", "density"]);
+    expect(defaultStyleVariant(restaurant)).toBeTypeOf("string");
+    expect(defaultStyleVariant(buildWorkspaceModel("app Bare\n"))).toBe("title");
+    const base = { targetStableId: toggleTitle, expectedSourceVersion: 0 } as const;
+    const resolved = resolveOperations(restaurant, [
+      { ...base, operationId: "one", kind: "setRenderProperty", payload: { property: "emphasis", value: "high" } },
+      { ...base, operationId: "two", kind: "setRenderProperty", payload: { property: "tone", value: "accent" } },
     ]);
-    expect(graph.edges).toEqual(expect.arrayContaining([
-      expect.objectContaining({ source: "mutation:RenameRestaurant", target: "entity:Restaurant", kind: "writes" }),
-      expect.objectContaining({ source: "mutation:RenameRestaurant", target: "event:RestaurantChanged", kind: "emits" }),
-      expect.objectContaining({ source: "searchIndex:RestaurantSearch", target: "entity:Restaurant", kind: "projects" }),
-      expect.objectContaining({ source: "searchIndex:RestaurantSearch", target: "event:RestaurantChanged", kind: "reacts-to" }),
-      expect.objectContaining({ source: "searchAdapter:LocalSearch", target: "searchIndex:RestaurantSearch", kind: "adapts" }),
-      expect.objectContaining({ source: "deployment:LocalRuntime", target: "searchAdapter:LocalSearch", kind: "binds" }),
-    ]));
-  });
+    expect(resolved.operations.map((operation) => operation.payload.property)).toEqual(["style", "emphasis", "tone"]);
+    expect(resolved.assumptions).toHaveLength(1);
 
-  it("classifies every Slopmissle relationship family and parser boundary", () => {
-    const graph = parseSlopmissleApplication(`app Branches
-entity Record identity "record" { id: string }
-event Changed { id: string }
-query Read { from Record }
-mutation Write { create Record }
-effect Publish { emit Changed }
-action Invoke { invokes Write }
-policy Guard { requires Read }
-permission Grant { grants Write }
-operation Authorize { authorizes Invoke }
-relation Link { from Record to Changed }
-searchIndex Search { source Record refreshOn Changed }
-schedule Watch { on Changed }
-searchAdapter SearchPort { for Search }
-vectorIndex Vector { source Record }
-vectorAdapter VectorPort { for Vector }
-blobStore Blobs { }
-blobAdapter BlobPort { for Blobs }
-cacheAdapter Cache { }
-keyValueAdapter Kv { }
-schedulerAdapter Clock { }
-deployment Runtime {
-  bindSearch SearchPort
-  bindVector VectorPort
-  bindBlob BlobPort
-  bindCache Cache
-  bindKeyValue Kv
-  bindScheduler Clock
-}
-extern integration Remote
-type Details object { label: string }
-configuration Settings
-capability Manage
-// entity Hidden { }
-component Card { text "entity AlsoHidden" }
-`);
-    const kinds = new Set(graph.edges.map((edge) => edge.kind));
-    for (const kind of ["contains", "relates", "writes", "emits", "invokes", "requires", "grants", "authorizes", "projects", "reacts-to", "adapts", "binds"] as const) {
-      expect(kinds.has(kind), kind).toBe(true);
-    }
-    expect(graph.nodes.find((node) => node.name === "Record")?.stableId).toBe("record");
-    expect(graph.nodes.find((node) => node.name === "Remote")?.kind).toBe("extern integration");
-    expect(parseSlopmissleApplication("/* unterminated\nentity Hidden {}", "Fallback")).toMatchObject({ name: "Fallback", nodes: [] });
-    expect(parseSlopmissleApplication('app Strings\ncomponent Card { text "unterminated\\\\')).toMatchObject({ name: "Strings" });
+    const explicit = resolveOperations(restaurant, [
+      { ...base, operationId: "style", kind: "setRenderProperty", payload: { property: "style", value: "lede" } },
+      { ...base, operationId: "emphasis", kind: "setRenderProperty", payload: { property: "emphasis", value: "high" } },
+    ]);
+    expect(explicit.operations).toHaveLength(2);
+    expect(explicit.assumptions).toEqual([]);
+
+    const clearing = resolveOperations(restaurant, [{ ...base, operationId: "clear", kind: "setRenderProperty", payload: { property: "emphasis" } }]);
+    expect(clearing.operations).toHaveLength(1);
+    const styled = resolveOperations(restaurant, [{ operationId: "styled", kind: "setRenderProperty", targetStableId: "component.restaurant.toggle#renderTree.0", expectedSourceVersion: 0, payload: { property: "gap", value: 2 } }]);
+    expect(styled.assumptions).toEqual([]);
+  });
+});
+
+describe("Monaco language support", () => {
+  it("derives completion, hover, definition, references, markers, and formatting from the model", () => {
+    const suggestions = completionSuggestions(restaurant);
+    expect(suggestions.filter((suggestion) => suggestion.kind === "keyword").map((suggestion) => suggestion.label)).toEqual(languageKeywords);
+    expect(suggestions.some((suggestion) => suggestion.kind === "declaration" && suggestion.label === "Restaurant")).toBe(true);
+
+    const entity = findDeclaration(restaurant, "entity.restaurant")!;
+    const nameOffset = entity.nameSpan.start;
+    expect(declarationAt(restaurant, nameOffset)).toBe(entity);
+    expect(hoverAt(restaurant, nameOffset)!.title).toContain("entity Restaurant");
+    expect(hoverAt(restaurant, nameOffset)!.detail).toContain("entity.restaurant");
+    expect(hoverAt(restaurant, 0)).toBeUndefined();
+    expect(definitionAt(restaurant, nameOffset)).toEqual(entity.nameSpan);
+    expect(definitionAt(restaurant, 0)).toBeUndefined();
+    const references = referencesAt(restaurant, nameOffset);
+    expect(references[0]).toEqual(entity.nameSpan);
+    expect(references.length).toBeGreaterThan(1);
+    expect(referencesAt(restaurant, 0)).toEqual([]);
+
+    const reference = restaurant.references.find((candidate) => candidate.to === entity.id)!;
+    expect(declarationAt(restaurant, reference.span.start)).toBe(entity);
+
+    expect(diagnosticMarkers([{ code: "X", message: "broke" }, { code: "Y", message: "here", line: 4, column: 9 }])).toEqual([
+      { message: "X: broke", startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 2 },
+      { message: "Y: here", startLineNumber: 4, startColumn: 9, endLineNumber: 4, endColumn: 10 },
+    ]);
+    expect(formatSource(["app A   ", "  entity B  ", "", ""])).toBe("app A\n  entity B\n");
   });
 });
 
 describe("grammar graph React preview", () => {
   it("declares every semantic primitive used by the style template, including images", () => {
-    const package_ = createPreviewRendererPackage({
-      id: "preview",
-      name: "Preview",
-      modes: ["light"],
-      tokens: [],
-    });
+    const package_ = createPreviewRendererPackage({ id: "preview", name: "Preview", modes: ["light"], tokens: [] });
     expect(package_.catalog.map((entry) => entry.component)).toContain("image");
   });
 });

@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "slopmissle-studio": {
+      "command": "pnpm",
+      "args": ["exec", "tsx", "apps/studio-mcp/src/index.ts"],
+      "env": {
+        "SLOPMISSLE_STUDIO_URL": "http://127.0.0.1:4174"
+      }
+    }
+  }
+}

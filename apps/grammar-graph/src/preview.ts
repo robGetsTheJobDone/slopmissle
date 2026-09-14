@@ -28,6 +28,10 @@
  *                                          approximated, designSystemId, note }, role?, fixturesDerived: boolean }
  *   { kind: "select", stableId } · { kind: "action", command } · { kind: "navigate", command }
  *   { kind: "runtime-error", message }
+ *   { kind: "log", level: "debug"|"info"|"warn"|"error", message, stack? }  // new, optional:
+ *       the iframe's own window errors, unhandled rejections, and render
+ *       failures, forwarded so the studio can relay them to dev-server
+ *       telemetry with source "preview". Hosts that ignore it are unaffected.
  */
 import { createRuntimeActionStateStore, createRuntimeReactiveViewModel, type RuntimeReactiveViewModel } from "@slopmissle/runtime";
 import { mountReactDomRenderer } from "@slopmissle/react-dom";
@@ -77,6 +81,14 @@ const actionState = createRuntimeActionStateStore();
 
 function report(kind: string, detail: Record<string, unknown> = {}): void {
   parent.postMessage({ protocol, source: "slopmissle-preview", kind, ...detail }, editorOrigin);
+  // Every render failure is also an optional `log` so the studio can forward it
+  // to dev-server telemetry without changing the runtime-error contract.
+  if (kind === "runtime-error") reportLog("error", String(detail.message ?? ""), typeof detail.stack === "string" ? detail.stack : undefined);
+}
+
+/** Optional outbound diagnostic channel; see the protocol note at the top. */
+function reportLog(level: "debug" | "info" | "warn" | "error", message: string, stack?: string): void {
+  report("log", { level, message, ...(stack === undefined ? {} : { stack }) });
 }
 
 function showActionFeedback(action: string): void {
@@ -283,7 +295,7 @@ root.addEventListener("click", (event) => {
   report("select", { stableId: selectedId });
 }, true);
 
-window.addEventListener("error", (event) => report("runtime-error", { message: event.message }));
-window.addEventListener("unhandledrejection", (event) => report("runtime-error", { message: String(event.reason) }));
+window.addEventListener("error", (event) => report("runtime-error", { message: event.message, ...(event.error instanceof Error && event.error.stack ? { stack: event.error.stack } : {}) }));
+window.addEventListener("unhandledrejection", (event) => report("runtime-error", { message: String(event.reason), ...(event.reason instanceof Error && event.reason.stack ? { stack: event.reason.stack } : {}) }));
 window.addEventListener("pagehide", dispose, { once: true });
 report("connected");

@@ -83,11 +83,11 @@ describe("studio preview template resolution", () => {
     expect(themeVariablesCss(clubUi.themes[0]!, "light")).toBe(readFileSync("examples/private-club/generated/src/theme.generated.css", "utf8").trim());
   });
 
-  it("mirrors the real shadcn renderer template package so the preview resolves styles like a generated app", () => {
-    expect(shadcnPreviewTemplatePackage.styleTemplate).toEqual(shadcnRendererTemplatePackage.styleTemplate);
-    expect(shadcnPreviewTemplatePackage.tokenRequirements).toEqual(shadcnRendererTemplatePackage.tokenRequirements);
-    expect(shadcnPreviewTemplatePackage.catalog).toEqual(shadcnRendererTemplatePackage.catalog);
-    expect(shadcnPreviewTemplatePackage.id).toBe(shadcnRendererTemplatePackage.id);
+  it("previews with the real shadcn renderer template package, not a mirror of it", () => {
+    // build.mjs aliases the package's generator-only node:fs import for the browser
+    // bundle, so the preview and the generator cannot drift apart.
+    expect(shadcnPreviewTemplatePackage).toBe(shadcnRendererTemplatePackage);
+    expect(resolvePreviewTemplate({ application: club, ui: clubUi, template: "shadcn" }).package_).toBe(shadcnRendererTemplatePackage);
   });
 
   it("approximates expo-native design systems with the DOM template and says so", () => {
