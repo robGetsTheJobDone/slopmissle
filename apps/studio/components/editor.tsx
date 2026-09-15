@@ -8,6 +8,13 @@ import { createCompiler, type CompileState } from "@/lib/compile-client";
 import { Overview } from "@/components/overview";
 import { FlowView } from "@/components/flow";
 import type { CompileEnvelope } from "@slopmissle/explain/envelope";
+import type { SemanticEditRequest } from "@slopmissle/dsl";
+import { ConsequenceCard, GestureForm, type Consequence, type Gesture, type GestureTarget } from "@/components/gestures";
+
+interface Proposal {
+  source: string;
+  consequence: Consequence;
+}
 
 const theme = EditorView.theme({
   "&": { fontSize: "12.5px", height: "100%", background: "transparent" },
@@ -30,6 +37,9 @@ export function Editor({ slug, initialSource, initialEnvelope, readOnly }: Props
   const [state, setState] = useState<CompileState>({ envelope: initialEnvelope, pending: false });
   const [saved, setSaved] = useState(true);
   const [flowId, setFlowId] = useState<string | undefined>(undefined);
+  const [gesture, setGesture] = useState<{ kind: Gesture; target: GestureTarget } | undefined>(undefined);
+  const [proposal, setProposal] = useState<Proposal | undefined>(undefined);
+  const [editError, setEditError] = useState<string | undefined>(undefined);
   const compiler = useMemo(() => createCompiler(slug, setState), [slug]);
   const view = useRef<EditorView | null>(null);
 
@@ -64,9 +74,37 @@ export function Editor({ slug, initialSource, initialEnvelope, readOnly }: Props
     editor.focus();
   }, [state.envelope]);
 
+  // Edits go through the CST engine; the studio never rewrites source itself.
+  const propose = useCallback(async (operations: SemanticEditRequest[]) => {
+    setEditError(undefined);
+    const response = await fetch("/api/edit", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ project: slug, source, operations }),
+    });
+    const result = (await response.json()) as Proposal & { error?: string };
+    setGesture(undefined);
+    if (!response.ok) { setEditError(result.error ?? "That edit could not be applied."); return; }
+    setProposal({ source: result.source, consequence: result.consequence });
+  }, [slug, source]);
+
+  const accept = useCallback(() => {
+    if (!proposal) return;
+    onChange(proposal.source);
+    setProposal(undefined);
+  }, [proposal, onChange]);
+
   const envelope = state.envelope;
   const flow = envelope?.explain.find((candidate) => candidate.id === flowId);
   const diagnostics = envelope?.diagnostics ?? [];
+
+  // Existing capabilities, so the gate picker offers real choices rather than
+  // inviting someone to invent one.
+  const capabilities: GestureTarget[] = Object.entries(envelope?.names ?? {})
+    .filter(([stableId]) => stableId.startsWith("capability."))
+    .map(([stableId, name]) => ({ stableId, name, kind: "capability" }));
+
+  const openGesture = (kind: Gesture) => (target: GestureTarget) => setGesture({ kind, target });
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-0 lg:flex-row">
@@ -116,6 +154,27 @@ export function Editor({ slug, initialSource, initialEnvelope, readOnly }: Props
       </section>
 
       <section className="min-h-0 min-w-0 flex-1 overflow-auto px-5 py-6">
+        {gesture ? (
+          <div className="mb-4">
+            <GestureForm
+              gesture={gesture.kind}
+              target={gesture.target}
+              capabilities={capabilities}
+              onCancel={() => setGesture(undefined)}
+              onPropose={(operations) => void propose(operations)}
+            />
+          </div>
+        ) : null}
+        {proposal ? (
+          <div className="mb-4">
+            <ConsequenceCard
+              consequence={proposal.consequence}
+              onAccept={accept}
+              onDiscard={() => setProposal(undefined)}
+            />
+          </div>
+        ) : null}
+        {editError ? <p className="mb-4 rounded bg-bad-soft px-3 py-2 text-sm text-bad">{editError}</p> : null}
         {envelope?.stale ? (
           <p className="mb-4 rounded bg-warn-soft px-3 py-2 text-sm text-warn">
             The source below no longer compiles, so this describes the last version that did.
@@ -129,7 +188,13 @@ export function Editor({ slug, initialSource, initialEnvelope, readOnly }: Props
             <FlowView flow={flow} names={envelope.names} onSelect={reveal} />
           </>
         ) : envelope ? (
-          <Overview model={envelope.studio} names={envelope.names} onOpenFlow={setFlowId} onSelect={reveal} />
+          <Overview
+            model={envelope.studio}
+            names={envelope.names}
+            onOpenFlow={setFlowId}
+            onSelect={reveal}
+            {...(readOnly ? {} : { onGesture: (kind: Gesture, target: GestureTarget) => openGesture(kind)(target) })}
+          />
         ) : null}
       </section>
     </div>

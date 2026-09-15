@@ -26,7 +26,7 @@ function Row({ label, refs, onSelect }: { label: string; refs: { name: string; s
 }
 
 /** What the application stores, and everything that touches it. */
-export function ResourceDetail({ resource, onSelect }: { resource: StudioResource; onSelect?: Select }) {
+export function ResourceDetail({ resource, onSelect, onAddField }: { resource: StudioResource; onSelect?: Select; onAddField?: (() => void) | undefined }) {
   const [open, setOpen] = useState(false);
   const touches = resource.readBy.length + resource.changedBy.length;
   return (
@@ -46,6 +46,11 @@ export function ResourceDetail({ resource, onSelect }: { resource: StudioResourc
           <Row label="Read by" refs={resource.readBy} onSelect={onSelect} />
           <Row label="Changed by" refs={resource.changedBy} onSelect={onSelect} />
           <Row label="Used in" refs={resource.usedBy} onSelect={onSelect} />
+          {onAddField ? (
+            <button type="button" onClick={onAddField} className="mt-1 rounded bg-accent-soft px-2 py-1 text-xs text-accent">
+              Add a field
+            </button>
+          ) : null}
           {touches === 0 ? (
             <p className="py-1 text-xs text-muted">
               Nothing reads or writes this, so it is stored and never used.
@@ -91,7 +96,7 @@ export function AutomationDetail({ automation, onSelect }: { automation: StudioA
 }
 
 /** A behavior, with the causal chain behind it. */
-export function BehaviorDetail({ behavior, onSelect }: { behavior: StudioBehavior; onSelect?: Select }) {
+export function BehaviorDetail({ behavior, onSelect, onGate }: { behavior: StudioBehavior; onSelect?: Select; onGate?: (() => void) | undefined }) {
   const [open, setOpen] = useState(false);
   const { does, then } = behaviorOutcomes(behavior);
   const ungated = behavior.access?.mode === "ungated";
@@ -107,6 +112,13 @@ export function BehaviorDetail({ behavior, onSelect }: { behavior: StudioBehavio
       </button>
       {open ? (
         <ol className="border-t border-rule px-3 py-2">
+          {onGate ? (
+            <li className="pb-1">
+              <button type="button" onClick={onGate} className="rounded bg-accent-soft px-2 py-1 text-xs text-accent">
+                Change who can use this
+              </button>
+            </li>
+          ) : null}
           {behavior.trace.map((step) => (
             <li key={step.ref.stableId} className="flex flex-wrap items-baseline gap-2 py-0.5 text-xs">
               {step.via ? <span className="font-mono text-[10px] text-accent">{step.via}</span> : <span className="font-mono text-[10px] text-muted">starts</span>}

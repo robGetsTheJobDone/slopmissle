@@ -4,6 +4,7 @@ import { AccessGrid } from "@/components/access";
 import { AutomationDetail, BehaviorDetail, ResourceDetail } from "@/components/detail";
 
 type Select = ((stableId: string) => void) | undefined;
+type OnGesture = ((kind: "addField" | "addButton" | "gateAction" | "addConsequence", target: { stableId: string; name: string; kind: string }) => void) | undefined;
 
 function Section({ title, count, children }: { title: string; count?: number; children: React.ReactNode }) {
   return (
@@ -55,7 +56,7 @@ function Surface({ surface, behaviors, onSelect, onOpenFlow }: { surface: Studio
   );
 }
 
-export function Overview({ model, names, onSelect, onOpenFlow }: { model: StudioAppModel; names: Record<string, string>; onSelect?: Select; onOpenFlow?: ((flowId: string) => void) | undefined }) {
+export function Overview({ model, names, onSelect, onOpenFlow, onGesture }: { model: StudioAppModel; names: Record<string, string>; onSelect?: Select; onOpenFlow?: ((flowId: string) => void) | undefined; onGesture?: OnGesture }) {
   const { counts } = model;
   const stats: Array<[number, string]> = [
     [counts.surfaces, counts.surfaces === 1 ? "screen" : "screens"],
@@ -88,7 +89,12 @@ export function Overview({ model, names, onSelect, onOpenFlow }: { model: Studio
       <Section title="Data" count={model.resources.length}>
         <ul className="flex flex-col gap-1">
           {model.resources.map((resource) => (
-            <ResourceDetail key={resource.ref.stableId} resource={resource} onSelect={onSelect} />
+            <ResourceDetail
+              key={resource.ref.stableId}
+              resource={resource}
+              onSelect={onSelect}
+              {...(onGesture ? { onAddField: () => onGesture("addField", resource.ref) } : {})}
+            />
           ))}
         </ul>
       </Section>
@@ -96,7 +102,12 @@ export function Overview({ model, names, onSelect, onOpenFlow }: { model: Studio
       <Section title="What can be done" count={model.behaviors.length}>
         <ul className="flex flex-col gap-1">
           {model.behaviors.map((behavior) => (
-            <BehaviorDetail key={behavior.ref.stableId} behavior={behavior} onSelect={onSelect} />
+            <BehaviorDetail
+              key={behavior.ref.stableId}
+              behavior={behavior}
+              onSelect={onSelect}
+              {...(onGesture ? { onGate: () => onGesture("gateAction", behavior.ref) } : {})}
+            />
           ))}
         </ul>
       </Section>
