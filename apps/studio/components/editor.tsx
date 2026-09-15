@@ -10,6 +10,7 @@ import { FlowView } from "@/components/flow";
 import type { CompileEnvelope } from "@slopmissle/explain/envelope";
 import type { SemanticEditRequest } from "@slopmissle/dsl";
 import { ConsequenceCard, GestureForm, type Consequence, type Gesture, type GestureTarget } from "@/components/gestures";
+import { Chat } from "@/components/chat";
 
 interface Proposal {
   source: string;
@@ -39,11 +40,16 @@ export function Editor({ slug, initialSource, initialEnvelope, readOnly }: Props
   const [flowId, setFlowId] = useState<string | undefined>(undefined);
   const [gesture, setGesture] = useState<{ kind: Gesture; target: GestureTarget } | undefined>(undefined);
   const [proposal, setProposal] = useState<Proposal | undefined>(undefined);
+  const [assumptions, setAssumptions] = useState<string[]>([]);
   const [editError, setEditError] = useState<string | undefined>(undefined);
   const compiler = useMemo(() => createCompiler(slug, setState), [slug]);
   const view = useRef<EditorView | null>(null);
 
   useEffect(() => () => compiler.dispose(), [compiler]);
+
+  // Chat reads current source rather than a transcript: multi-turn loses 39%
+  // accuracy, almost all of it premature commitment it never recovers from.
+  useEffect(() => { (window as unknown as { __slopSource?: string }).__slopSource = source; }, [source]);
 
   const onChange = useCallback((next: string) => {
     setSource(next);
@@ -87,6 +93,12 @@ export function Editor({ slug, initialSource, initialEnvelope, readOnly }: Props
     if (!response.ok) { setEditError(result.error ?? "That edit could not be applied."); return; }
     setProposal({ source: result.source, consequence: result.consequence });
   }, [slug, source]);
+
+  // Chat hands its operations to the same consequence step a gesture uses.
+  const fromChat = useCallback(async (operations: SemanticEditRequest[], _summary: string, notes: string[]) => {
+    setAssumptions(notes);
+    await propose(operations);
+  }, [propose]);
 
   const accept = useCallback(() => {
     if (!proposal) return;
@@ -165,12 +177,19 @@ export function Editor({ slug, initialSource, initialEnvelope, readOnly }: Props
             />
           </div>
         ) : null}
+        {proposal && assumptions.length > 0 ? (
+          <ul className="mb-2 flex flex-col gap-1">
+            {assumptions.map((note) => (
+              <li key={note} className="text-xs text-muted">Assumed: {note}</li>
+            ))}
+          </ul>
+        ) : null}
         {proposal ? (
           <div className="mb-4">
             <ConsequenceCard
               consequence={proposal.consequence}
               onAccept={accept}
-              onDiscard={() => setProposal(undefined)}
+              onDiscard={() => { setProposal(undefined); setAssumptions([]); }}
             />
           </div>
         ) : null}
@@ -196,6 +215,7 @@ export function Editor({ slug, initialSource, initialEnvelope, readOnly }: Props
             {...(readOnly ? {} : { onGesture: (kind: Gesture, target: GestureTarget) => openGesture(kind)(target) })}
           />
         ) : null}
+        {readOnly ? null : <Chat onPropose={(operations, summary, notes) => void fromChat(operations, summary, notes)} />}
       </section>
     </div>
   );
