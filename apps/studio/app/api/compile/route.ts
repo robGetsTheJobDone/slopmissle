@@ -7,7 +7,7 @@
  */
 import { NextResponse } from "next/server";
 import { buildWorkspaceModel } from "@slopmissle/dsl";
-import { decompose, explainApp, sourceMapOf, studioAppModel } from "@slopmissle/explain";
+import { decompose, explainApp, screensOf, sourceMapOf, studioAppModel } from "@slopmissle/explain";
 import type { CompileDiagnostic, CompileEnvelope } from "@slopmissle/explain/envelope";
 
 export const runtime = "nodejs";
@@ -49,6 +49,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       explain: app.flows,
       studio: studioAppModel(project, app.name, app.flows, app.access, app.findings),
       sourceMap: sourceMapOf(model),
+      screens: screensOf(model),
       names: app.names,
       stale: false,
     };
@@ -72,6 +73,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       explain: previous?.explain ?? [],
       studio: previous?.studio ?? studioAppModel(project, project, []),
       sourceMap: previous?.sourceMap ?? {},
+      screens: previous?.screens ?? {},
       names: previous?.names ?? {},
       stale: previous !== undefined,
     } satisfies CompileEnvelope);

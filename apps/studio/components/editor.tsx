@@ -1,10 +1,7 @@
 "use client";
 
-import CodeMirror from "@uiw/react-codemirror";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { EditorView } from "@codemirror/view";
-import { slopLanguage } from "@/lib/slop-language";
 import { createCompiler, type CompileState } from "@/lib/compile-client";
 import { Overview } from "@/components/overview";
 import { HowItWorks } from "@/components/how-it-works";
@@ -12,20 +9,22 @@ import type { CompileEnvelope } from "@slopmissle/explain/envelope";
 import type { SemanticEditRequest } from "@slopmissle/dsl";
 import { ConsequenceCard, GestureForm, type Consequence, type Gesture, type GestureTarget } from "@/components/gestures";
 import { Chat } from "@/components/chat";
+import dynamic from "next/dynamic";
+import type * as MonacoApi from "monaco-editor";
+
+/**
+ * Monaco reaches for `window` at module scope, so it cannot be rendered on the
+ * server. The language client and its Langium worker come with it.
+ */
+const MonacoSlopEditor = dynamic(
+  () => import("@/components/monaco-editor").then((module) => module.MonacoSlopEditor),
+  { ssr: false, loading: () => <p className="px-4 py-3 text-sm text-muted">Loading the editor…</p> },
+);
 
 interface Proposal {
   source: string;
   consequence: Consequence;
 }
-
-const theme = EditorView.theme({
-  "&": { fontSize: "12.5px", height: "100%", background: "transparent" },
-  ".cm-scroller": { fontFamily: "var(--font-mono)", lineHeight: "1.65" },
-  ".cm-gutters": { background: "transparent", border: "none", color: "var(--color-muted)" },
-  ".cm-activeLine": { background: "color-mix(in oklab, var(--color-accent) 7%, transparent)" },
-  ".cm-activeLineGutter": { background: "transparent" },
-  "&.cm-focused": { outline: "none" },
-});
 
 interface Props {
   slug: string;
@@ -60,7 +59,7 @@ export function Editor({ slug, initialSource, initialEnvelope, readOnly, initial
   const [run, setRun] = useState<{ behavior: string; steps: Array<{ name: string; kind: string; outcome: string; rows?: number }> } | undefined>(undefined);
   const [editError, setEditError] = useState<string | undefined>(undefined);
   const compiler = useMemo(() => createCompiler(slug, setState), [slug]);
-  const view = useRef<EditorView | null>(null);
+  const view = useRef<MonacoApi.editor.IStandaloneCodeEditor | null>(null);
 
   useEffect(() => () => compiler.dispose(), [compiler]);
 
@@ -89,11 +88,10 @@ export function Editor({ slug, initialSource, initialEnvelope, readOnly, initial
     const range = state.envelope?.sourceMap[stableId];
     const editor = view.current;
     if (!range || !editor) return;
-    const position = Math.min(range.start, editor.state.doc.length);
-    editor.dispatch({
-      selection: { anchor: position },
-      effects: EditorView.scrollIntoView(position, { y: "center" }),
-    });
+    // The source map carries a line and column, which is what Monaco wants.
+    const position = { lineNumber: range.line, column: Math.max(range.column, 1) };
+    editor.revealLineInCenter(position.lineNumber);
+    editor.setPosition(position);
     editor.focus();
   }, [state.envelope]);
 
@@ -171,14 +169,12 @@ export function Editor({ slug, initialSource, initialEnvelope, readOnly, initial
         </div>
 
         <div className="min-h-0 flex-1 overflow-auto">
-          <CodeMirror
+          <MonacoSlopEditor
             value={source}
             onChange={onChange}
-            editable={!readOnly}
-            extensions={[slopLanguage, theme, EditorView.lineWrapping]}
-            basicSetup={{ foldGutter: false, highlightActiveLineGutter: false }}
-            onCreateEditor={(editor) => { view.current = editor; }}
-            height="100%"
+            readOnly={readOnly}
+            onMount={(editor) => { view.current = editor; }}
+            diagnostics={diagnostics}
           />
         </div>
 

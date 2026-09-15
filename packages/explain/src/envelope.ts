@@ -7,9 +7,10 @@
  * honest if it is marked `stale`; otherwise a person reads a view describing
  * source they have already replaced.
  */
-import type { ExplainFlow } from "./explain-ir.ts";
-import type { StudioAppModel } from "./studio-model.ts";
-import type { SourceMap } from "./source-map.ts";
+import type { ExplainFlow } from "./explain-ir.js";
+import type { StudioAppModel } from "./studio-model.js";
+import type { SourceMap } from "./source-map.js";
+import type { ScreenView } from "./screens.js";
 
 export const envelopeVersion = 1;
 
@@ -34,6 +35,8 @@ export interface CompileEnvelope {
   sourceMap: SourceMap;
   /** Stable id to the name the author wrote. */
   names: Record<string, string>;
+  /** Render trees for every view and component, keyed by stable id. */
+  screens: Record<string, ScreenView>;
   /** True when explain and studio predate this source. */
   stale: boolean;
 }

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { buildWorkspaceModel } from "@slopmissle/dsl";
-import { decompose, explainApp, sourceMapOf, studioAppModel } from "@slopmissle/explain";
+import { decompose, explainApp, screensOf, sourceMapOf, studioAppModel } from "@slopmissle/explain";
 import type { CompileEnvelope } from "@slopmissle/explain/envelope";
 import { Editor } from "@/components/editor";
 import { ProjectError, readProject } from "@/lib/workspace";
@@ -20,13 +20,13 @@ function compile(project: string, source: string): CompileEnvelope {
     return {
       envelopeVersion: 1, revision: 0, status: "ok", diagnostics: [],
       explain: app.flows, studio: studioAppModel(project, app.name, app.flows, app.access, app.findings),
-      sourceMap: sourceMapOf(model), names: app.names, stale: false,
+      sourceMap: sourceMapOf(model), screens: screensOf(model), names: app.names, stale: false,
     };
   } catch (error) {
     return {
       envelopeVersion: 1, revision: 0, status: "invalid",
       diagnostics: [{ code: "COMPILE_FAILED", message: error instanceof Error ? error.message : String(error) }],
-      explain: [], studio: studioAppModel(project, project, []), sourceMap: {}, names: {}, stale: false,
+      explain: [], studio: studioAppModel(project, project, []), sourceMap: {}, screens: {}, names: {}, stale: false,
     };
   }
 }

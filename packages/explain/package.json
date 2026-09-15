@@ -11,7 +11,8 @@
     "./envelope": "./src/envelope.ts",
     "./source-map": "./src/source-map.ts",
     "./access": "./src/access.ts",
-    "./app": "./src/explain-app.ts"
+    "./app": "./src/explain-app.ts",
+    "./screens": "./src/screens.ts"
   },
   "dependencies": {
     "@slopmissle/dsl": "workspace:*"
