@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const config: NextConfig = {
-  transpilePackages: ["@slopmissle/explain", "@slopmissle/dsl"],
+  transpilePackages: ["@slopmissle/explain", "@slopmissle/dsl", "@slopmissle/relational", "@slopmissle/sqlite"],
   // The workspace packages use NodeNext `.js` specifiers that resolve to `.ts`
   // sources. Webpack can be told that directly.
   webpack: (webpackConfig) => {
