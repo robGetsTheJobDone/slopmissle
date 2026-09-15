@@ -1,7 +1,6 @@
 /**
  * Dev-server HTTP surface over a `TelemetryStore`. Mounted only by
- * `apps/grammar-graph/build.mjs --serve`; it is never bundled into the static
- * `pnpm grammar-graph:build` output.
+ * a studio dev server only; it is never bundled into a production build.
  *
  *   POST /api/studio/telemetry    one TelemetryEventInput or an array -> 204
  *   GET  /api/studio/summary      StudioSummary

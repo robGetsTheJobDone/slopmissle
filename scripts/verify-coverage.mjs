@@ -6,8 +6,6 @@ const root = process.cwd();
 const reportPath = resolve(root, "coverage/coverage-final.json");
 const report = JSON.parse(readFileSync(reportPath, "utf8"));
 const approvedExclusions = new Set([
-  "apps/grammar-graph/src/compiler-worker-entry.ts",
-  "apps/grammar-graph/src/monaco-platform.ts",
   "apps/vscode/src/extension.ts",
   "apps/vscode/src/server.ts",
 ]);

@@ -381,7 +381,7 @@ describe("when the dev server is down", () => {
     for (const name of studioToolNames) {
       const text = await callStudioTool(name, {}, down());
       expect(text).toContain("Cannot reach the Slopmissle Studio dev server");
-      expect(text).toContain("pnpm grammar-graph:dev");
+      expect(text).toContain("pnpm studio");
       expect(text).not.toContain("    at ");
     }
   });
@@ -408,7 +408,7 @@ describe("when no browser tab has reported state", () => {
 describe("configuration", () => {
   it("defaults to the studio dev server on loopback", () => {
     const resolved = resolveConfig({});
-    expect(resolved.ok && resolved.config.baseUrl).toBe("http://127.0.0.1:4174");
+    expect(resolved.ok && resolved.config.baseUrl).toBe("http://127.0.0.1:4300");
   });
 
   it("refuses a non-loopback host without the explicit override", () => {
@@ -443,7 +443,7 @@ describe("configuration", () => {
   });
 
   it("strips a trailing slash from the configured base URL", () => {
-    const resolved = resolveConfig({ SLOPMISSLE_STUDIO_URL: "http://127.0.0.1:4174/" });
-    expect(resolved.ok && resolved.config.baseUrl).toBe("http://127.0.0.1:4174");
+    const resolved = resolveConfig({ SLOPMISSLE_STUDIO_URL: "http://127.0.0.1:4300/" });
+    expect(resolved.ok && resolved.config.baseUrl).toBe("http://127.0.0.1:4300");
   });
 });

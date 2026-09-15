@@ -2,7 +2,7 @@
 
 A read-only MCP server that binds Claude Code (or any MCP client) to a **running
 Slopmissle Studio** — the browser-based `.slop` editor served by the grammar-graph
-dev server on `127.0.0.1:4174`.
+dev server on `127.0.0.1:4300`.
 
 It lets a model answer "what is the studio doing right now, and what is broken"
 without a screenshot and without the user copying console output by hand.
@@ -46,7 +46,7 @@ That serves the tools over **stdio**; it is meant to be launched by an MCP
 client, not used interactively. For a quick sanity check, start the studio first:
 
 ```bash
-pnpm grammar-graph:dev   # serves the studio on http://127.0.0.1:4174
+pnpm studio   # serves the studio on http://127.0.0.1:4300
 ```
 
 then open the studio in a browser so a tab starts reporting telemetry.
@@ -55,7 +55,7 @@ then open the studio in a browser so a tab starts reporting telemetry.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `SLOPMISSLE_STUDIO_URL` | `http://127.0.0.1:4174` | Base URL of the studio dev server. |
+| `SLOPMISSLE_STUDIO_URL` | `http://127.0.0.1:4300` | Base URL of the studio dev server. |
 | `SLOPMISSLE_STUDIO_ALLOW_REMOTE` | unset | Set to `1` to permit a non-loopback host. Without it, any host that is not `localhost` / `127.0.0.0/8` / `::1` is refused: this is a local dev tool and telemetry carries your source text. |
 | `SLOPMISSLE_STUDIO_TIMEOUT_MS` | `4000` | Per-request HTTP timeout, capped at 30s. There are no retries — a hung tool call is worse than a clear error. |
 
@@ -70,7 +70,7 @@ The repo already ships a project-scoped [`.mcp.json`](../../.mcp.json):
       "command": "pnpm",
       "args": ["exec", "tsx", "apps/studio-mcp/src/index.ts"],
       "env": {
-        "SLOPMISSLE_STUDIO_URL": "http://127.0.0.1:4174"
+        "SLOPMISSLE_STUDIO_URL": "http://127.0.0.1:4300"
       }
     }
   }

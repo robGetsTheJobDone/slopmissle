@@ -40,7 +40,7 @@ function unreachableMessage(client: StudioClient, failure: StudioFailure): strin
   return [
     lead,
     "",
-    "Start it with `pnpm grammar-graph:dev` (it listens on 127.0.0.1:4174), or point",
+    "Start it with `pnpm studio` (it listens on 127.0.0.1:4300), or point",
     "SLOPMISSLE_STUDIO_URL at the address it is actually using, then try again.",
     `(${failure.kind}: ${failure.detail || "no detail"})`,
   ].join("\n");
@@ -50,7 +50,7 @@ function noTabMessage(client: StudioClient, what: string): string {
   return [
     `The studio dev server at ${client.baseUrl} is up, but it has no ${what} to report yet.`,
     "",
-    "Open the studio in a browser tab (http://127.0.0.1:4174) and let it load - the",
+    "Open the studio in a browser tab (http://127.0.0.1:4300) and let it load - the",
     "page posts its state and logs to the dev server. Then call this tool again.",
   ].join("\n");
 }
@@ -270,7 +270,7 @@ async function summaryHandler(
   lines.push(
     summary.connected
       ? `Browser tab: connected, last event ${ago(summary.lastEventAt, now)}`
-      : "Browser tab: NOT connected - no tab has reported yet. Open the studio in a browser (http://127.0.0.1:4174).",
+      : "Browser tab: NOT connected - no tab has reported yet. Open the studio in a browser (http://127.0.0.1:4300).",
   );
   lines.push(
     `Events buffered: ${summary.eventCount} | errors: ${summary.errorCount} | warnings: ${summary.warningCount}`,

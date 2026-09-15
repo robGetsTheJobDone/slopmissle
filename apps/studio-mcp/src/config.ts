@@ -7,7 +7,7 @@
  */
 
 /** Default dev-server address of the Slopmissle Studio. */
-export const defaultStudioUrl = "http://127.0.0.1:4174";
+export const defaultStudioUrl = "http://127.0.0.1:4300";
 
 /** Env var holding the studio base URL. */
 export const studioUrlEnv = "SLOPMISSLE_STUDIO_URL";
