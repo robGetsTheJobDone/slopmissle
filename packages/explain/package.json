@@ -7,7 +7,9 @@
     ".": "./src/index.ts",
     "./copy": "./src/explain-copy.ts",
     "./ir": "./src/explain-ir.ts",
-    "./studio": "./src/studio-model.ts"
+    "./studio": "./src/studio-model.ts",
+    "./envelope": "./src/envelope.ts",
+    "./source-map": "./src/source-map.ts"
   },
   "dependencies": {
     "@slopmissle/dsl": "workspace:*"

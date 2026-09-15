@@ -25,13 +25,13 @@ function Tag({ children, tone }: { children: string; tone?: string }) {
   );
 }
 
-function Step({ step }: { step: ExplainStep }) {
+function Step({ step, onSelect }: { step: ExplainStep; onSelect?: ((stableId: string) => void) | undefined }) {
   const access = accessPhrase(step);
   const shared = sharedPhrase(step.sharedWith);
   const ungated = step.access?.mode === "ungated";
   return (
     <li className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-rule py-2 first:border-t-0">
-      <span className="min-w-0 font-medium">{step.ref.name}</span>
+      <button type="button" onClick={() => onSelect?.(step.ref.stableId)} className="min-w-0 font-medium hover:text-accent">{step.ref.name}</button>
       <Tag tone={roleTone[step.role]}>{step.role}</Tag>
       <span className="font-mono text-[11px] text-muted">{step.ref.kind}</span>
       {access ? (
@@ -64,7 +64,7 @@ function Finding({ finding, names }: { finding: ExplainFinding; names: Record<st
   );
 }
 
-export function FlowView({ flow, names }: { flow: ExplainFlow; names: Record<string, string> }) {
+export function FlowView({ flow, names, onSelect }: { flow: ExplainFlow; names: Record<string, string>; onSelect?: ((stableId: string) => void) | undefined }) {
   const counts = Object.entries(flow.summary.relationships).filter(([, n]) => n > 0);
   return (
     <article className="flex flex-col gap-6">
@@ -94,7 +94,7 @@ export function FlowView({ flow, names }: { flow: ExplainFlow; names: Record<str
         </h2>
         <ul className="rounded border border-rule bg-surface px-4 py-2">
           {flow.steps.map((step) => (
-            <Step key={step.ref.stableId} step={step} />
+            <Step key={step.ref.stableId} step={step} onSelect={onSelect} />
           ))}
         </ul>
       </section>

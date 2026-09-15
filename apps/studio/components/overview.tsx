@@ -1,6 +1,8 @@
 import { automationPhrase, behaviorOutcomes, findingSentence } from "@slopmissle/explain/copy";
 import type { StudioAppModel, StudioBehavior, StudioSurface } from "@slopmissle/explain/studio";
 
+type Select = ((stableId: string) => void) | undefined;
+
 function Section({ title, count, children }: { title: string; count?: number; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
@@ -13,13 +15,13 @@ function Section({ title, count, children }: { title: string; count?: number; ch
   );
 }
 
-function Behavior({ behavior }: { behavior: StudioBehavior }) {
+function Behavior({ behavior, onSelect }: { behavior: StudioBehavior; onSelect?: Select }) {
   const { does, then } = behaviorOutcomes(behavior);
   const ungated = behavior.access?.mode === "ungated";
   return (
     <li className="flex flex-col gap-1 border-t border-rule py-2 first:border-t-0">
       <div className="flex flex-wrap items-baseline gap-x-3">
-        <span className="font-medium">{behavior.ref.name}</span>
+        <button type="button" onClick={() => onSelect?.(behavior.ref.stableId)} className="font-medium hover:text-accent">{behavior.ref.name}</button>
         {ungated ? <span className="text-xs text-bad">anyone can run this</span> : null}
       </div>
       {does.length > 0 ? <p className="text-sm text-muted">{does.join(" · ")}</p> : null}
@@ -28,18 +30,21 @@ function Behavior({ behavior }: { behavior: StudioBehavior }) {
   );
 }
 
-function Surface({ surface, behaviors }: { surface: StudioSurface; behaviors: StudioBehavior[] }) {
+function Surface({ surface, behaviors, onSelect, onOpenFlow }: { surface: StudioSurface; behaviors: StudioBehavior[]; onSelect?: Select; onOpenFlow?: ((flowId: string) => void) | undefined }) {
   const mine = behaviors.filter((behavior) =>
     surface.behaviors.some((ref) => ref.stableId === behavior.ref.stableId));
   return (
     <div className="flex flex-col gap-2 rounded border border-rule bg-surface p-4">
-      <h3 className="font-medium">{surface.ref.name}</h3>
+      <div className="flex items-baseline justify-between gap-2">
+        <button type="button" onClick={() => onSelect?.(surface.ref.stableId)} className="font-medium hover:text-accent">{surface.ref.name}</button>
+        {onOpenFlow ? <button type="button" onClick={() => onOpenFlow(surface.flowId)} className="font-mono text-[10px] text-muted hover:text-accent">how it works →</button> : null}
+      </div>
       {surface.reads.length > 0 ? (
         <p className="text-sm text-muted">Shows {surface.reads.map((ref) => ref.name).join(", ")}</p>
       ) : null}
       {mine.length > 0 ? (
         <ul className="mt-1">
-          {mine.map((behavior) => <Behavior key={behavior.ref.stableId} behavior={behavior} />)}
+          {mine.map((behavior) => <Behavior key={behavior.ref.stableId} behavior={behavior} onSelect={onSelect} />)}
         </ul>
       ) : (
         <p className="text-sm text-muted">Nothing to do here — this screen only reads.</p>
@@ -48,7 +53,7 @@ function Surface({ surface, behaviors }: { surface: StudioSurface; behaviors: St
   );
 }
 
-export function Overview({ model, names }: { model: StudioAppModel; names: Record<string, string> }) {
+export function Overview({ model, names, onSelect, onOpenFlow }: { model: StudioAppModel; names: Record<string, string>; onSelect?: Select; onOpenFlow?: ((flowId: string) => void) | undefined }) {
   const { counts } = model;
   const stats: Array<[number, string]> = [
     [counts.surfaces, counts.surfaces === 1 ? "screen" : "screens"],
@@ -70,7 +75,7 @@ export function Overview({ model, names }: { model: StudioAppModel; names: Recor
       <Section title="What users can do" count={model.surfaces.length}>
         <div className="grid gap-3 md:grid-cols-2">
           {model.surfaces.map((surface) => (
-            <Surface key={surface.flowId} surface={surface} behaviors={model.behaviors} />
+            <Surface key={surface.flowId} surface={surface} behaviors={model.behaviors} onSelect={onSelect} onOpenFlow={onOpenFlow} />
           ))}
         </div>
         {model.surfaces.length === 0 ? (
@@ -82,7 +87,7 @@ export function Overview({ model, names }: { model: StudioAppModel; names: Recor
         <ul className="flex flex-wrap gap-2">
           {model.resources.map((resource) => (
             <li key={resource.ref.stableId} className="rounded border border-rule bg-surface px-3 py-2 text-sm">
-              <span className="font-medium">{resource.ref.name}</span>
+              <button type="button" onClick={() => onSelect?.(resource.ref.stableId)} className="font-medium hover:text-accent">{resource.ref.name}</button>
               <span className="ml-2 text-xs text-muted">
                 read by {resource.readBy.length} · changed by {resource.changedBy.length}
               </span>
@@ -96,7 +101,7 @@ export function Overview({ model, names }: { model: StudioAppModel; names: Recor
           {model.automations.map((automation) => (
             <li key={automation.on.stableId} className="flex flex-wrap items-baseline gap-2 text-sm">
               <span className="text-muted">When</span>
-              <span className="font-medium">{automation.on.name}</span>
+              <button type="button" onClick={() => onSelect?.(automation.on.stableId)} className="font-medium hover:text-accent">{automation.on.name}</button>
               <span className="text-muted">happens, it {automationPhrase(automation)}</span>
             </li>
           ))}

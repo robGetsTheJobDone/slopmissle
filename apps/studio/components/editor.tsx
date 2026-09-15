@@ -1,0 +1,137 @@
+"use client";
+
+import CodeMirror from "@uiw/react-codemirror";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { EditorView } from "@codemirror/view";
+import { slopLanguage } from "@/lib/slop-language";
+import { createCompiler, type CompileState } from "@/lib/compile-client";
+import { Overview } from "@/components/overview";
+import { FlowView } from "@/components/flow";
+import type { CompileEnvelope } from "@slopmissle/explain/envelope";
+
+const theme = EditorView.theme({
+  "&": { fontSize: "12.5px", height: "100%", background: "transparent" },
+  ".cm-scroller": { fontFamily: "var(--font-mono)", lineHeight: "1.65" },
+  ".cm-gutters": { background: "transparent", border: "none", color: "var(--color-muted)" },
+  ".cm-activeLine": { background: "color-mix(in oklab, var(--color-accent) 7%, transparent)" },
+  ".cm-activeLineGutter": { background: "transparent" },
+  "&.cm-focused": { outline: "none" },
+});
+
+interface Props {
+  slug: string;
+  initialSource: string;
+  initialEnvelope: CompileEnvelope;
+  readOnly: boolean;
+}
+
+export function Editor({ slug, initialSource, initialEnvelope, readOnly }: Props) {
+  const [source, setSource] = useState(initialSource);
+  const [state, setState] = useState<CompileState>({ envelope: initialEnvelope, pending: false });
+  const [saved, setSaved] = useState(true);
+  const [flowId, setFlowId] = useState<string | undefined>(undefined);
+  const compiler = useMemo(() => createCompiler(slug, setState), [slug]);
+  const view = useRef<EditorView | null>(null);
+
+  useEffect(() => () => compiler.dispose(), [compiler]);
+
+  const onChange = useCallback((next: string) => {
+    setSource(next);
+    setSaved(false);
+    compiler.change(next);
+  }, [compiler]);
+
+  const save = useCallback(async () => {
+    await fetch(`/api/projects/${slug}`, {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ source }),
+    });
+    setSaved(true);
+  }, [slug, source]);
+
+  // Click anything in the studio, land on its line. Rides the source map that
+  // ships with every compile, which is why it exists in phase 01.
+  const reveal = useCallback((stableId: string) => {
+    const range = state.envelope?.sourceMap[stableId];
+    const editor = view.current;
+    if (!range || !editor) return;
+    const position = Math.min(range.start, editor.state.doc.length);
+    editor.dispatch({
+      selection: { anchor: position },
+      effects: EditorView.scrollIntoView(position, { y: "center" }),
+    });
+    editor.focus();
+  }, [state.envelope]);
+
+  const envelope = state.envelope;
+  const flow = envelope?.explain.find((candidate) => candidate.id === flowId);
+  const diagnostics = envelope?.diagnostics ?? [];
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-0 lg:flex-row">
+      <section className="flex min-h-0 min-w-0 flex-1 flex-col border-rule lg:border-r">
+        <div className="flex items-center justify-between gap-3 border-b border-rule px-4 py-2">
+          <span className="font-mono text-[11px] tracking-widest text-muted uppercase">Source</span>
+          <div className="flex items-center gap-3 text-[11px]">
+            {state.pending ? <span className="text-muted">compiling…</span> : null}
+            {envelope?.stale ? <span className="rounded bg-warn-soft px-2 py-0.5 text-warn">showing last working version</span> : null}
+            {diagnostics.length > 0 ? <span className="text-bad">{diagnostics.length} problem{diagnostics.length > 1 ? "s" : ""}</span> : null}
+            {readOnly ? (
+              <span className="text-muted">read-only example</span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => void save()}
+                disabled={saved}
+                className="rounded bg-accent px-2.5 py-1 font-medium text-white disabled:opacity-40"
+              >
+                {saved ? "Saved" : "Save"}
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="min-h-0 flex-1 overflow-auto">
+          <CodeMirror
+            value={source}
+            onChange={onChange}
+            editable={!readOnly}
+            extensions={[slopLanguage, theme, EditorView.lineWrapping]}
+            basicSetup={{ foldGutter: false, highlightActiveLineGutter: false }}
+            onCreateEditor={(editor) => { view.current = editor; }}
+            height="100%"
+          />
+        </div>
+
+        {diagnostics.length > 0 ? (
+          <ul className="max-h-40 shrink-0 overflow-auto border-t border-rule bg-bad-soft px-4 py-2">
+            {diagnostics.map((diagnostic, index) => (
+              <li key={index} className="py-0.5 font-mono text-[11px] text-bad">
+                {diagnostic.line ? `line ${diagnostic.line}: ` : ""}{diagnostic.message}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </section>
+
+      <section className="min-h-0 min-w-0 flex-1 overflow-auto px-5 py-6">
+        {envelope?.stale ? (
+          <p className="mb-4 rounded bg-warn-soft px-3 py-2 text-sm text-warn">
+            The source below no longer compiles, so this describes the last version that did.
+          </p>
+        ) : null}
+        {flow && envelope ? (
+          <>
+            <button type="button" onClick={() => setFlowId(undefined)} className="mb-4 text-sm text-accent">
+              ← {envelope.studio.name}
+            </button>
+            <FlowView flow={flow} names={envelope.names} onSelect={reveal} />
+          </>
+        ) : envelope ? (
+          <Overview model={envelope.studio} names={envelope.names} onOpenFlow={setFlowId} onSelect={reveal} />
+        ) : null}
+      </section>
+    </div>
+  );
+}

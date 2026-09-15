@@ -1,9 +1,16 @@
 import type { NextConfig } from "next";
 
 const config: NextConfig = {
-  // Only the copy projection is imported at runtime, and it is pure TypeScript
-  // with type-only imports, so nothing pulls the compiler into the bundle.
-  transpilePackages: ["@slopmissle/explain"],
+  transpilePackages: ["@slopmissle/explain", "@slopmissle/dsl"],
+  // The workspace packages use NodeNext `.js` specifiers that resolve to `.ts`
+  // sources. Webpack can be told that directly.
+  webpack: (webpackConfig) => {
+    webpackConfig.resolve.extensionAlias = {
+      ".js": [".ts", ".tsx", ".js"],
+      ".mjs": [".mts", ".mjs"],
+    };
+    return webpackConfig;
+  },
 };
 
 export default config;

@@ -14,3 +14,5 @@ export * from "./flow-ir.js";
 export * from "./explain-ir.js";
 export * from "./explain-copy.js";
 export * from "./studio-model.js";
+export * from "./source-map.js";
+export * from "./envelope.js";
