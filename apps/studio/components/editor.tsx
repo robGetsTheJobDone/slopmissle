@@ -2,11 +2,12 @@
 
 import CodeMirror from "@uiw/react-codemirror";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { EditorView } from "@codemirror/view";
 import { slopLanguage } from "@/lib/slop-language";
 import { createCompiler, type CompileState } from "@/lib/compile-client";
 import { Overview } from "@/components/overview";
-import { FlowView } from "@/components/flow";
+import { HowItWorks } from "@/components/how-it-works";
 import type { CompileEnvelope } from "@slopmissle/explain/envelope";
 import type { SemanticEditRequest } from "@slopmissle/dsl";
 import { ConsequenceCard, GestureForm, type Consequence, type Gesture, type GestureTarget } from "@/components/gestures";
@@ -37,10 +38,22 @@ export function Editor({ slug, initialSource, initialEnvelope, readOnly }: Props
   const [source, setSource] = useState(initialSource);
   const [state, setState] = useState<CompileState>({ envelope: initialEnvelope, pending: false });
   const [saved, setSaved] = useState(true);
-  const [flowId, setFlowId] = useState<string | undefined>(undefined);
+  // Which flow is open lives in the URL, so "how it works" is a link you can
+  // share and the back button does what it should.
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const flowId = params.get("flow") ?? undefined;
+  const setFlowId = useCallback((next: string | undefined) => {
+    const query = new URLSearchParams(params.toString());
+    if (next) query.set("flow", next); else query.delete("flow");
+    const search = query.toString();
+    router.replace(search ? `${pathname}?${search}` : pathname, { scroll: false });
+  }, [params, pathname, router]);
   const [gesture, setGesture] = useState<{ kind: Gesture; target: GestureTarget } | undefined>(undefined);
   const [proposal, setProposal] = useState<Proposal | undefined>(undefined);
   const [assumptions, setAssumptions] = useState<string[]>([]);
+  const [run, setRun] = useState<{ behavior: string; steps: Array<{ name: string; kind: string; outcome: string; rows?: number }> } | undefined>(undefined);
   const [editError, setEditError] = useState<string | undefined>(undefined);
   const compiler = useMemo(() => createCompiler(slug, setState), [slug]);
   const view = useRef<EditorView | null>(null);
@@ -105,6 +118,17 @@ export function Editor({ slug, initialSource, initialEnvelope, readOnly }: Props
     onChange(proposal.source);
     setProposal(undefined);
   }, [proposal, onChange]);
+
+  // Phase 05 from inside the story: run the behavior you are reading about.
+  const runBehaviour = useCallback(async (behavior: { ref: { stableId: string } }) => {
+    const response = await fetch("/api/run", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ project: slug, source, behavior: behavior.ref.stableId }),
+    });
+    const result = (await response.json()) as { behavior: string; steps: Array<{ name: string; kind: string; outcome: string; rows?: number }> };
+    setRun(result);
+  }, [slug, source]);
 
   const envelope = state.envelope;
   const flow = envelope?.explain.find((candidate) => candidate.id === flowId);
@@ -204,7 +228,31 @@ export function Editor({ slug, initialSource, initialEnvelope, readOnly }: Props
             <button type="button" onClick={() => setFlowId(undefined)} className="mb-4 text-sm text-accent">
               ← {envelope.studio.name}
             </button>
-            <FlowView flow={flow} names={envelope.names} onSelect={reveal} />
+            <HowItWorks
+              flow={flow}
+              behaviors={envelope.studio.behaviors}
+              names={envelope.names}
+              onSelect={reveal}
+              {...(readOnly ? {} : { onRun: (behavior) => void runBehaviour(behavior) })}
+            />
+            {run ? (
+              <div className="mt-5 rounded border border-rule bg-surface p-3">
+                <p className="mb-2 font-mono text-[11px] tracking-widest text-muted uppercase">
+                  {run.behavior} · run against a real database
+                </p>
+                <ol className="flex flex-col gap-0.5">
+                  {run.steps.map((step, index) => (
+                    <li key={`${step.name}-${index}`} className="flex flex-wrap items-baseline gap-2 text-sm">
+                      <span className="font-mono text-[11px] text-accent">{step.outcome}</span>
+                      <span>{step.name}</span>
+                      {step.rows === undefined ? null : (
+                        <span className="font-mono text-[10px] text-muted">{step.rows} rows</span>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ) : null}
           </>
         ) : envelope ? (
           <Overview
