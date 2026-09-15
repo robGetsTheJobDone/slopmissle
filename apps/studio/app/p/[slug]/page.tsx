@@ -1,9 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { buildWorkspaceModel } from "@slopmissle/dsl";
-import {
-  decompose, explainContext, explainFlow, flowIr, sourceMapOf, studioAppModel,
-} from "@slopmissle/explain";
+import { decompose, explainApp, sourceMapOf, studioAppModel } from "@slopmissle/explain";
 import type { CompileEnvelope } from "@slopmissle/explain/envelope";
 import { Editor } from "@/components/editor";
 import { ProjectError, readProject } from "@/lib/workspace";
@@ -17,16 +15,12 @@ function compile(project: string, source: string): CompileEnvelope {
     const model = buildWorkspaceModel(source);
     if (model.diagnostics.length > 0) throw new Error(model.diagnostics[0]?.message ?? "invalid");
     const decomposition = decompose(model);
-    const context = explainContext(model, decomposition);
-    const flows = decomposition.flows.map((flow) =>
-      explainFlow(flow, flowIr(flow, decomposition, model), decomposition, model, context),
-    );
-    const names: Record<string, string> = {};
-    for (const declaration of model.declarations) names[declaration.stableId] = declaration.name;
+    // One lowering: access resolves once and every consumer reads it.
+    const app = explainApp(project, model, decomposition);
     return {
       envelopeVersion: 1, revision: 0, status: "ok", diagnostics: [],
-      explain: flows, studio: studioAppModel(project, model.app?.name ?? project, flows),
-      sourceMap: sourceMapOf(model), names, stale: false,
+      explain: app.flows, studio: studioAppModel(project, app.name, app.flows, app.access, app.findings),
+      sourceMap: sourceMapOf(model), names: app.names, stale: false,
     };
   } catch (error) {
     return {

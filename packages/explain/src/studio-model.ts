@@ -18,6 +18,7 @@
 import type {
   AccessRequirement, ExplainFinding, ExplainFlow, ExplainRelationship, UserRef,
 } from "./explain-ir.js";
+import type { AccessFacts } from "./access.js";
 
 export const studioModelVersion = 1;
 
@@ -72,9 +73,54 @@ export interface StudioAutomation {
 
 export interface StudioIssue {
   finding: ExplainFinding;
-  /** Where it was found, so the overview can group by surface. */
-  flowId: string;
-  flowName: string;
+  /**
+   * Where it was found. Absent for a finding that belongs to the application
+   * rather than to one journey - grouping by surface must not lose those.
+   */
+  flowId?: string;
+  flowName?: string;
+}
+
+/**
+ * The grid. Derived here rather than in Explain IR: resolved access is a fact,
+ * a matrix is a shape for looking at facts.
+ */
+export interface StudioAccessCell {
+  subject: string;
+  operation: string;
+  allowed: boolean;
+  /** Short reason, for a tooltip. Never a sentence. */
+  via: string;
+}
+
+export interface StudioAccessGrid {
+  subjects: Array<{ id: string; name: string; kind: "anonymous" | "role" }>;
+  operations: UserRef[];
+  cells: StudioAccessCell[];
+  /** Reachable with no authentication at all. */
+  publicOperations: UserRef[];
+  /** The application declares no authentication whatsoever. */
+  unauthenticated: boolean;
+}
+
+/**
+ * The grid. Derived here rather than in Explain IR: resolved access is a fact,
+ * a matrix is one shape for looking at facts.
+ */
+export interface StudioAccessCell {
+  subject: string;
+  operation: string;
+  allowed: boolean;
+  /** Short reason for a tooltip. Never a sentence. */
+  via: string;
+}
+
+export interface StudioAccessGrid {
+  subjects: Array<{ id: string; name: string; kind: "anonymous" | "role" }>;
+  operations: UserRef[];
+  cells: StudioAccessCell[];
+  publicOperations: UserRef[];
+  unauthenticated: boolean;
 }
 
 export interface StudioCounts {
@@ -95,6 +141,8 @@ export interface StudioAppModel {
   resources: StudioResource[];
   automations: StudioAutomation[];
   issues: StudioIssue[];
+  /** Absent when no access facts were supplied. */
+  access?: StudioAccessGrid;
 }
 
 const byStableId = (refs: UserRef[]): UserRef[] => {
@@ -103,7 +151,14 @@ const byStableId = (refs: UserRef[]): UserRef[] => {
   return [...seen.values()];
 };
 
-export function studioAppModel(slug: string, name: string, flows: ExplainFlow[]): StudioAppModel {
+export function studioAppModel(
+  slug: string,
+  name: string,
+  flows: ExplainFlow[],
+  facts?: AccessFacts,
+  /** Findings that belong to the application rather than to one flow. */
+  systemFindings: ExplainFinding[] = [],
+): StudioAppModel {
   const refOf = new Map<string, UserRef>();
   for (const flow of flows) for (const step of flow.steps) refOf.set(step.ref.stableId, step.ref);
 
@@ -204,6 +259,24 @@ export function studioAppModel(slug: string, name: string, flows: ExplainFlow[])
       issues.push({ finding, flowId: flow.id, flowName: flow.name });
     }
   }
+  for (const finding of systemFindings) {
+    const key = `${finding.kind}:${finding.subjects.join(",")}`;
+    if (issues.some((existing) => `${existing.finding.kind}:${existing.finding.subjects.join(",")}` === key)) continue;
+    issues.push({ finding });
+  }
+
+  const access: StudioAccessGrid | undefined = facts && {
+    subjects: facts.subjects.map(({ id, name: subjectName, kind }) => ({ id, name: subjectName, kind })),
+    operations: facts.operations,
+    cells: facts.facts.map((fact) => ({
+      subject: fact.subject,
+      operation: fact.operation,
+      allowed: fact.allowed,
+      via: fact.decidedBy ? `${fact.via}: ${fact.decidedBy.name}` : fact.via,
+    })),
+    publicOperations: facts.operations.filter((operation) => facts.publicOperations.includes(operation.stableId)),
+    unauthenticated: facts.unauthenticated,
+  };
 
   return {
     version: studioModelVersion,
@@ -221,5 +294,6 @@ export function studioAppModel(slug: string, name: string, flows: ExplainFlow[])
     resources,
     automations,
     issues,
+    ...(access ? { access } : {}),
   };
 }

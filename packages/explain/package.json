@@ -9,7 +9,9 @@
     "./ir": "./src/explain-ir.ts",
     "./studio": "./src/studio-model.ts",
     "./envelope": "./src/envelope.ts",
-    "./source-map": "./src/source-map.ts"
+    "./source-map": "./src/source-map.ts",
+    "./access": "./src/access.ts",
+    "./app": "./src/explain-app.ts"
   },
   "dependencies": {
     "@slopmissle/dsl": "workspace:*"

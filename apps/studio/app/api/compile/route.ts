@@ -7,9 +7,7 @@
  */
 import { NextResponse } from "next/server";
 import { buildWorkspaceModel } from "@slopmissle/dsl";
-import {
-  decompose, explainContext, explainFlow, flowIr, sourceMapOf, studioAppModel,
-} from "@slopmissle/explain";
+import { decompose, explainApp, sourceMapOf, studioAppModel } from "@slopmissle/explain";
 import type { CompileDiagnostic, CompileEnvelope } from "@slopmissle/explain/envelope";
 
 export const runtime = "nodejs";
@@ -40,22 +38,18 @@ export async function POST(request: Request): Promise<NextResponse> {
     if (diagnostics.length > 0) throw new Error("source does not compile");
 
     const decomposition = decompose(model);
-    const context = explainContext(model, decomposition);
-    const flows = decomposition.flows.map((flow) =>
-      explainFlow(flow, flowIr(flow, decomposition, model), decomposition, model, context),
-    );
-    const names: Record<string, string> = {};
-    for (const declaration of model.declarations) names[declaration.stableId] = declaration.name;
+    // One lowering: access resolves once and every consumer reads it.
+    const app = explainApp(project, model, decomposition);
 
     const envelope: CompileEnvelope = {
       envelopeVersion: 1,
       revision,
       status: "ok",
       diagnostics: [],
-      explain: flows,
-      studio: studioAppModel(project, model.app?.name ?? project, flows),
+      explain: app.flows,
+      studio: studioAppModel(project, app.name, app.flows, app.access, app.findings),
       sourceMap: sourceMapOf(model),
-      names,
+      names: app.names,
       stale: false,
     };
     lastGood.set(project, envelope);

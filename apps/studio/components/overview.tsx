@@ -1,5 +1,6 @@
 import { automationPhrase, behaviorOutcomes, findingSentence } from "@slopmissle/explain/copy";
 import type { StudioAppModel, StudioBehavior, StudioSurface } from "@slopmissle/explain/studio";
+import { AccessGrid } from "@/components/access";
 
 type Select = ((stableId: string) => void) | undefined;
 
@@ -107,6 +108,12 @@ export function Overview({ model, names, onSelect, onOpenFlow }: { model: Studio
           ))}
         </ul>
       </Section>
+
+      {model.access ? (
+        <Section title="Access" count={model.access.operations.length}>
+          <AccessGrid grid={model.access} onSelect={onSelect} />
+        </Section>
+      ) : null}
 
       {model.issues.length > 0 ? (
         <Section title="Problems" count={model.issues.length}>

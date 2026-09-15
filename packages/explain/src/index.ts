@@ -16,3 +16,5 @@ export * from "./explain-copy.js";
 export * from "./studio-model.js";
 export * from "./source-map.js";
 export * from "./envelope.js";
+export * from "./access.js";
+export * from "./explain-app.js";

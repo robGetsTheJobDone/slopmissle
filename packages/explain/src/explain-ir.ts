@@ -26,6 +26,7 @@
 import type { Flow, FlowDecomposition } from "./flow-model.js";
 import type { FlowIr } from "./flow-ir.js";
 import type { WorkspaceDeclaration, WorkspaceModel } from "@slopmissle/dsl";
+import type { AccessFacts } from "./access.js";
 
 export const explainIrVersion = 1;
 
@@ -288,6 +289,12 @@ export function explainFlow(
   decomposition: FlowDecomposition,
   model: WorkspaceModel,
   context = explainContext(model, decomposition),
+  /**
+   * Resolved access for the whole application. A step's requirement is a VIEW
+   * of it rather than a second resolution; two resolvers over the same rules
+   * is how a studio ends up disagreeing with its compiler.
+   */
+  resolved?: AccessFacts,
 ): ExplainFlow {
   const steps: ExplainStep[] = [];
   const relationships: ExplainRelationship[] = [];
@@ -319,7 +326,7 @@ export function explainFlow(
           role: roleOf(ref, ref.id === flow.rootId, writtenIds.has(ref.id)),
           sharedWith: node.member.sharedWith.map((id) => context.flowRef(id)).filter(isRef),
         };
-        const access = accessOf(ref, context);
+        const access = accessOf(ref, context, resolved);
         if (access) step.access = access;
         steps.push(step);
       }
@@ -401,7 +408,7 @@ export function explainFlow(
   };
 }
 
-function accessOf(ref: UserRef, context: ExplainContext): AccessRequirement | undefined {
+function accessOf(ref: UserRef, context: ExplainContext, resolved?: AccessFacts): AccessRequirement | undefined {
   if (ref.kind !== "action" && ref.kind !== "mutation" && ref.kind !== "query") return undefined;
   const declaration = context.declaration(ref.id);
   if (!declaration) return undefined;
@@ -433,7 +440,7 @@ function accessOf(ref: UserRef, context: ExplainContext): AccessRequirement | un
   // "any signed-in member". In an app with no authentication at all, nothing
   // is standing between this operation and the public - which is absence of a
   // decision, not a decision, so it is `ungated`.
-  return { mode: authenticates(context) ? "authenticated" : "ungated", capabilities: [], source };
+  return { mode: (resolved ? !resolved.unauthenticated : authenticates(context)) ? "authenticated" : "ungated", capabilities: [], source };
 }
 
 function startKind(rootKind: string): StartKind {
