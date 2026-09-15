@@ -20,6 +20,7 @@ import { buildTargetProfiles, slug } from "./build-targets.js";
 import type {
   WorkspaceCategory,
   WorkspaceDeclaration,
+  DiagnosticFix,
   WorkspaceDiagnostic,
   WorkspaceModel,
   WorkspacePrincipal,
@@ -326,6 +327,54 @@ function deploymentBindings(
   return bindings;
 }
 
+/**
+ * The grammar has ~550 keywords, so an everyday word like `status` or `label`
+ * can collide with one in a position that wanted a name. The raw Chevrotain
+ * message ("Expecting token of type '}' but found `status`") points at the
+ * right place but says nothing about the way out, which is backticks.
+ *
+ * Two positions qualify, and nothing else: the parser explicitly asked for an
+ * identifier, or the keyword is immediately followed by `:`, which is how
+ * every field, parameter and property is declared. A cascading error also
+ * lands on a keyword token (a missing brace reported against the next
+ * `entity`), and suggesting backticks there would send the author the wrong
+ * way entirely.
+ *
+ * The repair is exact - wrap the token in backticks, which the ESCAPED_ID
+ * terminal accepts anywhere a name is legal - so it ships as an edit the
+ * studio can apply rather than as advice the author has to act on.
+ */
+function reservedWordRepair(
+  source: string,
+  message: string,
+  token: { image?: string; tokenType?: { name?: string }; startOffset?: number; endOffset?: number },
+): { hint: string; fix?: DiagnosticFix } {
+  const none = { hint: "" };
+  const image = token.image;
+  const type = token.tokenType?.name;
+  if (typeof image !== "string" || !/^[A-Za-z][A-Za-z0-9_]*$/.test(image)) return none;
+  // An identifier-shaped token that is not an identifier token is a keyword.
+  if (type === undefined || type === "ID" || type === "ESCAPED_ID") return none;
+  if (type !== image) return none;
+
+  const wantedAName = message.includes("[ID]") || message.includes("[ESCAPED_ID]");
+  const start = token.startOffset;
+  const end = token.endOffset;
+  const followedByColon = typeof end === "number" && /^\s*:/.test(source.slice(end + 1, end + 8));
+  if (!wantedAName && !followedByColon) return none;
+
+  const hint = ` \`${image}\` is a reserved word. To use it as a name, write it in backticks: \`${image}\`.`;
+  if (typeof start !== "number" || typeof end !== "number") return { hint };
+  return {
+    hint,
+    fix: {
+      label: `Wrap \`${image}\` in backticks`,
+      // Chevrotain's endOffset is inclusive; a slice end is not.
+      edits: [{ start, end: end + 1, text: `\`${image}\`` }],
+    },
+  };
+}
+
 function syntaxDiagnostics(source: string, result: ReturnType<typeof workspaceServices.Slopmissle.parser.LangiumParser.parse>): WorkspaceDiagnostic[] {
   const parserLocation = (error: (typeof result.parserErrors)[number]): { line: number; column: number } => {
     const line = error.token.startLine;
@@ -341,11 +390,20 @@ function syntaxDiagnostics(source: string, result: ReturnType<typeof workspaceSe
       ...(typeof error.line === "number" ? { line: error.line } : {}),
       ...(typeof error.column === "number" ? { column: error.column } : {}),
     })),
-    ...result.parserErrors.map((error): WorkspaceDiagnostic => ({
-      code: "PARSER_ERROR",
-      message: error.message,
-      ...parserLocation(error),
-    })),
+    // Only the first parser error is trustworthy. Everything after it is the
+    // parser resynchronising, so a repair offered there would edit source the
+    // author never got wrong.
+    ...result.parserErrors.map((error, index): WorkspaceDiagnostic => {
+      const repair = index === 0
+        ? reservedWordRepair(source, error.message, error.token)
+        : { hint: "" };
+      return {
+        code: "PARSER_ERROR",
+        message: error.message + repair.hint,
+        ...parserLocation(error),
+        ...(repair.fix ? { fix: repair.fix } : {}),
+      };
+    }),
   ];
 }
 

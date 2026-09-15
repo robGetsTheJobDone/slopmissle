@@ -271,6 +271,9 @@ Run `pnpm vscode:smoke` to exercise the extension and language server over the a
 - `packages/relational` — database-neutral relational planning and migrations
 - `packages/runtime` — execution, reactive state, retries, queues, and lifecycle machinery
 - `packages/ui` — framework-neutral interface representation
+- `packages/test-plan` — verification IR: e2e, frontend, backend, agent-driven, and eval suites
+- `packages/test-harness` — driver contract, assertion evaluator, and suite emitter
+- `packages/test-backend-sqlite`, `packages/test-backend-runtime`, `packages/test-frontend`, `packages/test-frontend-react-dom`, `packages/test-frontend-preact-dom`, `packages/test-frontend-expo`, `packages/test-e2e-http`, `packages/test-agent-scripted`, `packages/test-eval-scripted` — one verification stack per layer and host
 - `packages/app-generator` — assembles complete target applications
 - `packages/postgres` and `packages/sqlite` — persistence generators and adapters
 - `packages/react-dom`, `packages/preact-dom`, and `packages/expo` — renderer hosts
@@ -278,7 +281,7 @@ Run `pnpm vscode:smoke` to exercise the extension and language server over the a
 - `apps/cli` — the end-to-end compiler command
 - `apps/vscode` — the `.slop` language extension
 - `apps/grammar-graph` — visual graph, source editor, inspector, AI plans, and live preview
-- `examples` — increasingly unreasonable demonstrations
+- `examples` — increasingly unreasonable demonstrations, including generated verification suites in `examples/restaurant-sqlite/tests`
 - `tests` — 1,320 reasons to touch the compiler carefully
 
 ## Architecture documents for serious people
@@ -291,6 +294,8 @@ Once the jokes have lowered your defenses:
 - [Role-based access control](docs/rbac.md)
 - [Runtime primitives](docs/runtime-primitives.md)
 - [Migrations](docs/migrations.md)
+- [Test-plan IR](docs/test-plan-ir.md)
+- [Test framework](docs/test-framework.md)
 - [Custom code extensions](docs/custom-code-extensions.md)
 - [VS Code language server](docs/vscode-language-server.md)
 

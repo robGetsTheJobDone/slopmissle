@@ -99,12 +99,22 @@ export interface WorkspacePrincipal {
   claims: Array<{ name: string; type: string; many: boolean }>;
 }
 
+/** A repair the studio can apply without asking the author to retype anything. */
+export interface DiagnosticFix {
+  /** Imperative and specific, e.g. "Wrap `title` in backticks". */
+  label: string;
+  /** Character offsets into the source that produced this diagnostic. */
+  edits: Array<{ start: number; end: number; text: string }>;
+}
+
 export interface WorkspaceDiagnostic {
   code: string;
   message: string;
   line?: number;
   column?: number;
   targetId?: string;
+  /** Absent unless the repair is unambiguous. */
+  fix?: DiagnosticFix;
 }
 
 export interface WorkspaceModel {

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createCompiler, type CompileState } from "@/lib/compile-client";
 import { Overview } from "@/components/overview";
 import { HowItWorks } from "@/components/how-it-works";
-import type { CompileEnvelope } from "@slopmissle/explain/envelope";
+import type { CompileEnvelope, DiagnosticFix } from "@slopmissle/explain/envelope";
 import type { SemanticEditRequest } from "@slopmissle/dsl";
 import { ConsequenceCard, GestureForm, type Consequence, type Gesture, type GestureTarget } from "@/components/gestures";
 import { Chat } from "@/components/chat";
@@ -72,6 +72,21 @@ export function Editor({ slug, initialSource, initialEnvelope, readOnly, initial
     setSaved(false);
     compiler.change(next);
   }, [compiler]);
+
+  /**
+   * Apply a repair the compiler offered. The offsets belong to the source that
+   * was compiled, so this refuses once the text has moved on - the envelope's
+   * own source is the only thing they are valid against.
+   */
+  const applyFix = useCallback((fix: DiagnosticFix) => {
+    const edits = [...fix.edits].sort((left, right) => right.start - left.start);
+    let next = source;
+    for (const edit of edits) {
+      if (edit.start < 0 || edit.end > next.length || edit.start > edit.end) return;
+      next = next.slice(0, edit.start) + edit.text + next.slice(edit.end);
+    }
+    onChange(next);
+  }, [source, onChange]);
 
   const save = useCallback(async () => {
     await fetch(`/api/projects/${slug}`, {
@@ -181,8 +196,17 @@ export function Editor({ slug, initialSource, initialEnvelope, readOnly, initial
         {diagnostics.length > 0 ? (
           <ul className="max-h-40 shrink-0 overflow-auto border-t border-rule bg-bad-soft px-4 py-2">
             {diagnostics.map((diagnostic, index) => (
-              <li key={index} className="py-0.5 font-mono text-[11px] text-bad">
-                {diagnostic.line ? `line ${diagnostic.line}: ` : ""}{diagnostic.message}
+              <li key={index} className="flex flex-wrap items-baseline gap-2 py-0.5 font-mono text-[11px] text-bad">
+                <span>{diagnostic.line ? `line ${diagnostic.line}: ` : ""}{diagnostic.message}</span>
+                {diagnostic.fix && !readOnly ? (
+                  <button
+                    type="button"
+                    onClick={() => applyFix(diagnostic.fix as DiagnosticFix)}
+                    className="shrink-0 rounded bg-accent px-2 py-0.5 font-sans text-[11px] font-medium text-white"
+                  >
+                    {diagnostic.fix.label}
+                  </button>
+                ) : null}
               </li>
             ))}
           </ul>

@@ -33,6 +33,7 @@ export async function POST(request: Request): Promise<NextResponse> {
         message: diagnostic.message,
         ...(diagnostic.line === undefined ? {} : { line: diagnostic.line }),
         ...(diagnostic.column === undefined ? {} : { column: diagnostic.column }),
+        ...(diagnostic.fix === undefined ? {} : { fix: diagnostic.fix }),
       });
     }
     if (diagnostics.length > 0) throw new Error("source does not compile");

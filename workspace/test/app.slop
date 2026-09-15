@@ -1,0 +1,165 @@
+app Newsroom identity "app.news"
+
+entity Article {
+    id: string required
+    title: string required
+    slug: string required
+    summary: string required
+    body: string required
+    category: string required
+    author: string required
+    imageUrl: string
+    publishedAt: timestamp required
+    featured: boolean required
+}
+
+entity LocalEvent {
+    id: string required
+    title: string required
+    description: string required
+    location: string required
+    startsAt: timestamp required
+}
+
+persistence NewspaperDB {
+    stores Article, LocalEvent
+    consistency transactional
+}
+
+query LatestArticles : many<Article> {
+    from Article as article
+    order by article.publishedAt descending
+    limit 20
+    select id, title, slug, summary, category, author, imageUrl, publishedAt, featured
+}
+
+query FeaturedArticles : many<Article> {
+    from Article as article
+    where article.featured == true
+    order by article.publishedAt descending
+    limit 5
+    select id, title, slug, summary, category, imageUrl, publishedAt
+}
+
+query UpcomingEvents : many<LocalEvent> {
+    from LocalEvent as event
+    where event.startsAt >= now()
+    order by event.startsAt ascending
+    limit 10
+    select id, title, description, location, startsAt
+}
+
+serverState NewsFeed {
+    query LatestArticles
+    refreshOn ArticlePublishedSubscription
+}
+
+serverState EventFeed {
+    query UpcomingEvents
+    refreshOn EventPublishedSubscription
+}
+
+event ArticlePublished {
+    articleId: string required
+}
+
+event EventPublished {
+    eventId: string required
+}
+
+subscription ArticlePublishedSubscription {
+    on ArticlePublished
+}
+
+subscription EventPublishedSubscription {
+    on EventPublished
+}
+
+component Header {
+    stack horizontal gap 16 padding 16 style "header" tone accent emphasis high {
+        text "Jornal Ribeirão Bonito" style "headline" emphasis high
+        text "Notícias da cidade, direto ao ponto." style "caption" tone neutral
+    }
+}
+
+component ArticleCard {
+    stack vertical gap 8 padding 12 style "card" {
+        text "Notícia local" style "eyebrow" tone accent
+        text "Últimas notícias de Ribeirão Bonito" style "title" emphasis high
+        text "Acompanhe política local, comércio, eventos, segurança e comunidade." style "body"
+        button "Ler notícia" {
+            navigate home
+        }
+    }
+}
+
+component EventCard {
+    stack vertical gap 6 padding 12 style "card" {
+        text "Agenda local" style "eyebrow" tone positive
+        text "Próximos eventos" style "title" emphasis high
+        text "Festas, feiras, esportes e eventos da cidade." style "body"
+    }
+}
+
+component HomePage {
+    stack vertical gap 20 padding 20 {
+        instance Header as header {}
+
+        stack vertical gap 8 {
+            text "Destaques" style "sectionTitle" emphasis high
+            text "As principais histórias de Ribeirão Bonito hoje." style "body"
+        }
+
+        grid columns 3 gap 16 responsive mobile:1, tablet:2 {
+            instance ArticleCard as story1 {}
+            instance ArticleCard as story2 {}
+            instance ArticleCard as story3 {}
+        }
+
+        stack vertical gap 8 {
+            text "Últimas notícias" style "sectionTitle" emphasis high
+            repeat article in data {
+                instance ArticleCard as articleCard {}
+            }
+            loading {
+                text "Carregando notícias..." style "body"
+            }
+            empty {
+                text "Nenhuma notícia publicada ainda." style "body"
+            }
+            error retry "Tentar novamente" {
+                text "Não foi possível carregar as notícias." style "body" tone critical
+            }
+        }
+
+        stack vertical gap 8 {
+            text "Agenda da cidade" style "sectionTitle" emphasis high
+            instance EventCard as events {}
+        }
+    }
+}
+
+view Home {
+    title "Jornal Ribeirão Bonito"
+    data NewsFeed
+    renders HomePage
+}
+
+layout MainLayout {
+    region main
+    place Home in main
+}
+
+navigation MainNavigation {
+    layout MainLayout
+    start home
+    route home at "/" view Home label "Início"
+}
+
+target web {
+    persistence NewspaperDB
+    dialect sqlite
+    renderer "react"
+    host "localhost"
+    template "newspaper"
+}

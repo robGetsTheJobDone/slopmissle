@@ -1,0 +1,2341 @@
+{
+  "schemaVersion": 1,
+  "application": {
+    "id": "app.bistro",
+    "name": "Bistro"
+  },
+  "actors": [
+    {
+      "id": "actor.anonymous",
+      "kind": "anonymous",
+      "name": "Anonymous",
+      "roleIds": [],
+      "capabilityIds": []
+    },
+    {
+      "id": "actor.unprivileged",
+      "kind": "identified",
+      "name": "Unprivileged",
+      "roleIds": [],
+      "capabilityIds": [],
+      "identityId": "identity.user"
+    },
+    {
+      "id": "actor.role-restaurant-admin",
+      "kind": "role",
+      "name": "RestaurantAdmin",
+      "sourceNodeId": "role.restaurant-admin",
+      "roleIds": [
+        "role.restaurant-admin"
+      ],
+      "capabilityIds": [
+        "capability.restaurant.manage"
+      ],
+      "identityId": "identity.user",
+      "sessionStateId": "session-state.user"
+    },
+    {
+      "id": "actor.system",
+      "kind": "system",
+      "name": "System",
+      "roleIds": [
+        "role.restaurant-admin"
+      ],
+      "capabilityIds": [
+        "capability.restaurant.manage"
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "fixture.entity-restaurant-group",
+      "sourceNodeId": "entity.restaurant-group",
+      "name": "RestaurantGroupFactory",
+      "entityId": "entity.restaurant-group",
+      "persistenceId": "persistence.primary",
+      "fields": [
+        {
+          "name": "name",
+          "sourceNodeId": "field.restaurant-group.name",
+          "generator": {
+            "kind": "string"
+          },
+          "required": true
+        }
+      ],
+      "dependsOn": [],
+      "invariants": []
+    },
+    {
+      "id": "fixture.entity-restaurant",
+      "sourceNodeId": "entity.restaurant",
+      "name": "RestaurantFactory",
+      "entityId": "entity.restaurant",
+      "persistenceId": "persistence.primary",
+      "fields": [
+        {
+          "name": "name",
+          "sourceNodeId": "field.restaurant.name",
+          "generator": {
+            "kind": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "capacity",
+          "sourceNodeId": "field.restaurant.capacity",
+          "generator": {
+            "kind": "integer"
+          },
+          "required": true
+        },
+        {
+          "name": "active",
+          "sourceNodeId": "field.restaurant.active",
+          "generator": {
+            "kind": "boolean"
+          },
+          "required": true
+        },
+        {
+          "name": "metadata",
+          "sourceNodeId": "field.restaurant.metadata",
+          "generator": {
+            "kind": "optional",
+            "value": {
+              "kind": "object",
+              "fields": [
+                {
+                  "name": "tags",
+                  "generator": {
+                    "kind": "list",
+                    "item": {
+                      "kind": "string"
+                    }
+                  }
+                },
+                {
+                  "name": "note",
+                  "generator": {
+                    "kind": "optional",
+                    "value": {
+                      "kind": "string"
+                    }
+                  }
+                },
+                {
+                  "name": "group",
+                  "generator": {
+                    "kind": "reference",
+                    "entityId": "entity.restaurant-group",
+                    "fixtureId": "fixture.entity-restaurant-group"
+                  }
+                },
+                {
+                  "name": "status",
+                  "generator": {
+                    "kind": "union",
+                    "members": [
+                      {
+                        "kind": "string"
+                      },
+                      {
+                        "kind": "integer"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "required": false
+        },
+        {
+          "name": "group",
+          "sourceNodeId": "relation.restaurant.group",
+          "generator": {
+            "kind": "reference",
+            "entityId": "entity.restaurant-group",
+            "fixtureId": "fixture.entity-restaurant-group"
+          },
+          "required": true,
+          "referenceFixtureId": "fixture.entity-restaurant-group"
+        }
+      ],
+      "dependsOn": [
+        "fixture.entity-restaurant-group"
+      ],
+      "invariants": [
+        {
+          "invariantId": "invariant.restaurant.capacity-positive",
+          "condition": {
+            "kind": "binary",
+            "operator": ">",
+            "left": {
+              "kind": "path",
+              "root": "capacity",
+              "segments": [],
+              "target": {
+                "kind": "local",
+                "name": "capacity",
+                "ownerId": "invariant.restaurant.capacity-positive"
+              }
+            },
+            "right": {
+              "kind": "literal",
+              "value": 0
+            }
+          },
+          "message": "Restaurant capacity must be positive"
+        }
+      ]
+    }
+  ],
+  "seedOrder": [
+    "fixture.entity-restaurant-group",
+    "fixture.entity-restaurant"
+  ],
+  "suites": [
+    {
+      "id": "suite.backend",
+      "layer": "backend",
+      "name": "backend suite",
+      "description": "Server-side contract tests over queries, mutations, invariants, authorization, jobs, and durable state.",
+      "harness": {
+        "runner": "node",
+        "environment": "server",
+        "requires": [
+          "database",
+          "clock",
+          "outbox"
+        ]
+      },
+      "cases": [
+        {
+          "id": "case:backend:authorization:mutation-restaurant-set-active",
+          "name": "SetRestaurantActive denies a principal without ManageRestaurants",
+          "layer": "backend",
+          "kind": "authorization",
+          "description": "Calls SetRestaurantActive as an unprivileged principal and expects denial.",
+          "priority": "critical",
+          "sourceNodeIds": [
+            "mutation.restaurant.set-active",
+            "capability.restaurant.manage",
+            "policy.restaurant.admin-manage"
+          ],
+          "actorId": "actor.unprivileged",
+          "fixtureIds": [],
+          "steps": [
+            {
+              "kind": "authenticate",
+              "actorId": "actor.unprivileged"
+            },
+            {
+              "kind": "invokeMutation",
+              "mutationId": "mutation.restaurant.set-active",
+              "inputs": [
+                {
+                  "name": "id",
+                  "generator": {
+                    "kind": "string"
+                  },
+                  "required": true
+                },
+                {
+                  "name": "active",
+                  "generator": {
+                    "kind": "boolean"
+                  },
+                  "required": true
+                }
+              ]
+            }
+          ],
+          "assertions": [
+            {
+              "kind": "denied",
+              "reason": "capability"
+            }
+          ],
+          "tags": [
+            "authorization",
+            "security",
+            "negative"
+          ]
+        },
+        {
+          "id": "case:backend:authorization:query-restaurant-search",
+          "name": "SearchRestaurants denies a principal without ManageRestaurants",
+          "layer": "backend",
+          "kind": "authorization",
+          "description": "Calls SearchRestaurants as an unprivileged principal and expects denial.",
+          "priority": "critical",
+          "sourceNodeIds": [
+            "query.restaurant.search",
+            "capability.restaurant.manage",
+            "policy.restaurant.admin-manage"
+          ],
+          "actorId": "actor.unprivileged",
+          "fixtureIds": [],
+          "steps": [
+            {
+              "kind": "authenticate",
+              "actorId": "actor.unprivileged"
+            },
+            {
+              "kind": "invokeQuery",
+              "queryId": "query.restaurant.search",
+              "arguments": [
+                {
+                  "name": "search",
+                  "generator": {
+                    "kind": "optional",
+                    "value": {
+                      "kind": "string"
+                    }
+                  },
+                  "required": false
+                },
+                {
+                  "name": "limit",
+                  "generator": {
+                    "kind": "integer"
+                  },
+                  "required": true
+                },
+                {
+                  "name": "offset",
+                  "generator": {
+                    "kind": "integer"
+                  },
+                  "required": true
+                }
+              ]
+            }
+          ],
+          "assertions": [
+            {
+              "kind": "denied",
+              "reason": "capability"
+            }
+          ],
+          "tags": [
+            "authorization",
+            "security",
+            "negative"
+          ]
+        },
+        {
+          "id": "case:backend:cache-invalidation:query-cache-restaurant-search",
+          "name": "RestaurantSearchCache invalidates on its events",
+          "layer": "backend",
+          "kind": "cache-invalidation",
+          "description": "Warms the cached queries, emits the invalidating events, and expects a refreshed read.",
+          "priority": "normal",
+          "sourceNodeIds": [
+            "query-cache.restaurant-search",
+            "query.restaurant.search",
+            "event.restaurant.active-changed"
+          ],
+          "actorId": "actor.system",
+          "fixtureIds": [],
+          "steps": [
+            {
+              "kind": "invokeQuery",
+              "queryId": "query.restaurant.search",
+              "arguments": [
+                {
+                  "name": "search",
+                  "generator": {
+                    "kind": "optional",
+                    "value": {
+                      "kind": "string"
+                    }
+                  },
+                  "required": false
+                },
+                {
+                  "name": "limit",
+                  "generator": {
+                    "kind": "integer"
+                  },
+                  "required": true
+                },
+                {
+                  "name": "offset",
+                  "generator": {
+                    "kind": "integer"
+                  },
+                  "required": true
+                }
+              ]
+            },
+            {
+              "kind": "emitEvent",
+              "eventId": "event.restaurant.active-changed",
+              "fields": [
+                {
+                  "name": "id",
+                  "generator": {
+                    "kind": "string"
+                  },
+                  "required": true
+                },
+                {
+                  "name": "active",
+                  "generator": {
+                    "kind": "boolean"
+                  },
+                  "required": true
+                }
+              ]
+            }
+          ],
+          "assertions": [
+            {
+              "kind": "cacheInvalidated",
+              "queryCacheId": "query-cache.restaurant-search"
+            }
+          ],
+          "tags": [
+            "cache"
+          ]
+        },
+        {
+          "id": "case:backend:effect:effect-restaurant-refresh-views:event-restaurant-active-changed",
+          "name": "RefreshRestaurantViews handles RestaurantActiveChanged",
+          "layer": "backend",
+          "kind": "effect",
+          "description": "Emits RestaurantActiveChanged and checks RefreshRestaurantViews runs its handler.",
+          "priority": "normal",
+          "sourceNodeIds": [
+            "effect.restaurant.refresh-views",
+            "event.restaurant.active-changed"
+          ],
+          "actorId": "actor.system",
+          "fixtureIds": [],
+          "steps": [
+            {
+              "kind": "emitEvent",
+              "eventId": "event.restaurant.active-changed",
+              "fields": [
+                {
+                  "name": "id",
+                  "generator": {
+                    "kind": "string"
+                  },
+                  "required": true
+                },
+                {
+                  "name": "active",
+                  "generator": {
+                    "kind": "boolean"
+                  },
+                  "required": true
+                }
+              ]
+            }
+          ],
+          "assertions": [
+            {
+              "kind": "effectHandled",
+              "effectId": "effect.restaurant.refresh-views"
+            },
+            {
+              "kind": "handlerInvoked",
+              "handlerId": "extern-handler.refresh-restaurant-views"
+            }
+          ],
+          "tags": [
+            "event",
+            "effect"
+          ]
+        },
+        {
+          "id": "case:backend:idempotency:idempotency-policy-restaurant-toggle:action-restaurant-toggle-active",
+          "name": "RestaurantToggleIdempotency deduplicates repeated requests",
+          "layer": "backend",
+          "kind": "idempotency",
+          "description": "Replays the same idempotency key against ToggleRestaurantActive and expects one effect.",
+          "priority": "high",
+          "sourceNodeIds": [
+            "idempotency-policy.restaurant-toggle",
+            "action.restaurant.toggle-active"
+          ],
+          "actorId": "actor.anonymous",
+          "fixtureIds": [],
+          "steps": [
+            {
+              "kind": "concurrently",
+              "count": 2,
+              "operation": "action.restaurant.toggle-active"
+            }
+          ],
+          "assertions": [
+            {
+              "kind": "idempotent",
+              "idempotencyPolicyId": "idempotency-policy.restaurant-toggle"
+            }
+          ],
+          "tags": [
+            "idempotency",
+            "required"
+          ]
+        },
+        {
+          "id": "case:backend:index-refresh:search-index-restaurant",
+          "name": "RestaurantSearchProjection refreshes after its events",
+          "layer": "backend",
+          "kind": "index-refresh",
+          "description": "Writes indexed data, emits refresh events, and expects eventual index consistency.",
+          "priority": "normal",
+          "sourceNodeIds": [
+            "search-index.restaurant",
+            "entity.restaurant"
+          ],
+          "actorId": "actor.system",
+          "fixtureIds": [
+            "fixture.entity-restaurant"
+          ],
+          "steps": [
+            {
+              "kind": "seed",
+              "fixtureId": "fixture.entity-restaurant",
+              "count": 2
+            },
+            {
+              "kind": "emitEvent",
+              "eventId": "event.restaurant.active-changed",
+              "fields": [
+                {
+                  "name": "id",
+                  "generator": {
+                    "kind": "string"
+                  },
+                  "required": true
+                },
+                {
+                  "name": "active",
+                  "generator": {
+                    "kind": "boolean"
+                  },
+                  "required": true
+                }
+              ]
+            }
+          ],
+          "assertions": [
+            {
+              "kind": "indexRefreshed",
+              "indexId": "search-index.restaurant"
+            }
+          ],
+          "tags": [
+            "retrieval",
+            "searchIndex"
+          ]
+        },
+        {
+          "id": "case:backend:index-refresh:vector-index-restaurant",
+          "name": "RestaurantMeaning refreshes after its events",
+          "layer": "backend",
+          "kind": "index-refresh",
+          "description": "Writes indexed data, emits refresh events, and expects eventual index consistency.",
+          "priority": "normal",
+          "sourceNodeIds": [
+            "vector-index.restaurant",
+            "entity.restaurant"
+          ],
+          "actorId": "actor.system",
+          "fixtureIds": [
+            "fixture.entity-restaurant"
+          ],
+          "steps": [
+            {
+              "kind": "seed",
+              "fixtureId": "fixture.entity-restaurant",
+              "count": 2
+            },
+            {
+              "kind": "emitEvent",
+              "eventId": "event.restaurant.active-changed",
+              "fields": [
+                {
+                  "name": "id",
+                  "generator": {
+                    "kind": "string"
+                  },
+                  "required": true
+                },
+                {
+                  "name": "active",
+                  "generator": {
+                    "kind": "boolean"
+                  },
+                  "required": true
+                }
+              ]
+            }
+          ],
+          "assertions": [
+            {
+              "kind": "indexRefreshed",
+              "indexId": "vector-index.restaurant"
+            }
+          ],
+          "tags": [
+            "retrieval",
+            "vectorIndex"
+          ]
+        },
+        {
+          "id": "case:backend:invariant:invariant-restaurant-capacity-positive",
+          "name": "RestaurantCapacityPositive is enforced",
+          "layer": "backend",
+          "kind": "invariant",
+          "description": "Writes data violating RestaurantCapacityPositive and expects \"Restaurant capacity must be positive\".",
+          "priority": "high",
+          "sourceNodeIds": [
+            "invariant.restaurant.capacity-positive",
+            "entity.restaurant"
+          ],
+          "actorId": "actor.system",
+          "fixtureIds": [
+            "fixture.entity-restaurant"
+          ],
+          "steps": [
+            {
+              "kind": "seed",
+              "fixtureId": "fixture.entity-restaurant",
+              "count": 1,
+              "violateInvariantId": "invariant.restaurant.capacity-positive"
+            }
+          ],
+          "assertions": [
+            {
+              "kind": "invariantRejected",
+              "invariantId": "invariant.restaurant.capacity-positive",
+              "message": "Restaurant capacity must be positive"
+            }
+          ],
+          "tags": [
+            "invariant",
+            "negative"
+          ]
+        },
+        {
+          "id": "case:backend:job-retry:job-restaurant-audit-status",
+          "name": "AuditRestaurantStatus retries with exponential backoff",
+          "layer": "backend",
+          "kind": "job-retry",
+          "description": "Fails AuditRestaurantStatus and checks it retries 3 times.",
+          "priority": "normal",
+          "sourceNodeIds": [
+            "job.restaurant.audit-status"
+          ],
+          "actorId": "actor.system",
+          "fixtureIds": [],
+          "steps": [
+            {
+              "kind": "failOperation",
+              "operationId": "job.restaurant.audit-status"
+            },
+            {
+              "kind": "runJob",
+              "jobId": "job.restaurant.audit-status"
+            }
+          ],
+          "assertions": [
+            {
+              "kind": "retried",
+              "retries": 3,
+              "backoff": "exponential"
+            },
+            {
+              "kind": "handlerInvoked",
+              "handlerId": "extern-handler.audit-restaurant-status"
+            }
+          ],
+          "tags": [
+            "job",
+            "resilience"
+          ]
+        },
+        {
+          "id": "case:backend:job-retry:job-restaurant-notify-subscribers",
+          "name": "NotifyRestaurantSubscribers retries with exponential backoff",
+          "layer": "backend",
+          "kind": "job-retry",
+          "description": "Fails NotifyRestaurantSubscribers and checks it retries 5 times.",
+          "priority": "normal",
+          "sourceNodeIds": [
+            "job.restaurant.notify-subscribers"
+          ],
+          "actorId": "actor.system",
+          "fixtureIds": [],
+          "steps": [
+            {
+              "kind": "failOperation",
+              "operationId": "job.restaurant.notify-subscribers"
+            },
+            {
+              "kind": "runJob",
+              "jobId": "job.restaurant.notify-subscribers"
+            }
+          ],
+          "assertions": [
+            {
+              "kind": "retried",
+              "retries": 5,
+              "backoff": "exponential"
+            },
+            {
+              "kind": "handlerInvoked",
+              "handlerId": "extern-handler.notify-restaurant-subscribers"
+            }
+          ],
+          "tags": [
+            "job",
+            "resilience"
+          ]
+        },
+        {
+          "id": "case:backend:mutation-guard:mutation-restaurant-set-active:0",
+          "name": "SetRestaurantActive rejects input that fails \"Restaurant id is required\"",
+          "layer": "backend",
+          "kind": "mutation-guard",
+          "description": "Drives SetRestaurantActive with input violating an assertion and expects rejection.",
+          "priority": "high",
+          "sourceNodeIds": [
+            "mutation.restaurant.set-active"
+          ],
+          "actorId": "actor.role-restaurant-admin",
+          "fixtureIds": [
+            "fixture.entity-restaurant"
+          ],
+          "steps": [
+            {
+              "kind": "seed",
+              "fixtureId": "fixture.entity-restaurant",
+              "count": 1
+            },
+            {
+              "kind": "authenticate",
+              "actorId": "actor.role-restaurant-admin"
+            },
+            {
+              "kind": "invokeMutation",
+              "mutationId": "mutation.restaurant.set-active",
+              "inputs": [
+                {
+                  "name": "id",
+                  "generator": {
+                    "kind": "string"
+                  },
+                  "required": true
+                },
+                {
+                  "name": "active",
+                  "generator": {
+                    "kind": "boolean"
+                  },
+                  "required": true
+                }
+              ],
+              "violatingInputs": [
+                {
+                  "name": "id",
+                  "value": ""
+                }
+              ],
+              "satisfyingInputs": [
+                {
+                  "name": "id",
+                  "seededKeyOf": "entity.restaurant"
+                }
+              ]
+            }
+          ],
+          "assertions": [
+            {
+              "kind": "mutationRejected",
+              "message": "Restaurant id is required"
+            },
+            {
+              "kind": "expression",
+              "expression": {
+                "kind": "binary",
+                "operator": "!=",
+                "left": {
+                  "kind": "path",
+                  "root": "id",
+                  "segments": [],
+                  "target": {
+                    "kind": "parameter",
+                    "name": "id",
+                    "ownerId": "mutation.restaurant.set-active"
+                  }
+                },
+                "right": {
+                  "kind": "literal",
+                  "value": ""
+                }
+              },
+              "always": false
+            }
+          ],
+          "tags": [
+            "mutation",
+            "negative"
+          ]
+        },
+        {
+          "id": "case:backend:mutation:mutation-restaurant-set-active",
+          "name": "SetRestaurantActive applies its writes",
+          "layer": "backend",
+          "kind": "mutation",
+          "description": "Runs SetRestaurantActive and checks persistence, emitted events, and audit.",
+          "priority": "critical",
+          "sourceNodeIds": [
+            "mutation.restaurant.set-active",
+            "entity.restaurant",
+            "audit.restaurant-administration"
+          ],
+          "actorId": "actor.role-restaurant-admin",
+          "fixtureIds": [
+            "fixture.entity-restaurant"
+          ],
+          "steps": [
+            {
+              "kind": "seed",
+              "fixtureId": "fixture.entity-restaurant",
+              "count": 1
+            },
+            {
+              "kind": "authenticate",
+              "actorId": "actor.role-restaurant-admin"
+            },
+            {
+              "kind": "invokeMutation",
+              "mutationId": "mutation.restaurant.set-active",
+              "inputs": [
+                {
+                  "name": "id",
+                  "generator": {
+                    "kind": "string"
+                  },
+                  "required": true
+                },
+                {
+                  "name": "active",
+                  "generator": {
+                    "kind": "boolean"
+                  },
+                  "required": true
+                }
+              ],
+              "satisfyingInputs": [
+                {
+                  "name": "id",
+                  "seededKeyOf": "entity.restaurant"
+                }
+              ]
+            }
+          ],
+          "assertions": [
+            {
+              "kind": "allowed"
+            },
+            {
+              "kind": "persisted",
+              "fixtureId": "fixture.entity-restaurant"
+            },
+            {
+              "kind": "eventEmitted",
+              "eventId": "event.restaurant.active-changed",
+              "count": "once"
+            },
+            {
+              "kind": "audited",
+              "auditId": "audit.restaurant-administration"
+            }
+          ],
+          "tags": [
+            "mutation",
+            "transactional"
+          ]
+        },
+        {
+          "id": "case:backend:query-filter:query-restaurant-search",
+          "name": "SearchRestaurants applies its predicate and traversals",
+          "layer": "backend",
+          "kind": "query-filter",
+          "description": "Seeds matching and non-matching rows and checks SearchRestaurants filters correctly.",
+          "priority": "normal",
+          "sourceNodeIds": [
+            "query.restaurant.search",
+            "relation.restaurant.group"
+          ],
+          "actorId": "actor.role-restaurant-admin",
+          "fixtureIds": [
+            "fixture.entity-restaurant"
+          ],
+          "steps": [
+            {
+              "kind": "seed",
+              "fixtureId": "fixture.entity-restaurant",
+              "count": 5
+            },
+            {
+              "kind": "authenticate",
+              "actorId": "actor.role-restaurant-admin"
+            },
+            {
+              "kind": "invokeQuery",
+              "queryId": "query.restaurant.search",
+              "arguments": [
+                {
+                  "name": "search",
+                  "generator": {
+                    "kind": "optional",
+                    "value": {
+                      "kind": "string"
+                    }
+                  },
+                  "required": false
+                },
+                {
+                  "name": "limit",
+                  "generator": {
+                    "kind": "integer"
+                  },
+                  "required": true
+                },
+                {
+                  "name": "offset",
+                  "generator": {
+                    "kind": "integer"
+                  },
+                  "required": true
+                }
+              ],
+              "satisfyingInputs": [
+                {
+                  "name": "search",
+                  "value": null
+                },
+                {
+                  "name": "limit",
+                  "value": 20
+                },
+                {
+                  "name": "offset",
+                  "value": 0
+                }
+              ]
+            }
+          ],
+          "assertions": [
+            {
+              "kind": "allowed"
+            },
+            {
+              "kind": "expression",
+              "expression": {
+                "kind": "binary",
+                "operator": "or",
+                "left": {
+                  "kind": "binary",
+                  "operator": "==",
+                  "left": {
+                    "kind": "path",
+                    "root": "search",
+                    "segments": [],
+                    "target": {
+                      "kind": "parameter",
+                      "name": "search",
+                      "ownerId": "query.restaurant.search"
+                    }
+                  },
+                  "right": {
+                    "kind": "literal",
+                    "value": null
+                  }
+                },
+                "right": {
+                  "kind": "binary",
+                  "operator": "contains",
+                  "left": {
+                    "kind": "path",
+                    "root": "restaurant",
+                    "segments": [
+                      "name"
+                    ],
+                    "target": {
+                      "kind": "queryAlias",
+                      "name": "restaurant",
+                      "queryId": "query.restaurant.search",
+                      "entityId": "entity.restaurant"
+                    }
+                  },
+                  "right": {
+                    "kind": "path",
+                    "root": "search",
+                    "segments": [],
+                    "target": {
+                      "kind": "parameter",
+                      "name": "search",
+                      "ownerId": "query.restaurant.search"
+                    }
+                  }
+                }
+              },
+              "always": true
+            }
+          ],
+          "tags": [
+            "query",
+            "filtering"
+          ]
+        },
+        {
+          "id": "case:backend:query:query-restaurant-search",
+          "name": "SearchRestaurants returns page result",
+          "layer": "backend",
+          "kind": "query",
+          "description": "Executes SearchRestaurants against seeded data and checks shape and cardinality.",
+          "priority": "high",
+          "sourceNodeIds": [
+            "query.restaurant.search",
+            "entity.restaurant"
+          ],
+          "actorId": "actor.role-restaurant-admin",
+          "fixtureIds": [
+            "fixture.entity-restaurant"
+          ],
+          "steps": [
+            {
+              "kind": "seed",
+              "fixtureId": "fixture.entity-restaurant",
+              "count": 3
+            },
+            {
+              "kind": "authenticate",
+              "actorId": "actor.role-restaurant-admin"
+            },
+            {
+              "kind": "invokeQuery",
+              "queryId": "query.restaurant.search",
+              "arguments": [
+                {
+                  "name": "search",
+                  "generator": {
+                    "kind": "optional",
+                    "value": {
+                      "kind": "string"
+                    }
+                  },
+                  "required": false
+                },
+                {
+                  "name": "limit",
+                  "generator": {
+                    "kind": "integer"
+                  },
+                  "required": true
+                },
+                {
+                  "name": "offset",
+                  "generator": {
+                    "kind": "integer"
+                  },
+                  "required": true
+                }
+              ],
+              "satisfyingInputs": [
+                {
+                  "name": "search",
+                  "value": null
+                },
+                {
+                  "name": "limit",
+                  "value": 20
+                },
+                {
+                  "name": "offset",
+                  "value": 0
+                }
+              ]
+            }
+          ],
+          "assertions": [
+            {
+              "kind": "allowed"
+            },
+            {
+              "kind": "cardinality",
+              "cardinality": "page"
+            },
+            {
+              "kind": "resultType",
+              "valueType": {
+                "kind": "named",
+                "typeId": "type.restaurant-summary"
+              }
+            }
+          ],
+          "tags": [
+            "query",
+            "page"
+          ]
+        },
+        {
+          "id": "case:backend:rate-limit:rate-limit-restaurant-search:query-restaurant-search",
+          "name": "RestaurantSearchLimit limits SearchRestaurants",
+          "layer": "backend",
+          "kind": "rate-limit",
+          "description": "Exceeds 60 permits per 60s and expects denial.",
+          "priority": "high",
+          "sourceNodeIds": [
+            "rate-limit.restaurant-search",
+            "query.restaurant.search"
+          ],
+          "actorId": "actor.role-restaurant-admin",
+          "fixtureIds": [],
+          "steps": [
+            {
+              "kind": "concurrently",
+              "count": 81,
+              "operation": "query.restaurant.search"
+            }
+          ],
+          "assertions": [
+            {
+              "kind": "rateLimited",
+              "rateLimitId": "rate-limit.restaurant-search",
+              "permits": 60
+            },
+            {
+              "kind": "denied",
+              "reason": "rateLimit"
+            }
+          ],
+          "tags": [
+            "rate-limit",
+            "principal"
+          ]
+        },
+        {
+          "id": "case:backend:subscription:subscription-restaurant-updates",
+          "name": "RestaurantUpdates refreshes on its events",
+          "layer": "backend",
+          "kind": "subscription",
+          "description": "Emits the subscribed events and checks the server state refreshes.",
+          "priority": "normal",
+          "sourceNodeIds": [
+            "subscription.restaurant.updates",
+            "event.restaurant.active-changed",
+            "server-state.restaurants"
+          ],
+          "actorId": "actor.system",
+          "fixtureIds": [],
+          "steps": [
+            {
+              "kind": "emitEvent",
+              "eventId": "event.restaurant.active-changed",
+              "fields": [
+                {
+                  "name": "id",
+                  "generator": {
+                    "kind": "string"
+                  },
+                  "required": true
+                },
+                {
+                  "name": "active",
+                  "generator": {
+                    "kind": "boolean"
+                  },
+                  "required": true
+                }
+              ]
+            }
+          ],
+          "assertions": [
+            {
+              "kind": "stateUpdated",
+              "stateId": "server-state.restaurants",
+              "field": "Restaurants"
+            }
+          ],
+          "tags": [
+            "subscription",
+            "reactivity"
+          ]
+        },
+        {
+          "id": "case:backend:webhook-delivery:webhook-restaurant-status-outbound",
+          "name": "RestaurantStatusOutbound delivers its events",
+          "layer": "backend",
+          "kind": "webhook-delivery",
+          "description": "Emits the webhook's events and checks signed delivery and retry behavior.",
+          "priority": "normal",
+          "sourceNodeIds": [
+            "webhook.restaurant-status-outbound",
+            "event.restaurant.active-changed"
+          ],
+          "actorId": "actor.system",
+          "fixtureIds": [],
+          "steps": [
+            {
+              "kind": "emitEvent",
+              "eventId": "event.restaurant.active-changed",
+              "fields": [
+                {
+                  "name": "id",
+                  "generator": {
+                    "kind": "string"
+                  },
+                  "required": true
+                },
+                {
+                  "name": "active",
+                  "generator": {
+                    "kind": "boolean"
+                  },
+                  "required": true
+                }
+              ]
+            }
+          ],
+          "assertions": [
+            {
+              "kind": "retried",
+              "retries": 8,
+              "backoff": "exponential"
+            }
+          ],
+          "tags": [
+            "webhook",
+            "delivery"
+          ]
+        },
+        {
+          "id": "case:backend:webhook-replay:webhook-partner-status-inbound",
+          "name": "PartnerStatusInbound rejects a replayed delivery",
+          "layer": "backend",
+          "kind": "webhook-replay",
+          "description": "Replays a signed delivery inside the 300s window and expects denial.",
+          "priority": "critical",
+          "sourceNodeIds": [
+            "webhook.partner-status-inbound"
+          ],
+          "actorId": "actor.anonymous",
+          "fixtureIds": [],
+          "steps": [
+            {
+              "kind": "receiveWebhook",
+              "webhookId": "webhook.partner-status-inbound",
+              "signature": "valid"
+            },
+            {
+              "kind": "receiveWebhook",
+              "webhookId": "webhook.partner-status-inbound",
+              "signature": "replayed"
+            }
+          ],
+          "assertions": [
+            {
+              "kind": "denied",
+              "reason": "replay"
+            }
+          ],
+          "tags": [
+            "webhook",
+            "security",
+            "negative"
+          ]
+        },
+        {
+          "id": "case:backend:webhook-signature:webhook-partner-status-inbound",
+          "name": "PartnerStatusInbound rejects an invalid signature",
+          "layer": "backend",
+          "kind": "webhook-signature",
+          "description": "Posts to PartnerStatusInbound with a bad hmacSha256 signature and expects denial.",
+          "priority": "critical",
+          "sourceNodeIds": [
+            "webhook.partner-status-inbound"
+          ],
+          "actorId": "actor.anonymous",
+          "fixtureIds": [],
+          "steps": [
+            {
+              "kind": "receiveWebhook",
+              "webhookId": "webhook.partner-status-inbound",
+              "signature": "invalid"
+            }
+          ],
+          "assertions": [
+            {
+              "kind": "denied",
+              "reason": "signature"
+            }
+          ],
+          "tags": [
+            "webhook",
+            "security",
+            "negative"
+          ]
+        },
+        {
+          "id": "case:backend:workflow:workflow-restaurant-status-propagation",
+          "name": "RestaurantStatusPropagation schedules its jobs in order",
+          "layer": "backend",
+          "kind": "workflow",
+          "description": "Triggers RestaurantStatusPropagation and checks job ordering and failure policy \"halt\".",
+          "priority": "high",
+          "sourceNodeIds": [
+            "workflow.restaurant.status-propagation",
+            "event.restaurant.active-changed",
+            "job.restaurant.audit-status",
+            "job.restaurant.notify-subscribers"
+          ],
+          "actorId": "actor.system",
+          "fixtureIds": [],
+          "steps": [
+            {
+              "kind": "emitEvent",
+              "eventId": "event.restaurant.active-changed",
+              "fields": [
+                {
+                  "name": "id",
+                  "generator": {
+                    "kind": "string"
+                  },
+                  "required": true
+                },
+                {
+                  "name": "active",
+                  "generator": {
+                    "kind": "boolean"
+                  },
+                  "required": true
+                }
+              ]
+            },
+            {
+              "kind": "runWorkflow",
+              "workflowId": "workflow.restaurant.status-propagation"
+            }
+          ],
+          "assertions": [
+            {
+              "kind": "workflowRan",
+              "workflowId": "workflow.restaurant.status-propagation"
+            },
+            {
+              "kind": "jobsScheduled",
+              "jobIds": [
+                "job.restaurant.audit-status",
+                "job.restaurant.notify-subscribers"
+              ]
+            }
+          ],
+          "tags": [
+            "workflow",
+            "halt"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suite.frontend",
+      "layer": "frontend",
+      "name": "frontend suite",
+      "description": "Rendering and interaction tests over views, components, navigation, state, and theming.",
+      "harness": {
+        "runner": "dom",
+        "environment": "browser",
+        "requires": [
+          "renderer",
+          "design-system"
+        ]
+      },
+      "cases": [
+        {
+          "id": "case:frontend:component-action:component-restaurant-toggle:action-restaurant-toggle-active",
+          "name": "RestaurantToggle dispatches Toggle active",
+          "layer": "frontend",
+          "kind": "component-action",
+          "description": "Clicks Toggle active and checks the declared action dispatches.",
+          "priority": "high",
+          "sourceNodeIds": [
+            "component.restaurant.toggle",
+            "action.restaurant.toggle-active"
+          ],
+          "actorId": "actor.anonymous",
+          "fixtureIds": [],
+          "steps": [
+            {
+              "kind": "render",
+              "targetId": "component.restaurant.toggle",
+              "bindings": [
+                {
+                  "name": "restaurant",
+                  "generator": {
+                    "kind": "object",
+                    "fields": [
+                      {
+                        "name": "id",
+                        "generator": {
+                          "kind": "string"
+                        }
+                      },
+                      {
+                        "name": "name",
+                        "generator": {
+                          "kind": "string"
+                        }
+                      },
+                      {
+                        "name": "capacity",
+                        "generator": {
+                          "kind": "integer"
+                        }
+                      },
+                      {
+                        "name": "active",
+                        "generator": {
+                          "kind": "boolean"
+                        }
+                      },
+                      {
+                        "name": "groupName",
+                        "generator": {
+                          "kind": "string"
+                        }
+                      },
+                      {
+                        "name": "groupCount",
+                        "generator": {
+                          "kind": "integer"
+                        }
+                      }
+                    ]
+                  },
+                  "required": true
+                }
+              ]
+            },
+            {
+              "kind": "interact",
+              "targetId": "component.restaurant.toggle",
+              "interaction": "click",
+              "label": "Toggle active"
+            }
+          ],
+          "assertions": [
+            {
+              "kind": "actionDispatched",
+              "actionId": "action.restaurant.toggle-active"
+            }
+          ],
+          "tags": [
+            "component",
+            "action"
+          ]
+        },
+        {
+          "id": "case:frontend:component-slot:component-restaurant-toggle:context",
+          "name": "RestaurantToggle falls back when context is empty",
+          "layer": "frontend",
+          "kind": "component-slot",
+          "description": "Renders RestaurantToggle without slot content and checks the declared fallback.",
+          "priority": "normal",
+          "sourceNodeIds": [
+            "component.restaurant.toggle"
+          ],
+          "actorId": "actor.anonymous",
+          "fixtureIds": [],
+          "steps": [
+            {
+              "kind": "render",
+              "targetId": "component.restaurant.toggle",
+              "bindings": [
+                {
+                  "name": "restaurant",
+                  "generator": {
+                    "kind": "object",
+                    "fields": [
+                      {
+                        "name": "id",
+                        "generator": {
+                          "kind": "string"
+                        }
+                      },
+                      {
+                        "name": "name",
+                        "generator": {
+                          "kind": "string"
+                        }
+                      },
+                      {
+                        "name": "capacity",
+                        "generator": {
+                          "kind": "integer"
+                        }
+                      },
+                      {
+                        "name": "active",
+                        "generator": {
+                          "kind": "boolean"
+                        }
+                      },
+                      {
+                        "name": "groupName",
+                        "generator": {
+                          "kind": "string"
+                        }
+                      },
+                      {
+                        "name": "groupCount",
+                        "generator": {
+                          "kind": "integer"
+                        }
+                      }
+                    ]
+                  },
+                  "required": true
+                }
+              ],
+              "mode": "slot:context"
+            }
+          ],
+          "assertions": [
+            {
+              "kind": "rendered",
+              "targetId": "component.restaurant.toggle",
+              "identity": "context"
+            }
+          ],
+          "tags": [
+            "component",
+            "slot"
+          ]
+        },
+        {
+          "id": "case:frontend:component-variant:component-restaurant-toggle:compact",
+          "name": "RestaurantToggle renders its compact variant",
+          "layer": "frontend",
+          "kind": "component-variant",
+          "description": "Renders RestaurantToggle with the compact variant applied.",
+          "priority": "normal",
+          "sourceNodeIds": [
+            "component.restaurant.toggle"
+          ],
+          "actorId": "actor.anonymous",
+          "fixtureIds": [],
+          "steps": [
+            {
+              "kind": "render",
+              "targetId": "component.restaurant.toggle",
+              "bindings": [
+                {
+                  "name": "restaurant",
+                  "generator": {
+                    "kind": "object",
+                    "fields": [
+                      {
+                        "name": "id",
+                        "generator": {
+                          "kind": "string"
+                        }
+                      },
+                      {
+                        "name": "name",
+                        "generator": {
+                          "kind": "string"
+                        }
+                      },
+                      {
+                        "name": "capacity",
+                        "generator": {
+                          "kind": "integer"
+                        }
+                      },
+                      {
+                        "name": "active",
+                        "generator": {
+                          "kind": "boolean"
+                        }
+                      },
+                      {
+                        "name": "groupName",
+                        "generator": {
+                          "kind": "string"
+                        }
+                      },
+                      {
+                        "name": "groupCount",
+                        "generator": {
+                          "kind": "integer"
+                        }
+                      }
+                    ]
+                  },
+                  "required": true
+                }
+              ],
+              "variant": "compact"
+            }
+          ],
+          "assertions": [
+            {
+              "kind": "rendered",
+              "targetId": "component.restaurant.toggle"
+            }
+          ],
+          "tags": [
+            "component",
+            "variant"
+          ]
+        },
+        {
+          "id": "case:frontend:component:component-restaurant-toggle",
+          "name": "RestaurantToggle renders from its props",
+          "layer": "frontend",
+          "kind": "component",
+          "description": "Renders RestaurantToggle in isolation with generated props.",
+          "priority": "high",
+          "sourceNodeIds": [
+            "component.restaurant.toggle"
+          ],
+          "actorId": "actor.anonymous",
+          "fixtureIds": [],
+          "steps": [
+            {
+              "kind": "render",
+              "targetId": "component.restaurant.toggle",
+              "bindings": [
+                {
+                  "name": "restaurant",
+                  "generator": {
+                    "kind": "object",
+                    "fields": [
+                      {
+                        "name": "id",
+                        "generator": {
+                          "kind": "string"
+                        }
+                      },
+                      {
+                        "name": "name",
+                        "generator": {
+                          "kind": "string"
+                        }
+                      },
+                      {
+                        "name": "capacity",
+                        "generator": {
+                          "kind": "integer"
+                        }
+                      },
+                      {
+                        "name": "active",
+                        "generator": {
+                          "kind": "boolean"
+                        }
+                      },
+                      {
+                        "name": "groupName",
+                        "generator": {
+                          "kind": "string"
+                        }
+                      },
+                      {
+                        "name": "groupCount",
+                        "generator": {
+                          "kind": "integer"
+                        }
+                      }
+                    ]
+                  },
+                  "required": true
+                }
+              ]
+            }
+          ],
+          "assertions": [
+            {
+              "kind": "rendered",
+              "targetId": "component.restaurant.toggle",
+              "state": "default"
+            }
+          ],
+          "tags": [
+            "component",
+            "render"
+          ]
+        },
+        {
+          "id": "case:frontend:derived-state:derived-state-hide-inactive",
+          "name": "HideInactive recomputes from its sources",
+          "layer": "frontend",
+          "kind": "derived-state",
+          "description": "Changes each source field and checks HideInactive recomputes.",
+          "priority": "normal",
+          "sourceNodeIds": [
+            "derived-state.hide-inactive",
+            "local-state.restaurant-toggle-ui"
+          ],
+          "actorId": "actor.anonymous",
+          "fixtureIds": [],
+          "steps": [
+            {
+              "kind": "render",
+              "targetId": "component.restaurant.toggle",
+              "bindings": []
+            },
+            {
+              "kind": "interact",
+              "targetId": "local-state.restaurant-toggle-ui",
+              "interaction": "fill",
+              "label": "showInactive"
+            }
+          ],
+          "assertions": [
+            {
+              "kind": "expression",
+              "expression": {
+                "kind": "unary",
+                "operator": "not",
+                "operand": {
+                  "kind": "path",
+                  "root": "state",
+                  "segments": [
+                    "showInactive"
+                  ],
+                  "target": {
+                    "kind": "state",
+                    "name": "state",
+                    "stateId": "local-state.restaurant-toggle-ui"
+                  }
+                }
+              },
+              "always": true
+            },
+            {
+              "kind": "stateUpdated",
+              "stateId": "local-state.restaurant-toggle-ui",
+              "field": "showInactive"
+            }
+          ],
+          "tags": [
+            "state",
+            "reactivity"
+          ]
+        },
+        {
+          "id": "case:frontend:local-state:local-state-restaurant-toggle-ui",
+          "name": "RestaurantToggleUi isolates state per owner",
+          "layer": "frontend",
+          "kind": "local-state",
+          "description": "Renders the owning component twice and checks each instance keeps its own state.",
+          "priority": "normal",
+          "sourceNodeIds": [
+            "local-state.restaurant-toggle-ui",
+            "component.restaurant.toggle"
+          ],
+          "actorId": "actor.anonymous",
+          "fixtureIds": [],
+          "steps": [
+            {
+              "kind": "render",
+              "targetId": "component.restaurant.toggle",
+              "bindings": []
+            }
+          ],
+          "assertions": [
+            {
+              "kind": "stateUpdated",
+              "stateId": "local-state.restaurant-toggle-ui",
+              "field": "showInactive"
+            }
+          ],
+          "tags": [
+            "state",
+            "isolation"
+          ]
+        },
+        {
+          "id": "case:frontend:navigation:navigation-app",
+          "name": "AppNavigation starts at restaurants",
+          "layer": "frontend",
+          "kind": "navigation",
+          "description": "Boots the application and checks the start route and every declared route resolves.",
+          "priority": "high",
+          "sourceNodeIds": [
+            "navigation.app",
+            "view.restaurant.list"
+          ],
+          "actorId": "actor.anonymous",
+          "fixtureIds": [],
+          "steps": [
+            {
+              "kind": "navigate",
+              "path": "/restaurants",
+              "routeName": "restaurants",
+              "viewId": "view.restaurant.list"
+            }
+          ],
+          "assertions": [
+            {
+              "kind": "routeIs",
+              "path": "/restaurants"
+            }
+          ],
+          "tags": [
+            "navigation",
+            "embedded"
+          ]
+        },
+        {
+          "id": "case:frontend:view:view-restaurant-list",
+          "name": "RestaurantList renders its tree",
+          "layer": "frontend",
+          "kind": "view",
+          "description": "Renders RestaurantList with bound data and checks the declared structure appears.",
+          "priority": "high",
+          "sourceNodeIds": [
+            "view.restaurant.list",
+            "server-state.restaurants"
+          ],
+          "actorId": "actor.anonymous",
+          "fixtureIds": [],
+          "steps": [
+            {
+              "kind": "authenticate",
+              "actorId": "actor.anonymous"
+            },
+            {
+              "kind": "render",
+              "targetId": "view.restaurant.list",
+              "bindings": []
+            }
+          ],
+          "assertions": [
+            {
+              "kind": "rendered",
+              "targetId": "view.restaurant.list",
+              "state": "default"
+            },
+            {
+              "kind": "rendered",
+              "targetId": "component.restaurant.toggle"
+            }
+          ],
+          "tags": [
+            "view",
+            "render"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suite.e2e",
+      "layer": "e2e",
+      "name": "e2e suite",
+      "description": "Whole-application journeys that drive the real UI against a real database.",
+      "harness": {
+        "runner": "browser",
+        "environment": "application",
+        "requires": [
+          "database",
+          "renderer",
+          "http"
+        ]
+      },
+      "cases": [
+        {
+          "id": "case:e2e:authentication:session-state-user",
+          "name": "UserSession gates the application",
+          "layer": "e2e",
+          "kind": "authentication",
+          "description": "Checks an anonymous visitor cannot reach guarded routes and an authenticated one can.",
+          "priority": "critical",
+          "sourceNodeIds": [
+            "session-state.user",
+            "identity.user",
+            "role.restaurant-admin"
+          ],
+          "actorId": "actor.anonymous",
+          "fixtureIds": [],
+          "steps": [
+            {
+              "kind": "authenticate",
+              "actorId": "actor.role-restaurant-admin"
+            }
+          ],
+          "assertions": [
+            {
+              "kind": "noErrors"
+            }
+          ],
+          "tags": [
+            "authentication",
+            "security"
+          ]
+        },
+        {
+          "id": "case:e2e:journey:action-restaurant-toggle-active",
+          "name": "ToggleRestaurantActive end to end",
+          "layer": "e2e",
+          "kind": "journey",
+          "description": "Signs in, navigates to the view that dispatches ToggleRestaurantActive, performs it, and checks the persisted result.",
+          "priority": "critical",
+          "sourceNodeIds": [
+            "action.restaurant.toggle-active",
+            "mutation.restaurant.set-active",
+            "view.restaurant.list"
+          ],
+          "actorId": "actor.role-restaurant-admin",
+          "fixtureIds": [
+            "fixture.entity-restaurant"
+          ],
+          "steps": [
+            {
+              "kind": "seed",
+              "fixtureId": "fixture.entity-restaurant",
+              "count": 2
+            },
+            {
+              "kind": "authenticate",
+              "actorId": "actor.role-restaurant-admin"
+            },
+            {
+              "kind": "navigate",
+              "path": "/restaurants",
+              "routeName": "restaurants",
+              "viewId": "view.restaurant.list"
+            },
+            {
+              "kind": "interact",
+              "targetId": "component.restaurant.toggle",
+              "interaction": "click"
+            },
+            {
+              "kind": "dispatchAction",
+              "actionId": "action.restaurant.toggle-active"
+            }
+          ],
+          "assertions": [
+            {
+              "kind": "actionDispatched",
+              "actionId": "action.restaurant.toggle-active"
+            },
+            {
+              "kind": "persisted",
+              "fixtureId": "fixture.entity-restaurant"
+            },
+            {
+              "kind": "eventEmitted",
+              "eventId": "event.restaurant.active-changed",
+              "count": "once"
+            },
+            {
+              "kind": "noErrors"
+            }
+          ],
+          "tags": [
+            "journey",
+            "critical-path"
+          ]
+        },
+        {
+          "id": "case:e2e:route-walk:navigation-app",
+          "name": "Every route of AppNavigation loads",
+          "layer": "e2e",
+          "kind": "route-walk",
+          "description": "Walks every declared route in order against a seeded application and checks each one renders without error.",
+          "priority": "high",
+          "sourceNodeIds": [
+            "navigation.app",
+            "view.restaurant.list"
+          ],
+          "actorId": "actor.system",
+          "fixtureIds": [
+            "fixture.entity-restaurant-group",
+            "fixture.entity-restaurant"
+          ],
+          "steps": [
+            {
+              "kind": "seed",
+              "fixtureId": "fixture.entity-restaurant-group",
+              "count": 2
+            },
+            {
+              "kind": "seed",
+              "fixtureId": "fixture.entity-restaurant",
+              "count": 2
+            },
+            {
+              "kind": "navigate",
+              "path": "/restaurants",
+              "routeName": "restaurants",
+              "viewId": "view.restaurant.list"
+            }
+          ],
+          "assertions": [
+            {
+              "kind": "rendered",
+              "targetId": "view.restaurant.list"
+            },
+            {
+              "kind": "noErrors"
+            }
+          ],
+          "tags": [
+            "smoke",
+            "navigation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suite.agent",
+      "layer": "agent",
+      "name": "agent suite",
+      "description": "Agent-driven tests that let a model exercise the application and its declared agents.",
+      "harness": {
+        "runner": "agent",
+        "environment": "application",
+        "requires": [
+          "database",
+          "renderer",
+          "http",
+          "model"
+        ]
+      },
+      "cases": [
+        {
+          "id": "case:agent:exploration:navigation-app:action-restaurant-toggle-active",
+          "name": "A driving agent can accomplish ToggleRestaurantActive unaided",
+          "layer": "agent",
+          "kind": "exploration",
+          "description": "Gives a browsing agent only the goal and checks it can reach and complete ToggleRestaurantActive.",
+          "priority": "normal",
+          "sourceNodeIds": [
+            "navigation.app",
+            "action.restaurant.toggle-active"
+          ],
+          "actorId": "actor.system",
+          "fixtureIds": [
+            "fixture.entity-restaurant-group",
+            "fixture.entity-restaurant"
+          ],
+          "steps": [
+            {
+              "kind": "seed",
+              "fixtureId": "fixture.entity-restaurant-group",
+              "count": 2
+            },
+            {
+              "kind": "seed",
+              "fixtureId": "fixture.entity-restaurant",
+              "count": 2
+            },
+            {
+              "kind": "drive",
+              "goal": "Accomplish ToggleRestaurantActive",
+              "startPath": "/restaurants"
+            }
+          ],
+          "assertions": [
+            {
+              "kind": "actionDispatched",
+              "actionId": "action.restaurant.toggle-active"
+            },
+            {
+              "kind": "noErrors"
+            }
+          ],
+          "tags": [
+            "agent",
+            "exploration",
+            "usability"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suite.eval",
+      "layer": "eval",
+      "name": "eval suite",
+      "description": "Scored evaluations for agent quality, safety, performance budgets, telemetry, and data governance.",
+      "harness": {
+        "runner": "eval",
+        "environment": "application",
+        "requires": [
+          "model",
+          "telemetry"
+        ]
+      },
+      "cases": []
+    }
+  ],
+  "coverage": [
+    {
+      "sourceNodeId": "action.restaurant.toggle-active",
+      "kind": "action",
+      "caseIds": [
+        "case:agent:exploration:navigation-app:action-restaurant-toggle-active",
+        "case:backend:idempotency:idempotency-policy-restaurant-toggle:action-restaurant-toggle-active",
+        "case:e2e:journey:action-restaurant-toggle-active",
+        "case:frontend:component-action:component-restaurant-toggle:action-restaurant-toggle-active"
+      ]
+    },
+    {
+      "sourceNodeId": "audit.restaurant-administration",
+      "kind": "audit",
+      "caseIds": [
+        "case:backend:mutation:mutation-restaurant-set-active"
+      ]
+    },
+    {
+      "sourceNodeId": "capability.restaurant.manage",
+      "kind": "capability",
+      "caseIds": [
+        "case:backend:authorization:mutation-restaurant-set-active",
+        "case:backend:authorization:query-restaurant-search"
+      ]
+    },
+    {
+      "sourceNodeId": "component.restaurant.toggle",
+      "kind": "component",
+      "caseIds": [
+        "case:frontend:component-action:component-restaurant-toggle:action-restaurant-toggle-active",
+        "case:frontend:component-slot:component-restaurant-toggle:context",
+        "case:frontend:component-variant:component-restaurant-toggle:compact",
+        "case:frontend:component:component-restaurant-toggle",
+        "case:frontend:local-state:local-state-restaurant-toggle-ui"
+      ]
+    },
+    {
+      "sourceNodeId": "derived-state.hide-inactive",
+      "kind": "derivedState",
+      "caseIds": [
+        "case:frontend:derived-state:derived-state-hide-inactive"
+      ]
+    },
+    {
+      "sourceNodeId": "effect.restaurant.refresh-views",
+      "kind": "effect",
+      "caseIds": [
+        "case:backend:effect:effect-restaurant-refresh-views:event-restaurant-active-changed"
+      ]
+    },
+    {
+      "sourceNodeId": "entity.restaurant",
+      "kind": "entity",
+      "caseIds": [
+        "case:backend:index-refresh:search-index-restaurant",
+        "case:backend:index-refresh:vector-index-restaurant",
+        "case:backend:invariant:invariant-restaurant-capacity-positive",
+        "case:backend:mutation:mutation-restaurant-set-active",
+        "case:backend:query:query-restaurant-search"
+      ]
+    },
+    {
+      "sourceNodeId": "event.restaurant.active-changed",
+      "kind": "event",
+      "caseIds": [
+        "case:backend:cache-invalidation:query-cache-restaurant-search",
+        "case:backend:effect:effect-restaurant-refresh-views:event-restaurant-active-changed",
+        "case:backend:subscription:subscription-restaurant-updates",
+        "case:backend:webhook-delivery:webhook-restaurant-status-outbound",
+        "case:backend:workflow:workflow-restaurant-status-propagation"
+      ]
+    },
+    {
+      "sourceNodeId": "idempotency-policy.restaurant-toggle",
+      "kind": "idempotencyPolicy",
+      "caseIds": [
+        "case:backend:idempotency:idempotency-policy-restaurant-toggle:action-restaurant-toggle-active"
+      ]
+    },
+    {
+      "sourceNodeId": "identity.user",
+      "kind": "identity",
+      "caseIds": [
+        "case:e2e:authentication:session-state-user"
+      ]
+    },
+    {
+      "sourceNodeId": "invariant.restaurant.capacity-positive",
+      "kind": "invariant",
+      "caseIds": [
+        "case:backend:invariant:invariant-restaurant-capacity-positive"
+      ]
+    },
+    {
+      "sourceNodeId": "job.restaurant.audit-status",
+      "kind": "job",
+      "caseIds": [
+        "case:backend:job-retry:job-restaurant-audit-status",
+        "case:backend:workflow:workflow-restaurant-status-propagation"
+      ]
+    },
+    {
+      "sourceNodeId": "job.restaurant.notify-subscribers",
+      "kind": "job",
+      "caseIds": [
+        "case:backend:job-retry:job-restaurant-notify-subscribers",
+        "case:backend:workflow:workflow-restaurant-status-propagation"
+      ]
+    },
+    {
+      "sourceNodeId": "local-state.restaurant-toggle-ui",
+      "kind": "localState",
+      "caseIds": [
+        "case:frontend:derived-state:derived-state-hide-inactive",
+        "case:frontend:local-state:local-state-restaurant-toggle-ui"
+      ]
+    },
+    {
+      "sourceNodeId": "mutation.restaurant.set-active",
+      "kind": "mutation",
+      "caseIds": [
+        "case:backend:authorization:mutation-restaurant-set-active",
+        "case:backend:mutation-guard:mutation-restaurant-set-active:0",
+        "case:backend:mutation:mutation-restaurant-set-active",
+        "case:e2e:journey:action-restaurant-toggle-active"
+      ]
+    },
+    {
+      "sourceNodeId": "navigation.app",
+      "kind": "navigation",
+      "caseIds": [
+        "case:agent:exploration:navigation-app:action-restaurant-toggle-active",
+        "case:e2e:route-walk:navigation-app",
+        "case:frontend:navigation:navigation-app"
+      ]
+    },
+    {
+      "sourceNodeId": "policy.restaurant.admin-manage",
+      "kind": "policy",
+      "caseIds": [
+        "case:backend:authorization:mutation-restaurant-set-active",
+        "case:backend:authorization:query-restaurant-search"
+      ]
+    },
+    {
+      "sourceNodeId": "query-cache.restaurant-search",
+      "kind": "queryCache",
+      "caseIds": [
+        "case:backend:cache-invalidation:query-cache-restaurant-search"
+      ]
+    },
+    {
+      "sourceNodeId": "query.restaurant.search",
+      "kind": "query",
+      "caseIds": [
+        "case:backend:authorization:query-restaurant-search",
+        "case:backend:cache-invalidation:query-cache-restaurant-search",
+        "case:backend:query-filter:query-restaurant-search",
+        "case:backend:query:query-restaurant-search",
+        "case:backend:rate-limit:rate-limit-restaurant-search:query-restaurant-search"
+      ]
+    },
+    {
+      "sourceNodeId": "rate-limit.restaurant-search",
+      "kind": "rateLimit",
+      "caseIds": [
+        "case:backend:rate-limit:rate-limit-restaurant-search:query-restaurant-search"
+      ]
+    },
+    {
+      "sourceNodeId": "relation.restaurant.group",
+      "kind": "relation",
+      "caseIds": [
+        "case:backend:query-filter:query-restaurant-search"
+      ]
+    },
+    {
+      "sourceNodeId": "role.restaurant-admin",
+      "kind": "role",
+      "caseIds": [
+        "case:e2e:authentication:session-state-user"
+      ]
+    },
+    {
+      "sourceNodeId": "search-index.restaurant",
+      "kind": "searchIndex",
+      "caseIds": [
+        "case:backend:index-refresh:search-index-restaurant"
+      ]
+    },
+    {
+      "sourceNodeId": "server-state.restaurants",
+      "kind": "serverState",
+      "caseIds": [
+        "case:backend:subscription:subscription-restaurant-updates",
+        "case:frontend:view:view-restaurant-list"
+      ]
+    },
+    {
+      "sourceNodeId": "session-state.user",
+      "kind": "sessionState",
+      "caseIds": [
+        "case:e2e:authentication:session-state-user"
+      ]
+    },
+    {
+      "sourceNodeId": "subscription.restaurant.updates",
+      "kind": "subscription",
+      "caseIds": [
+        "case:backend:subscription:subscription-restaurant-updates"
+      ]
+    },
+    {
+      "sourceNodeId": "vector-index.restaurant",
+      "kind": "vectorIndex",
+      "caseIds": [
+        "case:backend:index-refresh:vector-index-restaurant"
+      ]
+    },
+    {
+      "sourceNodeId": "view.restaurant.list",
+      "kind": "view",
+      "caseIds": [
+        "case:e2e:journey:action-restaurant-toggle-active",
+        "case:e2e:route-walk:navigation-app",
+        "case:frontend:navigation:navigation-app",
+        "case:frontend:view:view-restaurant-list"
+      ]
+    },
+    {
+      "sourceNodeId": "webhook.partner-status-inbound",
+      "kind": "webhook",
+      "caseIds": [
+        "case:backend:webhook-replay:webhook-partner-status-inbound",
+        "case:backend:webhook-signature:webhook-partner-status-inbound"
+      ]
+    },
+    {
+      "sourceNodeId": "webhook.restaurant-status-outbound",
+      "kind": "webhook",
+      "caseIds": [
+        "case:backend:webhook-delivery:webhook-restaurant-status-outbound"
+      ]
+    },
+    {
+      "sourceNodeId": "workflow.restaurant.status-propagation",
+      "kind": "workflow",
+      "caseIds": [
+        "case:backend:workflow:workflow-restaurant-status-propagation"
+      ]
+    }
+  ],
+  "uncovered": [],
+  "diagnostics": []
+}

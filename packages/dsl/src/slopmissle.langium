@@ -2381,7 +2381,12 @@ FieldName returns string:
     'usd' | 'kb' | 'percent' | 'invocation' | 'merge' | 'has' | 'append' | 'metadata' |
     'label' | 'placeholder' | 'submit' | 'form' | 'style' | 'tokens' | 'modes' |
     'default' | 'assets' | 'kind' | 'source' | 'alt' | 'designSystem' | 'enum' | 'options' | 'approve' | 'reject' | 'roles' |
-    'logo' | 'icon' | 'illustration' | 'font' | 'texture' | 'format' | 'currency' | 'locale';
+    'logo' | 'icon' | 'illustration' | 'font' | 'texture' | 'format' | 'currency' | 'locale' |
+    // Everyday content words that happen to be keywords elsewhere in the
+    // grammar. A field called `title` or `date` is far more common than a
+    // collision here, and backticks remain the escape hatch for the rest.
+    'title' | 'content' | 'date' | 'type' | 'image' | 'video' | 'color' |
+    'key' | 'password' | 'public' | 'height' | 'width' | 'step' | 'data';
 
 Identifier returns string:
     ID | ESCAPED_ID;

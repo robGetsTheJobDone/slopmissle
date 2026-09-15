@@ -14,11 +14,23 @@ import type { ScreenView } from "./screens.js";
 
 export const envelopeVersion = 1;
 
+/**
+ * A repair the studio can apply on the author's behalf. Offsets are into the
+ * exact source that was compiled, so an edit made in the meantime invalidates
+ * them - the client applies a fix only against the revision it came back on.
+ */
+export interface DiagnosticFix {
+  label: string;
+  edits: Array<{ start: number; end: number; text: string }>;
+}
+
 export interface CompileDiagnostic {
   code: string;
   message: string;
   line?: number;
   column?: number;
+  /** Absent unless the repair is unambiguous. */
+  fix?: DiagnosticFix;
 }
 
 export interface CompileEnvelope {
