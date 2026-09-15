@@ -1,0 +1,404 @@
+{
+  "slug": "outbox-worker",
+  "name": "OutboxWorker",
+  "flows": [
+    {
+      "id": "flow:workflow.project-changes",
+      "name": "Project Changes",
+      "start": {
+        "kind": "queue",
+        "ref": {
+          "id": "workflow:ProjectChanges",
+          "stableId": "workflow.project-changes",
+          "name": "ProjectChanges",
+          "kind": "workflow"
+        }
+      },
+      "steps": [
+        {
+          "ref": {
+            "id": "event:RecordChanged",
+            "stableId": "event.record-changed",
+            "name": "RecordChanged",
+            "kind": "event"
+          },
+          "role": "event",
+          "sharedWith": [
+            {
+              "id": "flow:mutation.update-record",
+              "stableId": "flow:mutation.update-record",
+              "name": "Update Record",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "workflow:ProjectChanges",
+            "stableId": "workflow.project-changes",
+            "name": "ProjectChanges",
+            "kind": "workflow"
+          },
+          "role": "trigger",
+          "sharedWith": [
+            {
+              "id": "flow:mutation.update-record",
+              "stableId": "flow:mutation.update-record",
+              "name": "Update Record",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "job:ProjectChange",
+            "stableId": "job.project-change",
+            "name": "ProjectChange",
+            "kind": "job"
+          },
+          "role": "effect",
+          "sharedWith": [
+            {
+              "id": "flow:mutation.update-record",
+              "stableId": "flow:mutation.update-record",
+              "name": "Update Record",
+              "kind": "flow"
+            }
+          ]
+        }
+      ],
+      "relationships": [
+        {
+          "id": "event.record-changed|triggers|workflow.project-changes",
+          "from": "event.record-changed",
+          "to": "workflow.project-changes",
+          "kind": "triggers",
+          "source": {
+            "reference": "event",
+            "flipped": true
+          }
+        },
+        {
+          "id": "workflow.project-changes|calls|job.project-change",
+          "from": "workflow.project-changes",
+          "to": "job.project-change",
+          "kind": "calls",
+          "source": {
+            "reference": "jobs"
+          }
+        }
+      ],
+      "findings": [],
+      "summary": {
+        "steps": 3,
+        "sharedSteps": 3,
+        "relationships": {
+          "calls": 1,
+          "reads": 0,
+          "writes": 0,
+          "emits": 0,
+          "triggers": 1,
+          "refreshes": 0,
+          "renders": 0,
+          "navigates": 0,
+          "retries": 0
+        },
+        "findings": {
+          "errors": 0,
+          "warnings": 0
+        }
+      }
+    },
+    {
+      "id": "flow:mutation.update-record",
+      "name": "Update Record",
+      "start": {
+        "kind": "other",
+        "ref": {
+          "id": "mutation:UpdateRecord",
+          "stableId": "mutation.update-record",
+          "name": "UpdateRecord",
+          "kind": "mutation"
+        }
+      },
+      "steps": [
+        {
+          "ref": {
+            "id": "mutation:UpdateRecord",
+            "stableId": "mutation.update-record",
+            "name": "UpdateRecord",
+            "kind": "mutation"
+          },
+          "role": "trigger",
+          "sharedWith": [],
+          "access": {
+            "mode": "ungated",
+            "capabilities": [],
+            "source": {
+              "kind": "declared"
+            }
+          }
+        },
+        {
+          "ref": {
+            "id": "entity:OutboxRecord",
+            "stableId": "entity.outbox-record",
+            "name": "OutboxRecord",
+            "kind": "entity"
+          },
+          "role": "resource",
+          "sharedWith": []
+        },
+        {
+          "ref": {
+            "id": "event:RecordChanged",
+            "stableId": "event.record-changed",
+            "name": "RecordChanged",
+            "kind": "event"
+          },
+          "role": "event",
+          "sharedWith": [
+            {
+              "id": "flow:workflow.project-changes",
+              "stableId": "flow:workflow.project-changes",
+              "name": "Project Changes",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "workflow:ProjectChanges",
+            "stableId": "workflow.project-changes",
+            "name": "ProjectChanges",
+            "kind": "workflow"
+          },
+          "role": "effect",
+          "sharedWith": [
+            {
+              "id": "flow:workflow.project-changes",
+              "stableId": "flow:workflow.project-changes",
+              "name": "Project Changes",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "job:ProjectChange",
+            "stableId": "job.project-change",
+            "name": "ProjectChange",
+            "kind": "job"
+          },
+          "role": "effect",
+          "sharedWith": [
+            {
+              "id": "flow:workflow.project-changes",
+              "stableId": "flow:workflow.project-changes",
+              "name": "Project Changes",
+              "kind": "flow"
+            }
+          ]
+        }
+      ],
+      "relationships": [
+        {
+          "id": "event.record-changed|triggers|workflow.project-changes",
+          "from": "event.record-changed",
+          "to": "workflow.project-changes",
+          "kind": "triggers",
+          "source": {
+            "reference": "event",
+            "flipped": true
+          }
+        },
+        {
+          "id": "workflow.project-changes|calls|job.project-change",
+          "from": "workflow.project-changes",
+          "to": "job.project-change",
+          "kind": "calls",
+          "source": {
+            "reference": "jobs"
+          }
+        },
+        {
+          "id": "mutation.update-record|writes|entity.outbox-record",
+          "from": "mutation.update-record",
+          "to": "entity.outbox-record",
+          "kind": "writes",
+          "source": {
+            "reference": "entity"
+          }
+        },
+        {
+          "id": "mutation.update-record|emits|event.record-changed",
+          "from": "mutation.update-record",
+          "to": "event.record-changed",
+          "kind": "emits",
+          "source": {
+            "reference": "event"
+          }
+        }
+      ],
+      "findings": [
+        {
+          "severity": "error",
+          "kind": "ungated-operation",
+          "subjects": [
+            "mutation.update-record"
+          ]
+        }
+      ],
+      "summary": {
+        "steps": 5,
+        "sharedSteps": 3,
+        "relationships": {
+          "calls": 1,
+          "reads": 0,
+          "writes": 1,
+          "emits": 1,
+          "triggers": 1,
+          "refreshes": 0,
+          "renders": 0,
+          "navigates": 0,
+          "retries": 0
+        },
+        "findings": {
+          "errors": 1,
+          "warnings": 0
+        }
+      }
+    },
+    {
+      "id": "flow:outbox.durable-events",
+      "name": "Durable Events",
+      "start": {
+        "kind": "queue",
+        "ref": {
+          "id": "outbox:DurableEvents",
+          "stableId": "outbox.durable-events",
+          "name": "DurableEvents",
+          "kind": "outbox"
+        }
+      },
+      "steps": [
+        {
+          "ref": {
+            "id": "outbox:DurableEvents",
+            "stableId": "outbox.durable-events",
+            "name": "DurableEvents",
+            "kind": "outbox"
+          },
+          "role": "trigger",
+          "sharedWith": []
+        }
+      ],
+      "relationships": [],
+      "findings": [],
+      "summary": {
+        "steps": 1,
+        "sharedSteps": 0,
+        "relationships": {
+          "calls": 0,
+          "reads": 0,
+          "writes": 0,
+          "emits": 0,
+          "triggers": 0,
+          "refreshes": 0,
+          "renders": 0,
+          "navigates": 0,
+          "retries": 0
+        },
+        "findings": {
+          "errors": 0,
+          "warnings": 0
+        }
+      }
+    }
+  ],
+  "names": {
+    "entity.outbox-record": "OutboxRecord",
+    "event.record-changed": "RecordChanged",
+    "extern-handler.project-change": "projectChange",
+    "job.project-change": "ProjectChange",
+    "workflow.project-changes": "ProjectChanges",
+    "mutation.update-record": "UpdateRecord",
+    "persistence.main-store": "MainStore",
+    "outbox.durable-events": "DurableEvents",
+    "target.production": "Production",
+    "target.local": "Local"
+  },
+  "studio": {
+    "version": 1,
+    "slug": "outbox-worker",
+    "name": "OutboxWorker",
+    "counts": {
+      "surfaces": 0,
+      "behaviors": 0,
+      "resources": 1,
+      "automations": 1,
+      "issues": 1
+    },
+    "surfaces": [],
+    "behaviors": [],
+    "resources": [
+      {
+        "ref": {
+          "id": "entity:OutboxRecord",
+          "stableId": "entity.outbox-record",
+          "name": "OutboxRecord",
+          "kind": "entity"
+        },
+        "usedBy": [
+          {
+            "id": "flow:mutation.update-record",
+            "stableId": "flow:mutation.update-record",
+            "name": "Update Record",
+            "kind": "flow"
+          }
+        ],
+        "readBy": [],
+        "changedBy": [
+          {
+            "id": "mutation:UpdateRecord",
+            "stableId": "mutation.update-record",
+            "name": "UpdateRecord",
+            "kind": "mutation"
+          }
+        ]
+      }
+    ],
+    "automations": [
+      {
+        "on": {
+          "id": "event:RecordChanged",
+          "stableId": "event.record-changed",
+          "name": "RecordChanged",
+          "kind": "event"
+        },
+        "runs": [
+          {
+            "id": "workflow:ProjectChanges",
+            "stableId": "workflow.project-changes",
+            "name": "ProjectChanges",
+            "kind": "workflow"
+          }
+        ],
+        "refreshes": []
+      }
+    ],
+    "issues": [
+      {
+        "finding": {
+          "severity": "error",
+          "kind": "ungated-operation",
+          "subjects": [
+            "mutation.update-record"
+          ]
+        },
+        "flowId": "flow:mutation.update-record",
+        "flowName": "Update Record"
+      }
+    ]
+  }
+}

@@ -14,6 +14,7 @@
  * Everything here is pure and DOM-free; `strip.ts` renders it.
  */
 import { flowColumns, type Flow, type FlowColumn, type FlowMember, type FlowRootKind } from "./flow-model.js";
+import { blankLabelFor, type CellNode, type ExitKind, type FlowIr, type FlowLoop } from "./flow-ir.js";
 import { labelFor, type Label } from "./labels.js";
 
 /**
@@ -34,14 +35,6 @@ export const stripHeadings: Record<FlowColumn, string> = {
   then: "THEN",
 };
 
-/** Quiet labels for a visibly blank beat. Never padded, never hidden. */
-export const stripBlankLabels: Record<FlowColumn, string> = {
-  trigger: "no trigger",
-  actions: "no actions",
-  changes: "no changes",
-  then: "no consequences",
-};
-
 export type StripLayout = "columns" | "stacked";
 
 /** Per-member state the workspace model cannot carry on a declaration itself. */
@@ -60,6 +53,32 @@ export interface StripDeclarationInfo {
   name: string;
 }
 
+/**
+ * A cell plus the chain hanging off it inside its own column.
+ *
+ * A column is not a list. `mutation -> event -> workflow -> job` is one chain
+ * and one event with three subscribers is one fan-out, and flattening either
+ * into four peers states something false about the application. The head is
+ * rendered; the rest is behind the badge until it is asked for.
+ */
+export interface StripChainNode {
+  cell: StripCell;
+  children: StripChainNode[];
+  /** Longest chain below this node. 0 when it is a leaf. */
+  depth: number;
+  /** Direct children, the number on the collapsed badge. */
+  fanout: number;
+}
+
+/** An edge that leaves the flow, drawn as a chip addressed to the flow it reaches. */
+export interface StripExitView {
+  column: FlowColumn;
+  fromId: string;
+  kind: ExitKind;
+  targetFlowId: string;
+  targetFlowName: string;
+}
+
 export interface StripContext {
   /** Resolve a member's declaration. `undefined` marks an unresolved reference. */
   declaration(member: FlowMember): StripDeclarationInfo | undefined;
@@ -71,6 +90,14 @@ export interface StripContext {
   budget?: number;
   /** Columns the author expanded while the strip is over budget. */
   expanded?: ReadonlyArray<FlowColumn>;
+  /**
+   * OPTIONAL (added): the flow's topology. Without it a column projects as the
+   * flat list `flow-model` gives - every cell its own root, no exits, no loops -
+   * which is honest but says less than the source does.
+   */
+  ir?: FlowIr;
+  /** Chain heads the author expanded in place, by declaration id. */
+  openChains?: ReadonlyArray<string>;
 }
 
 export interface StripCell {
@@ -102,6 +129,10 @@ export interface StripColumnView {
   blankLabel: string;
   /** Over budget and not expanded: render the count, not the cells. */
   collapsed: boolean;
+  /** The column's forest. One root per cell when there is no topology to read. */
+  nodes: StripChainNode[];
+  /** Edges leaving the flow from this column, addressed to a named flow. */
+  exits: StripExitView[];
 }
 
 export interface StripView {
@@ -115,6 +146,16 @@ export interface StripView {
   memberCount: number;
   budget: number;
   overBudget: boolean;
+  /** Cycles back to this flow's own TRIGGER, already labelled in plain language. */
+  loops: FlowLoop[];
+  /** Every exit, in column order; `columns[].exits` is the same list split up. */
+  exits: StripExitView[];
+  /**
+   * The flow writes and nothing refreshes what the trigger reads. A quiet
+   * warning, never an error: it is a strong smell, not a proof, and a worker
+   * flow that writes has no screen to refresh in the first place.
+   */
+  missingRenderLoop: boolean;
 }
 
 /**
@@ -176,13 +217,44 @@ function membersOf(flow: Flow, column: FlowColumn): FlowMember[] {
   return flow.members.filter((member) => member.column === column);
 }
 
+/** Turn one IR node into a chain node, resolving each member into a cell. */
+function chainNode(node: CellNode, context: StripContext): StripChainNode {
+  return {
+    cell: cellFor(node.member, context),
+    children: node.children.map((child) => chainNode(child, context)),
+    depth: node.depth,
+    fanout: node.fanout,
+  };
+}
+
+/** Every cell in a forest, depth first, so the flat `cells` list stays complete. */
+function flatten(nodes: StripChainNode[], into: StripCell[] = []): StripCell[] {
+  for (const node of nodes) {
+    into.push(node.cell);
+    flatten(node.children, into);
+  }
+  return into;
+}
+
 /** Project one flow into the strip. Columns are always four, always in order. */
 export function stripView(flow: Flow, context: StripContext): StripView {
   const budget = context.budget ?? stripBudget;
   const expanded = new Set(context.expanded ?? []);
   const overBudget = flow.members.length > budget;
+  const ir = context.ir;
+  const exits = (ir?.exits ?? []).map<StripExitView>((exit) => ({
+    column: exit.fromColumn,
+    fromId: exit.fromId,
+    kind: exit.kind,
+    targetFlowId: exit.targetFlowId,
+    targetFlowName: exit.targetFlowName,
+  }));
   const columns = flowColumns.map<StripColumnView>((column) => {
-    const cells = membersOf(flow, column).map((member) => cellFor(member, context));
+    const columnIr = ir?.columns[column];
+    const nodes = columnIr
+      ? columnIr.nodes.map((node) => chainNode(node, context))
+      : membersOf(flow, column).map((member) => ({ cell: cellFor(member, context), children: [], depth: 0, fanout: 0 }));
+    const cells = flatten(nodes);
     const empty = cells.length === 0;
     return {
       column,
@@ -190,9 +262,13 @@ export function stripView(flow: Flow, context: StripContext): StripView {
       cells,
       count: cells.length,
       empty,
-      blankLabel: stripBlankLabels[column],
+      // Column- and root-specific wording where the topology knows the root
+      // kind; the quiet generic blank only when it does not.
+      blankLabel: columnIr?.blankLabel ?? blankLabelFor(column, flow.rootKind),
       // An empty beat is never collapsed: a count of zero would read as padding.
       collapsed: overBudget && !empty && !expanded.has(column),
+      nodes,
+      exits: exits.filter((exit) => exit.column === column),
     };
   });
   return {
@@ -205,6 +281,9 @@ export function stripView(flow: Flow, context: StripContext): StripView {
     memberCount: flow.members.length,
     budget,
     overBudget,
+    loops: [...(ir?.loops ?? [])],
+    exits,
+    missingRenderLoop: ir?.missingRenderLoop === true,
   };
 }
 

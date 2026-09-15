@@ -1,0 +1,93 @@
+[
+  {
+    "slug": "feature-flags",
+    "name": "FeatureRollout",
+    "flows": 1,
+    "errors": 0,
+    "counts": {
+      "surfaces": 0,
+      "behaviors": 0,
+      "resources": 0,
+      "automations": 0,
+      "issues": 0
+    }
+  },
+  {
+    "slug": "outbox-worker",
+    "name": "OutboxWorker",
+    "flows": 3,
+    "errors": 1,
+    "counts": {
+      "surfaces": 0,
+      "behaviors": 0,
+      "resources": 1,
+      "automations": 1,
+      "issues": 1
+    }
+  },
+  {
+    "slug": "private-club",
+    "name": "AlderClub",
+    "flows": 11,
+    "errors": 0,
+    "counts": {
+      "surfaces": 11,
+      "behaviors": 13,
+      "resources": 9,
+      "automations": 11,
+      "issues": 0
+    }
+  },
+  {
+    "slug": "restaurant",
+    "name": "Bistro",
+    "flows": 2,
+    "errors": 0,
+    "counts": {
+      "surfaces": 1,
+      "behaviors": 1,
+      "resources": 1,
+      "automations": 1,
+      "issues": 0
+    }
+  },
+  {
+    "slug": "restaurant-sqlite",
+    "name": "LocalBistro",
+    "flows": 2,
+    "errors": 4,
+    "counts": {
+      "surfaces": 2,
+      "behaviors": 2,
+      "resources": 1,
+      "automations": 1,
+      "issues": 3
+    }
+  },
+  {
+    "slug": "scheduled-worker",
+    "name": "ScheduledWorker",
+    "flows": 1,
+    "errors": 0,
+    "counts": {
+      "surfaces": 0,
+      "behaviors": 0,
+      "resources": 0,
+      "automations": 0,
+      "issues": 0
+    }
+  },
+  {
+    "slug": "tinder",
+    "name": "Kindred",
+    "flows": 4,
+    "errors": 10,
+    "counts": {
+      "surfaces": 4,
+      "behaviors": 3,
+      "resources": 4,
+      "automations": 4,
+      "issues": 8
+    }
+  }
+]

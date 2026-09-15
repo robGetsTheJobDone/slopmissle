@@ -2,13 +2,13 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildWorkspaceModel } from "@slopmissle/dsl";
-import { flowColumns, type Flow, type FlowColumn, type FlowMember } from "../apps/grammar-graph/src/flow-model.js";
+import { decompose, flowColumns, type Flow, type FlowColumn, type FlowMember } from "../apps/grammar-graph/src/flow-model.js";
+import { blankLabelFor, flowIr } from "../apps/grammar-graph/src/flow-ir.js";
 import { labelFor, type Label } from "../apps/grammar-graph/src/labels.js";
 import { createStore, initialState, type StudioStore } from "../apps/grammar-graph/src/store.js";
 import {
   safeLabel,
   splitMemberId,
-  stripBlankLabels,
   stripBudget,
   stripHeadings,
   stripLayout,
@@ -16,7 +16,7 @@ import {
   stripSummary,
   stripView,
 } from "../apps/grammar-graph/src/strip-model.js";
-import { mountStrip, stripCreateEvent, stripSelectEvent, stripSharedEvent } from "../apps/grammar-graph/src/strip.js";
+import { mountStrip, stripCreateEvent, stripExitEvent, stripSelectEvent, stripSharedEvent } from "../apps/grammar-graph/src/strip.js";
 
 const restaurantSource = readFileSync("examples/restaurant/app.slop", "utf8");
 const restaurant = buildWorkspaceModel(restaurantSource);
@@ -76,8 +76,10 @@ describe("strip view model", () => {
     const then = view.columns.find((column) => column.column === "then")!;
     expect(then.empty).toBe(true);
     expect(then.collapsed).toBe(false);
-    expect(then.blankLabel).toBe("no consequences");
-    expect(stripBlankLabels.trigger).toBe("no trigger");
+    // A blank beat is a claim about the app, so it is worded as one, per column
+    // AND per root kind. "no consequences" would be a label for the UI, not a fact.
+    expect(then.blankLabel).toBe(blankLabelFor("then", "screen"));
+    expect(then.blankLabel).toBe("nothing happens after the press");
   });
 
   it("collapses non-empty columns once the flow exceeds the budget", () => {
@@ -120,8 +122,8 @@ describe("strip panel", () => {
     expect(rendered.map((column) => column.dataset.column)).toEqual(["trigger", "actions", "changes", "then"]);
     const blanks = rendered.filter((column) => column.classList.contains("is-empty"));
     expect(blanks).toHaveLength(3);
-    for (const blank of blanks) expect(blank.querySelector(".flow-strip-blank")!.textContent).toMatch(/^no /);
-    expect(host.querySelector('[data-column="then"] .flow-strip-blank')!.textContent).toBe("no consequences");
+    for (const blank of blanks) expect(blank.querySelector(".flow-strip-blank")!.textContent!.length).toBeGreaterThan(0);
+    expect(host.querySelector('[data-column="then"] .flow-strip-blank')!.textContent).toBe(blankLabelFor("then", "screen"));
   });
 
   it("keeps the empty column in the DOM for a worker flow with no screen", () => {
@@ -130,7 +132,9 @@ describe("strip panel", () => {
     const rendered = columnsOf(host);
     expect(rendered.map((column) => column.dataset.column)).toEqual(["trigger", "actions", "changes", "then"]);
     expect(rendered[1]!.classList.contains("is-empty")).toBe(true);
-    expect(rendered[1]!.querySelector(".flow-strip-blank")!.textContent).toBe("no actions");
+    // The worker's ACTIONS blank says something different from a screen's.
+    expect(rendered[1]!.querySelector(".flow-strip-blank")!.textContent).toBe(blankLabelFor("actions", "schedule"));
+    expect(rendered[1]!.querySelector(".flow-strip-blank")!.textContent).not.toBe(blankLabelFor("actions", "screen"));
     expect(rendered[1]!.isConnected).toBe(true);
   });
 
@@ -231,6 +235,154 @@ describe("strip panel", () => {
   });
 });
 
+/** A real application mounted with its real decomposition, for the topology. */
+function mountExample(example: string, flowName: string, options: Parameters<typeof mountStrip>[2] = {}) {
+  const fileName = `${example}/app.slop`;
+  const source = readFileSync(`examples/${fileName}`, "utf8");
+  const model = buildWorkspaceModel(source);
+  const decomposition = decompose(model);
+  const flow = decomposition.flows.find((entry) => entry.name === flowName)!;
+  expect(flow, `${example} has no flow named ${flowName}`).toBeDefined();
+  const store = createStore(initialState(fileName));
+  store.dispatch({ type: "load", fileName, source });
+  const host = document.createElement("div");
+  document.body.append(host);
+  // The store's model is filled by the compiler worker, which does not run in a
+  // unit test, so the graph is handed in the way a caller with a model would.
+  const panel = mountStrip(host, store, { label: testLabel, flow, decomposition, graph: model, ...options });
+  return { host, panel, flow, decomposition, model };
+}
+
+/**
+ * Cells a reader can actually see. A collapsed chain keeps its tail in the DOM
+ * behind `hidden` so expanding is a toggle rather than a rebuild, which is
+ * exactly the distinction an `is-empty` column depends on elsewhere.
+ */
+const cellIds = (host: HTMLElement, column: string): string[] =>
+  [...host.querySelectorAll<HTMLElement>(`[data-column="${column}"] .flow-strip-cell`)]
+    .filter((cell) => cell.closest(".flow-strip-chain-children[hidden]") === null)
+    .map((cell) => cell.dataset.id!);
+
+describe("strip topology", () => {
+  it("collapses a chain to its first hop and expands it in place", () => {
+    const { host } = mountExample("restaurant", "Restaurants");
+    // THEN holds one event with a workflow, a subscription and an effect on it,
+    // and two jobs under the workflow. Collapsed, only the event is drawn.
+    expect(cellIds(host, "then")).toEqual(["event:RestaurantActiveChanged"]);
+    const chain = host.querySelector<HTMLElement>('[data-column="then"] .flow-strip-chain')!;
+    expect(chain.dataset.id).toBe("event:RestaurantActiveChanged");
+    const badge = chain.querySelector<HTMLButtonElement>(".flow-strip-chain-badge")!;
+    expect(badge.dataset.fanout).toBe("3");
+    expect(badge.dataset.depth).toBe("2");
+    expect(badge.getAttribute("aria-expanded")).toBe("false");
+    expect(chain.querySelector<HTMLElement>(".flow-strip-chain-children")!.hidden).toBe(true);
+
+    badge.click();
+    const opened = host.querySelector<HTMLElement>('[data-column="then"] .flow-strip-chain')!;
+    expect(opened.querySelector<HTMLElement>(".flow-strip-chain-children")!.hidden).toBe(false);
+    expect(opened.querySelector<HTMLButtonElement>(".flow-strip-chain-badge")!.getAttribute("aria-expanded")).toBe("true");
+    // Fan-out is siblings: the three consumers sit at the same level.
+    expect(cellIds(host, "then")).toContain("subscription:RestaurantUpdates");
+    expect(cellIds(host, "then")).toContain("workflow:RestaurantStatusPropagation");
+    // The workflow's own jobs stay behind their own badge until asked for.
+    expect(cellIds(host, "then")).not.toContain("job:AuditRestaurantStatus");
+    const nested = [...host.querySelectorAll<HTMLElement>('[data-column="then"] .flow-strip-chain')]
+      .find((node) => node.dataset.id === "workflow:RestaurantStatusPropagation")!;
+    nested.querySelector<HTMLButtonElement>(".flow-strip-chain-badge")!.click();
+    expect(cellIds(host, "then")).toContain("job:AuditRestaurantStatus");
+  });
+
+  it("gives a leaf no badge at all", () => {
+    const { host } = mountExample("restaurant", "Restaurants");
+    const actions = host.querySelector<HTMLElement>('[data-column="actions"]')!;
+    expect(cellIds(host, "actions")).toEqual(["action:ToggleRestaurantActive"]);
+    expect(actions.querySelector(".flow-strip-chain")).toBeNull();
+    expect(actions.querySelector(".flow-strip-chain-badge")).toBeNull();
+  });
+
+  it("renders an exit as a chip in the column it leaves from and emits it", () => {
+    const { host } = mountExample("restaurant", "Restaurants");
+    const chip = [...host.querySelectorAll<HTMLButtonElement>('[data-column="changes"] .flow-strip-exit')].find(
+      (button) => button.dataset.fromId === "mutation:SetRestaurantActive",
+    )!;
+    expect(chip, "the mutation emits into the webhook flow").toBeDefined();
+    expect(chip.dataset.kind).toBe("emit");
+    expect(chip.textContent).toContain("Partner Status Inbound");
+    const seen: Array<{ targetFlowId: string; targetFlowName: string }> = [];
+    host.addEventListener(stripExitEvent, (event) => seen.push((event as CustomEvent).detail));
+    chip.click();
+    expect(seen).toHaveLength(1);
+    expect(seen[0]!.targetFlowName).toBe("Partner Status Inbound");
+    expect(seen[0]!.targetFlowId).toBe(chip.dataset.flowId);
+    // The strip never navigates: no wire is drawn and the shell is not imported.
+    expect(host.querySelector("svg")).toBeNull();
+  });
+
+  it("draws the loop back to TRIGGER and labels it in plain language", () => {
+    const { host } = mountExample("restaurant", "Restaurants");
+    const loops = [...host.querySelectorAll<HTMLElement>(".flow-strip-loop")];
+    expect(loops).toHaveLength(1);
+    expect(loops[0]!.dataset.kind).toBe("render");
+    expect(loops[0]!.dataset.from).toBe("subscription:RestaurantUpdates");
+    expect(loops[0]!.dataset.to).toBe("serverState:Restaurants");
+    expect(loops[0]!.querySelector(".flow-strip-loop-arrow")!.textContent).toContain("TRIGGER");
+    expect(loops[0]!.querySelector(".flow-strip-loop-label")!.textContent).toBe(
+      "restaurants refreshes after restaurant updates, the subscription it listens to",
+    );
+    expect(host.querySelector(".flow-strip-warning")).toBeNull();
+  });
+
+  it("warns quietly, not loudly, when a writing flow refreshes nothing", () => {
+    const { host } = mountExample("outbox-worker", "Update Record");
+    const warning = host.querySelector<HTMLElement>(".flow-strip-warning")!;
+    expect(warning, "a flow that writes with no render loop is flagged").not.toBeNull();
+    expect(warning.textContent).toContain("nothing here refreshes what the trigger reads");
+    // Quiet: it is a paragraph beside the strip, not an error treatment.
+    expect(warning.tagName).toBe("P");
+    expect(warning.className).not.toContain("error");
+    expect(host.querySelectorAll(".flow-strip-column")).toHaveLength(4);
+  });
+
+  it("keeps every blank column while chains, exits and loops are drawn", () => {
+    const { host } = mountExample("restaurant", "Partner Status Inbound");
+    const rendered = columnsOf(host);
+    expect(rendered.map((column) => column.dataset.column)).toEqual(["trigger", "actions", "changes", "then"]);
+    const blanks = rendered.filter((column) => column.classList.contains("is-empty"));
+    expect(blanks.map((column) => column.dataset.column)).toEqual(["actions", "changes"]);
+    for (const blank of blanks) {
+      expect(blank.isConnected).toBe(true);
+      expect(blank.classList.contains("is-collapsed")).toBe(false);
+      expect(blank.querySelector(".flow-strip-blank")!.textContent).toBe(blankLabelFor(blank.dataset.column as FlowColumn, "webhook"));
+    }
+    // The chain is still there beside them.
+    expect(host.querySelector('[data-column="then"] .flow-strip-chain-badge')).not.toBeNull();
+  });
+
+  it("collapses a column to its count before the strip scrolls, chains and all", () => {
+    const { host } = mountExample("private-club", "Billing", { budget: 4 });
+    const then = host.querySelector<HTMLElement>('[data-column="then"]')!;
+    expect(then.classList.contains("is-collapsed")).toBe(true);
+    expect(then.querySelector(".flow-strip-chain")).toBeNull();
+    // An exit belongs to a column that is not being shown, so it is not shown.
+    expect(then.querySelector(".flow-strip-exit")).toBeNull();
+    then.querySelector<HTMLButtonElement>(".flow-strip-collapsed")!.click();
+    expect(host.querySelector<HTMLElement>('[data-column="then"] .flow-strip-chain')).not.toBeNull();
+  });
+
+  it("projects a flat forest when no topology is supplied", () => {
+    const view = stripView(flowOf([member(someId("entity"), "changes"), member(someId("query"), "trigger")]), {
+      declaration: () => ({ kind: "entity", name: "Restaurant" }),
+    });
+    expect(view.columns.every((column) => column.nodes.every((node) => node.children.length === 0))).toBe(true);
+    expect(view.loops).toEqual([]);
+    expect(view.exits).toEqual([]);
+    expect(view.missingRenderLoop).toBe(false);
+    expect(view.columns.find((column) => column.column === "changes")!.nodes.map((node) => node.cell.id)).toEqual(
+      view.columns.find((column) => column.column === "changes")!.cells.map((cell) => cell.id),
+    );
+  });
+});
+
 describe("studio mount points", () => {
   it("index.html carries every surface mount point, empty", () => {
     const html = readFileSync("apps/grammar-graph/index.html", "utf8");
@@ -243,8 +395,11 @@ describe("studio mount points", () => {
       expect(element!.childElementCount, id).toBe(0);
       expect(element!.textContent!.trim(), id).toBe("");
     }
-    // The panels the current studio binds to must survive the redesign shell.
-    for (const id of ["source-editor", "graph", "visual-canvas", "react-preview", "proposal-drawer", "node-inspector"]) {
+    // The panels the studio binds to must survive the redesign shell. The
+    // graph, canvas, inspector and proposal drawer were removed with it: the
+    // strip replaces the canvas, `cell-detail` the inspector, and
+    // `consequence` the drawer.
+    for (const id of ["source-editor", "cell-detail", "react-preview", "consequence-drawer"]) {
       expect(document.getElementById(id), id).not.toBeNull();
     }
   });

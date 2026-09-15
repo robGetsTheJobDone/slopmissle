@@ -1,0 +1,951 @@
+{
+  "slug": "restaurant",
+  "name": "Bistro",
+  "flows": [
+    {
+      "id": "flow:webhook.partner-status-inbound",
+      "name": "Partner Status Inbound",
+      "start": {
+        "kind": "webhook",
+        "ref": {
+          "id": "webhook:PartnerStatusInbound",
+          "stableId": "webhook.partner-status-inbound",
+          "name": "PartnerStatusInbound",
+          "kind": "webhook"
+        }
+      },
+      "steps": [
+        {
+          "ref": {
+            "id": "webhook:PartnerStatusInbound",
+            "stableId": "webhook.partner-status-inbound",
+            "name": "PartnerStatusInbound",
+            "kind": "webhook"
+          },
+          "role": "trigger",
+          "sharedWith": []
+        },
+        {
+          "ref": {
+            "id": "event:RestaurantActiveChanged",
+            "stableId": "event.restaurant.active-changed",
+            "name": "RestaurantActiveChanged",
+            "kind": "event"
+          },
+          "role": "event",
+          "sharedWith": [
+            {
+              "id": "flow:view.restaurant.list",
+              "stableId": "flow:view.restaurant.list",
+              "name": "Restaurants",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "workflow:RestaurantStatusPropagation",
+            "stableId": "workflow.restaurant.status-propagation",
+            "name": "RestaurantStatusPropagation",
+            "kind": "workflow"
+          },
+          "role": "effect",
+          "sharedWith": [
+            {
+              "id": "flow:view.restaurant.list",
+              "stableId": "flow:view.restaurant.list",
+              "name": "Restaurants",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "job:AuditRestaurantStatus",
+            "stableId": "job.restaurant.audit-status",
+            "name": "AuditRestaurantStatus",
+            "kind": "job"
+          },
+          "role": "effect",
+          "sharedWith": [
+            {
+              "id": "flow:view.restaurant.list",
+              "stableId": "flow:view.restaurant.list",
+              "name": "Restaurants",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "job:NotifyRestaurantSubscribers",
+            "stableId": "job.restaurant.notify-subscribers",
+            "name": "NotifyRestaurantSubscribers",
+            "kind": "job"
+          },
+          "role": "effect",
+          "sharedWith": [
+            {
+              "id": "flow:view.restaurant.list",
+              "stableId": "flow:view.restaurant.list",
+              "name": "Restaurants",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "subscription:RestaurantUpdates",
+            "stableId": "subscription.restaurant.updates",
+            "name": "RestaurantUpdates",
+            "kind": "subscription"
+          },
+          "role": "effect",
+          "sharedWith": [
+            {
+              "id": "flow:view.restaurant.list",
+              "stableId": "flow:view.restaurant.list",
+              "name": "Restaurants",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "effect:RefreshRestaurantViews",
+            "stableId": "effect.restaurant.refresh-views",
+            "name": "RefreshRestaurantViews",
+            "kind": "effect"
+          },
+          "role": "effect",
+          "sharedWith": [
+            {
+              "id": "flow:view.restaurant.list",
+              "stableId": "flow:view.restaurant.list",
+              "name": "Restaurants",
+              "kind": "flow"
+            }
+          ]
+        }
+      ],
+      "relationships": [
+        {
+          "id": "event.restaurant.active-changed|triggers|workflow.restaurant.status-propagation",
+          "from": "event.restaurant.active-changed",
+          "to": "workflow.restaurant.status-propagation",
+          "kind": "triggers",
+          "source": {
+            "reference": "event",
+            "flipped": true
+          }
+        },
+        {
+          "id": "workflow.restaurant.status-propagation|calls|job.restaurant.audit-status",
+          "from": "workflow.restaurant.status-propagation",
+          "to": "job.restaurant.audit-status",
+          "kind": "calls",
+          "source": {
+            "reference": "jobs"
+          }
+        },
+        {
+          "id": "workflow.restaurant.status-propagation|calls|job.restaurant.notify-subscribers",
+          "from": "workflow.restaurant.status-propagation",
+          "to": "job.restaurant.notify-subscribers",
+          "kind": "calls",
+          "source": {
+            "reference": "jobs"
+          }
+        },
+        {
+          "id": "event.restaurant.active-changed|triggers|subscription.restaurant.updates",
+          "from": "event.restaurant.active-changed",
+          "to": "subscription.restaurant.updates",
+          "kind": "triggers",
+          "source": {
+            "reference": "event",
+            "flipped": true
+          }
+        },
+        {
+          "id": "event.restaurant.active-changed|triggers|effect.restaurant.refresh-views",
+          "from": "event.restaurant.active-changed",
+          "to": "effect.restaurant.refresh-views",
+          "kind": "triggers",
+          "source": {
+            "reference": "event",
+            "flipped": true
+          }
+        }
+      ],
+      "findings": [],
+      "summary": {
+        "steps": 7,
+        "sharedSteps": 6,
+        "relationships": {
+          "calls": 2,
+          "reads": 0,
+          "writes": 0,
+          "emits": 0,
+          "triggers": 3,
+          "refreshes": 0,
+          "renders": 0,
+          "navigates": 0,
+          "retries": 0
+        },
+        "findings": {
+          "errors": 0,
+          "warnings": 0
+        }
+      }
+    },
+    {
+      "id": "flow:view.restaurant.list",
+      "name": "Restaurants",
+      "start": {
+        "kind": "route",
+        "ref": {
+          "id": "view:RestaurantList",
+          "stableId": "view.restaurant.list",
+          "name": "RestaurantList",
+          "kind": "view"
+        }
+      },
+      "steps": [
+        {
+          "ref": {
+            "id": "view:RestaurantList",
+            "stableId": "view.restaurant.list",
+            "name": "RestaurantList",
+            "kind": "view"
+          },
+          "role": "trigger",
+          "sharedWith": []
+        },
+        {
+          "ref": {
+            "id": "serverState:Restaurants",
+            "stableId": "server-state.restaurants",
+            "name": "Restaurants",
+            "kind": "serverState"
+          },
+          "role": "read",
+          "sharedWith": []
+        },
+        {
+          "ref": {
+            "id": "query:SearchRestaurants",
+            "stableId": "query.restaurant.search",
+            "name": "SearchRestaurants",
+            "kind": "query"
+          },
+          "role": "read",
+          "sharedWith": [],
+          "access": {
+            "mode": "restricted",
+            "capabilities": [
+              {
+                "id": "capability:ManageRestaurants",
+                "stableId": "capability.restaurant.manage",
+                "name": "ManageRestaurants",
+                "kind": "capability"
+              }
+            ],
+            "source": {
+              "kind": "declared"
+            }
+          }
+        },
+        {
+          "ref": {
+            "id": "component:RestaurantToggle",
+            "stableId": "component.restaurant.toggle",
+            "name": "RestaurantToggle",
+            "kind": "component"
+          },
+          "role": "presentation",
+          "sharedWith": []
+        },
+        {
+          "ref": {
+            "id": "localState:RestaurantToggleUi",
+            "stableId": "local-state.restaurant-toggle-ui",
+            "name": "RestaurantToggleUi",
+            "kind": "localState"
+          },
+          "role": "read",
+          "sharedWith": []
+        },
+        {
+          "ref": {
+            "id": "derivedState:HideInactive",
+            "stableId": "derived-state.hide-inactive",
+            "name": "HideInactive",
+            "kind": "derivedState"
+          },
+          "role": "read",
+          "sharedWith": []
+        },
+        {
+          "ref": {
+            "id": "action:ToggleRestaurantActive",
+            "stableId": "action.restaurant.toggle-active",
+            "name": "ToggleRestaurantActive",
+            "kind": "action"
+          },
+          "role": "action",
+          "sharedWith": [],
+          "access": {
+            "mode": "restricted",
+            "capabilities": [
+              {
+                "id": "capability:ManageRestaurants",
+                "stableId": "capability.restaurant.manage",
+                "name": "ManageRestaurants",
+                "kind": "capability"
+              }
+            ],
+            "source": {
+              "kind": "invoked-operation",
+              "ref": {
+                "id": "mutation:SetRestaurantActive",
+                "stableId": "mutation.restaurant.set-active",
+                "name": "SetRestaurantActive",
+                "kind": "mutation"
+              }
+            }
+          }
+        },
+        {
+          "ref": {
+            "id": "mutation:SetRestaurantActive",
+            "stableId": "mutation.restaurant.set-active",
+            "name": "SetRestaurantActive",
+            "kind": "mutation"
+          },
+          "role": "change",
+          "sharedWith": [],
+          "access": {
+            "mode": "restricted",
+            "capabilities": [
+              {
+                "id": "capability:ManageRestaurants",
+                "stableId": "capability.restaurant.manage",
+                "name": "ManageRestaurants",
+                "kind": "capability"
+              }
+            ],
+            "source": {
+              "kind": "declared"
+            }
+          }
+        },
+        {
+          "ref": {
+            "id": "entity:Restaurant",
+            "stableId": "entity.restaurant",
+            "name": "Restaurant",
+            "kind": "entity"
+          },
+          "role": "resource",
+          "sharedWith": []
+        },
+        {
+          "ref": {
+            "id": "event:RestaurantActiveChanged",
+            "stableId": "event.restaurant.active-changed",
+            "name": "RestaurantActiveChanged",
+            "kind": "event"
+          },
+          "role": "event",
+          "sharedWith": [
+            {
+              "id": "flow:webhook.partner-status-inbound",
+              "stableId": "flow:webhook.partner-status-inbound",
+              "name": "Partner Status Inbound",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "workflow:RestaurantStatusPropagation",
+            "stableId": "workflow.restaurant.status-propagation",
+            "name": "RestaurantStatusPropagation",
+            "kind": "workflow"
+          },
+          "role": "effect",
+          "sharedWith": [
+            {
+              "id": "flow:webhook.partner-status-inbound",
+              "stableId": "flow:webhook.partner-status-inbound",
+              "name": "Partner Status Inbound",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "job:AuditRestaurantStatus",
+            "stableId": "job.restaurant.audit-status",
+            "name": "AuditRestaurantStatus",
+            "kind": "job"
+          },
+          "role": "effect",
+          "sharedWith": [
+            {
+              "id": "flow:webhook.partner-status-inbound",
+              "stableId": "flow:webhook.partner-status-inbound",
+              "name": "Partner Status Inbound",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "job:NotifyRestaurantSubscribers",
+            "stableId": "job.restaurant.notify-subscribers",
+            "name": "NotifyRestaurantSubscribers",
+            "kind": "job"
+          },
+          "role": "effect",
+          "sharedWith": [
+            {
+              "id": "flow:webhook.partner-status-inbound",
+              "stableId": "flow:webhook.partner-status-inbound",
+              "name": "Partner Status Inbound",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "subscription:RestaurantUpdates",
+            "stableId": "subscription.restaurant.updates",
+            "name": "RestaurantUpdates",
+            "kind": "subscription"
+          },
+          "role": "effect",
+          "sharedWith": [
+            {
+              "id": "flow:webhook.partner-status-inbound",
+              "stableId": "flow:webhook.partner-status-inbound",
+              "name": "Partner Status Inbound",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "effect:RefreshRestaurantViews",
+            "stableId": "effect.restaurant.refresh-views",
+            "name": "RefreshRestaurantViews",
+            "kind": "effect"
+          },
+          "role": "effect",
+          "sharedWith": [
+            {
+              "id": "flow:webhook.partner-status-inbound",
+              "stableId": "flow:webhook.partner-status-inbound",
+              "name": "Partner Status Inbound",
+              "kind": "flow"
+            }
+          ]
+        }
+      ],
+      "relationships": [
+        {
+          "id": "query.restaurant.search|reads|entity.restaurant",
+          "from": "query.restaurant.search",
+          "to": "entity.restaurant",
+          "kind": "reads",
+          "source": {
+            "reference": "entity"
+          }
+        },
+        {
+          "id": "event.restaurant.active-changed|triggers|workflow.restaurant.status-propagation",
+          "from": "event.restaurant.active-changed",
+          "to": "workflow.restaurant.status-propagation",
+          "kind": "triggers",
+          "source": {
+            "reference": "event",
+            "flipped": true
+          }
+        },
+        {
+          "id": "workflow.restaurant.status-propagation|calls|job.restaurant.audit-status",
+          "from": "workflow.restaurant.status-propagation",
+          "to": "job.restaurant.audit-status",
+          "kind": "calls",
+          "source": {
+            "reference": "jobs"
+          }
+        },
+        {
+          "id": "workflow.restaurant.status-propagation|calls|job.restaurant.notify-subscribers",
+          "from": "workflow.restaurant.status-propagation",
+          "to": "job.restaurant.notify-subscribers",
+          "kind": "calls",
+          "source": {
+            "reference": "jobs"
+          }
+        },
+        {
+          "id": "event.restaurant.active-changed|triggers|subscription.restaurant.updates",
+          "from": "event.restaurant.active-changed",
+          "to": "subscription.restaurant.updates",
+          "kind": "triggers",
+          "source": {
+            "reference": "event",
+            "flipped": true
+          }
+        },
+        {
+          "id": "server-state.restaurants|reads|query.restaurant.search",
+          "from": "server-state.restaurants",
+          "to": "query.restaurant.search",
+          "kind": "reads",
+          "source": {
+            "reference": "query"
+          }
+        },
+        {
+          "id": "subscription.restaurant.updates|refreshes|server-state.restaurants",
+          "from": "subscription.restaurant.updates",
+          "to": "server-state.restaurants",
+          "kind": "refreshes",
+          "source": {
+            "reference": "subscriptions",
+            "flipped": true
+          }
+        },
+        {
+          "id": "mutation.restaurant.set-active|writes|entity.restaurant",
+          "from": "mutation.restaurant.set-active",
+          "to": "entity.restaurant",
+          "kind": "writes",
+          "source": {
+            "reference": "entity"
+          }
+        },
+        {
+          "id": "mutation.restaurant.set-active|emits|event.restaurant.active-changed",
+          "from": "mutation.restaurant.set-active",
+          "to": "event.restaurant.active-changed",
+          "kind": "emits",
+          "source": {
+            "reference": "event"
+          }
+        },
+        {
+          "id": "event.restaurant.active-changed|triggers|effect.restaurant.refresh-views",
+          "from": "event.restaurant.active-changed",
+          "to": "effect.restaurant.refresh-views",
+          "kind": "triggers",
+          "source": {
+            "reference": "event",
+            "flipped": true
+          }
+        },
+        {
+          "id": "action.restaurant.toggle-active|calls|mutation.restaurant.set-active",
+          "from": "action.restaurant.toggle-active",
+          "to": "mutation.restaurant.set-active",
+          "kind": "calls",
+          "source": {
+            "reference": "mutation"
+          }
+        },
+        {
+          "id": "view.restaurant.list|reads|server-state.restaurants",
+          "from": "view.restaurant.list",
+          "to": "server-state.restaurants",
+          "kind": "reads",
+          "source": {
+            "reference": "data"
+          }
+        },
+        {
+          "id": "view.restaurant.list|renders|component.restaurant.toggle",
+          "from": "view.restaurant.list",
+          "to": "component.restaurant.toggle",
+          "kind": "renders",
+          "source": {
+            "reference": "component"
+          }
+        }
+      ],
+      "findings": [],
+      "summary": {
+        "steps": 15,
+        "sharedSteps": 6,
+        "relationships": {
+          "calls": 3,
+          "reads": 3,
+          "writes": 1,
+          "emits": 1,
+          "triggers": 3,
+          "refreshes": 1,
+          "renders": 1,
+          "navigates": 0,
+          "retries": 0
+        },
+        "findings": {
+          "errors": 0,
+          "warnings": 0
+        }
+      }
+    }
+  ],
+  "names": {
+    "asset.restaurant-image": "RestaurantImage",
+    "blob-store.media-store": "MediaStore",
+    "blob-adapter.local-media": "LocalMedia",
+    "blob-adapter.production-media": "ProductionMedia",
+    "type.restaurant-name": "RestaurantName",
+    "type.restaurant-summary": "RestaurantSummary",
+    "type.restaurant-metadata": "RestaurantMetadata",
+    "design-token.content-foreground": "ContentForeground",
+    "design-token.content-typography": "ContentTypography",
+    "design-token.layout-spacing": "LayoutSpacing",
+    "design-token.slot-spacing": "SlotSpacing",
+    "design-token.collection-spacing": "CollectionSpacing",
+    "design-token.control-background": "ControlBackground",
+    "design-token.control-foreground": "ControlForeground",
+    "design-token.control-radius": "ControlRadius",
+    "design-token.control-spacing": "ControlSpacing",
+    "design-token.component-background": "ComponentBackground",
+    "design-token.component-foreground": "ComponentForeground",
+    "design-token.component-radius": "ComponentRadius",
+    "entity.restaurant-group": "RestaurantGroup",
+    "entity.restaurant": "Restaurant",
+    "relation.restaurant.group": "RestaurantBelongsToGroup",
+    "invariant.restaurant.capacity-positive": "RestaurantCapacityPositive",
+    "persistence.primary": "PrimaryStore",
+    "query.restaurant.search": "SearchRestaurants",
+    "identity.user": "User",
+    "authentication.app-auth": "AppAuth",
+    "capability.restaurant.manage": "ManageRestaurants",
+    "role.restaurant-admin": "RestaurantAdmin",
+    "event.restaurant.active-changed": "RestaurantActiveChanged",
+    "search-index.restaurant": "RestaurantSearchProjection",
+    "search-adapter.local-restaurant": "LocalRestaurantSearch",
+    "search-adapter.production-restaurant": "ProductionRestaurantSearch",
+    "vector-index.restaurant": "RestaurantMeaning",
+    "embedding-provider.local-restaurant": "LocalRestaurantEmbeddings",
+    "embedding-provider.production-restaurant": "ProductionRestaurantEmbeddings",
+    "vector-adapter.local-restaurant": "LocalRestaurantVectors",
+    "vector-adapter.production-restaurant": "ProductionRestaurantVectors",
+    "query-cache.restaurant-search": "RestaurantSearchCache",
+    "cache-adapter.local-restaurant": "LocalRestaurantCache",
+    "cache-adapter.production-restaurant": "ProductionRestaurantCache",
+    "key-value-store.runtime-state": "RuntimeState",
+    "key-value-adapter.local-runtime-state": "LocalRuntimeState",
+    "key-value-adapter.production-runtime-state": "ProductionRuntimeState",
+    "rate-limit.restaurant-search": "RestaurantSearchLimit",
+    "webhook.restaurant-status-outbound": "RestaurantStatusOutbound",
+    "webhook.partner-status-inbound": "PartnerStatusInbound",
+    "integration.notification-gateway": "NotificationGateway",
+    "job.restaurant.audit-status": "AuditRestaurantStatus",
+    "job.restaurant.notify-subscribers": "NotifyRestaurantSubscribers",
+    "workflow.restaurant.status-propagation": "RestaurantStatusPropagation",
+    "subscription.restaurant.updates": "RestaurantUpdates",
+    "server-state.restaurants": "Restaurants",
+    "mutation.restaurant.set-active": "SetRestaurantActive",
+    "audit.restaurant-administration": "RestaurantAdministration",
+    "effect.restaurant.refresh-views": "RefreshRestaurantViews",
+    "policy.restaurant.admin-manage": "RestaurantAdminsCanManage",
+    "session-state.user": "UserSession",
+    "action.restaurant.toggle-active": "ToggleRestaurantActive",
+    "idempotency-policy.restaurant-toggle": "RestaurantToggleIdempotency",
+    "component.restaurant.toggle": "RestaurantToggle",
+    "local-state.restaurant-toggle-ui": "RestaurantToggleUi",
+    "derived-state.hide-inactive": "HideInactive",
+    "view.restaurant.list": "RestaurantList",
+    "layout.main-shell": "MainShell",
+    "navigation.app": "AppNavigation",
+    "deployment.production-runtime": "ProductionRuntime",
+    "deployment.local-runtime": "LocalRuntime",
+    "target.production": "Production",
+    "target.local": "Local"
+  },
+  "studio": {
+    "version": 1,
+    "slug": "restaurant",
+    "name": "Bistro",
+    "counts": {
+      "surfaces": 1,
+      "behaviors": 1,
+      "resources": 1,
+      "automations": 1,
+      "issues": 0
+    },
+    "surfaces": [
+      {
+        "ref": {
+          "id": "view:RestaurantList",
+          "stableId": "view.restaurant.list",
+          "name": "RestaurantList",
+          "kind": "view"
+        },
+        "flowId": "flow:view.restaurant.list",
+        "reads": [
+          {
+            "id": "serverState:Restaurants",
+            "stableId": "server-state.restaurants",
+            "name": "Restaurants",
+            "kind": "serverState"
+          }
+        ],
+        "presents": [
+          {
+            "id": "component:RestaurantToggle",
+            "stableId": "component.restaurant.toggle",
+            "name": "RestaurantToggle",
+            "kind": "component"
+          }
+        ],
+        "behaviors": [
+          {
+            "id": "action:ToggleRestaurantActive",
+            "stableId": "action.restaurant.toggle-active",
+            "name": "ToggleRestaurantActive",
+            "kind": "action"
+          }
+        ]
+      }
+    ],
+    "behaviors": [
+      {
+        "ref": {
+          "id": "action:ToggleRestaurantActive",
+          "stableId": "action.restaurant.toggle-active",
+          "name": "ToggleRestaurantActive",
+          "kind": "action"
+        },
+        "outcomes": [
+          {
+            "kind": "creates",
+            "target": {
+              "id": "entity:Restaurant",
+              "stableId": "entity.restaurant",
+              "name": "Restaurant",
+              "kind": "entity"
+            }
+          },
+          {
+            "kind": "announces",
+            "target": {
+              "id": "event:RestaurantActiveChanged",
+              "stableId": "event.restaurant.active-changed",
+              "name": "RestaurantActiveChanged",
+              "kind": "event"
+            }
+          },
+          {
+            "kind": "refreshes",
+            "target": {
+              "id": "serverState:Restaurants",
+              "stableId": "server-state.restaurants",
+              "name": "Restaurants",
+              "kind": "serverState"
+            }
+          }
+        ],
+        "trace": [
+          {
+            "ref": {
+              "id": "action:ToggleRestaurantActive",
+              "stableId": "action.restaurant.toggle-active",
+              "name": "ToggleRestaurantActive",
+              "kind": "action"
+            }
+          },
+          {
+            "ref": {
+              "id": "mutation:SetRestaurantActive",
+              "stableId": "mutation.restaurant.set-active",
+              "name": "SetRestaurantActive",
+              "kind": "mutation"
+            },
+            "via": "calls"
+          },
+          {
+            "ref": {
+              "id": "entity:Restaurant",
+              "stableId": "entity.restaurant",
+              "name": "Restaurant",
+              "kind": "entity"
+            },
+            "via": "writes"
+          },
+          {
+            "ref": {
+              "id": "event:RestaurantActiveChanged",
+              "stableId": "event.restaurant.active-changed",
+              "name": "RestaurantActiveChanged",
+              "kind": "event"
+            },
+            "via": "emits"
+          },
+          {
+            "ref": {
+              "id": "workflow:RestaurantStatusPropagation",
+              "stableId": "workflow.restaurant.status-propagation",
+              "name": "RestaurantStatusPropagation",
+              "kind": "workflow"
+            },
+            "via": "triggers"
+          },
+          {
+            "ref": {
+              "id": "subscription:RestaurantUpdates",
+              "stableId": "subscription.restaurant.updates",
+              "name": "RestaurantUpdates",
+              "kind": "subscription"
+            },
+            "via": "triggers"
+          },
+          {
+            "ref": {
+              "id": "effect:RefreshRestaurantViews",
+              "stableId": "effect.restaurant.refresh-views",
+              "name": "RefreshRestaurantViews",
+              "kind": "effect"
+            },
+            "via": "triggers"
+          },
+          {
+            "ref": {
+              "id": "job:AuditRestaurantStatus",
+              "stableId": "job.restaurant.audit-status",
+              "name": "AuditRestaurantStatus",
+              "kind": "job"
+            },
+            "via": "calls"
+          },
+          {
+            "ref": {
+              "id": "job:NotifyRestaurantSubscribers",
+              "stableId": "job.restaurant.notify-subscribers",
+              "name": "NotifyRestaurantSubscribers",
+              "kind": "job"
+            },
+            "via": "calls"
+          },
+          {
+            "ref": {
+              "id": "serverState:Restaurants",
+              "stableId": "server-state.restaurants",
+              "name": "Restaurants",
+              "kind": "serverState"
+            },
+            "via": "refreshes"
+          },
+          {
+            "ref": {
+              "id": "query:SearchRestaurants",
+              "stableId": "query.restaurant.search",
+              "name": "SearchRestaurants",
+              "kind": "query"
+            },
+            "via": "reads"
+          }
+        ],
+        "startsOn": {
+          "id": "view:RestaurantList",
+          "stableId": "view.restaurant.list",
+          "name": "RestaurantList",
+          "kind": "view"
+        },
+        "access": {
+          "mode": "restricted",
+          "capabilities": [
+            {
+              "id": "capability:ManageRestaurants",
+              "stableId": "capability.restaurant.manage",
+              "name": "ManageRestaurants",
+              "kind": "capability"
+            }
+          ],
+          "source": {
+            "kind": "invoked-operation",
+            "ref": {
+              "id": "mutation:SetRestaurantActive",
+              "stableId": "mutation.restaurant.set-active",
+              "name": "SetRestaurantActive",
+              "kind": "mutation"
+            }
+          }
+        }
+      }
+    ],
+    "resources": [
+      {
+        "ref": {
+          "id": "entity:Restaurant",
+          "stableId": "entity.restaurant",
+          "name": "Restaurant",
+          "kind": "entity"
+        },
+        "usedBy": [
+          {
+            "id": "flow:view.restaurant.list",
+            "stableId": "flow:view.restaurant.list",
+            "name": "Restaurants",
+            "kind": "flow"
+          }
+        ],
+        "readBy": [
+          {
+            "id": "query:SearchRestaurants",
+            "stableId": "query.restaurant.search",
+            "name": "SearchRestaurants",
+            "kind": "query"
+          }
+        ],
+        "changedBy": [
+          {
+            "id": "mutation:SetRestaurantActive",
+            "stableId": "mutation.restaurant.set-active",
+            "name": "SetRestaurantActive",
+            "kind": "mutation"
+          }
+        ]
+      }
+    ],
+    "automations": [
+      {
+        "on": {
+          "id": "event:RestaurantActiveChanged",
+          "stableId": "event.restaurant.active-changed",
+          "name": "RestaurantActiveChanged",
+          "kind": "event"
+        },
+        "runs": [
+          {
+            "id": "workflow:RestaurantStatusPropagation",
+            "stableId": "workflow.restaurant.status-propagation",
+            "name": "RestaurantStatusPropagation",
+            "kind": "workflow"
+          },
+          {
+            "id": "subscription:RestaurantUpdates",
+            "stableId": "subscription.restaurant.updates",
+            "name": "RestaurantUpdates",
+            "kind": "subscription"
+          },
+          {
+            "id": "effect:RefreshRestaurantViews",
+            "stableId": "effect.restaurant.refresh-views",
+            "name": "RefreshRestaurantViews",
+            "kind": "effect"
+          }
+        ],
+        "refreshes": []
+      }
+    ],
+    "issues": []
+  }
+}

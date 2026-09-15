@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * Rail, app tier and search palette.
+ * Rail, catalogue and search palette.
  *
  * The fixtures are built from the frozen `flow-model` and `labels` contract
  * types rather than from their implementations, so these tests hold while the
@@ -10,9 +10,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AppTierEntry, Family, Flow, FlowColumn, FlowDecomposition, FlowMember } from "../apps/grammar-graph/src/flow-model.js";
 import { families, flowColumns } from "../apps/grammar-graph/src/flow-model.js";
 import type { Label, SearchHit } from "../apps/grammar-graph/src/labels.js";
-import { mountRail, navigationEventName, familyPresentation, allFamilyPresentations, sameSurface, type RailState, type StudioNavigation } from "../apps/grammar-graph/src/rail.js";
-import { mountAppTier, describeEntry, safeLabel, contractLabels, type LabelSource } from "../apps/grammar-graph/src/app-tier.js";
+import { mountRail, navigationEventName, sameSurface, type RailState, type StudioNavigation } from "../apps/grammar-graph/src/rail.js";
+import { mountAppTier, describeEntry, groupByCategory, safeLabel, contractLabels, type LabelSource } from "../apps/grammar-graph/src/app-tier.js";
 import { mountSearch, searchResults } from "../apps/grammar-graph/src/search.js";
+import { categories, categoryPresentation } from "../apps/grammar-graph/src/ontology.js";
 
 // ---------------------------------------------------------------------------
 // Fixtures
@@ -138,7 +139,7 @@ beforeEach(() => {
 // ---------------------------------------------------------------------------
 
 describe("rail", () => {
-  it("renders both tiers separated by a rule, with per-family counts and a declare affordance", () => {
+  it("offers exactly two kinds of destination: a flow, or the catalogue", () => {
     const element = host();
     const rail = mountRail(element, railState());
 
@@ -148,45 +149,53 @@ describe("rail", () => {
     expect(separator).toBeTruthy();
     expect(separator!.getAttribute("role")).toBe("separator");
 
-    // Flows above the rule, app families below it.
+    // Flows above the rule, the catalogue below it.
     const order = [...element.querySelectorAll(".rail-tier, .rail-separator")].map((node) => node.className);
-    expect(order).toEqual(["rail-tier rail-tier-flows", "rail-separator", "rail-tier rail-tier-app"]);
+    expect(order).toEqual(["rail-tier rail-tier-flows", "rail-separator", "rail-tier rail-tier-app rail-tier-catalogue"]);
 
     expect([...element.querySelectorAll(".rail-flow-name")].map((node) => node.textContent)).toEqual(["Apply for membership", "Pay bills"]);
     expect(element.querySelector(".rail-flow-suggested")?.textContent).toBe("suggested");
 
-    // Every family appears with its count, including the empty ones.
-    const rendered = [...element.querySelectorAll<HTMLElement>(".rail-family")].map((node) => [node.dataset["family"], node.querySelector(".rail-family-count")?.textContent]);
-    expect(rendered).toEqual([["things", "2"], ["screens", "1"], ["moves", "0"], ["rules", "2"], ["reactions", "0"], ["look", "1"], ["plumbing", "1"]]);
+    // ONE catalogue entry, not seven category doors. Navigation answers reach,
+    // and there are two reaches; categories group inside the catalogue.
+    expect(element.querySelectorAll(".rail-catalogue")).toHaveLength(1);
+    expect(element.querySelector(".rail-catalogue-name")?.textContent).toBe("Catalogue");
+    for (const category of categories) {
+      expect(element.querySelector(`[data-category="${category}"]`), category).toBeNull();
+    }
+    // It carries the whole catalogue's count: 7 entries across the fixture.
+    expect(element.querySelector<HTMLElement>(".rail-catalogue-count")?.dataset["count"]).toBe("7");
+
+    // Every destination in the rail: one per flow, plus the catalogue.
+    expect(element.querySelectorAll(".rail-flow, .rail-catalogue")).toHaveLength(3);
 
     expect(element.querySelector(".rail-declare-flow")?.getAttribute("aria-label")).toBe("Declare a new flow");
     rail.dispose();
     expect(element.querySelector(".studio-rail")).toBeNull();
   });
 
-  it("emits one navigation gesture for flows, families and the app home", () => {
+  it("emits the unchanged navigation gesture for flows and the catalogue", () => {
     const element = host();
     const onNavigate = vi.fn();
     const rail = mountRail(element, railState(), { onNavigate });
     const events = collect(element);
 
     click(element.querySelector(`.rail-flow[data-flow-id="apply"]`));
-    click(element.querySelector(`.rail-family[data-family="plumbing"]`));
-    click(element.querySelector(".rail-app-home"));
+    click(element.querySelector(".rail-catalogue"));
     click(element.querySelector(".rail-declare-flow"));
 
+    // The event contract is untouched: same name, same shape, same `via`.
     expect(events).toEqual([
       { type: "navigate", via: "rail", surface: { kind: "flow", flowId: "apply" }, select: undefined },
-      { type: "navigate", via: "rail", surface: { kind: "app", family: "plumbing" }, select: undefined },
       { type: "navigate", via: "rail", surface: { kind: "app" }, select: undefined },
       { type: "declareFlow", via: "rail" },
     ]);
-    expect(onNavigate).toHaveBeenCalledTimes(4);
+    expect(onNavigate).toHaveBeenCalledTimes(3);
 
     // Clicking the rail's chrome rather than an entry navigates nowhere.
     click(element.querySelector(".rail-tier-heading"));
-    click(element.querySelector(".rail-families"));
-    expect(events).toHaveLength(4);
+    click(element.querySelector(".rail-flows"));
+    expect(events).toHaveLength(3);
     rail.dispose();
   });
 
@@ -196,7 +205,7 @@ describe("rail", () => {
     const events = collect(element);
 
     // Leave for the app tier, then come back: the inner selection is replayed.
-    rail.update(railState({ surface: { kind: "app", family: "things" } }));
+    rail.update(railState({ surface: { kind: "app", family: "data" } }));
     expect(rail.rememberedSelection("apply")).toBe("action.Submit");
     click(element.querySelector(`.rail-flow[data-flow-id="apply"]`));
     expect(events.at(-1)).toEqual({ type: "navigate", via: "rail", surface: { kind: "flow", flowId: "apply" }, select: "action.Submit" });
@@ -215,13 +224,15 @@ describe("rail", () => {
     const element = host();
     const rail = mountRail(element, railState({ surface: { kind: "flow", flowId: "pay" } }));
     expect(element.querySelector(`.rail-flow[data-flow-id="pay"]`)?.getAttribute("aria-current")).toBe("true");
-    expect(element.querySelector(".rail-app-home")?.hasAttribute("aria-current")).toBe(false);
+    expect(element.querySelector(".rail-catalogue")?.hasAttribute("aria-current")).toBe(false);
 
-    rail.update(railState({ surface: { kind: "app", family: "rules" } }));
-    expect(element.querySelector(`.rail-family[data-family="rules"]`)?.classList.contains("is-active")).toBe(true);
+    // Scrolling the catalogue to a category is still the catalogue: one
+    // destination, marked current either way.
+    rail.update(railState({ surface: { kind: "app", family: "access" } }));
+    expect(element.querySelector(".rail-catalogue")?.classList.contains("is-active")).toBe(true);
 
     rail.update(railState({ surface: { kind: "app" } }));
-    expect(element.querySelector(".rail-app-home")?.getAttribute("aria-current")).toBe("true");
+    expect(element.querySelector(".rail-catalogue")?.getAttribute("aria-current")).toBe("true");
 
     rail.update({ decomposition: { ...decomposition(), flows: [] }, surface: { kind: "app" } });
     expect(element.querySelector(".rail-flows-empty")?.textContent).toBe("No flows declared yet.");
@@ -239,12 +250,9 @@ describe("rail", () => {
     b.dispose();
 
     expect(sameSurface({ kind: "app" }, { kind: "app" })).toBe(true);
-    expect(sameSurface({ kind: "app", family: "look" }, { kind: "app" })).toBe(false);
+    expect(sameSurface({ kind: "app", family: "appearance" }, { kind: "app" })).toBe(false);
     expect(sameSurface({ kind: "flow", flowId: "a" }, { kind: "flow", flowId: "a" })).toBe(true);
     expect(sameSurface({ kind: "flow", flowId: "a" }, { kind: "app" })).toBe(false);
-
-    expect(familyPresentation("plumbing").definition).toMatch(/storage, adapters, build targets/);
-    expect(allFamilyPresentations().map((presentation) => presentation.family)).toEqual([...families]);
   });
 });
 
@@ -252,16 +260,16 @@ describe("rail", () => {
 // App tier
 // ---------------------------------------------------------------------------
 
-describe("app tier", () => {
-  it("renders all seven families on one surface with no navigation depth", () => {
+describe("catalogue", () => {
+  it("renders all six categories on one surface with no navigation depth", () => {
     const element = host();
     const tier = mountAppTier(element, { decomposition: decomposition() }, { labels });
 
-    const sections = [...element.querySelectorAll<HTMLElement>(".app-family")];
-    expect(sections.map((section) => section.dataset["family"])).toEqual([...families]);
+    const sections = [...element.querySelectorAll<HTMLElement>(".catalogue-category")];
+    expect(sections.map((section) => section.dataset["category"])).toEqual([...categories]);
 
     for (const section of sections) {
-      const heading = section.querySelector(".app-family-heading")!;
+      const heading = section.querySelector(".catalogue-heading")!;
       // Grouping, not a door: a heading is a heading, not a disclosure control.
       expect(heading.tagName).toBe("H2");
       expect(heading.closest("button")).toBeNull();
@@ -269,35 +277,112 @@ describe("app tier", () => {
       expect(heading.hasAttribute("aria-expanded")).toBe(false);
       expect(heading.hasAttribute("aria-controls")).toBe(false);
       // Contents are on the surface, unconditionally.
-      const list = section.querySelector<HTMLElement>(".app-family-entries")!;
+      const list = section.querySelector<HTMLElement>(".catalogue-entries")!;
       expect(list.hidden).toBe(false);
       expect(section.hidden).toBe(false);
+      expect(section.classList.contains("is-filtered-out")).toBe(false);
       expect(list.querySelector("details, summary")).toBeNull();
     }
+    // Nothing anywhere on the surface gates a section behind a triangle.
+    expect(element.querySelectorAll("details, summary")).toHaveLength(0);
+    expect(element.querySelectorAll("[aria-expanded]")).toHaveLength(0);
 
-    // Clicking a heading changes nothing: every family stays visible.
-    click(sections[3]!.querySelector(".app-family-heading"));
-    expect([...element.querySelectorAll<HTMLElement>(".app-family")].filter((section) => section.hidden)).toHaveLength(0);
+    // Clicking a heading changes nothing: every category stays visible.
+    click(sections[3]!.querySelector(".catalogue-heading"));
+    expect([...element.querySelectorAll<HTMLElement>(".catalogue-category")].filter((section) => section.hidden)).toHaveLength(0);
     expect(element.querySelectorAll(".app-entry")).toHaveLength(7);
 
     tier.dispose();
     expect(element.querySelector(".app-tier")).toBeNull();
   });
 
-  it("gives every family a count and a positive definition, plumbing included", () => {
+  it("gives every category a count and a plain blurb, infrastructure included", () => {
     const element = host();
     const tier = mountAppTier(element, { decomposition: decomposition() }, { labels });
 
-    const counts = [...element.querySelectorAll<HTMLElement>(".app-family")].map((section) => [section.dataset["family"], section.querySelector<HTMLElement>(".app-family-count")?.dataset["count"]]);
-    expect(counts).toEqual([["things", "2"], ["screens", "1"], ["moves", "0"], ["rules", "2"], ["reactions", "0"], ["look", "1"], ["plumbing", "1"]]);
+    // The fixture's seven entries, regrouped: entity x2 -> data, component ->
+    // interface, capability + role -> access, designToken -> appearance,
+    // persistence -> infrastructure.
+    const counts = [...element.querySelectorAll<HTMLElement>(".catalogue-category")].map((section) => [section.dataset["category"], section.querySelector<HTMLElement>(".catalogue-count")?.dataset["count"]]);
+    expect(counts).toEqual([["data", "2"], ["behaviour", "0"], ["interface", "1"], ["access", "2"], ["appearance", "1"], ["infrastructure", "1"]]);
 
-    const plumbing = element.querySelector(`.app-family[data-family="plumbing"] .app-family-definition`)!;
-    expect(plumbing.textContent).toContain("Where the app runs");
-    expect(plumbing.textContent).not.toMatch(/everything else|leftover|misc/i);
-    for (const definition of element.querySelectorAll(".app-family-definition")) expect(definition.textContent!.length).toBeGreaterThan(20);
+    const infrastructure = element.querySelector(`.catalogue-category[data-category="infrastructure"] .catalogue-blurb`)!;
+    expect(infrastructure.textContent).toContain("Where the app runs");
+    expect(infrastructure.textContent).not.toMatch(/everything else|leftover|misc/i);
+    const blurbs = [...element.querySelectorAll(".catalogue-blurb")].map((node) => node.textContent!);
+    expect(blurbs).toEqual(categoryPresentation().map((presentation) => presentation.blurb));
+    for (const blurb of blurbs) expect(blurb.length).toBeGreaterThan(20);
 
-    // Empty families still render, with a note rather than a hidden section.
-    expect(element.querySelector(`.app-family[data-family="moves"] .app-family-empty`)?.textContent).toBe("Nothing here yet.");
+    // Empty categories still render, with a note rather than a hidden section.
+    expect(element.querySelector(`.catalogue-category[data-category="behaviour"] .catalogue-empty`)?.textContent).toBe("Nothing here yet.");
+    tier.dispose();
+  });
+
+  it("gives a component one home, under interface, with a shared-with count", () => {
+    const element = host();
+    const tier = mountAppTier(element, { decomposition: decomposition() }, { labels });
+
+    // The flow model still files it under `screens`; the catalogue asks the
+    // ontology and draws it once, as a reusable interface part.
+    const drawn = element.querySelectorAll(`.app-entry[data-stable-id="component.Header"]`);
+    expect(drawn).toHaveLength(1);
+    const component = drawn[0] as HTMLElement;
+    expect(component.dataset["category"]).toBe("interface");
+    expect(component.closest<HTMLElement>(".catalogue-category")?.dataset["category"]).toBe("interface");
+    expect(component.querySelector<HTMLElement>(".app-entry-shared")?.dataset["sharedWith"]).toBe("5");
+    expect(component.querySelector(".app-entry-shared")?.textContent).toBe("shared with 5 flows");
+
+    // Shareable is a property of the kind, so entities and roles say it too...
+    expect(element.querySelector(`.app-entry[data-stable-id="entity.Member"] .app-entry-shared`)).not.toBeNull();
+    expect(element.querySelector(`.app-entry[data-stable-id="role.ClubMember"] .app-entry-shared`)).not.toBeNull();
+    // ...and configured-only material does not.
+    expect(element.querySelector(`.app-entry[data-stable-id="designToken.brand"] .app-entry-shared`)).toBeNull();
+    expect(element.querySelector(`.app-entry[data-stable-id="persistence.main"] .app-entry-shared`)).toBeNull();
+
+    // The regrouping itself, without the DOM.
+    const grouped = groupByCategory(decomposition());
+    expect(grouped.interface.map((appEntry) => appEntry.id)).toEqual(["component:Header"]);
+    expect(grouped.data.map((appEntry) => appEntry.id)).toEqual(["entity:Member", "entity:Application"]);
+    expect(Object.values(grouped).flat()).toHaveLength(7);
+    tier.dispose();
+  });
+
+  it("narrows with filter chips without hiding the surface or gating a heading", () => {
+    const element = host();
+    const tier = mountAppTier(element, { decomposition: decomposition() }, { labels });
+
+    const chips = [...element.querySelectorAll<HTMLElement>(".catalogue-filter")];
+    expect(chips.map((chip) => chip.dataset["category"])).toEqual([undefined, ...categories]);
+    expect(chips.every((chip) => chip.tagName === "BUTTON")).toBe(true);
+    // Chips are filters, not disclosure: they press, they do not expand.
+    expect(chips.every((chip) => !chip.hasAttribute("aria-expanded"))).toBe(true);
+    expect(element.querySelector(".catalogue-filters")?.getAttribute("role")).toBe("toolbar");
+    // ...and none of them lives inside a heading.
+    expect(chips.every((chip) => chip.closest(".catalogue-heading") === null)).toBe(true);
+    expect(chips[4]!.querySelector<HTMLElement>(".catalogue-filter-count")?.dataset["count"]).toBe("2");
+
+    const shown = (): (string | undefined)[] =>
+      [...element.querySelectorAll<HTMLElement>(".catalogue-category")].filter((section) => !section.classList.contains("is-filtered-out")).map((section) => section.dataset["category"]);
+    expect(shown()).toEqual([...categories]);
+
+    click(element.querySelector(`.catalogue-filter[data-category="access"]`));
+    expect(shown()).toEqual(["access"]);
+    expect(element.querySelector<HTMLElement>(".app-tier")?.hidden).toBe(false);
+    expect(element.querySelector<HTMLElement>(".app-tier")?.dataset["filter"]).toBe("access");
+    expect(element.querySelector(`.catalogue-filter[data-category="access"]`)?.getAttribute("aria-pressed")).toBe("true");
+    // Every section is still in the document, heading and all: narrowed, not
+    // collapsed behind a control.
+    expect(element.querySelectorAll(".catalogue-category")).toHaveLength(6);
+    expect(element.querySelectorAll(".catalogue-heading")).toHaveLength(6);
+
+    // Re-pressing the live chip clears the filter; so does "All".
+    click(element.querySelector(`.catalogue-filter[data-category="access"]`));
+    expect(shown()).toEqual([...categories]);
+    click(element.querySelector(`.catalogue-filter[data-category="data"]`));
+    expect(shown()).toEqual(["data"]);
+    click(element.querySelector(".catalogue-filter-all"));
+    expect(shown()).toEqual([...categories]);
+    expect(element.querySelector(".catalogue-filter-all")?.getAttribute("aria-pressed")).toBe("true");
     tier.dispose();
   });
 
@@ -307,6 +392,7 @@ describe("app tier", () => {
 
     const capability = element.querySelector<HTMLElement>(`.app-entry[data-stable-id="capability.CanApply"]`)!;
     expect(capability.dataset["kind"]).toBe("capability");
+    expect(capability.dataset["category"]).toBe("access");
     expect(capability.querySelector(".app-entry-name")?.textContent).toBe("CanApply");
     expect(capability.querySelector(".dual-label-human")?.textContent).toBe("who can");
     expect(capability.querySelector(".dual-label-keyword")?.textContent).toBe("capability");
@@ -319,19 +405,20 @@ describe("app tier", () => {
 
     tier.update({ decomposition: { ...decomposition(), appTier: { ...decomposition().appTier, things: [entry("entity:Solo", "things", 1)] }, unplaced: ["query:Orphan"] } });
     expect(element.querySelector(`.app-entry[data-stable-id="entity.Solo"] .app-entry-flow-count`)?.textContent).toBe("1 flow");
+    expect(element.querySelector(`.app-entry[data-stable-id="entity.Solo"] .app-entry-shared`)?.textContent).toBe("shared with 1 flow");
     expect(element.querySelector(".app-tier-unplaced")?.textContent).toContain("1 declarations");
     tier.dispose();
   });
 
-  it("navigates to the owning family when an entry is chosen", () => {
+  it("navigates to the catalogue scrolled to the entry's category", () => {
     const element = host();
     const tier = mountAppTier(element, { decomposition: decomposition() }, { labels });
     const events = collect(element);
 
     click(element.querySelector(`.app-entry[data-stable-id="persistence.main"]`));
-    expect(events).toEqual([{ type: "navigate", via: "app-tier", surface: { kind: "app", family: "plumbing" }, select: "persistence.main" }]);
+    expect(events).toEqual([{ type: "navigate", via: "app-tier", surface: { kind: "app", family: "infrastructure" }, select: "persistence.main" }]);
 
-    click(element.querySelector(".app-family-entries"));
+    click(element.querySelector(".catalogue-entries"));
     expect(events).toHaveLength(1);
     tier.dispose();
   });
@@ -347,9 +434,9 @@ describe("app tier", () => {
     // The real contract always answers with the canonical keyword.
     expect(safeLabel(contractLabels, "entity").keyword).toBe("entity");
     const element = host();
-    const tier = mountAppTier(element, { decomposition: decomposition(), focusFamily: "look" });
+    const tier = mountAppTier(element, { decomposition: decomposition(), focusFamily: "appearance" });
     expect(element.querySelector(`.app-entry[data-stable-id="entity.Member"] .dual-label-keyword`)?.textContent).toBe("entity");
-    expect(element.querySelector(`.app-family[data-family="look"]`)?.classList.contains("is-focused")).toBe(true);
+    expect(element.querySelector(`.catalogue-category[data-category="appearance"]`)?.classList.contains("is-focused")).toBe(true);
     tier.dispose();
   });
 });
@@ -378,17 +465,18 @@ describe("search", () => {
     expect(hits[0]).toMatchObject({ type: "declaration", name: "Submit", keyword: "action", human: "a move", matched: "Submit", surface: { kind: "flow", flowId: "apply" } });
 
     const furniture = searchResults("CanApply", decomposition(), { labels });
-    expect(furniture[0]).toMatchObject({ type: "declaration", select: "capability.CanApply", surface: { kind: "app", family: "rules" } });
+    expect(furniture[0]).toMatchObject({ type: "declaration", select: "capability.CanApply", surface: { kind: "app", family: "access" } });
 
     // A kind term also pulls in the declarations of that kind, tagged with the alias.
     const storage = searchResults("storage", decomposition(), { labels });
     expect(storage.find((hit) => hit.type === "declaration")).toMatchObject({ name: "main", keyword: "persistence", matched: "storage" });
-    expect(storage.find((hit) => hit.type === "kind")).toMatchObject({ keyword: "persistence", surface: { kind: "app", family: "plumbing" } });
+    expect(storage.find((hit) => hit.type === "kind")).toMatchObject({ keyword: "persistence", surface: { kind: "app", family: "infrastructure" } });
 
-    // A kind with no app-tier furniture still lands on a family when one is known.
-    expect(searchResults("button", decomposition(), { labels, familyOf: () => "moves" }).find((hit) => hit.type === "kind")).toMatchObject({ surface: { kind: "app", family: "moves" } });
-    // ...and degrades to the app tier when the family map is not ready.
-    expect(searchResults("button", decomposition(), { labels }).find((hit) => hit.type === "kind")).toMatchObject({ surface: { kind: "app" } });
+    // A kind with nothing in the catalogue still lands on its category: the
+    // ontology is total, so `action` answers even with no action furniture.
+    expect(searchResults("button", decomposition(), { labels }).find((hit) => hit.type === "kind")).toMatchObject({ surface: { kind: "app", family: "behaviour" } });
+    // ...and degrades to the unscrolled catalogue when a seam cannot answer.
+    expect(searchResults("button", decomposition(), { labels, categoryOf: () => undefined }).find((hit) => hit.type === "kind")).toMatchObject({ surface: { kind: "app" } });
   });
 
   it("opens on ⌘K, closes on escape, and shows an empty state before anything is typed", () => {
@@ -454,7 +542,7 @@ describe("search", () => {
 
     press(input, "Enter");
     expect(events).toHaveLength(1);
-    expect(events[0]).toMatchObject({ type: "navigate", via: "search", surface: { kind: "app", family: "screens" }, select: undefined, matched: "page" });
+    expect(events[0]).toMatchObject({ type: "navigate", via: "search", surface: { kind: "app", family: "interface" }, select: undefined, matched: "page" });
     expect(onNavigate).toHaveBeenCalledTimes(1);
     expect(palette.isOpen()).toBe(false);
     palette.dispose();
@@ -470,7 +558,7 @@ describe("search", () => {
     input.value = "CanApply";
     input.dispatchEvent(new Event("input"));
     click(element.querySelector(".search-result"));
-    expect(events[0]).toMatchObject({ type: "navigate", via: "search", surface: { kind: "app", family: "rules" }, select: "capability.CanApply", matched: "CanApply" });
+    expect(events[0]).toMatchObject({ type: "navigate", via: "search", surface: { kind: "app", family: "access" }, select: "capability.CanApply", matched: "CanApply" });
 
     // Arrow keys and enter on an empty list are inert.
     palette.open();

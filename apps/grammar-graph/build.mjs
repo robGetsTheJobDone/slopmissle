@@ -1,6 +1,7 @@
 import { build, context, transform } from "esbuild";
+import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { cp, mkdir, readFile } from "node:fs/promises";
+import { cp, mkdir, readFile, stat } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, join, resolve } from "node:path";
 
@@ -167,6 +168,42 @@ async function planWithOpenAI(input, environment) {
   });
   return { model, summary: plan.summary, assumptions: plan.assumptions, operations };
 }
+/**
+ * Tailwind. `src/tailwind.css` is the entry: it imports the Tailwind theme and
+ * utilities and maps the studio `--studio-*` tokens into the `@theme` block, so
+ * every utility resolves the one palette. The CLI scans `src/**\/*.ts` for the
+ * class names the ui-kit emits (they are written as whole literal strings there,
+ * never assembled, so the scanner sees all of them).
+ *
+ * The output lands in dist/ beside the hand-written sheets and is pulled in by
+ * `style.css`'s own `@import "./tailwind.css"`, which is why index.html needs no
+ * new <link>. `--watch` keeps it rebuilding under `--serve`.
+ */
+const tailwindBin = join(root, "node_modules/.bin/tailwindcss");
+const tailwindInput = join(root, "src/tailwind.css");
+const tailwindOutput = join(dist, "tailwind.css");
+
+function compileTailwind({ watch }) {
+  return new Promise((fulfil, fail) => {
+    const args = ["--input", tailwindInput, "--output", tailwindOutput, ...(watch ? ["--watch"] : ["--minify"])];
+    // stdin is a live pipe we never close: the Tailwind watcher shuts itself
+    // down when its stdin ends, so `stdio: "ignore"` here stops the rebuild.
+    const child = spawn(tailwindBin, args, { stdio: [watch ? "pipe" : "ignore", "inherit", "inherit"] });
+    child.on("error", fail);
+    if (watch) {
+      // The watcher never exits; resolve once the first sheet is on disk.
+      child.on("exit", (code) => fail(new Error(`Tailwind watch exited (${code}).`)));
+      const poll = setInterval(async () => {
+        try {
+          if ((await stat(tailwindOutput)).size > 0) { clearInterval(poll); fulfil(child); }
+        } catch { /* Not written yet. */ }
+      }, 50);
+      return;
+    }
+    child.on("exit", (code) => (code === 0 ? fulfil(child) : fail(new Error(`Tailwind build failed (${code}).`))));
+  });
+}
+
 await mkdir(dist, { recursive: true });
 await Promise.all([
   cp(join(root, "index.html"), join(dist, "index.html")),
@@ -175,6 +212,7 @@ await Promise.all([
   cp(join(root, "src/strip.css"), join(dist, "strip.css")),
   cp(join(root, "src/app-tier.css"), join(dist, "app-tier.css")),
   cp(join(root, "src/consequence.css"), join(dist, "consequence.css")),
+  cp(join(root, "src/detail-surface.css"), join(dist, "detail-surface.css")),
   cp(join(root, "src/preview.css"), join(dist, "preview.css")),
   cp(resolve(root, "../../examples/restaurant/app.slop"), join(dist, "sample-app.slop")),
 ]);
@@ -202,9 +240,12 @@ const options = {
 };
 
 if (!process.argv.includes("--serve")) {
+  await compileTailwind({ watch: false });
   await build(options);
   console.log(`Built grammar graph at ${join(dist, "index.html")}`);
+  console.log(`Built Tailwind stylesheet at ${tailwindOutput}`);
 } else {
+  await compileTailwind({ watch: true });
   const buildContext = await context(options);
   await buildContext.watch();
   /**

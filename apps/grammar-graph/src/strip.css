@@ -59,6 +59,33 @@
 .flow-strip-shared-list[hidden] { display: none; }
 .flow-strip-shared-item { color: var(--muted); font-size: 9px; }
 
+/*
+ * A cell may hold a graph. The head sits where a plain cell would; the rest of
+ * the chain expands IN PLACE, under it and indented, so the column never moves
+ * and fan-out reads as siblings rather than as a sequence.
+ */
+.flow-strip-chain { display: grid; gap: 5px; }
+.flow-strip-chain-badge { justify-self: start; font-size: 9px; padding: 2px 7px; border-radius: 99px; color: var(--muted); }
+.flow-strip-chain.is-open > .flow-strip-chain-badge { color: var(--accent); }
+.flow-strip-chain-children { display: grid; gap: 6px; margin-left: 9px; padding-left: 8px; border-left: 1px solid var(--border); }
+.flow-strip-chain-children[hidden] { display: none; }
+
+/* Exits are addressed, never routed: a chip naming the flow the edge reaches. */
+.flow-strip-exits { list-style: none; margin: 0; padding: 0 9px 9px; display: flex; flex-wrap: wrap; gap: 4px; }
+.flow-strip-exit { font-size: 9px; padding: 3px 7px; border-radius: 99px; border: 1px dashed var(--border); color: var(--muted); background: transparent; }
+.flow-strip-exit:hover { border-color: var(--accent); color: var(--accent); }
+
+/* The loop returns to TRIGGER; it does not go forward, so it is not a column. */
+.flow-strip-loops { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 5px; }
+.flow-strip-loop { display: flex; align-items: baseline; gap: 7px; border: 1px solid var(--border); border-left: 2px solid var(--accent); border-radius: 8px; padding: 5px 9px; background: var(--panel); }
+.flow-strip-loop[data-kind="feedback"] { border-left-color: #fbbf24; }
+.flow-strip-loop[data-kind="cascade"] { border-left-color: #60a5fa; }
+.flow-strip-loop-arrow { color: var(--muted); font: 9px ui-monospace, monospace; letter-spacing: .06em; white-space: nowrap; }
+.flow-strip-loop-label { font-size: 11px; line-height: 1.3; }
+
+/* A smell, not an error: quiet, uncoloured by the error palette. */
+.flow-strip-warning { margin: 9px 0 0; color: var(--muted); font-size: 10px; font-style: italic; border-left: 2px solid #fbbf24; padding-left: 8px; }
+
 /* At phone width the beats stack, one per row, in the same order. */
 .flow-strip-columns.is-stacked { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 480px) { .flow-strip-columns { grid-template-columns: minmax(0, 1fr); } .flow-strip-host { padding: 10px; } }

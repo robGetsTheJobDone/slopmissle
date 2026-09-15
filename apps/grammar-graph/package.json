@@ -21,11 +21,14 @@
     "d3": "^7.9.0",
     "monaco-editor": "^0.52.2",
     "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "react-dom": "^19.2.8",
+    "@slopmissle/explain": "workspace:*"
   },
   "devDependencies": {
+    "@tailwindcss/cli": "^4.3.3",
     "@types/d3": "^7.4.3",
     "esbuild": "^0.25.9",
+    "tailwindcss": "^4.3.3",
     "typescript": "^5.9.2"
   }
 }

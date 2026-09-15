@@ -1,5 +1,5 @@
 /*
- * Rail, app tier and search palette.
+ * Rail, catalogue and search palette.
  *
  * Shipped as its own stylesheet so the studio's `style.css` is untouched; the
  * link is injected by `ensureAppTierStyles` on first mount. Tokens fall back to
@@ -60,12 +60,10 @@
   cursor: pointer;
 }
 
-.rail-flows,
-.rail-families { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+.rail-flows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
 
 .rail-flow,
-.rail-family,
-.rail-app-home {
+.rail-catalogue {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -80,7 +78,7 @@
   cursor: pointer;
 }
 
-.rail-app-home {
+.rail-catalogue {
   font-size: 0.68rem;
   font-weight: 600;
   letter-spacing: 0.12em;
@@ -89,18 +87,16 @@
 }
 
 .rail-flow:hover,
-.rail-family:hover,
-.rail-app-home:hover { background: var(--tier-surface); }
+.rail-catalogue:hover { background: var(--tier-surface); }
 
 .rail-flow.is-active,
-.rail-family.is-active,
-.rail-app-home.is-active { background: var(--tier-accent-soft); color: var(--tier-accent); }
+.rail-catalogue.is-active { background: var(--tier-accent-soft); color: var(--tier-accent); }
 
 .rail-flow-name,
-.rail-family-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rail-catalogue-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .rail-flow-count,
-.rail-family-count {
+.rail-catalogue-count {
   font-family: var(--tier-mono);
   font-size: 0.72rem;
   color: var(--tier-muted);
@@ -121,24 +117,81 @@
 
 .rail-flows-empty { color: var(--tier-muted); font-size: 0.82rem; padding: 0.28rem 0.45rem; }
 
-/* -------------------------------------------------------------- app tier */
+/* ------------------------------------------------------------- catalogue */
 
 /*
- * One flat surface. Families group; they never gate. Nothing here collapses,
- * and no heading hides its section.
+ * One flat surface. Categories group; they never gate. Nothing here collapses,
+ * and no heading hides its section. The only thing that changes what is on
+ * screen is the filter row, which is a toolbar of its own above the grid.
  */
 .app-tier {
-  display: grid;
-  gap: 1.5rem;
-  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
-  align-content: start;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
   padding: 1.25rem;
   overflow-y: auto;
   background: var(--tier-ground);
   color: var(--tier-ink);
 }
 
+.catalogue-sections {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  align-content: start;
+}
+
+/* Filters narrow; they never gate. Pressed state is on the chip, not a heading. */
+.catalogue-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-bottom: 0.5rem;
+  background: var(--tier-ground);
+  border-bottom: 1px solid var(--tier-rule);
+}
+
+.catalogue-filter {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  border: 1px solid var(--tier-rule);
+  border-radius: 999px;
+  background: var(--tier-surface);
+  color: var(--tier-ink);
+  font: inherit;
+  font-size: 0.78rem;
+  padding: 0.18rem 0.6rem;
+  cursor: pointer;
+}
+
+.catalogue-filter:hover { border-color: var(--tier-accent); }
+
+.catalogue-filter.is-active {
+  background: var(--tier-accent-soft);
+  border-color: var(--tier-accent);
+  color: var(--tier-accent);
+}
+
+.catalogue-filter-count {
+  font-family: var(--tier-mono);
+  font-size: 0.7rem;
+  color: var(--tier-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.catalogue-filter.is-active .catalogue-filter-count { color: inherit; }
+
 .app-family { display: flex; flex-direction: column; gap: 0.5rem; }
+
+/* Narrowed out of the current view. Never a collapsed section: with no filter
+   set, nothing carries this class. */
+.app-family.is-filtered-out { display: none; }
+
+.app-family.is-focused .app-family-heading { border-bottom-color: var(--tier-accent); }
 
 .app-family-heading {
   display: grid;
@@ -200,6 +253,16 @@
   color: var(--tier-muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+/* One declaration, drawn wherever it is used. Said here so nobody looks for a
+   second copy in another category. */
+.app-entry-shared {
+  grid-column: 1 / -1;
+  font-size: 0.7rem;
+  color: var(--tier-muted);
+  border-left: 2px solid var(--tier-accent);
+  padding-left: 0.4rem;
 }
 
 .app-tier-unplaced {
@@ -290,5 +353,6 @@
 
 @media (max-width: 720px) {
   .studio-rail { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--tier-rule); }
-  .app-tier { grid-template-columns: 1fr; padding: 1rem; }
+  .app-tier { padding: 1rem; }
+  .catalogue-sections { grid-template-columns: 1fr; }
 }

@@ -1,0 +1,76 @@
+{
+  "slug": "feature-flags",
+  "name": "FeatureRollout",
+  "flows": [
+    {
+      "id": "flow:entity.restaurant",
+      "name": "Restaurant",
+      "start": {
+        "kind": "other",
+        "ref": {
+          "id": "entity:Restaurant",
+          "stableId": "entity.restaurant",
+          "name": "Restaurant",
+          "kind": "entity"
+        }
+      },
+      "steps": [
+        {
+          "ref": {
+            "id": "entity:Restaurant",
+            "stableId": "entity.restaurant",
+            "name": "Restaurant",
+            "kind": "entity"
+          },
+          "role": "trigger",
+          "sharedWith": []
+        }
+      ],
+      "relationships": [],
+      "findings": [],
+      "summary": {
+        "steps": 1,
+        "sharedSteps": 0,
+        "relationships": {
+          "calls": 0,
+          "reads": 0,
+          "writes": 0,
+          "emits": 0,
+          "triggers": 0,
+          "refreshes": 0,
+          "renders": 0,
+          "navigates": 0,
+          "retries": 0
+        },
+        "findings": {
+          "errors": 0,
+          "warnings": 0
+        }
+      }
+    }
+  ],
+  "names": {
+    "feature-flag.new-restaurant-search": "NewRestaurantSearch",
+    "feature-flag.search-variant": "SearchVariant",
+    "entity.restaurant": "Restaurant",
+    "persistence.main-store": "MainStore",
+    "target.production": "Production"
+  },
+  "studio": {
+    "version": 1,
+    "slug": "feature-flags",
+    "name": "FeatureRollout",
+    "counts": {
+      "surfaces": 0,
+      "behaviors": 0,
+      "resources": 0,
+      "automations": 0,
+      "issues": 0
+    },
+    "surfaces": [],
+    "behaviors": [],
+    "resources": [],
+    "automations": [],
+    "issues": []
+  }
+}

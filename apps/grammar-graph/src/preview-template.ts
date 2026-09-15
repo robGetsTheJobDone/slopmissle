@@ -178,6 +178,39 @@ export const parityStylesheet = [
   '[data-slopmissle-emphasis="low"] { opacity: .72; }',
   '[data-slopmissle-recipe="control"][data-slopmissle-density="compact"] { min-height: 40px; }',
   '[data-slopmissle-recipe="control"][data-slopmissle-density="comfortable"] { min-height: 48px; }',
+
+  // Controls. The renderer already applies the declared control background and
+  // foreground, so a correct colour used to render as a raw black block: this
+  // sheet gave controls a min-height and nothing else - no padding, no radius,
+  // no affordance. Everything below reads a declared token with a literal
+  // fallback, so an app declaring fewer tokens still looks deliberate.
+  '[data-slopmissle-recipe="control"] {' +
+    ' display: inline-flex; align-items: center; justify-content: center;' +
+    ' padding: 0 calc(var(--slopmissle-control-spacing, 8px) * 1.5);' +
+    ' border: 0; border-radius: var(--slopmissle-control-radius, 6px);' +
+    ' font: inherit; font-weight: 600; line-height: 1;' +
+    ' cursor: pointer; transition: filter .12s ease, opacity .12s ease;' +
+    ' }',
+  '[data-slopmissle-recipe="control"]:hover:not(:disabled) { filter: brightness(1.12); }',
+  '[data-slopmissle-recipe="control"]:active:not(:disabled) { filter: brightness(.92); }',
+  '[data-slopmissle-recipe="control"]:disabled { opacity: .5; cursor: not-allowed; }',
+  '[data-slopmissle-recipe="control"]:focus-visible {' +
+    ' outline: 2px solid var(--slopmissle-accent-background, currentColor); outline-offset: 2px; }',
+
+  // Surfaces. Without a radius and padding every card reads as a bare rule.
+  '[data-slopmissle-recipe="component"], [data-slopmissle-recipe="surface"] {' +
+    ' border-radius: var(--slopmissle-component-radius, 8px);' +
+    ' background: var(--slopmissle-component-background, transparent);' +
+    ' color: var(--slopmissle-component-foreground, inherit); }',
+
+  // Fields, so forms are not bare text on a ground.
+  '[data-slopmissle-recipe="field"] input, [data-slopmissle-recipe="field"] select,' +
+    ' [data-slopmissle-recipe="field"] textarea {' +
+    ' width: 100%; padding: calc(var(--slopmissle-control-spacing, 8px) * .75)' +
+    ' var(--slopmissle-control-spacing, 8px);' +
+    ' border: 1px solid var(--slopmissle-border-default, currentColor);' +
+    ' border-radius: var(--slopmissle-control-radius, 6px);' +
+    ' background: transparent; color: inherit; font: inherit; }',
 ].join("\n");
 
 /** The complete stylesheet to inject into the preview document for one theme mode. */

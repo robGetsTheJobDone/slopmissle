@@ -1,46 +1,349 @@
-:root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, sans-serif; --bg:#090b10; --panel:#10141d; --soft:#151a25; --border:#293142; --muted:#8e99ad; --text:#edf1fa; --accent:#9f83ff; --good:#3ddc97; --bad:#fb7185; }
+/*
+ * The generated Tailwind sheet, compiled from src/tailwind.css into
+ * dist/tailwind.css by build.mjs. It is imported from here rather than linked
+ * in index.html so the existing <link> order is untouched; an @import lands its
+ * rules exactly where this statement sits, which is after every hand-written
+ * sheet, so a kit utility class beats a legacy bare-element rule.
+ */
+@import "./tailwind.css";
+
+/*
+ * Studio shell: one theme system, one three-column grid.
+ *
+ * THEME. Every surface in the studio resolves the same palette. The
+ * `--studio-*` tokens defined here on `:root` are the single source; app-tier.css
+ * reads `var(--studio-ground, var(--panel, …))`, strip.css reads the short
+ * aliases, and consequence.css's own `--consequence-*` fallbacks are overridden
+ * below. Nothing may resolve its own palette. The previous build showed "Light"
+ * selected in the header while rendering dark because three stylesheets each
+ * decided for themselves; that cannot recur while every token lands here.
+ *
+ * LAYOUT. `.studio` is three columns with exactly three children. It had four
+ * children before, so one wrapped to an implicit second row and left a void.
+ * Count them: rail, centre, chat.
+ *
+ * The source is a TAB inside the centre, never a column. Flows own the centre.
+ */
+
+/* ------------------------------------------------------------------ theme */
+
+:root {
+  color-scheme: light dark;
+
+  --studio-ground: #f4f5f8;
+  --studio-surface: #ffffff;
+  --studio-sunk: #eaedf3;
+  --studio-ink: #14181f;
+  --studio-muted: #5a6376;
+  --studio-rule: #d4d9e3;
+  --studio-accent: #5b2ee5;
+  --studio-accent-soft: #ece7ff;
+  --studio-ok: #1c6148;
+  --studio-ok-soft: #e2f0ea;
+  --studio-warn: #9a4a12;
+  --studio-warn-soft: #f9ece1;
+  --studio-bad: #b3261e;
+  --studio-bad-soft: #fbe9e7;
+
+  --studio-mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+/* System preference, unless the author explicitly asked for light. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --studio-ground: #0b0e14;
+    --studio-surface: #141922;
+    --studio-sunk: #101520;
+    --studio-ink: #e9edf5;
+    --studio-muted: #929cb2;
+    --studio-rule: #27303f;
+    --studio-accent: #a78bfa;
+    --studio-accent-soft: #1e1b36;
+    --studio-ok: #6ec3a0;
+    --studio-ok-soft: #12241c;
+    --studio-warn: #e0a074;
+    --studio-warn-soft: #2a1d12;
+    --studio-bad: #fb7185;
+    --studio-bad-soft: #2d1418;
+  }
+}
+
+/* The header control, in both directions, wins over the system preference. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --studio-ground: #0b0e14;
+  --studio-surface: #141922;
+  --studio-sunk: #101520;
+  --studio-ink: #e9edf5;
+  --studio-muted: #929cb2;
+  --studio-rule: #27303f;
+  --studio-accent: #a78bfa;
+  --studio-accent-soft: #1e1b36;
+  --studio-ok: #6ec3a0;
+  --studio-ok-soft: #12241c;
+  --studio-warn: #e0a074;
+  --studio-warn-soft: #2a1d12;
+  --studio-bad: #fb7185;
+  --studio-bad-soft: #2d1418;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+/*
+ * Short aliases. strip.css and the older selectors are written against these;
+ * they are derived, never independently defined, so there is one palette.
+ */
+:root {
+  --bg: var(--studio-ground);
+  --panel: var(--studio-surface);
+  --soft: var(--studio-sunk);
+  --border: var(--studio-rule);
+  --muted: var(--studio-muted);
+  --text: var(--studio-ink);
+  --accent: var(--studio-accent);
+  --good: var(--studio-ok);
+  --bad: var(--studio-bad);
+}
+
+/*
+ * consequence.css sets its own light `--consequence-*` values on
+ * `#consequence-drawer`. Two ids beat one, so the drawer joins the system.
+ */
+.app-shell #consequence-drawer {
+  --consequence-ink: var(--studio-ink);
+  --consequence-muted: var(--studio-muted);
+  --consequence-surface: var(--studio-surface);
+  --consequence-rule: var(--studio-rule);
+  --consequence-warn: var(--studio-warn);
+  --consequence-warn-soft: var(--studio-warn-soft);
+  --consequence-ok: var(--studio-ok);
+  background: var(--studio-surface);
+  border-color: var(--studio-rule);
+}
+
+/* ------------------------------------------------------------------ base */
+
 * { box-sizing: border-box; }
-[hidden] { display:none !important; }
-html,body { margin:0; height:100%; overflow:hidden; background:var(--bg); color:var(--text); }
-button,input,select,textarea { font:inherit; }
-button,.file-button,select,input,textarea { border:1px solid var(--border); border-radius:7px; background:var(--soft); color:var(--text); }
-button,.file-button { padding:7px 10px; cursor:pointer; }
-button:hover,.file-button:hover { border-color:#5c6b83; background:#1a2130; }
-button:disabled { opacity:.4; cursor:not-allowed; }
-button.primary { background:var(--accent); border-color:var(--accent); color:#0c0914; font-weight:650; }
-input,select,textarea { padding:8px; width:100%; }
-textarea { resize:vertical; line-height:1.45; }
-.app-shell { height:100vh; display:grid; grid-template-rows:58px minmax(0,1fr); }
-.topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:9px 14px; border-bottom:1px solid var(--border); background:rgba(9,11,16,.96); }
-.brand,.header-actions { display:flex; align-items:center; gap:9px; }
-.brand-mark { width:32px; height:32px; display:grid; place-items:center; border-radius:8px; color:#0b0913; background:var(--accent); font-weight:800; }
-h1,h2,h3,p { margin-top:0; }
-.brand h1 { margin:0; font-size:15px; }.brand p { margin:2px 0 0; font-size:10px; color:var(--muted); }
-#grammar-file { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
-.status { padding:5px 8px; border-radius:99px; font-size:10px; border:1px solid var(--border); }.status-ready { color:var(--good); }.status-error { color:var(--bad); }.status-working { color:#fbbf24; }
-.studio { min-height:0; display:grid; grid-template-columns:minmax(300px,30%) minmax(420px,1fr) 310px; position:relative; }
-.pane { min-width:0; min-height:0; background:var(--panel); }.source-pane { display:grid; grid-template-rows:auto minmax(250px,1fr) minmax(100px,24%); border-right:1px solid var(--border); }.right-pane { border-left:1px solid var(--border); overflow:hidden; }
-.pane-heading { min-height:48px; display:flex; justify-content:space-between; align-items:center; padding:8px 12px; border-bottom:1px solid var(--border); }.pane-heading div,.pane-heading strong { display:block; }.pane-heading strong { font-size:12px; margin-top:2px; }.pane-heading>span { color:var(--muted); font:10px ui-monospace,monospace; }
-#source-editor { min-height:0; }
-.diagnostics { overflow:auto; border-top:1px solid var(--border); padding:9px; }.section-title { display:flex; justify-content:space-between; color:var(--muted); font-size:10px; text-transform:uppercase; letter-spacing:.08em; }.section-title strong { color:var(--text); }.diagnostic-item { width:100%; text-align:left; margin-top:6px; color:#fecdd3; font-size:10px; }
-.center-pane { display:grid; grid-template-rows:40px minmax(0,1fr); background:#0c0f16; }.surface-tabs,.right-tabs { display:flex; border-bottom:1px solid var(--border); background:var(--panel); }.surface-tabs button,.right-tabs button { border:0; border-radius:0; background:transparent; color:var(--muted); padding:0 14px; }.surface-tabs button.active,.right-tabs button.active { color:var(--text); box-shadow:inset 0 -2px var(--accent); }
-.surface { display:none; min-height:0; position:relative; }.surface.active { display:block; }
-#preview-surface.active { display:grid; grid-template-rows:auto minmax(0,1fr); }.preview-toolbar,.graph-toolbar { display:flex; align-items:center; gap:7px; min-height:44px; padding:6px 9px; border-bottom:1px solid var(--border); background:#0e121a; }.preview-toolbar select { width:auto; min-width:92px; font-size:11px; padding:6px; }.preview-toolbar select:first-child { flex:1; }
-.preview-shell { align-self:center; justify-self:center; width:calc(100% - 34px); height:calc(100% - 34px); max-height:100%; background:white; border:1px solid #394153; border-radius:10px; overflow:hidden; transition:width .2s; box-shadow:0 18px 50px rgba(0,0,0,.35); }.preview-shell.tablet { width:min(760px,calc(100% - 34px)); }.preview-shell.mobile { width:min(390px,calc(100% - 34px)); }.preview-shell iframe { display:block; width:100%; height:100%; border:0; background:#fff; }
-.runtime-error { position:absolute; left:16px; right:16px; bottom:16px; border:1px solid #7f1d1d; background:#350c13; color:#fecdd3; padding:9px; border-radius:7px; font-size:11px; }
-#graph-surface.active { display:grid; grid-template-rows:auto minmax(0,1fr); }.graph-toolbar input { max-width:260px; }.graph-toolbar span { flex:1; color:var(--muted); font-size:10px; }.graph-toolbar button { padding:5px 9px; }#graph { width:100%; height:100%; min-height:400px; background:radial-gradient(circle,#16142a 0,#0c0f16 55%); }.edge { stroke:#40495c; opacity:.65; }marker path { fill:#657086; }.node { cursor:pointer; transition:opacity .12s; }.node circle { stroke:#fff8; }.node text { fill:#dce3ef; font-size:9px; paint-order:stroke; stroke:#090b10; stroke-width:3px; }.node.selected circle { stroke:#fff; stroke-width:3px; }.node.muted { opacity:.1; }
-#canvas-surface { overflow:auto; padding:18px; }.canvas-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }.surface-card { border:1px solid var(--border); border-radius:10px; background:var(--panel); overflow:hidden; }.surface-card.selected { border-color:var(--accent); }.surface-card header { display:grid; padding:12px; border-bottom:1px solid var(--border); }.surface-card header span { color:var(--accent); font-size:9px; text-transform:uppercase; }.surface-card header strong { margin:3px 0; }.surface-card header small { color:var(--muted); }.component-tree { padding:7px; }.component-tree button { display:grid; grid-template-columns:80px 1fr; width:100%; text-align:left; border:0; background:transparent; font-size:10px; }.component-tree button span { color:#c4b5fd; }.component-tree button small { color:var(--muted); overflow:hidden; text-overflow:ellipsis; }.component-tree button.selected { background:#292249; }.canvas-empty { min-height:55vh; display:grid; place-content:center; text-align:center; color:var(--muted); }.canvas-empty span { font-size:36px; color:var(--accent); }.canvas-empty h2 { margin:8px 0 3px; }
-.right-pane { display:grid; grid-template-rows:40px minmax(0,1fr); }.right-panel { display:none; overflow:auto; padding:15px; }.right-panel.active { display:block; }.right-panel h2 { margin:5px 0 6px; font-size:17px; }.right-panel h3 { margin:18px 0 7px; font-size:10px; color:var(--muted); text-transform:uppercase; }.eyebrow { color:var(--accent); font-size:9px; text-transform:uppercase; letter-spacing:.1em; }.muted { color:var(--muted); font-size:10px; line-height:1.5; }.empty-inspector { min-height:70%; display:grid; place-content:center; text-align:center; color:var(--muted); }.empty-inspector span { color:var(--accent); font-size:30px; }.empty-inspector h2 { margin:7px 0 3px; color:var(--text); }.inspector-actions { display:flex; gap:6px; margin:12px 0 18px; }.inspector-actions button { font-size:10px; }.right-panel form { display:grid; gap:9px; }.right-panel label { color:var(--muted); font-size:10px; }.right-panel label input,.right-panel label select { display:block; margin-top:4px; }.connection-item { width:100%; text-align:left; margin-top:5px; font-size:10px; }.prompt-examples { display:flex; flex-wrap:wrap; gap:5px; margin-top:12px; }.prompt-examples button { font-size:9px; padding:5px 7px; }.audit-item { display:grid; gap:3px; border-left:2px solid var(--accent); padding:7px 9px; margin-top:8px; background:var(--soft); }.audit-item span,.audit-item small { color:var(--muted); font-size:9px; }.audit-item strong { font-size:11px; }
-.drop-message { position:absolute; inset:15px; display:grid; place-items:center; z-index:20; border:2px dashed var(--accent); background:#090b10e8; color:#ddd6fe; border-radius:12px; }.drop-message[hidden] { display:none; }
-.proposal-drawer { position:fixed; z-index:50; left:8%; right:8%; bottom:0; max-height:88vh; display:grid; grid-template-rows:auto auto auto auto minmax(130px,1fr) minmax(150px,1fr) auto; border:1px solid #594b83; border-bottom:0; border-radius:12px 12px 0 0; background:#111621; box-shadow:0 -20px 60px #000a; }.proposal-drawer[hidden] { display:none; }.proposal-drawer header,.proposal-drawer footer { display:flex; justify-content:space-between; align-items:center; padding:11px 14px; border-bottom:1px solid var(--border); }.proposal-drawer header h2 { margin:2px 0 0; font-size:15px; }.proposal-drawer header button { font-size:20px; border:0; }.proposal-drawer footer { justify-content:flex-end; gap:7px; border:0; border-top:1px solid var(--border); }.proposal-summary { display:flex; gap:14px; padding:8px 14px; color:var(--muted); font-size:9px; border-bottom:1px solid var(--border); }.operation-list { display:flex; gap:7px; overflow:auto; padding:8px 14px; }.operation-list label { display:flex; min-width:180px; gap:6px; border:1px solid var(--border); border-radius:6px; padding:6px; }.operation-list input { width:auto; }.operation-list strong,.operation-list small { display:block; font-size:9px; }.operation-list small { max-width:240px; overflow:hidden; text-overflow:ellipsis; color:var(--muted); }.diff-grid,.preview-diff { min-height:0; display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--border); }.diff-grid>div,.preview-diff>div { min-width:0; min-height:0; display:grid; grid-template-rows:auto minmax(0,1fr); background:#0c0f16; padding:9px; }.diff-grid h3,.preview-diff h3 { margin:0 0 5px; font-size:9px; color:var(--muted); text-transform:uppercase; }.diff-grid pre { margin:0; overflow:auto; white-space:pre; color:#bcc7d8; font:10px/1.45 ui-monospace,monospace; }.preview-diff iframe { width:100%; height:100%; border:0; background:#fff; border-radius:5px; }
-@media(max-width:1100px){.studio{grid-template-columns:340px minmax(420px,1fr)}.right-pane{position:absolute;right:0;top:0;bottom:0;width:310px;z-index:12;box-shadow:-15px 0 30px #0008}.proposal-drawer{left:4%;right:4%}}
-.visual-tools { display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-top:10px; }.visual-tools button { font-size:9px; }
-.inline-fields { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
-.ai-status { margin-top:10px; border:1px solid var(--border); border-radius:7px; padding:8px; font-size:10px; line-height:1.45; }
-.header-controls { display:flex; align-items:center; gap:8px; }.header-controls .control { display:grid; gap:2px; }.header-controls .control span { color:var(--muted); font-size:9px; text-transform:uppercase; letter-spacing:.08em; }.header-controls select { width:auto; min-width:104px; font-size:11px; padding:5px 6px; }
-.preview-shell.phone { width:min(390px,calc(100% - 34px)); }
-.preview-badge { flex:1; color:#fcd34d; font-size:10px; }.preview-badge[hidden] { display:none; }
-.inspector-fields { display:grid; gap:9px; }.inspector-fields label { display:grid; gap:4px; color:var(--muted); font-size:10px; }.inspector-fields input,.inspector-fields select { width:100%; }
-.inspector-target { margin-top:16px; border:1px solid var(--border); border-radius:8px; padding:10px; background:var(--soft); }.inspector-target[hidden] { display:none; }.inspector-target h3 { margin:0 0 7px; }.target-summary { display:grid; grid-template-columns:auto 1fr; gap:3px 10px; margin:0; font-size:10px; }.target-summary dt { color:var(--muted); }.target-summary dd { margin:0; }.target-bindings { margin-top:9px; display:grid; gap:3px; }.target-binding { font-size:10px; color:#c4b5fd; }.target-environment-keys { margin-top:9px; font:10px ui-monospace,monospace; color:var(--muted); }
-.node.state-dimmed { opacity:.22; }.node.state-bound circle { stroke:var(--accent); stroke-width:2.5px; }
-.proposal-assumptions { padding:6px 14px; border-bottom:1px solid var(--border); }.proposal-assumptions[hidden] { display:none; }.assumption { margin:0 0 4px; color:#fcd34d; font-size:10px; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--studio-ground);
+  color: var(--studio-ink);
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+h1, h2, h3, p { margin-top: 0; }
+button, input, select, textarea { font: inherit; }
+button, .file-button, select, input, textarea {
+  border: 1px solid var(--studio-rule);
+  border-radius: 7px;
+  background: var(--studio-sunk);
+  color: var(--studio-ink);
+}
+button, .file-button { padding: 6px 10px; cursor: pointer; }
+button:hover, .file-button:hover { border-color: var(--studio-accent); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button.primary { background: var(--studio-accent); border-color: var(--studio-accent); color: var(--studio-surface); font-weight: 650; }
+input, select, textarea { padding: 7px; width: 100%; }
+textarea { resize: vertical; line-height: 1.45; }
+:focus-visible { outline: 2px solid var(--studio-accent); outline-offset: 2px; }
+
+.eyebrow { color: var(--studio-accent); font-size: 9px; text-transform: uppercase; letter-spacing: .1em; }
+.muted { color: var(--studio-muted); font-size: 10px; line-height: 1.5; }
+.status { padding: 5px 8px; border-radius: 99px; font-size: 10px; border: 1px solid var(--studio-rule); }
+.status-ready { color: var(--studio-ok); }
+.status-error { color: var(--studio-bad); }
+.status-working { color: var(--studio-warn); }
+
+/* ------------------------------------------------------------------ shell */
+
+.app-shell { position: relative; height: 100vh; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--studio-rule);
+  background: var(--studio-surface);
+}
+.brand, .header-actions, .header-controls { display: flex; align-items: center; gap: 9px; }
+.brand-mark { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; color: var(--studio-surface); background: var(--studio-accent); font-weight: 800; }
+.brand h1 { margin: 0; font-size: 15px; }
+.brand p { margin: 2px 0 0; font-size: 10px; color: var(--studio-muted); }
+.header-controls .control { display: grid; gap: 2px; }
+.header-controls .control span { color: var(--studio-muted); font-size: 9px; text-transform: uppercase; letter-spacing: .08em; }
+.header-controls select { width: auto; min-width: 100px; font-size: 11px; padding: 4px 6px; }
+#grammar-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+/*
+ * THREE COLUMNS, THREE CHILDREN. Rail, centre, chat. Adding a fourth child
+ * here wraps it to row two and opens a dead void; add tabs to the centre
+ * instead. The chat column stays a column when collapsed — it narrows to its
+ * toggle rather than leaving the grid, so the count never drifts.
+ */
+.studio {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: var(--rail-width, 15rem) minmax(0, 1fr) var(--chat-width, 19rem);
+}
+.studio[data-chat="collapsed"] { --chat-width: 2.6rem; }
+.pane { min-width: 0; min-height: 0; background: var(--studio-surface); }
+
+/* ------------------------------------------------------------------- rail */
+
+/*
+ * The rail fills its column. It is the only thing in it, so it stretches to
+ * both edges and there is no dead space under the app families.
+ */
+#flow-rail {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border-right: 1px solid var(--studio-rule);
+  background: var(--studio-ground);
+}
+#flow-rail > .studio-rail {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  border-right: 0;
+}
+
+/* --------------------------------------------------------------- centre */
+
+.center-pane { display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--studio-ground); }
+/* Detail only claims a row when it has something to show. minmax gives it a
+   definite share of a definite height, so it fills rather than clipping. */
+.center-pane:has(#cell-detail:not(:empty)) { grid-template-rows: auto minmax(0, 1fr) minmax(9rem, 40%); }
+#cell-detail { min-height: 0; overflow: auto; border-top: 1px solid var(--studio-rule); background: var(--studio-surface); }
+#cell-detail:empty { display: none; }
+.detail-unresolved-id { display: block; margin-top: .5rem; overflow-wrap: anywhere; font-size: .72rem; color: var(--studio-muted); }
+
+.surface-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--studio-rule); background: var(--studio-surface); }
+.surface-tabs button {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--studio-muted);
+  padding: 9px 15px;
+  font-size: 12px;
+}
+.surface-tabs button.active { color: var(--studio-ink); box-shadow: inset 0 -2px var(--studio-accent); }
+
+/*
+ * Inactive surfaces keep their box and lose their paint. Monaco is configured
+ * `automaticLayout: true`, which measures the container; a `display:none`
+ * container measures zero and the editor comes back one pixel tall when its
+ * tab is raised. Hiding by visibility keeps the measurement honest, so no
+ * relayout call is needed on tab activation.
+ */
+.surface-stack { position: relative; min-height: 0; }
+.surface { position: absolute; inset: 0; min-height: 0; overflow: auto; }
+.surface:not(.active) { visibility: hidden; pointer-events: none; }
+
+#source-surface { display: grid; grid-template-rows: auto minmax(160px, 1fr) minmax(90px, 26%); background: var(--studio-surface); }
+.pane-heading { min-height: 46px; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--studio-rule); }
+.pane-heading strong { display: block; font-size: 12px; margin-top: 2px; }
+.pane-heading > span { color: var(--studio-muted); font: 10px var(--studio-mono); }
+#source-editor { min-height: 0; }
+.diagnostics { overflow: auto; border-top: 1px solid var(--studio-rule); padding: 9px; }
+.section-title { display: flex; justify-content: space-between; color: var(--studio-muted); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
+.section-title strong { color: var(--studio-ink); }
+.diagnostic-item { width: 100%; text-align: left; margin-top: 6px; color: var(--studio-bad); font-size: 10px; }
+
+#preview-surface.active { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.preview-toolbar { display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 6px 9px; border-bottom: 1px solid var(--studio-rule); background: var(--studio-surface); }
+.preview-toolbar select { width: auto; min-width: 92px; font-size: 11px; padding: 5px; }
+.preview-toolbar select:first-child { flex: 1; }
+.preview-badge { flex: 1; color: var(--studio-warn); font-size: 10px; }
+.preview-shell { align-self: center; justify-self: center; width: calc(100% - 34px); height: calc(100% - 34px); background: #fff; border: 1px solid var(--studio-rule); border-radius: 10px; overflow: hidden; }
+.preview-shell.tablet { width: min(760px, calc(100% - 34px)); }
+.preview-shell.phone { width: min(390px, calc(100% - 34px)); }
+.preview-shell iframe { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
+.runtime-error { position: absolute; left: 16px; right: 16px; bottom: 16px; border: 1px solid var(--studio-bad); background: var(--studio-warn-soft); color: var(--studio-bad); padding: 9px; border-radius: 7px; font-size: 11px; }
+
+/* Flows own the centre: strip or app tier, plus the expanded cell detail. */
+#flow-surface { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.flow-centre { min-width: 0; min-height: 0; overflow: auto; }
+
+/* -------------------------------------------------------------- cell detail */
+
+.cell-detail { border-top: 1px solid var(--studio-rule); background: var(--studio-surface); padding: 12px 14px; display: grid; gap: 10px; }
+.cell-detail-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.cell-detail-title { margin: 0; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--studio-muted); }
+.cell-detail-close { border: 0; background: transparent; color: var(--studio-muted); font-size: 16px; line-height: 1; padding: 2px 6px; }
+.cell-detail-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.cell-detail-entry { display: grid; gap: 3px; border: 1px solid var(--studio-rule); border-radius: 8px; padding: 8px 10px; background: var(--studio-sunk); }
+.cell-detail-entry.is-selected { border-color: var(--studio-accent); }
+/* Human label primary, canonical keyword beneath it, permanently. No toggle. */
+.cell-detail-human { font-size: 12px; }
+.cell-detail-keyword { font: 10px var(--studio-mono); color: var(--studio-accent); }
+.cell-detail-name { font-size: 11px; color: var(--studio-ink); }
+.cell-detail-gloss { margin: 0; font-size: 10px; color: var(--studio-muted); line-height: 1.5; }
+.cell-detail-shared { font-size: 9px; color: var(--studio-warn); }
+.cell-detail-empty { margin: 0; font-size: 10px; font-style: italic; color: var(--studio-muted); }
+
+.cell-detail-gestures { display: flex; flex-wrap: wrap; gap: 6px; }
+.cell-detail-gesture { font-size: 10px; }
+.cell-detail-gesture.is-open { border-color: var(--studio-accent); color: var(--studio-accent); }
+/* One click, inside the cell where it belongs. Never a modal. */
+.cell-detail-form { display: grid; gap: 6px; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); align-items: end; border: 1px dashed var(--studio-accent); border-radius: 8px; padding: 9px; }
+.cell-detail-form label { display: grid; gap: 3px; font-size: 9px; color: var(--studio-muted); text-transform: uppercase; letter-spacing: .08em; }
+.cell-detail-form input, .cell-detail-form select { font-size: 11px; }
+.cell-detail-form button { font-size: 10px; }
+
+/* ------------------------------------------------------------------- chat */
+
+.chat-pane { display: grid; grid-template-rows: auto minmax(0, 1fr); border-left: 1px solid var(--studio-rule); overflow: hidden; }
+.chat-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 6px 10px; border-bottom: 1px solid var(--studio-rule); }
+.chat-head h2 { margin: 0; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--studio-muted); }
+#chat-toggle { border: 0; background: transparent; color: var(--studio-muted); padding: 4px 6px; }
+.chat-body { overflow: auto; padding: 14px; display: grid; gap: 9px; align-content: start; }
+.chat-body h3 { margin: 0; font-size: 14px; }
+/* Collapsed keeps the column, so the grid still has three children for three columns. */
+.studio[data-chat="collapsed"] .chat-body { display: none; }
+.studio[data-chat="collapsed"] .chat-head { flex-direction: column; padding: 8px 2px; }
+.studio[data-chat="collapsed"] .chat-head h2 { writing-mode: vertical-rl; }
+.prompt-examples { display: flex; flex-wrap: wrap; gap: 5px; }
+.prompt-examples button { font-size: 9px; padding: 4px 7px; }
+.ai-status { border: 1px solid var(--studio-rule); border-radius: 7px; padding: 8px; font-size: 10px; line-height: 1.45; }
+
+/* ------------------------------------------------------------------- drop */
+
+.drop-message { position: absolute; inset: 15px; display: grid; place-items: center; z-index: 20; border: 2px dashed var(--studio-accent); background: var(--studio-ground); color: var(--studio-accent); border-radius: 12px; }
+
+/* -------------------------------------------------------------- responsive */
+
+@media (max-width: 1100px) {
+  .studio { --rail-width: 13rem; --chat-width: 16rem; }
+}
+
+/*
+ * Phone. The rail becomes a flow picker across the top and the centre stacks
+ * beneath it; the strip stacks itself from its own width measurement.
+ */
+@media (max-width: 640px) {
+  .studio {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    overflow: auto;
+  }
+  #flow-rail { height: auto; max-height: 30vh; border-right: 0; border-bottom: 1px solid var(--studio-rule); }
+  .studio #flow-rail > .studio-rail { flex-direction: row; align-items: flex-start; gap: 1rem; overflow-x: auto; height: auto; }
+  .studio #flow-rail .rail-separator { display: none; }
+  .chat-pane { border-left: 0; border-top: 1px solid var(--studio-rule); max-height: 40vh; }
+  .studio[data-chat="collapsed"] { --chat-width: auto; }
+  .studio[data-chat="collapsed"] .chat-head h2 { writing-mode: horizontal-tb; }
+  .topbar { gap: 8px; }
+  }

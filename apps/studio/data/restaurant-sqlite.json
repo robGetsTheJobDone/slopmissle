@@ -1,0 +1,939 @@
+{
+  "slug": "restaurant-sqlite",
+  "name": "LocalBistro",
+  "flows": [
+    {
+      "id": "flow:view.restaurant.list",
+      "name": "Local Bistro",
+      "start": {
+        "kind": "route",
+        "ref": {
+          "id": "view:RestaurantList",
+          "stableId": "view.restaurant.list",
+          "name": "RestaurantList",
+          "kind": "view"
+        }
+      },
+      "steps": [
+        {
+          "ref": {
+            "id": "view:RestaurantList",
+            "stableId": "view.restaurant.list",
+            "name": "RestaurantList",
+            "kind": "view"
+          },
+          "role": "trigger",
+          "sharedWith": []
+        },
+        {
+          "ref": {
+            "id": "serverState:Restaurants",
+            "stableId": "server-state.restaurants",
+            "name": "Restaurants",
+            "kind": "serverState"
+          },
+          "role": "read",
+          "sharedWith": [
+            {
+              "id": "flow:view.bistro.story",
+              "stableId": "flow:view.bistro.story",
+              "name": "Our approach",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "query:ListRestaurants",
+            "stableId": "query.restaurant.list",
+            "name": "ListRestaurants",
+            "kind": "query"
+          },
+          "role": "read",
+          "sharedWith": [
+            {
+              "id": "flow:view.bistro.story",
+              "stableId": "flow:view.bistro.story",
+              "name": "Our approach",
+              "kind": "flow"
+            }
+          ],
+          "access": {
+            "mode": "ungated",
+            "capabilities": [],
+            "source": {
+              "kind": "declared"
+            }
+          }
+        },
+        {
+          "ref": {
+            "id": "action:CreateRestaurant",
+            "stableId": "action.restaurant.create",
+            "name": "CreateRestaurant",
+            "kind": "action"
+          },
+          "role": "action",
+          "sharedWith": [],
+          "access": {
+            "mode": "ungated",
+            "capabilities": [],
+            "source": {
+              "kind": "invoked-operation",
+              "ref": {
+                "id": "mutation:AddRestaurant",
+                "stableId": "mutation.restaurant.add",
+                "name": "AddRestaurant",
+                "kind": "mutation"
+              }
+            }
+          }
+        },
+        {
+          "ref": {
+            "id": "action:ToggleRestaurantActive",
+            "stableId": "action.restaurant.toggle-active",
+            "name": "ToggleRestaurantActive",
+            "kind": "action"
+          },
+          "role": "action",
+          "sharedWith": [],
+          "access": {
+            "mode": "ungated",
+            "capabilities": [],
+            "source": {
+              "kind": "invoked-operation",
+              "ref": {
+                "id": "mutation:SetRestaurantActive",
+                "stableId": "mutation.restaurant.set-active",
+                "name": "SetRestaurantActive",
+                "kind": "mutation"
+              }
+            }
+          }
+        },
+        {
+          "ref": {
+            "id": "mutation:AddRestaurant",
+            "stableId": "mutation.restaurant.add",
+            "name": "AddRestaurant",
+            "kind": "mutation"
+          },
+          "role": "change",
+          "sharedWith": [],
+          "access": {
+            "mode": "ungated",
+            "capabilities": [],
+            "source": {
+              "kind": "declared"
+            }
+          }
+        },
+        {
+          "ref": {
+            "id": "entity:Restaurant",
+            "stableId": "entity.restaurant",
+            "name": "Restaurant",
+            "kind": "entity"
+          },
+          "role": "resource",
+          "sharedWith": [
+            {
+              "id": "flow:view.bistro.story",
+              "stableId": "flow:view.bistro.story",
+              "name": "Our approach",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "mutation:SetRestaurantActive",
+            "stableId": "mutation.restaurant.set-active",
+            "name": "SetRestaurantActive",
+            "kind": "mutation"
+          },
+          "role": "change",
+          "sharedWith": [],
+          "access": {
+            "mode": "ungated",
+            "capabilities": [],
+            "source": {
+              "kind": "declared"
+            }
+          }
+        },
+        {
+          "ref": {
+            "id": "event:RestaurantActiveChanged",
+            "stableId": "event.restaurant.active-changed",
+            "name": "RestaurantActiveChanged",
+            "kind": "event"
+          },
+          "role": "event",
+          "sharedWith": [
+            {
+              "id": "flow:view.bistro.story",
+              "stableId": "flow:view.bistro.story",
+              "name": "Our approach",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "subscription:RestaurantUpdates",
+            "stableId": "subscription.restaurant.updates",
+            "name": "RestaurantUpdates",
+            "kind": "subscription"
+          },
+          "role": "effect",
+          "sharedWith": [
+            {
+              "id": "flow:view.bistro.story",
+              "stableId": "flow:view.bistro.story",
+              "name": "Our approach",
+              "kind": "flow"
+            }
+          ]
+        }
+      ],
+      "relationships": [
+        {
+          "id": "query.restaurant.list|reads|entity.restaurant",
+          "from": "query.restaurant.list",
+          "to": "entity.restaurant",
+          "kind": "reads",
+          "source": {
+            "reference": "entity"
+          }
+        },
+        {
+          "id": "mutation.restaurant.add|writes|entity.restaurant",
+          "from": "mutation.restaurant.add",
+          "to": "entity.restaurant",
+          "kind": "writes",
+          "source": {
+            "reference": "entity"
+          }
+        },
+        {
+          "id": "mutation.restaurant.set-active|writes|entity.restaurant",
+          "from": "mutation.restaurant.set-active",
+          "to": "entity.restaurant",
+          "kind": "writes",
+          "source": {
+            "reference": "entity"
+          }
+        },
+        {
+          "id": "mutation.restaurant.set-active|emits|event.restaurant.active-changed",
+          "from": "mutation.restaurant.set-active",
+          "to": "event.restaurant.active-changed",
+          "kind": "emits",
+          "source": {
+            "reference": "event"
+          }
+        },
+        {
+          "id": "action.restaurant.create|calls|mutation.restaurant.add",
+          "from": "action.restaurant.create",
+          "to": "mutation.restaurant.add",
+          "kind": "calls",
+          "source": {
+            "reference": "mutation"
+          }
+        },
+        {
+          "id": "action.restaurant.toggle-active|calls|mutation.restaurant.set-active",
+          "from": "action.restaurant.toggle-active",
+          "to": "mutation.restaurant.set-active",
+          "kind": "calls",
+          "source": {
+            "reference": "mutation"
+          }
+        },
+        {
+          "id": "event.restaurant.active-changed|triggers|subscription.restaurant.updates",
+          "from": "event.restaurant.active-changed",
+          "to": "subscription.restaurant.updates",
+          "kind": "triggers",
+          "source": {
+            "reference": "event",
+            "flipped": true
+          }
+        },
+        {
+          "id": "server-state.restaurants|reads|query.restaurant.list",
+          "from": "server-state.restaurants",
+          "to": "query.restaurant.list",
+          "kind": "reads",
+          "source": {
+            "reference": "query"
+          }
+        },
+        {
+          "id": "subscription.restaurant.updates|refreshes|server-state.restaurants",
+          "from": "subscription.restaurant.updates",
+          "to": "server-state.restaurants",
+          "kind": "refreshes",
+          "source": {
+            "reference": "subscriptions",
+            "flipped": true
+          }
+        },
+        {
+          "id": "view.restaurant.list|reads|server-state.restaurants",
+          "from": "view.restaurant.list",
+          "to": "server-state.restaurants",
+          "kind": "reads",
+          "source": {
+            "reference": "data"
+          }
+        }
+      ],
+      "findings": [
+        {
+          "severity": "error",
+          "kind": "ungated-operation",
+          "subjects": [
+            "query.restaurant.list"
+          ]
+        },
+        {
+          "severity": "error",
+          "kind": "ungated-operation",
+          "subjects": [
+            "mutation.restaurant.add"
+          ]
+        },
+        {
+          "severity": "error",
+          "kind": "ungated-operation",
+          "subjects": [
+            "mutation.restaurant.set-active"
+          ]
+        }
+      ],
+      "summary": {
+        "steps": 10,
+        "sharedSteps": 5,
+        "relationships": {
+          "calls": 2,
+          "reads": 3,
+          "writes": 2,
+          "emits": 1,
+          "triggers": 1,
+          "refreshes": 1,
+          "renders": 0,
+          "navigates": 0,
+          "retries": 0
+        },
+        "findings": {
+          "errors": 3,
+          "warnings": 0
+        }
+      }
+    },
+    {
+      "id": "flow:view.bistro.story",
+      "name": "Our approach",
+      "start": {
+        "kind": "route",
+        "ref": {
+          "id": "view:BistroStory",
+          "stableId": "view.bistro.story",
+          "name": "BistroStory",
+          "kind": "view"
+        }
+      },
+      "steps": [
+        {
+          "ref": {
+            "id": "view:BistroStory",
+            "stableId": "view.bistro.story",
+            "name": "BistroStory",
+            "kind": "view"
+          },
+          "role": "trigger",
+          "sharedWith": []
+        },
+        {
+          "ref": {
+            "id": "serverState:Restaurants",
+            "stableId": "server-state.restaurants",
+            "name": "Restaurants",
+            "kind": "serverState"
+          },
+          "role": "read",
+          "sharedWith": [
+            {
+              "id": "flow:view.restaurant.list",
+              "stableId": "flow:view.restaurant.list",
+              "name": "Local Bistro",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "query:ListRestaurants",
+            "stableId": "query.restaurant.list",
+            "name": "ListRestaurants",
+            "kind": "query"
+          },
+          "role": "read",
+          "sharedWith": [
+            {
+              "id": "flow:view.restaurant.list",
+              "stableId": "flow:view.restaurant.list",
+              "name": "Local Bistro",
+              "kind": "flow"
+            }
+          ],
+          "access": {
+            "mode": "ungated",
+            "capabilities": [],
+            "source": {
+              "kind": "declared"
+            }
+          }
+        },
+        {
+          "ref": {
+            "id": "entity:Restaurant",
+            "stableId": "entity.restaurant",
+            "name": "Restaurant",
+            "kind": "entity"
+          },
+          "role": "resource",
+          "sharedWith": [
+            {
+              "id": "flow:view.restaurant.list",
+              "stableId": "flow:view.restaurant.list",
+              "name": "Local Bistro",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "event:RestaurantActiveChanged",
+            "stableId": "event.restaurant.active-changed",
+            "name": "RestaurantActiveChanged",
+            "kind": "event"
+          },
+          "role": "event",
+          "sharedWith": [
+            {
+              "id": "flow:view.restaurant.list",
+              "stableId": "flow:view.restaurant.list",
+              "name": "Local Bistro",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "subscription:RestaurantUpdates",
+            "stableId": "subscription.restaurant.updates",
+            "name": "RestaurantUpdates",
+            "kind": "subscription"
+          },
+          "role": "effect",
+          "sharedWith": [
+            {
+              "id": "flow:view.restaurant.list",
+              "stableId": "flow:view.restaurant.list",
+              "name": "Local Bistro",
+              "kind": "flow"
+            }
+          ]
+        }
+      ],
+      "relationships": [
+        {
+          "id": "query.restaurant.list|reads|entity.restaurant",
+          "from": "query.restaurant.list",
+          "to": "entity.restaurant",
+          "kind": "reads",
+          "source": {
+            "reference": "entity"
+          }
+        },
+        {
+          "id": "event.restaurant.active-changed|triggers|subscription.restaurant.updates",
+          "from": "event.restaurant.active-changed",
+          "to": "subscription.restaurant.updates",
+          "kind": "triggers",
+          "source": {
+            "reference": "event",
+            "flipped": true
+          }
+        },
+        {
+          "id": "server-state.restaurants|reads|query.restaurant.list",
+          "from": "server-state.restaurants",
+          "to": "query.restaurant.list",
+          "kind": "reads",
+          "source": {
+            "reference": "query"
+          }
+        },
+        {
+          "id": "subscription.restaurant.updates|refreshes|server-state.restaurants",
+          "from": "subscription.restaurant.updates",
+          "to": "server-state.restaurants",
+          "kind": "refreshes",
+          "source": {
+            "reference": "subscriptions",
+            "flipped": true
+          }
+        },
+        {
+          "id": "view.bistro.story|reads|server-state.restaurants",
+          "from": "view.bistro.story",
+          "to": "server-state.restaurants",
+          "kind": "reads",
+          "source": {
+            "reference": "data"
+          }
+        }
+      ],
+      "findings": [
+        {
+          "severity": "error",
+          "kind": "ungated-operation",
+          "subjects": [
+            "query.restaurant.list"
+          ]
+        }
+      ],
+      "summary": {
+        "steps": 6,
+        "sharedSteps": 5,
+        "relationships": {
+          "calls": 0,
+          "reads": 3,
+          "writes": 0,
+          "emits": 0,
+          "triggers": 1,
+          "refreshes": 1,
+          "renders": 0,
+          "navigates": 0,
+          "retries": 0
+        },
+        "findings": {
+          "errors": 1,
+          "warnings": 0
+        }
+      }
+    }
+  ],
+  "names": {
+    "type.restaurant-summary": "RestaurantSummary",
+    "design-token.content-foreground": "ContentForeground",
+    "design-token.content-muted": "ContentMuted",
+    "design-token.content-typography": "ContentTypography",
+    "design-token.layout-spacing": "LayoutSpacing",
+    "design-token.collection-spacing": "CollectionSpacing",
+    "design-token.surface-canvas": "SurfaceCanvas",
+    "design-token.surface-card": "SurfaceCard",
+    "design-token.surface-subtle": "SurfaceSubtle",
+    "design-token.border-default": "BorderDefault",
+    "design-token.accent-background": "AccentBackground",
+    "design-token.control-background": "ControlBackground",
+    "design-token.control-foreground": "ControlForeground",
+    "design-token.control-radius": "ControlRadius",
+    "design-token.control-spacing": "ControlSpacing",
+    "design-token.component-radius": "ComponentRadius",
+    "design-token.component-background": "ComponentBackground",
+    "design-token.component-foreground": "ComponentForeground",
+    "design-token.link-foreground": "LinkForeground",
+    "design-token.focus-ring": "FocusRing",
+    "design-token.phone-breakpoint": "PhoneBreakpoint",
+    "design-token.tablet-breakpoint": "TabletBreakpoint",
+    "design-token.desktop-breakpoint": "DesktopBreakpoint",
+    "design-asset.local-bistro.mark": "LocalBistroMark",
+    "design-system.local-bistro": "LocalBistroDesign",
+    "design-system.local-bistro.native": "LocalBistroNativeDesign",
+    "entity.restaurant": "Restaurant",
+    "invariant.restaurant.capacity-positive": "RestaurantCapacityPositive",
+    "persistence.local": "LocalStore",
+    "outbox.local-events": "LocalEvents",
+    "query.restaurant.list": "ListRestaurants",
+    "mutation.restaurant.add": "AddRestaurant",
+    "event.restaurant.active-changed": "RestaurantActiveChanged",
+    "mutation.restaurant.set-active": "SetRestaurantActive",
+    "action.restaurant.create": "CreateRestaurant",
+    "action.restaurant.toggle-active": "ToggleRestaurantActive",
+    "subscription.restaurant.updates": "RestaurantUpdates",
+    "server-state.restaurants": "Restaurants",
+    "view.restaurant.list": "RestaurantList",
+    "view.bistro.story": "BistroStory",
+    "layout.main-shell": "MainShell",
+    "navigation.app": "AppNavigation",
+    "target.local": "Local",
+    "target.expo": "Expo"
+  },
+  "studio": {
+    "version": 1,
+    "slug": "restaurant-sqlite",
+    "name": "LocalBistro",
+    "counts": {
+      "surfaces": 2,
+      "behaviors": 2,
+      "resources": 1,
+      "automations": 1,
+      "issues": 3
+    },
+    "surfaces": [
+      {
+        "ref": {
+          "id": "view:RestaurantList",
+          "stableId": "view.restaurant.list",
+          "name": "RestaurantList",
+          "kind": "view"
+        },
+        "flowId": "flow:view.restaurant.list",
+        "reads": [
+          {
+            "id": "serverState:Restaurants",
+            "stableId": "server-state.restaurants",
+            "name": "Restaurants",
+            "kind": "serverState"
+          }
+        ],
+        "presents": [],
+        "behaviors": [
+          {
+            "id": "action:CreateRestaurant",
+            "stableId": "action.restaurant.create",
+            "name": "CreateRestaurant",
+            "kind": "action"
+          },
+          {
+            "id": "action:ToggleRestaurantActive",
+            "stableId": "action.restaurant.toggle-active",
+            "name": "ToggleRestaurantActive",
+            "kind": "action"
+          }
+        ]
+      },
+      {
+        "ref": {
+          "id": "view:BistroStory",
+          "stableId": "view.bistro.story",
+          "name": "BistroStory",
+          "kind": "view"
+        },
+        "flowId": "flow:view.bistro.story",
+        "reads": [
+          {
+            "id": "serverState:Restaurants",
+            "stableId": "server-state.restaurants",
+            "name": "Restaurants",
+            "kind": "serverState"
+          }
+        ],
+        "presents": [],
+        "behaviors": []
+      }
+    ],
+    "behaviors": [
+      {
+        "ref": {
+          "id": "action:CreateRestaurant",
+          "stableId": "action.restaurant.create",
+          "name": "CreateRestaurant",
+          "kind": "action"
+        },
+        "outcomes": [
+          {
+            "kind": "creates",
+            "target": {
+              "id": "entity:Restaurant",
+              "stableId": "entity.restaurant",
+              "name": "Restaurant",
+              "kind": "entity"
+            }
+          }
+        ],
+        "trace": [
+          {
+            "ref": {
+              "id": "action:CreateRestaurant",
+              "stableId": "action.restaurant.create",
+              "name": "CreateRestaurant",
+              "kind": "action"
+            }
+          },
+          {
+            "ref": {
+              "id": "mutation:AddRestaurant",
+              "stableId": "mutation.restaurant.add",
+              "name": "AddRestaurant",
+              "kind": "mutation"
+            },
+            "via": "calls"
+          },
+          {
+            "ref": {
+              "id": "entity:Restaurant",
+              "stableId": "entity.restaurant",
+              "name": "Restaurant",
+              "kind": "entity"
+            },
+            "via": "writes"
+          }
+        ],
+        "startsOn": {
+          "id": "view:RestaurantList",
+          "stableId": "view.restaurant.list",
+          "name": "RestaurantList",
+          "kind": "view"
+        },
+        "access": {
+          "mode": "ungated",
+          "capabilities": [],
+          "source": {
+            "kind": "invoked-operation",
+            "ref": {
+              "id": "mutation:AddRestaurant",
+              "stableId": "mutation.restaurant.add",
+              "name": "AddRestaurant",
+              "kind": "mutation"
+            }
+          }
+        }
+      },
+      {
+        "ref": {
+          "id": "action:ToggleRestaurantActive",
+          "stableId": "action.restaurant.toggle-active",
+          "name": "ToggleRestaurantActive",
+          "kind": "action"
+        },
+        "outcomes": [
+          {
+            "kind": "creates",
+            "target": {
+              "id": "entity:Restaurant",
+              "stableId": "entity.restaurant",
+              "name": "Restaurant",
+              "kind": "entity"
+            }
+          },
+          {
+            "kind": "announces",
+            "target": {
+              "id": "event:RestaurantActiveChanged",
+              "stableId": "event.restaurant.active-changed",
+              "name": "RestaurantActiveChanged",
+              "kind": "event"
+            }
+          },
+          {
+            "kind": "refreshes",
+            "target": {
+              "id": "serverState:Restaurants",
+              "stableId": "server-state.restaurants",
+              "name": "Restaurants",
+              "kind": "serverState"
+            }
+          }
+        ],
+        "trace": [
+          {
+            "ref": {
+              "id": "action:ToggleRestaurantActive",
+              "stableId": "action.restaurant.toggle-active",
+              "name": "ToggleRestaurantActive",
+              "kind": "action"
+            }
+          },
+          {
+            "ref": {
+              "id": "mutation:SetRestaurantActive",
+              "stableId": "mutation.restaurant.set-active",
+              "name": "SetRestaurantActive",
+              "kind": "mutation"
+            },
+            "via": "calls"
+          },
+          {
+            "ref": {
+              "id": "entity:Restaurant",
+              "stableId": "entity.restaurant",
+              "name": "Restaurant",
+              "kind": "entity"
+            },
+            "via": "writes"
+          },
+          {
+            "ref": {
+              "id": "event:RestaurantActiveChanged",
+              "stableId": "event.restaurant.active-changed",
+              "name": "RestaurantActiveChanged",
+              "kind": "event"
+            },
+            "via": "emits"
+          },
+          {
+            "ref": {
+              "id": "subscription:RestaurantUpdates",
+              "stableId": "subscription.restaurant.updates",
+              "name": "RestaurantUpdates",
+              "kind": "subscription"
+            },
+            "via": "triggers"
+          },
+          {
+            "ref": {
+              "id": "serverState:Restaurants",
+              "stableId": "server-state.restaurants",
+              "name": "Restaurants",
+              "kind": "serverState"
+            },
+            "via": "refreshes"
+          },
+          {
+            "ref": {
+              "id": "query:ListRestaurants",
+              "stableId": "query.restaurant.list",
+              "name": "ListRestaurants",
+              "kind": "query"
+            },
+            "via": "reads"
+          }
+        ],
+        "startsOn": {
+          "id": "view:RestaurantList",
+          "stableId": "view.restaurant.list",
+          "name": "RestaurantList",
+          "kind": "view"
+        },
+        "access": {
+          "mode": "ungated",
+          "capabilities": [],
+          "source": {
+            "kind": "invoked-operation",
+            "ref": {
+              "id": "mutation:SetRestaurantActive",
+              "stableId": "mutation.restaurant.set-active",
+              "name": "SetRestaurantActive",
+              "kind": "mutation"
+            }
+          }
+        }
+      }
+    ],
+    "resources": [
+      {
+        "ref": {
+          "id": "entity:Restaurant",
+          "stableId": "entity.restaurant",
+          "name": "Restaurant",
+          "kind": "entity"
+        },
+        "usedBy": [
+          {
+            "id": "flow:view.restaurant.list",
+            "stableId": "flow:view.restaurant.list",
+            "name": "Local Bistro",
+            "kind": "flow"
+          },
+          {
+            "id": "flow:view.bistro.story",
+            "stableId": "flow:view.bistro.story",
+            "name": "Our approach",
+            "kind": "flow"
+          }
+        ],
+        "readBy": [
+          {
+            "id": "query:ListRestaurants",
+            "stableId": "query.restaurant.list",
+            "name": "ListRestaurants",
+            "kind": "query"
+          }
+        ],
+        "changedBy": [
+          {
+            "id": "mutation:AddRestaurant",
+            "stableId": "mutation.restaurant.add",
+            "name": "AddRestaurant",
+            "kind": "mutation"
+          },
+          {
+            "id": "mutation:SetRestaurantActive",
+            "stableId": "mutation.restaurant.set-active",
+            "name": "SetRestaurantActive",
+            "kind": "mutation"
+          }
+        ]
+      }
+    ],
+    "automations": [
+      {
+        "on": {
+          "id": "event:RestaurantActiveChanged",
+          "stableId": "event.restaurant.active-changed",
+          "name": "RestaurantActiveChanged",
+          "kind": "event"
+        },
+        "runs": [
+          {
+            "id": "subscription:RestaurantUpdates",
+            "stableId": "subscription.restaurant.updates",
+            "name": "RestaurantUpdates",
+            "kind": "subscription"
+          }
+        ],
+        "refreshes": [
+          {
+            "id": "serverState:Restaurants",
+            "stableId": "server-state.restaurants",
+            "name": "Restaurants",
+            "kind": "serverState"
+          }
+        ]
+      }
+    ],
+    "issues": [
+      {
+        "finding": {
+          "severity": "error",
+          "kind": "ungated-operation",
+          "subjects": [
+            "query.restaurant.list"
+          ]
+        },
+        "flowId": "flow:view.restaurant.list",
+        "flowName": "Local Bistro"
+      },
+      {
+        "finding": {
+          "severity": "error",
+          "kind": "ungated-operation",
+          "subjects": [
+            "mutation.restaurant.add"
+          ]
+        },
+        "flowId": "flow:view.restaurant.list",
+        "flowName": "Local Bistro"
+      },
+      {
+        "finding": {
+          "severity": "error",
+          "kind": "ungated-operation",
+          "subjects": [
+            "mutation.restaurant.set-active"
+          ]
+        },
+        "flowId": "flow:view.restaurant.list",
+        "flowName": "Local Bistro"
+      }
+    ]
+  }
+}

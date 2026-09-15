@@ -1,0 +1,2630 @@
+{
+  "slug": "tinder",
+  "name": "Kindred",
+  "flows": [
+    {
+      "id": "flow:view.kindred.discover",
+      "name": "Discover",
+      "start": {
+        "kind": "route",
+        "ref": {
+          "id": "view:Discover",
+          "stableId": "view.kindred.discover",
+          "name": "Discover",
+          "kind": "view"
+        }
+      },
+      "steps": [
+        {
+          "ref": {
+            "id": "query:ReciprocalLikes",
+            "stableId": "query.kindred.reciprocal",
+            "name": "ReciprocalLikes",
+            "kind": "query"
+          },
+          "role": "read",
+          "sharedWith": [
+            {
+              "id": "flow:view.kindred.setup",
+              "stableId": "flow:view.kindred.setup",
+              "name": "Setup",
+              "kind": "flow"
+            }
+          ],
+          "access": {
+            "mode": "ungated",
+            "capabilities": [],
+            "source": {
+              "kind": "declared"
+            }
+          }
+        },
+        {
+          "ref": {
+            "id": "view:Discover",
+            "stableId": "view.kindred.discover",
+            "name": "Discover",
+            "kind": "view"
+          },
+          "role": "trigger",
+          "sharedWith": []
+        },
+        {
+          "ref": {
+            "id": "serverState:Discovery",
+            "stableId": "server-state.kindred.discovery",
+            "name": "Discovery",
+            "kind": "serverState"
+          },
+          "role": "read",
+          "sharedWith": []
+        },
+        {
+          "ref": {
+            "id": "query:DiscoverProfiles",
+            "stableId": "query.kindred.discover",
+            "name": "DiscoverProfiles",
+            "kind": "query"
+          },
+          "role": "read",
+          "sharedWith": [],
+          "access": {
+            "mode": "ungated",
+            "capabilities": [],
+            "source": {
+              "kind": "declared"
+            }
+          }
+        },
+        {
+          "ref": {
+            "id": "component:KindredNavigation",
+            "stableId": "component.kindred.navigation",
+            "name": "KindredNavigation",
+            "kind": "component"
+          },
+          "role": "presentation",
+          "sharedWith": [
+            {
+              "id": "flow:view.kindred.matches",
+              "stableId": "flow:view.kindred.matches",
+              "name": "Matches",
+              "kind": "flow"
+            },
+            {
+              "id": "flow:view.kindred.messages",
+              "stableId": "flow:view.kindred.messages",
+              "name": "Messages",
+              "kind": "flow"
+            },
+            {
+              "id": "flow:view.kindred.setup",
+              "stableId": "flow:view.kindred.setup",
+              "name": "Setup",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "component:SwipeDeckCard",
+            "stableId": "component.kindred.swipe-card",
+            "name": "SwipeDeckCard",
+            "kind": "component"
+          },
+          "role": "presentation",
+          "sharedWith": []
+        },
+        {
+          "ref": {
+            "id": "localState:DeckDrag",
+            "stableId": "local-state.kindred.deck-drag",
+            "name": "DeckDrag",
+            "kind": "localState"
+          },
+          "role": "change",
+          "sharedWith": []
+        },
+        {
+          "ref": {
+            "id": "derivedState:DeckMoving",
+            "stableId": "derived-state.kindred.deck-moving",
+            "name": "DeckMoving",
+            "kind": "derivedState"
+          },
+          "role": "read",
+          "sharedWith": []
+        },
+        {
+          "ref": {
+            "id": "action:RecordSwipe",
+            "stableId": "action.kindred.record-swipe",
+            "name": "RecordSwipe",
+            "kind": "action"
+          },
+          "role": "action",
+          "sharedWith": [
+            {
+              "id": "flow:view.kindred.setup",
+              "stableId": "flow:view.kindred.setup",
+              "name": "Setup",
+              "kind": "flow"
+            }
+          ],
+          "access": {
+            "mode": "ungated",
+            "capabilities": [],
+            "source": {
+              "kind": "invoked-operation",
+              "ref": {
+                "id": "mutation:SubmitSwipe",
+                "stableId": "mutation.kindred.submit-swipe",
+                "name": "SubmitSwipe",
+                "kind": "mutation"
+              }
+            }
+          }
+        },
+        {
+          "ref": {
+            "id": "entity:Profile",
+            "stableId": "entity.kindred.profile",
+            "name": "Profile",
+            "kind": "entity"
+          },
+          "role": "resource",
+          "sharedWith": [
+            {
+              "id": "flow:view.kindred.setup",
+              "stableId": "flow:view.kindred.setup",
+              "name": "Setup",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "mutation:SubmitSwipe",
+            "stableId": "mutation.kindred.submit-swipe",
+            "name": "SubmitSwipe",
+            "kind": "mutation"
+          },
+          "role": "change",
+          "sharedWith": [
+            {
+              "id": "flow:view.kindred.setup",
+              "stableId": "flow:view.kindred.setup",
+              "name": "Setup",
+              "kind": "flow"
+            }
+          ],
+          "access": {
+            "mode": "ungated",
+            "capabilities": [],
+            "source": {
+              "kind": "declared"
+            }
+          }
+        },
+        {
+          "ref": {
+            "id": "entity:Swipe",
+            "stableId": "entity.kindred.swipe",
+            "name": "Swipe",
+            "kind": "entity"
+          },
+          "role": "resource",
+          "sharedWith": [
+            {
+              "id": "flow:view.kindred.setup",
+              "stableId": "flow:view.kindred.setup",
+              "name": "Setup",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "entity:Match",
+            "stableId": "entity.kindred.match",
+            "name": "Match",
+            "kind": "entity"
+          },
+          "role": "resource",
+          "sharedWith": [
+            {
+              "id": "flow:view.kindred.matches",
+              "stableId": "flow:view.kindred.matches",
+              "name": "Matches",
+              "kind": "flow"
+            },
+            {
+              "id": "flow:view.kindred.setup",
+              "stableId": "flow:view.kindred.setup",
+              "name": "Setup",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "event:ProfilesChanged",
+            "stableId": "event.kindred.profiles-changed",
+            "name": "ProfilesChanged",
+            "kind": "event"
+          },
+          "role": "event",
+          "sharedWith": [
+            {
+              "id": "flow:view.kindred.setup",
+              "stableId": "flow:view.kindred.setup",
+              "name": "Setup",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "subscription:ProfileRefresh",
+            "stableId": "subscription.kindred.profiles",
+            "name": "ProfileRefresh",
+            "kind": "subscription"
+          },
+          "role": "effect",
+          "sharedWith": [
+            {
+              "id": "flow:view.kindred.setup",
+              "stableId": "flow:view.kindred.setup",
+              "name": "Setup",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "event:SwipeRecorded",
+            "stableId": "event.kindred.swipe-recorded",
+            "name": "SwipeRecorded",
+            "kind": "event"
+          },
+          "role": "event",
+          "sharedWith": [
+            {
+              "id": "flow:view.kindred.setup",
+              "stableId": "flow:view.kindred.setup",
+              "name": "Setup",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "subscription:SwipeRefresh",
+            "stableId": "subscription.kindred.swipes",
+            "name": "SwipeRefresh",
+            "kind": "subscription"
+          },
+          "role": "effect",
+          "sharedWith": [
+            {
+              "id": "flow:view.kindred.setup",
+              "stableId": "flow:view.kindred.setup",
+              "name": "Setup",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "event:MatchOpened",
+            "stableId": "event.kindred.match-opened",
+            "name": "MatchOpened",
+            "kind": "event"
+          },
+          "role": "event",
+          "sharedWith": [
+            {
+              "id": "flow:view.kindred.matches",
+              "stableId": "flow:view.kindred.matches",
+              "name": "Matches",
+              "kind": "flow"
+            },
+            {
+              "id": "flow:view.kindred.setup",
+              "stableId": "flow:view.kindred.setup",
+              "name": "Setup",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "subscription:MatchRefresh",
+            "stableId": "subscription.kindred.matches",
+            "name": "MatchRefresh",
+            "kind": "subscription"
+          },
+          "role": "effect",
+          "sharedWith": [
+            {
+              "id": "flow:view.kindred.matches",
+              "stableId": "flow:view.kindred.matches",
+              "name": "Matches",
+              "kind": "flow"
+            },
+            {
+              "id": "flow:view.kindred.setup",
+              "stableId": "flow:view.kindred.setup",
+              "name": "Setup",
+              "kind": "flow"
+            }
+          ]
+        }
+      ],
+      "relationships": [
+        {
+          "id": "query.kindred.discover|reads|entity.kindred.profile",
+          "from": "query.kindred.discover",
+          "to": "entity.kindred.profile",
+          "kind": "reads",
+          "source": {
+            "reference": "entity"
+          }
+        },
+        {
+          "id": "query.kindred.reciprocal|reads|entity.kindred.swipe",
+          "from": "query.kindred.reciprocal",
+          "to": "entity.kindred.swipe",
+          "kind": "reads",
+          "source": {
+            "reference": "entity"
+          }
+        },
+        {
+          "id": "mutation.kindred.submit-swipe|writes|entity.kindred.swipe",
+          "from": "mutation.kindred.submit-swipe",
+          "to": "entity.kindred.swipe",
+          "kind": "writes",
+          "source": {
+            "reference": "entity"
+          }
+        },
+        {
+          "id": "mutation.kindred.submit-swipe|reads|query.kindred.reciprocal",
+          "from": "mutation.kindred.submit-swipe",
+          "to": "query.kindred.reciprocal",
+          "kind": "reads",
+          "source": {
+            "reference": "query"
+          }
+        },
+        {
+          "id": "mutation.kindred.submit-swipe|writes|entity.kindred.match",
+          "from": "mutation.kindred.submit-swipe",
+          "to": "entity.kindred.match",
+          "kind": "writes",
+          "source": {
+            "reference": "entity"
+          }
+        },
+        {
+          "id": "mutation.kindred.submit-swipe|emits|event.kindred.match-opened",
+          "from": "mutation.kindred.submit-swipe",
+          "to": "event.kindred.match-opened",
+          "kind": "emits",
+          "source": {
+            "reference": "event"
+          }
+        },
+        {
+          "id": "mutation.kindred.submit-swipe|emits|event.kindred.swipe-recorded",
+          "from": "mutation.kindred.submit-swipe",
+          "to": "event.kindred.swipe-recorded",
+          "kind": "emits",
+          "source": {
+            "reference": "event"
+          }
+        },
+        {
+          "id": "action.kindred.record-swipe|calls|mutation.kindred.submit-swipe",
+          "from": "action.kindred.record-swipe",
+          "to": "mutation.kindred.submit-swipe",
+          "kind": "calls",
+          "source": {
+            "reference": "mutation"
+          }
+        },
+        {
+          "id": "event.kindred.profiles-changed|triggers|subscription.kindred.profiles",
+          "from": "event.kindred.profiles-changed",
+          "to": "subscription.kindred.profiles",
+          "kind": "triggers",
+          "source": {
+            "reference": "event",
+            "flipped": true
+          }
+        },
+        {
+          "id": "event.kindred.swipe-recorded|triggers|subscription.kindred.swipes",
+          "from": "event.kindred.swipe-recorded",
+          "to": "subscription.kindred.swipes",
+          "kind": "triggers",
+          "source": {
+            "reference": "event",
+            "flipped": true
+          }
+        },
+        {
+          "id": "event.kindred.match-opened|triggers|subscription.kindred.matches",
+          "from": "event.kindred.match-opened",
+          "to": "subscription.kindred.matches",
+          "kind": "triggers",
+          "source": {
+            "reference": "event",
+            "flipped": true
+          }
+        },
+        {
+          "id": "server-state.kindred.discovery|reads|query.kindred.discover",
+          "from": "server-state.kindred.discovery",
+          "to": "query.kindred.discover",
+          "kind": "reads",
+          "source": {
+            "reference": "query"
+          }
+        },
+        {
+          "id": "subscription.kindred.profiles|refreshes|server-state.kindred.discovery",
+          "from": "subscription.kindred.profiles",
+          "to": "server-state.kindred.discovery",
+          "kind": "refreshes",
+          "source": {
+            "reference": "subscriptions",
+            "flipped": true
+          }
+        },
+        {
+          "id": "subscription.kindred.swipes|refreshes|server-state.kindred.discovery",
+          "from": "subscription.kindred.swipes",
+          "to": "server-state.kindred.discovery",
+          "kind": "refreshes",
+          "source": {
+            "reference": "subscriptions",
+            "flipped": true
+          }
+        },
+        {
+          "id": "view.kindred.discover|reads|server-state.kindred.discovery",
+          "from": "view.kindred.discover",
+          "to": "server-state.kindred.discovery",
+          "kind": "reads",
+          "source": {
+            "reference": "data"
+          }
+        },
+        {
+          "id": "view.kindred.discover|renders|component.kindred.navigation",
+          "from": "view.kindred.discover",
+          "to": "component.kindred.navigation",
+          "kind": "renders",
+          "source": {
+            "reference": "component"
+          }
+        },
+        {
+          "id": "view.kindred.discover|renders|component.kindred.swipe-card",
+          "from": "view.kindred.discover",
+          "to": "component.kindred.swipe-card",
+          "kind": "renders",
+          "source": {
+            "reference": "component"
+          }
+        }
+      ],
+      "findings": [
+        {
+          "severity": "error",
+          "kind": "ungated-operation",
+          "subjects": [
+            "query.kindred.reciprocal"
+          ]
+        },
+        {
+          "severity": "error",
+          "kind": "ungated-operation",
+          "subjects": [
+            "query.kindred.discover"
+          ]
+        },
+        {
+          "severity": "error",
+          "kind": "ungated-operation",
+          "subjects": [
+            "mutation.kindred.submit-swipe"
+          ]
+        }
+      ],
+      "summary": {
+        "steps": 19,
+        "sharedSteps": 13,
+        "relationships": {
+          "calls": 1,
+          "reads": 5,
+          "writes": 2,
+          "emits": 2,
+          "triggers": 3,
+          "refreshes": 2,
+          "renders": 2,
+          "navigates": 0,
+          "retries": 0
+        },
+        "findings": {
+          "errors": 3,
+          "warnings": 0
+        }
+      }
+    },
+    {
+      "id": "flow:view.kindred.matches",
+      "name": "Matches",
+      "start": {
+        "kind": "route",
+        "ref": {
+          "id": "view:MatchList",
+          "stableId": "view.kindred.matches",
+          "name": "MatchList",
+          "kind": "view"
+        }
+      },
+      "steps": [
+        {
+          "ref": {
+            "id": "view:MatchList",
+            "stableId": "view.kindred.matches",
+            "name": "MatchList",
+            "kind": "view"
+          },
+          "role": "trigger",
+          "sharedWith": []
+        },
+        {
+          "ref": {
+            "id": "serverState:Matches",
+            "stableId": "server-state.kindred.matches",
+            "name": "Matches",
+            "kind": "serverState"
+          },
+          "role": "read",
+          "sharedWith": []
+        },
+        {
+          "ref": {
+            "id": "query:ListMatches",
+            "stableId": "query.kindred.matches",
+            "name": "ListMatches",
+            "kind": "query"
+          },
+          "role": "read",
+          "sharedWith": [],
+          "access": {
+            "mode": "ungated",
+            "capabilities": [],
+            "source": {
+              "kind": "declared"
+            }
+          }
+        },
+        {
+          "ref": {
+            "id": "component:KindredNavigation",
+            "stableId": "component.kindred.navigation",
+            "name": "KindredNavigation",
+            "kind": "component"
+          },
+          "role": "presentation",
+          "sharedWith": [
+            {
+              "id": "flow:view.kindred.discover",
+              "stableId": "flow:view.kindred.discover",
+              "name": "Discover",
+              "kind": "flow"
+            },
+            {
+              "id": "flow:view.kindred.messages",
+              "stableId": "flow:view.kindred.messages",
+              "name": "Messages",
+              "kind": "flow"
+            },
+            {
+              "id": "flow:view.kindred.setup",
+              "stableId": "flow:view.kindred.setup",
+              "name": "Setup",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "entity:Match",
+            "stableId": "entity.kindred.match",
+            "name": "Match",
+            "kind": "entity"
+          },
+          "role": "resource",
+          "sharedWith": [
+            {
+              "id": "flow:view.kindred.discover",
+              "stableId": "flow:view.kindred.discover",
+              "name": "Discover",
+              "kind": "flow"
+            },
+            {
+              "id": "flow:view.kindred.setup",
+              "stableId": "flow:view.kindred.setup",
+              "name": "Setup",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "event:MatchOpened",
+            "stableId": "event.kindred.match-opened",
+            "name": "MatchOpened",
+            "kind": "event"
+          },
+          "role": "event",
+          "sharedWith": [
+            {
+              "id": "flow:view.kindred.discover",
+              "stableId": "flow:view.kindred.discover",
+              "name": "Discover",
+              "kind": "flow"
+            },
+            {
+              "id": "flow:view.kindred.setup",
+              "stableId": "flow:view.kindred.setup",
+              "name": "Setup",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "subscription:MatchRefresh",
+            "stableId": "subscription.kindred.matches",
+            "name": "MatchRefresh",
+            "kind": "subscription"
+          },
+          "role": "effect",
+          "sharedWith": [
+            {
+              "id": "flow:view.kindred.discover",
+              "stableId": "flow:view.kindred.discover",
+              "name": "Discover",
+              "kind": "flow"
+            },
+            {
+              "id": "flow:view.kindred.setup",
+              "stableId": "flow:view.kindred.setup",
+              "name": "Setup",
+              "kind": "flow"
+            }
+          ]
+        }
+      ],
+      "relationships": [
+        {
+          "id": "query.kindred.matches|reads|entity.kindred.match",
+          "from": "query.kindred.matches",
+          "to": "entity.kindred.match",
+          "kind": "reads",
+          "source": {
+            "reference": "entity"
+          }
+        },
+        {
+          "id": "event.kindred.match-opened|triggers|subscription.kindred.matches",
+          "from": "event.kindred.match-opened",
+          "to": "subscription.kindred.matches",
+          "kind": "triggers",
+          "source": {
+            "reference": "event",
+            "flipped": true
+          }
+        },
+        {
+          "id": "server-state.kindred.matches|reads|query.kindred.matches",
+          "from": "server-state.kindred.matches",
+          "to": "query.kindred.matches",
+          "kind": "reads",
+          "source": {
+            "reference": "query"
+          }
+        },
+        {
+          "id": "subscription.kindred.matches|refreshes|server-state.kindred.matches",
+          "from": "subscription.kindred.matches",
+          "to": "server-state.kindred.matches",
+          "kind": "refreshes",
+          "source": {
+            "reference": "subscriptions",
+            "flipped": true
+          }
+        },
+        {
+          "id": "view.kindred.matches|reads|server-state.kindred.matches",
+          "from": "view.kindred.matches",
+          "to": "server-state.kindred.matches",
+          "kind": "reads",
+          "source": {
+            "reference": "data"
+          }
+        },
+        {
+          "id": "view.kindred.matches|renders|component.kindred.navigation",
+          "from": "view.kindred.matches",
+          "to": "component.kindred.navigation",
+          "kind": "renders",
+          "source": {
+            "reference": "component"
+          }
+        }
+      ],
+      "findings": [
+        {
+          "severity": "error",
+          "kind": "ungated-operation",
+          "subjects": [
+            "query.kindred.matches"
+          ]
+        }
+      ],
+      "summary": {
+        "steps": 7,
+        "sharedSteps": 4,
+        "relationships": {
+          "calls": 0,
+          "reads": 3,
+          "writes": 0,
+          "emits": 0,
+          "triggers": 1,
+          "refreshes": 1,
+          "renders": 1,
+          "navigates": 0,
+          "retries": 0
+        },
+        "findings": {
+          "errors": 1,
+          "warnings": 0
+        }
+      }
+    },
+    {
+      "id": "flow:view.kindred.messages",
+      "name": "Messages",
+      "start": {
+        "kind": "route",
+        "ref": {
+          "id": "view:Conversation",
+          "stableId": "view.kindred.messages",
+          "name": "Conversation",
+          "kind": "view"
+        }
+      },
+      "steps": [
+        {
+          "ref": {
+            "id": "view:Conversation",
+            "stableId": "view.kindred.messages",
+            "name": "Conversation",
+            "kind": "view"
+          },
+          "role": "trigger",
+          "sharedWith": []
+        },
+        {
+          "ref": {
+            "id": "serverState:Messages",
+            "stableId": "server-state.kindred.messages",
+            "name": "Messages",
+            "kind": "serverState"
+          },
+          "role": "read",
+          "sharedWith": []
+        },
+        {
+          "ref": {
+            "id": "query:ListMessages",
+            "stableId": "query.kindred.messages",
+            "name": "ListMessages",
+            "kind": "query"
+          },
+          "role": "read",
+          "sharedWith": [],
+          "access": {
+            "mode": "ungated",
+            "capabilities": [],
+            "source": {
+              "kind": "declared"
+            }
+          }
+        },
+        {
+          "ref": {
+            "id": "component:KindredNavigation",
+            "stableId": "component.kindred.navigation",
+            "name": "KindredNavigation",
+            "kind": "component"
+          },
+          "role": "presentation",
+          "sharedWith": [
+            {
+              "id": "flow:view.kindred.discover",
+              "stableId": "flow:view.kindred.discover",
+              "name": "Discover",
+              "kind": "flow"
+            },
+            {
+              "id": "flow:view.kindred.matches",
+              "stableId": "flow:view.kindred.matches",
+              "name": "Matches",
+              "kind": "flow"
+            },
+            {
+              "id": "flow:view.kindred.setup",
+              "stableId": "flow:view.kindred.setup",
+              "name": "Setup",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "action:SendChatMessage",
+            "stableId": "action.kindred.send-message",
+            "name": "SendChatMessage",
+            "kind": "action"
+          },
+          "role": "action",
+          "sharedWith": [],
+          "access": {
+            "mode": "ungated",
+            "capabilities": [],
+            "source": {
+              "kind": "invoked-operation",
+              "ref": {
+                "id": "mutation:SendMessage",
+                "stableId": "mutation.kindred.send-message",
+                "name": "SendMessage",
+                "kind": "mutation"
+              }
+            }
+          }
+        },
+        {
+          "ref": {
+            "id": "mutation:SendMessage",
+            "stableId": "mutation.kindred.send-message",
+            "name": "SendMessage",
+            "kind": "mutation"
+          },
+          "role": "change",
+          "sharedWith": [],
+          "access": {
+            "mode": "ungated",
+            "capabilities": [],
+            "source": {
+              "kind": "declared"
+            }
+          }
+        },
+        {
+          "ref": {
+            "id": "entity:Message",
+            "stableId": "entity.kindred.message",
+            "name": "Message",
+            "kind": "entity"
+          },
+          "role": "resource",
+          "sharedWith": []
+        },
+        {
+          "ref": {
+            "id": "event:MessageSent",
+            "stableId": "event.kindred.message-sent",
+            "name": "MessageSent",
+            "kind": "event"
+          },
+          "role": "event",
+          "sharedWith": []
+        },
+        {
+          "ref": {
+            "id": "subscription:MessageRefresh",
+            "stableId": "subscription.kindred.messages",
+            "name": "MessageRefresh",
+            "kind": "subscription"
+          },
+          "role": "effect",
+          "sharedWith": []
+        }
+      ],
+      "relationships": [
+        {
+          "id": "query.kindred.messages|reads|entity.kindred.message",
+          "from": "query.kindred.messages",
+          "to": "entity.kindred.message",
+          "kind": "reads",
+          "source": {
+            "reference": "entity"
+          }
+        },
+        {
+          "id": "mutation.kindred.send-message|writes|entity.kindred.message",
+          "from": "mutation.kindred.send-message",
+          "to": "entity.kindred.message",
+          "kind": "writes",
+          "source": {
+            "reference": "entity"
+          }
+        },
+        {
+          "id": "mutation.kindred.send-message|emits|event.kindred.message-sent",
+          "from": "mutation.kindred.send-message",
+          "to": "event.kindred.message-sent",
+          "kind": "emits",
+          "source": {
+            "reference": "event"
+          }
+        },
+        {
+          "id": "action.kindred.send-message|calls|mutation.kindred.send-message",
+          "from": "action.kindred.send-message",
+          "to": "mutation.kindred.send-message",
+          "kind": "calls",
+          "source": {
+            "reference": "mutation"
+          }
+        },
+        {
+          "id": "event.kindred.message-sent|triggers|subscription.kindred.messages",
+          "from": "event.kindred.message-sent",
+          "to": "subscription.kindred.messages",
+          "kind": "triggers",
+          "source": {
+            "reference": "event",
+            "flipped": true
+          }
+        },
+        {
+          "id": "server-state.kindred.messages|reads|query.kindred.messages",
+          "from": "server-state.kindred.messages",
+          "to": "query.kindred.messages",
+          "kind": "reads",
+          "source": {
+            "reference": "query"
+          }
+        },
+        {
+          "id": "subscription.kindred.messages|refreshes|server-state.kindred.messages",
+          "from": "subscription.kindred.messages",
+          "to": "server-state.kindred.messages",
+          "kind": "refreshes",
+          "source": {
+            "reference": "subscriptions",
+            "flipped": true
+          }
+        },
+        {
+          "id": "view.kindred.messages|reads|server-state.kindred.messages",
+          "from": "view.kindred.messages",
+          "to": "server-state.kindred.messages",
+          "kind": "reads",
+          "source": {
+            "reference": "data"
+          }
+        },
+        {
+          "id": "view.kindred.messages|renders|component.kindred.navigation",
+          "from": "view.kindred.messages",
+          "to": "component.kindred.navigation",
+          "kind": "renders",
+          "source": {
+            "reference": "component"
+          }
+        }
+      ],
+      "findings": [
+        {
+          "severity": "error",
+          "kind": "ungated-operation",
+          "subjects": [
+            "query.kindred.messages"
+          ]
+        },
+        {
+          "severity": "error",
+          "kind": "ungated-operation",
+          "subjects": [
+            "mutation.kindred.send-message"
+          ]
+        }
+      ],
+      "summary": {
+        "steps": 9,
+        "sharedSteps": 1,
+        "relationships": {
+          "calls": 1,
+          "reads": 3,
+          "writes": 1,
+          "emits": 1,
+          "triggers": 1,
+          "refreshes": 1,
+          "renders": 1,
+          "navigates": 0,
+          "retries": 0
+        },
+        "findings": {
+          "errors": 2,
+          "warnings": 0
+        }
+      }
+    },
+    {
+      "id": "flow:view.kindred.setup",
+      "name": "Setup",
+      "start": {
+        "kind": "route",
+        "ref": {
+          "id": "view:Setup",
+          "stableId": "view.kindred.setup",
+          "name": "Setup",
+          "kind": "view"
+        }
+      },
+      "steps": [
+        {
+          "ref": {
+            "id": "query:ReciprocalLikes",
+            "stableId": "query.kindred.reciprocal",
+            "name": "ReciprocalLikes",
+            "kind": "query"
+          },
+          "role": "read",
+          "sharedWith": [
+            {
+              "id": "flow:view.kindred.discover",
+              "stableId": "flow:view.kindred.discover",
+              "name": "Discover",
+              "kind": "flow"
+            }
+          ],
+          "access": {
+            "mode": "ungated",
+            "capabilities": [],
+            "source": {
+              "kind": "declared"
+            }
+          }
+        },
+        {
+          "ref": {
+            "id": "view:Setup",
+            "stableId": "view.kindred.setup",
+            "name": "Setup",
+            "kind": "view"
+          },
+          "role": "trigger",
+          "sharedWith": []
+        },
+        {
+          "ref": {
+            "id": "serverState:SwipeHistory",
+            "stableId": "server-state.kindred.swipes",
+            "name": "SwipeHistory",
+            "kind": "serverState"
+          },
+          "role": "read",
+          "sharedWith": []
+        },
+        {
+          "ref": {
+            "id": "query:ListSwipes",
+            "stableId": "query.kindred.swipes",
+            "name": "ListSwipes",
+            "kind": "query"
+          },
+          "role": "read",
+          "sharedWith": [],
+          "access": {
+            "mode": "ungated",
+            "capabilities": [],
+            "source": {
+              "kind": "declared"
+            }
+          }
+        },
+        {
+          "ref": {
+            "id": "component:KindredNavigation",
+            "stableId": "component.kindred.navigation",
+            "name": "KindredNavigation",
+            "kind": "component"
+          },
+          "role": "presentation",
+          "sharedWith": [
+            {
+              "id": "flow:view.kindred.discover",
+              "stableId": "flow:view.kindred.discover",
+              "name": "Discover",
+              "kind": "flow"
+            },
+            {
+              "id": "flow:view.kindred.matches",
+              "stableId": "flow:view.kindred.matches",
+              "name": "Matches",
+              "kind": "flow"
+            },
+            {
+              "id": "flow:view.kindred.messages",
+              "stableId": "flow:view.kindred.messages",
+              "name": "Messages",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "action:AddProfile",
+            "stableId": "action.kindred.add-profile",
+            "name": "AddProfile",
+            "kind": "action"
+          },
+          "role": "action",
+          "sharedWith": [],
+          "access": {
+            "mode": "ungated",
+            "capabilities": [],
+            "source": {
+              "kind": "invoked-operation",
+              "ref": {
+                "id": "mutation:CreateProfile",
+                "stableId": "mutation.kindred.create-profile",
+                "name": "CreateProfile",
+                "kind": "mutation"
+              }
+            }
+          }
+        },
+        {
+          "ref": {
+            "id": "action:RecordSwipe",
+            "stableId": "action.kindred.record-swipe",
+            "name": "RecordSwipe",
+            "kind": "action"
+          },
+          "role": "action",
+          "sharedWith": [
+            {
+              "id": "flow:view.kindred.discover",
+              "stableId": "flow:view.kindred.discover",
+              "name": "Discover",
+              "kind": "flow"
+            }
+          ],
+          "access": {
+            "mode": "ungated",
+            "capabilities": [],
+            "source": {
+              "kind": "invoked-operation",
+              "ref": {
+                "id": "mutation:SubmitSwipe",
+                "stableId": "mutation.kindred.submit-swipe",
+                "name": "SubmitSwipe",
+                "kind": "mutation"
+              }
+            }
+          }
+        },
+        {
+          "ref": {
+            "id": "mutation:CreateProfile",
+            "stableId": "mutation.kindred.create-profile",
+            "name": "CreateProfile",
+            "kind": "mutation"
+          },
+          "role": "change",
+          "sharedWith": [],
+          "access": {
+            "mode": "ungated",
+            "capabilities": [],
+            "source": {
+              "kind": "declared"
+            }
+          }
+        },
+        {
+          "ref": {
+            "id": "entity:Profile",
+            "stableId": "entity.kindred.profile",
+            "name": "Profile",
+            "kind": "entity"
+          },
+          "role": "resource",
+          "sharedWith": [
+            {
+              "id": "flow:view.kindred.discover",
+              "stableId": "flow:view.kindred.discover",
+              "name": "Discover",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "mutation:SubmitSwipe",
+            "stableId": "mutation.kindred.submit-swipe",
+            "name": "SubmitSwipe",
+            "kind": "mutation"
+          },
+          "role": "change",
+          "sharedWith": [
+            {
+              "id": "flow:view.kindred.discover",
+              "stableId": "flow:view.kindred.discover",
+              "name": "Discover",
+              "kind": "flow"
+            }
+          ],
+          "access": {
+            "mode": "ungated",
+            "capabilities": [],
+            "source": {
+              "kind": "declared"
+            }
+          }
+        },
+        {
+          "ref": {
+            "id": "entity:Swipe",
+            "stableId": "entity.kindred.swipe",
+            "name": "Swipe",
+            "kind": "entity"
+          },
+          "role": "resource",
+          "sharedWith": [
+            {
+              "id": "flow:view.kindred.discover",
+              "stableId": "flow:view.kindred.discover",
+              "name": "Discover",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "entity:Match",
+            "stableId": "entity.kindred.match",
+            "name": "Match",
+            "kind": "entity"
+          },
+          "role": "resource",
+          "sharedWith": [
+            {
+              "id": "flow:view.kindred.discover",
+              "stableId": "flow:view.kindred.discover",
+              "name": "Discover",
+              "kind": "flow"
+            },
+            {
+              "id": "flow:view.kindred.matches",
+              "stableId": "flow:view.kindred.matches",
+              "name": "Matches",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "event:ProfilesChanged",
+            "stableId": "event.kindred.profiles-changed",
+            "name": "ProfilesChanged",
+            "kind": "event"
+          },
+          "role": "event",
+          "sharedWith": [
+            {
+              "id": "flow:view.kindred.discover",
+              "stableId": "flow:view.kindred.discover",
+              "name": "Discover",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "subscription:ProfileRefresh",
+            "stableId": "subscription.kindred.profiles",
+            "name": "ProfileRefresh",
+            "kind": "subscription"
+          },
+          "role": "effect",
+          "sharedWith": [
+            {
+              "id": "flow:view.kindred.discover",
+              "stableId": "flow:view.kindred.discover",
+              "name": "Discover",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "event:SwipeRecorded",
+            "stableId": "event.kindred.swipe-recorded",
+            "name": "SwipeRecorded",
+            "kind": "event"
+          },
+          "role": "event",
+          "sharedWith": [
+            {
+              "id": "flow:view.kindred.discover",
+              "stableId": "flow:view.kindred.discover",
+              "name": "Discover",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "subscription:SwipeRefresh",
+            "stableId": "subscription.kindred.swipes",
+            "name": "SwipeRefresh",
+            "kind": "subscription"
+          },
+          "role": "effect",
+          "sharedWith": [
+            {
+              "id": "flow:view.kindred.discover",
+              "stableId": "flow:view.kindred.discover",
+              "name": "Discover",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "event:MatchOpened",
+            "stableId": "event.kindred.match-opened",
+            "name": "MatchOpened",
+            "kind": "event"
+          },
+          "role": "event",
+          "sharedWith": [
+            {
+              "id": "flow:view.kindred.discover",
+              "stableId": "flow:view.kindred.discover",
+              "name": "Discover",
+              "kind": "flow"
+            },
+            {
+              "id": "flow:view.kindred.matches",
+              "stableId": "flow:view.kindred.matches",
+              "name": "Matches",
+              "kind": "flow"
+            }
+          ]
+        },
+        {
+          "ref": {
+            "id": "subscription:MatchRefresh",
+            "stableId": "subscription.kindred.matches",
+            "name": "MatchRefresh",
+            "kind": "subscription"
+          },
+          "role": "effect",
+          "sharedWith": [
+            {
+              "id": "flow:view.kindred.discover",
+              "stableId": "flow:view.kindred.discover",
+              "name": "Discover",
+              "kind": "flow"
+            },
+            {
+              "id": "flow:view.kindred.matches",
+              "stableId": "flow:view.kindred.matches",
+              "name": "Matches",
+              "kind": "flow"
+            }
+          ]
+        }
+      ],
+      "relationships": [
+        {
+          "id": "query.kindred.reciprocal|reads|entity.kindred.swipe",
+          "from": "query.kindred.reciprocal",
+          "to": "entity.kindred.swipe",
+          "kind": "reads",
+          "source": {
+            "reference": "entity"
+          }
+        },
+        {
+          "id": "query.kindred.swipes|reads|entity.kindred.swipe",
+          "from": "query.kindred.swipes",
+          "to": "entity.kindred.swipe",
+          "kind": "reads",
+          "source": {
+            "reference": "entity"
+          }
+        },
+        {
+          "id": "mutation.kindred.create-profile|writes|entity.kindred.profile",
+          "from": "mutation.kindred.create-profile",
+          "to": "entity.kindred.profile",
+          "kind": "writes",
+          "source": {
+            "reference": "entity"
+          }
+        },
+        {
+          "id": "mutation.kindred.create-profile|emits|event.kindred.profiles-changed",
+          "from": "mutation.kindred.create-profile",
+          "to": "event.kindred.profiles-changed",
+          "kind": "emits",
+          "source": {
+            "reference": "event"
+          }
+        },
+        {
+          "id": "mutation.kindred.submit-swipe|writes|entity.kindred.swipe",
+          "from": "mutation.kindred.submit-swipe",
+          "to": "entity.kindred.swipe",
+          "kind": "writes",
+          "source": {
+            "reference": "entity"
+          }
+        },
+        {
+          "id": "mutation.kindred.submit-swipe|reads|query.kindred.reciprocal",
+          "from": "mutation.kindred.submit-swipe",
+          "to": "query.kindred.reciprocal",
+          "kind": "reads",
+          "source": {
+            "reference": "query"
+          }
+        },
+        {
+          "id": "mutation.kindred.submit-swipe|writes|entity.kindred.match",
+          "from": "mutation.kindred.submit-swipe",
+          "to": "entity.kindred.match",
+          "kind": "writes",
+          "source": {
+            "reference": "entity"
+          }
+        },
+        {
+          "id": "mutation.kindred.submit-swipe|emits|event.kindred.match-opened",
+          "from": "mutation.kindred.submit-swipe",
+          "to": "event.kindred.match-opened",
+          "kind": "emits",
+          "source": {
+            "reference": "event"
+          }
+        },
+        {
+          "id": "mutation.kindred.submit-swipe|emits|event.kindred.swipe-recorded",
+          "from": "mutation.kindred.submit-swipe",
+          "to": "event.kindred.swipe-recorded",
+          "kind": "emits",
+          "source": {
+            "reference": "event"
+          }
+        },
+        {
+          "id": "action.kindred.add-profile|calls|mutation.kindred.create-profile",
+          "from": "action.kindred.add-profile",
+          "to": "mutation.kindred.create-profile",
+          "kind": "calls",
+          "source": {
+            "reference": "mutation"
+          }
+        },
+        {
+          "id": "action.kindred.record-swipe|calls|mutation.kindred.submit-swipe",
+          "from": "action.kindred.record-swipe",
+          "to": "mutation.kindred.submit-swipe",
+          "kind": "calls",
+          "source": {
+            "reference": "mutation"
+          }
+        },
+        {
+          "id": "event.kindred.profiles-changed|triggers|subscription.kindred.profiles",
+          "from": "event.kindred.profiles-changed",
+          "to": "subscription.kindred.profiles",
+          "kind": "triggers",
+          "source": {
+            "reference": "event",
+            "flipped": true
+          }
+        },
+        {
+          "id": "event.kindred.swipe-recorded|triggers|subscription.kindred.swipes",
+          "from": "event.kindred.swipe-recorded",
+          "to": "subscription.kindred.swipes",
+          "kind": "triggers",
+          "source": {
+            "reference": "event",
+            "flipped": true
+          }
+        },
+        {
+          "id": "event.kindred.match-opened|triggers|subscription.kindred.matches",
+          "from": "event.kindred.match-opened",
+          "to": "subscription.kindred.matches",
+          "kind": "triggers",
+          "source": {
+            "reference": "event",
+            "flipped": true
+          }
+        },
+        {
+          "id": "server-state.kindred.swipes|reads|query.kindred.swipes",
+          "from": "server-state.kindred.swipes",
+          "to": "query.kindred.swipes",
+          "kind": "reads",
+          "source": {
+            "reference": "query"
+          }
+        },
+        {
+          "id": "subscription.kindred.swipes|refreshes|server-state.kindred.swipes",
+          "from": "subscription.kindred.swipes",
+          "to": "server-state.kindred.swipes",
+          "kind": "refreshes",
+          "source": {
+            "reference": "subscriptions",
+            "flipped": true
+          }
+        },
+        {
+          "id": "view.kindred.setup|reads|server-state.kindred.swipes",
+          "from": "view.kindred.setup",
+          "to": "server-state.kindred.swipes",
+          "kind": "reads",
+          "source": {
+            "reference": "data"
+          }
+        },
+        {
+          "id": "view.kindred.setup|renders|component.kindred.navigation",
+          "from": "view.kindred.setup",
+          "to": "component.kindred.navigation",
+          "kind": "renders",
+          "source": {
+            "reference": "component"
+          }
+        }
+      ],
+      "findings": [
+        {
+          "severity": "error",
+          "kind": "ungated-operation",
+          "subjects": [
+            "query.kindred.reciprocal"
+          ]
+        },
+        {
+          "severity": "error",
+          "kind": "ungated-operation",
+          "subjects": [
+            "query.kindred.swipes"
+          ]
+        },
+        {
+          "severity": "error",
+          "kind": "ungated-operation",
+          "subjects": [
+            "mutation.kindred.create-profile"
+          ]
+        },
+        {
+          "severity": "error",
+          "kind": "ungated-operation",
+          "subjects": [
+            "mutation.kindred.submit-swipe"
+          ]
+        }
+      ],
+      "summary": {
+        "steps": 18,
+        "sharedSteps": 13,
+        "relationships": {
+          "calls": 2,
+          "reads": 5,
+          "writes": 3,
+          "emits": 3,
+          "triggers": 3,
+          "refreshes": 1,
+          "renders": 1,
+          "navigates": 0,
+          "retries": 0
+        },
+        "findings": {
+          "errors": 4,
+          "warnings": 0
+        }
+      }
+    }
+  ],
+  "names": {
+    "type.kindred.profile-card": "ProfileCard",
+    "type.kindred.match-card": "MatchCard",
+    "type.kindred.swipe-activity": "SwipeActivity",
+    "type.kindred.message-card": "MessageCard",
+    "design-token.content-foreground": "ContentForeground",
+    "design-token.content-muted": "ContentMuted",
+    "design-token.content-typography": "ContentTypography",
+    "design-token.layout-spacing": "LayoutSpacing",
+    "design-token.collection-spacing": "CollectionSpacing",
+    "design-token.surface-canvas": "SurfaceCanvas",
+    "design-token.surface-card": "SurfaceCard",
+    "design-token.surface-subtle": "SurfaceSubtle",
+    "design-token.border-default": "BorderDefault",
+    "design-token.accent-background": "AccentBackground",
+    "design-token.control-background": "ControlBackground",
+    "design-token.control-foreground": "ControlForeground",
+    "design-token.control-radius": "ControlRadius",
+    "design-token.control-spacing": "ControlSpacing",
+    "design-token.component-radius": "ComponentRadius",
+    "design-token.component-background": "ComponentBackground",
+    "design-token.component-foreground": "ComponentForeground",
+    "design-token.link-foreground": "LinkForeground",
+    "design-token.focus-ring": "FocusRing",
+    "design-token.phone-breakpoint": "PhoneBreakpoint",
+    "design-token.tablet-breakpoint": "TabletBreakpoint",
+    "design-token.desktop-breakpoint": "DesktopBreakpoint",
+    "design-token.motion-swipe-spring": "MotionSwipeSpring",
+    "design-token.motion-swipe-duration": "MotionSwipeDuration",
+    "design-asset.kindred.mark": "KindredMark",
+    "design-system.kindred.web": "KindredWeb",
+    "design-system.kindred.native": "KindredNative",
+    "trait.timestamped": "Timestamped",
+    "entity.kindred.profile": "Profile",
+    "entity.kindred.swipe": "Swipe",
+    "entity.kindred.match": "Match",
+    "entity.kindred.message": "Message",
+    "invariant.kindred.profile-age": "ProfileAge",
+    "persistence.kindred": "KindredStore",
+    "predicate.is-positive-swipe": "IsPositiveSwipe",
+    "query.kindred.discover": "DiscoverProfiles",
+    "query.kindred.reciprocal": "ReciprocalLikes",
+    "query.kindred.matches": "ListMatches",
+    "query.kindred.swipes": "ListSwipes",
+    "query.kindred.messages": "ListMessages",
+    "event.kindred.profiles-changed": "ProfilesChanged",
+    "event.kindred.swipe-recorded": "SwipeRecorded",
+    "event.kindred.match-opened": "MatchOpened",
+    "event.kindred.message-sent": "MessageSent",
+    "mutation.kindred.create-profile": "CreateProfile",
+    "mutation.kindred.submit-swipe": "SubmitSwipe",
+    "mutation.kindred.send-message": "SendMessage",
+    "action.kindred.add-profile": "AddProfile",
+    "action.kindred.record-swipe": "RecordSwipe",
+    "action.kindred.send-message": "SendChatMessage",
+    "subscription.kindred.profiles": "ProfileRefresh",
+    "subscription.kindred.swipes": "SwipeRefresh",
+    "subscription.kindred.matches": "MatchRefresh",
+    "subscription.kindred.messages": "MessageRefresh",
+    "server-state.kindred.discovery": "Discovery",
+    "server-state.kindred.matches": "Matches",
+    "server-state.kindred.swipes": "SwipeHistory",
+    "server-state.kindred.messages": "Messages",
+    "classification.kindred.message-body": "PrivateMessageBody",
+    "observe.kindred.send-message": "SendMessage",
+    "component.kindred.navigation": "KindredNavigation",
+    "component.kindred.swipe-card": "SwipeDeckCard",
+    "local-state.kindred.deck-drag": "DeckDrag",
+    "derived-state.kindred.deck-moving": "DeckMoving",
+    "view.kindred.discover": "Discover",
+    "view.kindred.matches": "MatchList",
+    "view.kindred.messages": "Conversation",
+    "view.kindred.setup": "Setup",
+    "layout.kindred.shell": "KindredShell",
+    "navigation.kindred": "KindredNavigationGraph",
+    "target.local": "Local",
+    "target.expo": "Expo"
+  },
+  "studio": {
+    "version": 1,
+    "slug": "tinder",
+    "name": "Kindred",
+    "counts": {
+      "surfaces": 4,
+      "behaviors": 3,
+      "resources": 4,
+      "automations": 4,
+      "issues": 8
+    },
+    "surfaces": [
+      {
+        "ref": {
+          "id": "view:Discover",
+          "stableId": "view.kindred.discover",
+          "name": "Discover",
+          "kind": "view"
+        },
+        "flowId": "flow:view.kindred.discover",
+        "reads": [
+          {
+            "id": "serverState:Discovery",
+            "stableId": "server-state.kindred.discovery",
+            "name": "Discovery",
+            "kind": "serverState"
+          }
+        ],
+        "presents": [
+          {
+            "id": "component:KindredNavigation",
+            "stableId": "component.kindred.navigation",
+            "name": "KindredNavigation",
+            "kind": "component"
+          },
+          {
+            "id": "component:SwipeDeckCard",
+            "stableId": "component.kindred.swipe-card",
+            "name": "SwipeDeckCard",
+            "kind": "component"
+          }
+        ],
+        "behaviors": [
+          {
+            "id": "action:RecordSwipe",
+            "stableId": "action.kindred.record-swipe",
+            "name": "RecordSwipe",
+            "kind": "action"
+          }
+        ]
+      },
+      {
+        "ref": {
+          "id": "view:MatchList",
+          "stableId": "view.kindred.matches",
+          "name": "MatchList",
+          "kind": "view"
+        },
+        "flowId": "flow:view.kindred.matches",
+        "reads": [
+          {
+            "id": "serverState:Matches",
+            "stableId": "server-state.kindred.matches",
+            "name": "Matches",
+            "kind": "serverState"
+          }
+        ],
+        "presents": [
+          {
+            "id": "component:KindredNavigation",
+            "stableId": "component.kindred.navigation",
+            "name": "KindredNavigation",
+            "kind": "component"
+          }
+        ],
+        "behaviors": []
+      },
+      {
+        "ref": {
+          "id": "view:Conversation",
+          "stableId": "view.kindred.messages",
+          "name": "Conversation",
+          "kind": "view"
+        },
+        "flowId": "flow:view.kindred.messages",
+        "reads": [
+          {
+            "id": "serverState:Messages",
+            "stableId": "server-state.kindred.messages",
+            "name": "Messages",
+            "kind": "serverState"
+          }
+        ],
+        "presents": [
+          {
+            "id": "component:KindredNavigation",
+            "stableId": "component.kindred.navigation",
+            "name": "KindredNavigation",
+            "kind": "component"
+          }
+        ],
+        "behaviors": [
+          {
+            "id": "action:SendChatMessage",
+            "stableId": "action.kindred.send-message",
+            "name": "SendChatMessage",
+            "kind": "action"
+          }
+        ]
+      },
+      {
+        "ref": {
+          "id": "view:Setup",
+          "stableId": "view.kindred.setup",
+          "name": "Setup",
+          "kind": "view"
+        },
+        "flowId": "flow:view.kindred.setup",
+        "reads": [
+          {
+            "id": "serverState:SwipeHistory",
+            "stableId": "server-state.kindred.swipes",
+            "name": "SwipeHistory",
+            "kind": "serverState"
+          }
+        ],
+        "presents": [
+          {
+            "id": "component:KindredNavigation",
+            "stableId": "component.kindred.navigation",
+            "name": "KindredNavigation",
+            "kind": "component"
+          }
+        ],
+        "behaviors": [
+          {
+            "id": "action:AddProfile",
+            "stableId": "action.kindred.add-profile",
+            "name": "AddProfile",
+            "kind": "action"
+          },
+          {
+            "id": "action:RecordSwipe",
+            "stableId": "action.kindred.record-swipe",
+            "name": "RecordSwipe",
+            "kind": "action"
+          }
+        ]
+      }
+    ],
+    "behaviors": [
+      {
+        "ref": {
+          "id": "action:RecordSwipe",
+          "stableId": "action.kindred.record-swipe",
+          "name": "RecordSwipe",
+          "kind": "action"
+        },
+        "outcomes": [
+          {
+            "kind": "creates",
+            "target": {
+              "id": "entity:Swipe",
+              "stableId": "entity.kindred.swipe",
+              "name": "Swipe",
+              "kind": "entity"
+            }
+          },
+          {
+            "kind": "creates",
+            "target": {
+              "id": "entity:Match",
+              "stableId": "entity.kindred.match",
+              "name": "Match",
+              "kind": "entity"
+            }
+          },
+          {
+            "kind": "announces",
+            "target": {
+              "id": "event:MatchOpened",
+              "stableId": "event.kindred.match-opened",
+              "name": "MatchOpened",
+              "kind": "event"
+            }
+          },
+          {
+            "kind": "announces",
+            "target": {
+              "id": "event:SwipeRecorded",
+              "stableId": "event.kindred.swipe-recorded",
+              "name": "SwipeRecorded",
+              "kind": "event"
+            }
+          },
+          {
+            "kind": "refreshes",
+            "target": {
+              "id": "serverState:Discovery",
+              "stableId": "server-state.kindred.discovery",
+              "name": "Discovery",
+              "kind": "serverState"
+            }
+          }
+        ],
+        "trace": [
+          {
+            "ref": {
+              "id": "action:RecordSwipe",
+              "stableId": "action.kindred.record-swipe",
+              "name": "RecordSwipe",
+              "kind": "action"
+            }
+          },
+          {
+            "ref": {
+              "id": "mutation:SubmitSwipe",
+              "stableId": "mutation.kindred.submit-swipe",
+              "name": "SubmitSwipe",
+              "kind": "mutation"
+            },
+            "via": "calls"
+          },
+          {
+            "ref": {
+              "id": "entity:Swipe",
+              "stableId": "entity.kindred.swipe",
+              "name": "Swipe",
+              "kind": "entity"
+            },
+            "via": "writes"
+          },
+          {
+            "ref": {
+              "id": "query:ReciprocalLikes",
+              "stableId": "query.kindred.reciprocal",
+              "name": "ReciprocalLikes",
+              "kind": "query"
+            },
+            "via": "reads"
+          },
+          {
+            "ref": {
+              "id": "entity:Match",
+              "stableId": "entity.kindred.match",
+              "name": "Match",
+              "kind": "entity"
+            },
+            "via": "writes"
+          },
+          {
+            "ref": {
+              "id": "event:MatchOpened",
+              "stableId": "event.kindred.match-opened",
+              "name": "MatchOpened",
+              "kind": "event"
+            },
+            "via": "emits"
+          },
+          {
+            "ref": {
+              "id": "event:SwipeRecorded",
+              "stableId": "event.kindred.swipe-recorded",
+              "name": "SwipeRecorded",
+              "kind": "event"
+            },
+            "via": "emits"
+          },
+          {
+            "ref": {
+              "id": "subscription:MatchRefresh",
+              "stableId": "subscription.kindred.matches",
+              "name": "MatchRefresh",
+              "kind": "subscription"
+            },
+            "via": "triggers"
+          },
+          {
+            "ref": {
+              "id": "subscription:SwipeRefresh",
+              "stableId": "subscription.kindred.swipes",
+              "name": "SwipeRefresh",
+              "kind": "subscription"
+            },
+            "via": "triggers"
+          },
+          {
+            "ref": {
+              "id": "serverState:Discovery",
+              "stableId": "server-state.kindred.discovery",
+              "name": "Discovery",
+              "kind": "serverState"
+            },
+            "via": "refreshes"
+          },
+          {
+            "ref": {
+              "id": "query:DiscoverProfiles",
+              "stableId": "query.kindred.discover",
+              "name": "DiscoverProfiles",
+              "kind": "query"
+            },
+            "via": "reads"
+          },
+          {
+            "ref": {
+              "id": "entity:Profile",
+              "stableId": "entity.kindred.profile",
+              "name": "Profile",
+              "kind": "entity"
+            },
+            "via": "reads"
+          }
+        ],
+        "startsOn": {
+          "id": "view:Discover",
+          "stableId": "view.kindred.discover",
+          "name": "Discover",
+          "kind": "view"
+        },
+        "access": {
+          "mode": "ungated",
+          "capabilities": [],
+          "source": {
+            "kind": "invoked-operation",
+            "ref": {
+              "id": "mutation:SubmitSwipe",
+              "stableId": "mutation.kindred.submit-swipe",
+              "name": "SubmitSwipe",
+              "kind": "mutation"
+            }
+          }
+        }
+      },
+      {
+        "ref": {
+          "id": "action:SendChatMessage",
+          "stableId": "action.kindred.send-message",
+          "name": "SendChatMessage",
+          "kind": "action"
+        },
+        "outcomes": [
+          {
+            "kind": "creates",
+            "target": {
+              "id": "entity:Message",
+              "stableId": "entity.kindred.message",
+              "name": "Message",
+              "kind": "entity"
+            }
+          },
+          {
+            "kind": "announces",
+            "target": {
+              "id": "event:MessageSent",
+              "stableId": "event.kindred.message-sent",
+              "name": "MessageSent",
+              "kind": "event"
+            }
+          },
+          {
+            "kind": "refreshes",
+            "target": {
+              "id": "serverState:Messages",
+              "stableId": "server-state.kindred.messages",
+              "name": "Messages",
+              "kind": "serverState"
+            }
+          }
+        ],
+        "trace": [
+          {
+            "ref": {
+              "id": "action:SendChatMessage",
+              "stableId": "action.kindred.send-message",
+              "name": "SendChatMessage",
+              "kind": "action"
+            }
+          },
+          {
+            "ref": {
+              "id": "mutation:SendMessage",
+              "stableId": "mutation.kindred.send-message",
+              "name": "SendMessage",
+              "kind": "mutation"
+            },
+            "via": "calls"
+          },
+          {
+            "ref": {
+              "id": "entity:Message",
+              "stableId": "entity.kindred.message",
+              "name": "Message",
+              "kind": "entity"
+            },
+            "via": "writes"
+          },
+          {
+            "ref": {
+              "id": "event:MessageSent",
+              "stableId": "event.kindred.message-sent",
+              "name": "MessageSent",
+              "kind": "event"
+            },
+            "via": "emits"
+          },
+          {
+            "ref": {
+              "id": "subscription:MessageRefresh",
+              "stableId": "subscription.kindred.messages",
+              "name": "MessageRefresh",
+              "kind": "subscription"
+            },
+            "via": "triggers"
+          },
+          {
+            "ref": {
+              "id": "serverState:Messages",
+              "stableId": "server-state.kindred.messages",
+              "name": "Messages",
+              "kind": "serverState"
+            },
+            "via": "refreshes"
+          },
+          {
+            "ref": {
+              "id": "query:ListMessages",
+              "stableId": "query.kindred.messages",
+              "name": "ListMessages",
+              "kind": "query"
+            },
+            "via": "reads"
+          }
+        ],
+        "startsOn": {
+          "id": "view:Conversation",
+          "stableId": "view.kindred.messages",
+          "name": "Conversation",
+          "kind": "view"
+        },
+        "access": {
+          "mode": "ungated",
+          "capabilities": [],
+          "source": {
+            "kind": "invoked-operation",
+            "ref": {
+              "id": "mutation:SendMessage",
+              "stableId": "mutation.kindred.send-message",
+              "name": "SendMessage",
+              "kind": "mutation"
+            }
+          }
+        }
+      },
+      {
+        "ref": {
+          "id": "action:AddProfile",
+          "stableId": "action.kindred.add-profile",
+          "name": "AddProfile",
+          "kind": "action"
+        },
+        "outcomes": [
+          {
+            "kind": "creates",
+            "target": {
+              "id": "entity:Profile",
+              "stableId": "entity.kindred.profile",
+              "name": "Profile",
+              "kind": "entity"
+            }
+          },
+          {
+            "kind": "announces",
+            "target": {
+              "id": "event:ProfilesChanged",
+              "stableId": "event.kindred.profiles-changed",
+              "name": "ProfilesChanged",
+              "kind": "event"
+            }
+          }
+        ],
+        "trace": [
+          {
+            "ref": {
+              "id": "action:AddProfile",
+              "stableId": "action.kindred.add-profile",
+              "name": "AddProfile",
+              "kind": "action"
+            }
+          },
+          {
+            "ref": {
+              "id": "mutation:CreateProfile",
+              "stableId": "mutation.kindred.create-profile",
+              "name": "CreateProfile",
+              "kind": "mutation"
+            },
+            "via": "calls"
+          },
+          {
+            "ref": {
+              "id": "entity:Profile",
+              "stableId": "entity.kindred.profile",
+              "name": "Profile",
+              "kind": "entity"
+            },
+            "via": "writes"
+          },
+          {
+            "ref": {
+              "id": "event:ProfilesChanged",
+              "stableId": "event.kindred.profiles-changed",
+              "name": "ProfilesChanged",
+              "kind": "event"
+            },
+            "via": "emits"
+          },
+          {
+            "ref": {
+              "id": "subscription:ProfileRefresh",
+              "stableId": "subscription.kindred.profiles",
+              "name": "ProfileRefresh",
+              "kind": "subscription"
+            },
+            "via": "triggers"
+          }
+        ],
+        "startsOn": {
+          "id": "view:Setup",
+          "stableId": "view.kindred.setup",
+          "name": "Setup",
+          "kind": "view"
+        },
+        "access": {
+          "mode": "ungated",
+          "capabilities": [],
+          "source": {
+            "kind": "invoked-operation",
+            "ref": {
+              "id": "mutation:CreateProfile",
+              "stableId": "mutation.kindred.create-profile",
+              "name": "CreateProfile",
+              "kind": "mutation"
+            }
+          }
+        }
+      }
+    ],
+    "resources": [
+      {
+        "ref": {
+          "id": "entity:Profile",
+          "stableId": "entity.kindred.profile",
+          "name": "Profile",
+          "kind": "entity"
+        },
+        "usedBy": [
+          {
+            "id": "flow:view.kindred.discover",
+            "stableId": "flow:view.kindred.discover",
+            "name": "Discover",
+            "kind": "flow"
+          },
+          {
+            "id": "flow:view.kindred.setup",
+            "stableId": "flow:view.kindred.setup",
+            "name": "Setup",
+            "kind": "flow"
+          }
+        ],
+        "readBy": [
+          {
+            "id": "query:DiscoverProfiles",
+            "stableId": "query.kindred.discover",
+            "name": "DiscoverProfiles",
+            "kind": "query"
+          }
+        ],
+        "changedBy": [
+          {
+            "id": "mutation:CreateProfile",
+            "stableId": "mutation.kindred.create-profile",
+            "name": "CreateProfile",
+            "kind": "mutation"
+          }
+        ]
+      },
+      {
+        "ref": {
+          "id": "entity:Swipe",
+          "stableId": "entity.kindred.swipe",
+          "name": "Swipe",
+          "kind": "entity"
+        },
+        "usedBy": [
+          {
+            "id": "flow:view.kindred.discover",
+            "stableId": "flow:view.kindred.discover",
+            "name": "Discover",
+            "kind": "flow"
+          },
+          {
+            "id": "flow:view.kindred.setup",
+            "stableId": "flow:view.kindred.setup",
+            "name": "Setup",
+            "kind": "flow"
+          }
+        ],
+        "readBy": [
+          {
+            "id": "query:ReciprocalLikes",
+            "stableId": "query.kindred.reciprocal",
+            "name": "ReciprocalLikes",
+            "kind": "query"
+          },
+          {
+            "id": "query:ListSwipes",
+            "stableId": "query.kindred.swipes",
+            "name": "ListSwipes",
+            "kind": "query"
+          }
+        ],
+        "changedBy": [
+          {
+            "id": "mutation:SubmitSwipe",
+            "stableId": "mutation.kindred.submit-swipe",
+            "name": "SubmitSwipe",
+            "kind": "mutation"
+          }
+        ]
+      },
+      {
+        "ref": {
+          "id": "entity:Match",
+          "stableId": "entity.kindred.match",
+          "name": "Match",
+          "kind": "entity"
+        },
+        "usedBy": [
+          {
+            "id": "flow:view.kindred.discover",
+            "stableId": "flow:view.kindred.discover",
+            "name": "Discover",
+            "kind": "flow"
+          },
+          {
+            "id": "flow:view.kindred.matches",
+            "stableId": "flow:view.kindred.matches",
+            "name": "Matches",
+            "kind": "flow"
+          },
+          {
+            "id": "flow:view.kindred.setup",
+            "stableId": "flow:view.kindred.setup",
+            "name": "Setup",
+            "kind": "flow"
+          }
+        ],
+        "readBy": [
+          {
+            "id": "query:ListMatches",
+            "stableId": "query.kindred.matches",
+            "name": "ListMatches",
+            "kind": "query"
+          }
+        ],
+        "changedBy": [
+          {
+            "id": "mutation:SubmitSwipe",
+            "stableId": "mutation.kindred.submit-swipe",
+            "name": "SubmitSwipe",
+            "kind": "mutation"
+          }
+        ]
+      },
+      {
+        "ref": {
+          "id": "entity:Message",
+          "stableId": "entity.kindred.message",
+          "name": "Message",
+          "kind": "entity"
+        },
+        "usedBy": [
+          {
+            "id": "flow:view.kindred.messages",
+            "stableId": "flow:view.kindred.messages",
+            "name": "Messages",
+            "kind": "flow"
+          }
+        ],
+        "readBy": [
+          {
+            "id": "query:ListMessages",
+            "stableId": "query.kindred.messages",
+            "name": "ListMessages",
+            "kind": "query"
+          }
+        ],
+        "changedBy": [
+          {
+            "id": "mutation:SendMessage",
+            "stableId": "mutation.kindred.send-message",
+            "name": "SendMessage",
+            "kind": "mutation"
+          }
+        ]
+      }
+    ],
+    "automations": [
+      {
+        "on": {
+          "id": "event:ProfilesChanged",
+          "stableId": "event.kindred.profiles-changed",
+          "name": "ProfilesChanged",
+          "kind": "event"
+        },
+        "runs": [
+          {
+            "id": "subscription:ProfileRefresh",
+            "stableId": "subscription.kindred.profiles",
+            "name": "ProfileRefresh",
+            "kind": "subscription"
+          }
+        ],
+        "refreshes": [
+          {
+            "id": "serverState:Discovery",
+            "stableId": "server-state.kindred.discovery",
+            "name": "Discovery",
+            "kind": "serverState"
+          }
+        ]
+      },
+      {
+        "on": {
+          "id": "event:SwipeRecorded",
+          "stableId": "event.kindred.swipe-recorded",
+          "name": "SwipeRecorded",
+          "kind": "event"
+        },
+        "runs": [
+          {
+            "id": "subscription:SwipeRefresh",
+            "stableId": "subscription.kindred.swipes",
+            "name": "SwipeRefresh",
+            "kind": "subscription"
+          }
+        ],
+        "refreshes": [
+          {
+            "id": "serverState:Discovery",
+            "stableId": "server-state.kindred.discovery",
+            "name": "Discovery",
+            "kind": "serverState"
+          }
+        ]
+      },
+      {
+        "on": {
+          "id": "event:MatchOpened",
+          "stableId": "event.kindred.match-opened",
+          "name": "MatchOpened",
+          "kind": "event"
+        },
+        "runs": [
+          {
+            "id": "subscription:MatchRefresh",
+            "stableId": "subscription.kindred.matches",
+            "name": "MatchRefresh",
+            "kind": "subscription"
+          }
+        ],
+        "refreshes": []
+      },
+      {
+        "on": {
+          "id": "event:MessageSent",
+          "stableId": "event.kindred.message-sent",
+          "name": "MessageSent",
+          "kind": "event"
+        },
+        "runs": [
+          {
+            "id": "subscription:MessageRefresh",
+            "stableId": "subscription.kindred.messages",
+            "name": "MessageRefresh",
+            "kind": "subscription"
+          }
+        ],
+        "refreshes": [
+          {
+            "id": "serverState:Messages",
+            "stableId": "server-state.kindred.messages",
+            "name": "Messages",
+            "kind": "serverState"
+          }
+        ]
+      }
+    ],
+    "issues": [
+      {
+        "finding": {
+          "severity": "error",
+          "kind": "ungated-operation",
+          "subjects": [
+            "query.kindred.reciprocal"
+          ]
+        },
+        "flowId": "flow:view.kindred.discover",
+        "flowName": "Discover"
+      },
+      {
+        "finding": {
+          "severity": "error",
+          "kind": "ungated-operation",
+          "subjects": [
+            "query.kindred.discover"
+          ]
+        },
+        "flowId": "flow:view.kindred.discover",
+        "flowName": "Discover"
+      },
+      {
+        "finding": {
+          "severity": "error",
+          "kind": "ungated-operation",
+          "subjects": [
+            "mutation.kindred.submit-swipe"
+          ]
+        },
+        "flowId": "flow:view.kindred.discover",
+        "flowName": "Discover"
+      },
+      {
+        "finding": {
+          "severity": "error",
+          "kind": "ungated-operation",
+          "subjects": [
+            "query.kindred.matches"
+          ]
+        },
+        "flowId": "flow:view.kindred.matches",
+        "flowName": "Matches"
+      },
+      {
+        "finding": {
+          "severity": "error",
+          "kind": "ungated-operation",
+          "subjects": [
+            "query.kindred.messages"
+          ]
+        },
+        "flowId": "flow:view.kindred.messages",
+        "flowName": "Messages"
+      },
+      {
+        "finding": {
+          "severity": "error",
+          "kind": "ungated-operation",
+          "subjects": [
+            "mutation.kindred.send-message"
+          ]
+        },
+        "flowId": "flow:view.kindred.messages",
+        "flowName": "Messages"
+      },
+      {
+        "finding": {
+          "severity": "error",
+          "kind": "ungated-operation",
+          "subjects": [
+            "query.kindred.swipes"
+          ]
+        },
+        "flowId": "flow:view.kindred.setup",
+        "flowName": "Setup"
+      },
+      {
+        "finding": {
+          "severity": "error",
+          "kind": "ungated-operation",
+          "subjects": [
+            "mutation.kindred.create-profile"
+          ]
+        },
+        "flowId": "flow:view.kindred.setup",
+        "flowName": "Setup"
+      }
+    ]
+  }
+}

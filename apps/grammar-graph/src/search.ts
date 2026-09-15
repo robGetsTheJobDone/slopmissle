@@ -9,11 +9,12 @@
  * keyword shown beside the human phrase, plus the alias that actually matched,
  * so the keyword is learned by being answered with rather than by a toggle.
  *
- * Selecting a result navigates: a declaration to its owning flow or app family
- * with the declaration selected, a kind to the family that holds it.
+ * Selecting a result navigates: a declaration to its owning flow, or to the
+ * catalogue scrolled to the CATEGORY that holds it; a kind to the category that
+ * holds it. Either way there are two destinations, never nine - the category is
+ * where the catalogue lands, not a door of its own.
  */
 import type { Family, FlowDecomposition } from "./flow-model.js";
-import { familyOf } from "./flow-model.js";
 import {
   contractLabels,
   describeEntry,
@@ -22,6 +23,7 @@ import {
   type DescribeEntry,
   type LabelSource,
 } from "./app-tier.js";
+import { categoryOf as ontologyCategoryOf, type Category } from "./ontology.js";
 import {
   emitNavigation,
   ensureAppTierStyles,
@@ -61,7 +63,8 @@ export type SearchResult = KindResult | DeclarationResult;
 export interface SearchDependencies {
   labels?: LabelSource | undefined;
   describe?: DescribeEntry | undefined;
-  familyOf?: ((kind: string) => Family) | undefined;
+  /** Category seam. Defaults to the ontology, which is total over every kind. */
+  categoryOf?: ((kind: string) => Category | undefined) | undefined;
 }
 
 function normalise(term: string): string {
@@ -77,12 +80,14 @@ function kindHits(term: string, labels: LabelSource): ReturnType<LabelSource["se
   }
 }
 
-function resolveFamily(kind: string, decomposition: FlowDecomposition, describe: DescribeEntry, fallback: (kind: string) => Family): Family | undefined {
-  for (const [family, entries] of Object.entries(decomposition.appTier) as Array<[Family, FlowDecomposition["appTier"][Family]]>) {
-    if (entries.some((entry) => describe(entry).kind === kind)) return family;
-  }
+/**
+ * Which category the catalogue should land on for a kind. The ontology is total
+ * over the grammar, so this normally always answers; a seam that cannot answer
+ * degrades to the catalogue's default view rather than guessing.
+ */
+function resolveCategory(kind: string, classify: (kind: string) => Category | undefined): Category | undefined {
   try {
-    return fallback(kind);
+    return classify(kind);
   } catch {
     return undefined;
   }
@@ -105,14 +110,17 @@ export function searchResults(rawTerm: string, decomposition: FlowDecomposition,
   if (!term) return [];
   const labels = dependencies.labels ?? contractLabels;
   const describe = dependencies.describe ?? describeEntry;
-  const fallbackFamily = dependencies.familyOf ?? familyOf;
+  const classify = dependencies.categoryOf ?? ontologyCategoryOf;
   const results: SearchResult[] = [];
 
   // Declarations: app-tier furniture, then flow members.
   const seen = new Set<string>();
   const declarations: Array<{ entry: { id: string; stableId: string }; surface: StudioSurface }> = [];
   for (const family of Object.keys(decomposition.appTier) as Family[]) {
-    for (const entry of decomposition.appTier[family]) declarations.push({ entry, surface: { kind: "app", family } });
+    for (const entry of decomposition.appTier[family]) {
+      const category = resolveCategory(describe(entry).kind, classify);
+      declarations.push({ entry, surface: category ? { kind: "app", family: category } : { kind: "app" } });
+    }
   }
   for (const flow of decomposition.flows) {
     for (const member of flow.members) declarations.push({ entry: member, surface: { kind: "flow", flowId: flow.id } });
@@ -138,7 +146,7 @@ export function searchResults(rawTerm: string, decomposition: FlowDecomposition,
   }
 
   for (const hit of kindHits(term, labels)) {
-    const family = resolveFamily(hit.kind, decomposition, describe, fallbackFamily);
+    const category = resolveCategory(hit.kind, classify);
     results.push({
       type: "kind",
       keyword: hit.label.keyword,
@@ -146,7 +154,7 @@ export function searchResults(rawTerm: string, decomposition: FlowDecomposition,
       gloss: hit.label.gloss,
       matched: hit.matched,
       score: hit.score,
-      surface: family ? { kind: "app", family } : { kind: "app" },
+      surface: category ? { kind: "app", family: category } : { kind: "app" },
       select: undefined,
     });
   }

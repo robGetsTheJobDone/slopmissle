@@ -1,0 +1,115 @@
+{
+  "slug": "scheduled-worker",
+  "name": "ScheduledWorker",
+  "flows": [
+    {
+      "id": "flow:schedule.every-hour",
+      "name": "Every Hour",
+      "start": {
+        "kind": "schedule",
+        "ref": {
+          "id": "schedule:EveryHour",
+          "stableId": "schedule.every-hour",
+          "name": "EveryHour",
+          "kind": "schedule"
+        }
+      },
+      "steps": [
+        {
+          "ref": {
+            "id": "schedule:EveryHour",
+            "stableId": "schedule.every-hour",
+            "name": "EveryHour",
+            "kind": "schedule"
+          },
+          "role": "trigger",
+          "sharedWith": []
+        },
+        {
+          "ref": {
+            "id": "workflow:ExpirySweep",
+            "stableId": "workflow.expiry-sweep",
+            "name": "ExpirySweep",
+            "kind": "workflow"
+          },
+          "role": "effect",
+          "sharedWith": []
+        },
+        {
+          "ref": {
+            "id": "job:SweepExpired",
+            "stableId": "job.sweep-expired",
+            "name": "SweepExpired",
+            "kind": "job"
+          },
+          "role": "effect",
+          "sharedWith": []
+        }
+      ],
+      "relationships": [
+        {
+          "id": "workflow.expiry-sweep|calls|job.sweep-expired",
+          "from": "workflow.expiry-sweep",
+          "to": "job.sweep-expired",
+          "kind": "calls",
+          "source": {
+            "reference": "jobs"
+          }
+        }
+      ],
+      "findings": [],
+      "summary": {
+        "steps": 3,
+        "sharedSteps": 0,
+        "relationships": {
+          "calls": 1,
+          "reads": 0,
+          "writes": 0,
+          "emits": 0,
+          "triggers": 0,
+          "refreshes": 0,
+          "renders": 0,
+          "navigates": 0,
+          "retries": 0
+        },
+        "findings": {
+          "errors": 0,
+          "warnings": 0
+        }
+      }
+    }
+  ],
+  "names": {
+    "configuration.redis-url": "RedisUrl",
+    "configuration.database-url": "DatabaseUrl",
+    "entity.sweep-record": "SweepRecord",
+    "extern-handler.sweep-expired": "sweepExpired",
+    "job.sweep-expired": "SweepExpired",
+    "workflow.expiry-sweep": "ExpirySweep",
+    "schedule.every-hour": "EveryHour",
+    "key-value-store.runtime-state": "RuntimeState",
+    "key-value-adapter.runtime-redis": "RuntimeRedis",
+    "idempotency-policy.scheduled-sweep": "ScheduledSweep",
+    "scheduler-adapter.durable-scheduler": "DurableScheduler",
+    "deployment.production-runtime": "ProductionRuntime",
+    "persistence.main-store": "MainStore",
+    "target.production": "Production"
+  },
+  "studio": {
+    "version": 1,
+    "slug": "scheduled-worker",
+    "name": "ScheduledWorker",
+    "counts": {
+      "surfaces": 0,
+      "behaviors": 0,
+      "resources": 0,
+      "automations": 0,
+      "issues": 0
+    },
+    "surfaces": [],
+    "behaviors": [],
+    "resources": [],
+    "automations": [],
+    "issues": []
+  }
+}

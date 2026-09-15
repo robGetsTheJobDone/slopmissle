@@ -1,0 +1,216 @@
+/*
+ * Detail surface: the permission grid, the schema, the swatches, the config
+ * form and the raw declaration.
+ *
+ * Shipped as its own stylesheet so the studio's `style.css` is untouched; the
+ * link is injected by `ensureDetailSurfaceStyles` on first mount. Tokens fall
+ * back to their own values so this file renders correctly even before the
+ * studio theme defines them.
+ */
+
+.detail-surface {
+  /* Prefer an explicit --studio-* override, then the studio's own theme
+     tokens, then the standalone light fallback. */
+  --detail-ground: var(--studio-ground, var(--panel, #f4f5f8));
+  --detail-surface: var(--studio-surface, var(--bg, #ffffff));
+  --detail-ink: var(--studio-ink, var(--text, #14181f));
+  --detail-muted: var(--studio-muted, var(--muted, #5a6376));
+  --detail-rule: var(--studio-rule, var(--border, #d4d9e3));
+  --detail-accent: var(--studio-accent, var(--accent, #5b2ee5));
+  --detail-accent-soft: var(--studio-accent-soft, var(--soft, #ece7ff));
+  --detail-alarm: #b3261e;
+  --detail-alarm-soft: #fdecea;
+  --detail-yes: #1c6c46;
+  --detail-mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  display: block;
+  overflow: auto;
+  padding: 0.75rem;
+  background: var(--detail-surface);
+  color: var(--detail-ink);
+}
+
+.detail-body { display: flex; flex-direction: column; gap: 0.75rem; }
+
+/* ----------------------------------------------------------------- head */
+
+.detail-head { display: flex; flex-direction: column; gap: 0.15rem; }
+.detail-human { font-size: 1rem; line-height: 1.2; }
+.detail-name { font-size: 0.95rem; font-weight: 600; }
+.detail-keyword {
+  align-self: flex-start;
+  font-family: var(--detail-mono);
+  font-size: 0.72rem;
+  color: var(--detail-muted);
+  background: var(--detail-ground);
+  border: 1px solid var(--detail-rule);
+  border-radius: 0.25rem;
+  padding: 0 0.3rem;
+}
+.detail-gloss,
+.detail-note { margin: 0; font-size: 0.78rem; color: var(--detail-muted); }
+.detail-note { font-style: italic; }
+.detail-empty { margin: 0; font-size: 0.78rem; color: var(--detail-muted); }
+
+.detail-section { display: flex; flex-direction: column; gap: 0.3rem; }
+.detail-section-title {
+  margin: 0;
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--detail-muted);
+}
+.detail-row { display: flex; gap: 0.5rem; font-size: 0.78rem; }
+.detail-term { color: var(--detail-muted); min-width: 6rem; }
+.detail-value { font-family: var(--detail-mono); }
+
+/* --------------------------------------------------------------- matrix */
+
+/* The public banner is deliberately loud. An operation reachable with no
+   authentication is the error class that produced a CVE across 170 generated
+   applications, so it is stated before the grid and never inside it. */
+.detail-public {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.6rem 0.7rem;
+  border-radius: 0.4rem;
+  border: 1px solid var(--detail-rule);
+  background: var(--detail-ground);
+}
+.detail-public.is-open {
+  border: 2px solid var(--detail-alarm);
+  background: var(--detail-alarm-soft);
+  color: #4a1310;
+}
+.detail-public-title { font-size: 0.85rem; }
+.detail-public-list { margin: 0; font-family: var(--detail-mono); font-size: 0.75rem; word-break: break-word; }
+.detail-public-why { margin: 0; font-size: 0.75rem; }
+
+.detail-grid {
+  border-collapse: collapse;
+  font-size: 0.75rem;
+  width: 100%;
+}
+.detail-grid th,
+.detail-grid td {
+  border: 1px solid var(--detail-rule);
+  padding: 0.25rem 0.4rem;
+  text-align: left;
+  vertical-align: top;
+}
+.detail-grid-corner,
+.detail-grid-subject {
+  position: sticky;
+  top: 0;
+  background: var(--detail-ground);
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+.detail-grid-subject.is-anonymous { color: var(--detail-alarm); }
+.detail-grid-subject.is-focused { background: var(--detail-accent-soft); color: var(--detail-accent); }
+.detail-grid-operation { display: table-cell; font-weight: 600; white-space: nowrap; }
+.detail-grid-requires {
+  display: block;
+  font-weight: 400;
+  font-family: var(--detail-mono);
+  font-size: 0.68rem;
+  color: var(--detail-muted);
+}
+.detail-grid tbody tr.is-public { background: var(--detail-alarm-soft); }
+.detail-grid tbody tr.is-public .detail-grid-operation { color: var(--detail-alarm); }
+.detail-grid tbody tr.is-focused { outline: 2px solid var(--detail-accent); }
+.detail-grid-cell { color: var(--detail-muted); text-align: center; }
+.detail-grid-cell.is-allowed { color: var(--detail-yes); font-weight: 600; }
+.detail-grid-cell.is-anonymous.is-allowed { color: var(--detail-alarm); }
+
+/* --------------------------------------------------------------- schema */
+
+.detail-fields,
+.detail-relations,
+.detail-flows,
+.detail-environment,
+.detail-swatches { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.2rem; }
+
+.detail-field,
+.detail-relation { display: flex; gap: 0.5rem; align-items: baseline; font-size: 0.78rem; }
+.detail-field-name { font-weight: 600; }
+.detail-field-type { font-family: var(--detail-mono); color: var(--detail-muted); }
+.detail-field-required { font-size: 0.68rem; color: var(--detail-muted); }
+.detail-field.is-required .detail-field-required { color: var(--detail-accent); }
+.detail-relation-shape { font-family: var(--detail-mono); color: var(--detail-muted); font-size: 0.72rem; }
+.detail-flow { font-size: 0.78rem; }
+
+/* --------------------------------------------------------------- tokens */
+
+.detail-swatches { flex-direction: row; flex-wrap: wrap; gap: 0.4rem; }
+.detail-swatch {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 7rem;
+  padding: 0.35rem;
+  border: 1px solid var(--detail-rule);
+  border-radius: 0.35rem;
+}
+.detail-swatch.is-focused { border-color: var(--detail-accent); box-shadow: 0 0 0 2px var(--detail-accent-soft); }
+.detail-swatch-chip {
+  display: block;
+  height: 1.6rem;
+  border-radius: 0.25rem;
+  border: 1px solid var(--detail-rule);
+  font-size: 0.7rem;
+  line-height: 1.6rem;
+  text-align: center;
+  overflow: hidden;
+}
+.detail-swatch-name { font-size: 0.75rem; font-weight: 600; }
+.detail-swatch-role { font-family: var(--detail-mono); font-size: 0.65rem; color: var(--detail-muted); }
+.detail-swatch-value { font-family: var(--detail-mono); font-size: 0.68rem; color: var(--detail-muted); }
+
+/* --------------------------------------------------------------- config */
+
+.detail-form { display: flex; flex-direction: column; gap: 0.3rem; }
+.detail-form-field { display: flex; flex-direction: column; gap: 0.1rem; font-size: 0.72rem; }
+.detail-form-label { color: var(--detail-muted); }
+.detail-form-field input {
+  font-family: var(--detail-mono);
+  font-size: 0.75rem;
+  padding: 0.2rem 0.35rem;
+  border: 1px solid var(--detail-rule);
+  border-radius: 0.25rem;
+  background: var(--detail-ground);
+  color: var(--detail-ink);
+}
+.detail-environment-key {
+  font-family: var(--detail-mono);
+  font-size: 0.72rem;
+  color: var(--detail-accent);
+}
+
+/* --------------------------------------------------------- source, flow */
+
+.detail-source-text {
+  margin: 0;
+  padding: 0.5rem;
+  overflow: auto;
+  max-height: 24rem;
+  background: var(--detail-ground);
+  border: 1px solid var(--detail-rule);
+  border-radius: 0.35rem;
+}
+.detail-source-code { font-family: var(--detail-mono); font-size: 0.72rem; white-space: pre; display: block; max-width: 100%; overflow-x: auto; }
+
+.detail-open-flow {
+  align-self: flex-start;
+  font: inherit;
+  font-size: 0.78rem;
+  padding: 0.25rem 0.55rem;
+  border: 1px solid var(--detail-rule);
+  border-radius: 0.3rem;
+  background: var(--detail-accent-soft);
+  color: var(--detail-accent);
+  cursor: pointer;
+}
+.detail-flow-columns { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.detail-flow-columns .detail-term { min-width: 0; }

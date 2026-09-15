@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+/*
+ * One palette, defined once. Every colour in the studio resolves through these,
+ * so light and dark stay a single system rather than two designs.
+ */
+@theme {
+  --color-ground: #f6f7f9;
+  --color-surface: #ffffff;
+  --color-sunk: #eef0f4;
+  --color-ink: #12151c;
+  --color-muted: #5d6577;
+  --color-rule: #dfe3ea;
+  --color-accent: #5b2ee5;
+  --color-accent-soft: #eee9ff;
+  --color-warn: #9a4a12;
+  --color-warn-soft: #fbeee3;
+  --color-bad: #a3231f;
+  --color-bad-soft: #fbe9e8;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  @theme {
+    --color-ground: #0a0d14;
+    --color-surface: #131823;
+    --color-sunk: #0f141e;
+    --color-ink: #e9edf6;
+    --color-muted: #939db5;
+    --color-rule: #262f42;
+    --color-accent: #a78bfa;
+    --color-accent-soft: #1d1a36;
+    --color-warn: #e0a074;
+    --color-warn-soft: #2a1d12;
+    --color-bad: #f0918c;
+    --color-bad-soft: #2a1413;
+  }
+}
+
+html, body { background: var(--color-ground); color: var(--color-ink); }
