@@ -7,22 +7,10 @@
  * derived from the grammar itself, so a new declaration that nobody classified
  * fails here rather than quietly landing in a residual bucket.
  */
+import { categories, categoryOf, categoryPresentation, classifiedKinds, declarationKinds, ontologyContractVersion, placementOf, presentationOf, reachOf, type Category, type Reach } from "@slopmissle/explain";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { WorkspaceDeclaration } from "@slopmissle/dsl";
-import {
-  categories,
-  categoryOf,
-  categoryPresentation,
-  classifiedKinds,
-  ontologyContractVersion,
-  placementOf,
-  presentationOf,
-  reachOf,
-  type Category,
-  type Reach,
-} from "../apps/grammar-graph/src/ontology.js";
-import { declarationKinds } from "../apps/grammar-graph/src/flow-model.js";
 
 const reaches: readonly Reach[] = ["flow", "catalogue", "both"];
 

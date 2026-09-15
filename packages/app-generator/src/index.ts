@@ -121,7 +121,7 @@ function sortedRecord(values: Readonly<Record<string, string>>): Record<string, 
   return Object.fromEntries(Object.entries(values).sort(([left], [right]) => left.localeCompare(right)));
 }
 
-export type ApplicationTargetRole = "renderer" | "persistence" | "host" | "template" | "asset";
+export type ApplicationTargetRole = "renderer" | "persistence" | "host" | "template" | "asset" | "verification";
 
 export interface ApplicationPackageContribution {
   files?: GeneratedApplicationFile[];

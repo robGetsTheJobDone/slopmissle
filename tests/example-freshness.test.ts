@@ -74,6 +74,13 @@ const generations: readonly Generation[] = [
   appGeneration("private-club PostgresReact", "examples/private-club/app.slop", "PostgresReact", "examples/private-club/generated-postgres-react", "src/styles.css"),
   appGeneration("private-club PostgresExpo", "examples/private-club/app.slop", "PostgresExpo", "examples/private-club/generated-postgres-expo", "src/styles.ts"),
   {
+    name: "restaurant-sqlite verification suites",
+    checked: "examples/restaurant-sqlite/tests",
+    async generate(directory) {
+      await runCli(["examples/restaurant-sqlite/app.slop", "--target", "Local", "--test-suite", directory]);
+    },
+  },
+  {
     name: "restaurant legacy targets",
     checked: "examples/restaurant/generated",
     async generate(directory) {
@@ -81,7 +88,8 @@ const generations: readonly Generation[] = [
         "examples/restaurant/app.slop", "--target", "Production",
         "--sql", join(directory, "schema.sql"), "--typescript", join(directory, "application.ts"),
         "--ir", join(directory, "application.ir.json"), "--ui-ir", join(directory, "application.ui.json"),
-        "--relational", join(directory, "relational.ir.json"), "--assembly", join(directory, "runtime.assembly.json"),
+        "--relational", join(directory, "relational.ir.json"),
+        "--test-plan", join(directory, "application.test-plan.json"), "--assembly", join(directory, "runtime.assembly.json"),
         "--bootstrap", join(directory, "runtime.bootstrap.ts"), "--conformance", join(directory, "runtime.conformance.ts"),
         "--composition", join(directory, "runtime.composition.ts"), "--lifecycle", join(directory, "runtime.lifecycle.ts"),
         "--diagnostics", join(directory, "runtime.diagnostics.ts"), "--entrypoints", join(directory, "runtime.entrypoints.ts"),

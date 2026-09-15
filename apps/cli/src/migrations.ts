@@ -20,7 +20,7 @@ import { adoptSqliteMigrations, applySqliteMigrations, createSqliteDatabasePlan,
 import { Pool } from "pg";
 
 const compileOptionNames = new Set([
-  "--sql", "--out", "--typescript", "--ir", "--ui-ir", "--relational",
+  "--sql", "--out", "--typescript", "--ir", "--ui-ir", "--relational", "--test-plan", "--test-suite",
   "--database-plan", "--database-bootstrap", "--extern-sql-bindings", "--assembly",
   "--bootstrap", "--scheduler-sql", "--outbox-sql", "--conformance", "--composition",
   "--lifecycle", "--diagnostics", "--entrypoints", "--codecs", "--client", "--transport",

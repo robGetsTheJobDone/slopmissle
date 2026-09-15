@@ -1,15 +1,7 @@
+import { blankLabelFor, decompose, flowIr, flowIrContractVersion, type CellNode, type Flow, type FlowDecomposition, type FlowIr, type FlowIrGraph } from "@slopmissle/explain";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildWorkspaceModel, type WorkspaceModel } from "@slopmissle/dsl";
-import { decompose, type Flow, type FlowDecomposition } from "../apps/grammar-graph/src/flow-model.js";
-import {
-  blankLabelFor,
-  flowIr,
-  flowIrContractVersion,
-  type CellNode,
-  type FlowIr,
-  type FlowIrGraph,
-} from "../apps/grammar-graph/src/flow-ir.js";
 
 /**
  * Real decompositions of real applications. The topology this layer exists to

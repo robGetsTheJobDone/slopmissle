@@ -1,0 +1,16 @@
+{
+  "name": "@slopmissle/test-backend-sqlite",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@slopmissle/app-generator": "workspace:*",
+    "@slopmissle/ir": "workspace:*",
+    "@slopmissle/outbox-sqlite": "workspace:*",
+    "@slopmissle/relational": "workspace:*",
+    "@slopmissle/sqlite": "workspace:*",
+    "@slopmissle/test-harness": "workspace:*",
+    "@slopmissle/test-plan": "workspace:*"
+  }
+}

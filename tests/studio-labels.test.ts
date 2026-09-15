@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { reflection } from "../packages/dsl/src/generated/ast.js";
-import { allLabels, labelFor, searchKinds, type Label } from "../apps/grammar-graph/src/labels.js";
+import { allLabels, labelFor, searchKinds, type Label } from "@slopmissle/explain";
 
 /**
  * Every concrete member of the grammar's `Declaration` union, taken from Langium

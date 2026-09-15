@@ -1,0 +1,12 @@
+{
+  "name": "@slopmissle/test-harness",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@slopmissle/app-generator": "workspace:*",
+    "@slopmissle/test-plan": "workspace:*",
+    "@slopmissle/ir": "workspace:*"
+  }
+}

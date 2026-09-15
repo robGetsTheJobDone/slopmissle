@@ -16,10 +16,7 @@ export default defineConfig({
         "packages/dsl/src/generated/**",
         // Independently reviewed platform shells: each file is only a side-effect
         // call or upstream re-export over an injected runtime that is covered at
-        // 100%, while the production VS Code and grammar-graph builds smoke the
         // actual host wiring.
-        "apps/grammar-graph/src/compiler-worker-entry.ts",
-        "apps/grammar-graph/src/monaco-platform.ts",
         "apps/vscode/src/extension.ts",
         "apps/vscode/src/server.ts",
       ],

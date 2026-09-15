@@ -1,0 +1,13 @@
+{
+  "name": "@slopmissle/test-eval-scripted",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@slopmissle/app-generator": "workspace:*",
+    "@slopmissle/test-agent-scripted": "workspace:*",
+    "@slopmissle/test-harness": "workspace:*",
+    "@slopmissle/test-plan": "workspace:*"
+  }
+}

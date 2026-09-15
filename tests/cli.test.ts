@@ -196,6 +196,8 @@ describe("slopmissle CLI process contract", () => {
       "--typescript", output("application.ts"),
       "--ui-ir", output("ui.json"),
       "--relational", output("relational.json"),
+      "--test-plan", output("test-plan.json"),
+      "--test-suite", output("suite"),
       "--database-plan", output("database-plan.json"),
       "--database-bootstrap", output("database-bootstrap.ts"),
       "--assembly", output("assembly.json"),
@@ -219,6 +221,12 @@ describe("slopmissle CLI process contract", () => {
     });
     expect(failures, messages.join("\n")).toEqual([]);
     expect(await readFile(output("database-plan.json"), "utf8")).toContain('"dialect": "sqlite"');
+    expect(await readFile(output("test-plan.json"), "utf8")).toContain('"layer": "backend"');
+    expect(await readFile(output("suite/backend.sqlite.generated.test.ts"), "utf8"))
+      .toContain("createSqliteBackendTestDriver({ application: applicationIr })");
+    expect(await readFile(output("suite/application.ir.ts"), "utf8")).toContain("export const applicationIr");
+    expect(await readFile(output("suite/eval.scripted.generated.test.ts"), "utf8"))
+      .toContain('it.skip("has no eval cases"');
     expect(await readFile(output("openapi.json"), "utf8")).toContain('"openapi": "3.1.0"');
 
     const postgresSql = output("schema.postgres.sql");

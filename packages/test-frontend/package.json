@@ -1,0 +1,16 @@
+{
+  "name": "@slopmissle/test-frontend",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@slopmissle/app-generator": "workspace:*",
+    "@slopmissle/ir": "workspace:*",
+    "@slopmissle/renderer": "workspace:*",
+    "@slopmissle/runtime": "workspace:*",
+    "@slopmissle/test-harness": "workspace:*",
+    "@slopmissle/test-plan": "workspace:*",
+    "@slopmissle/ui": "workspace:*"
+  }
+}

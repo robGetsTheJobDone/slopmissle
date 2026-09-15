@@ -1,9 +1,7 @@
+import { decompose, explainContext, explainFlow, flowIr } from "@slopmissle/explain";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildWorkspaceModel } from "@slopmissle/dsl";
-import { decompose } from "../apps/grammar-graph/src/flow-model.js";
-import { flowIr } from "../apps/grammar-graph/src/flow-ir.js";
-import { explainContext, explainFlow } from "../apps/grammar-graph/src/explain-ir.js";
 
 const load = (path: string) => {
   const model = buildWorkspaceModel(readFileSync(path, "utf8"));
@@ -28,7 +26,7 @@ describe("explain IR is a semantic boundary", () => {
    * output and agent consumption.
    */
   it("contains no human-facing sentences", () => {
-    const source = readFileSync("apps/grammar-graph/src/explain-ir.ts", "utf8");
+    const source = readFileSync("packages/explain/src/explain-ir.ts", "utf8");
     // Per line: a literal does not span lines here, and stripping block
     // comments first would pair the end of one literal with the start of the
     // next.

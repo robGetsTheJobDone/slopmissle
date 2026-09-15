@@ -1,0 +1,183 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`test-plan lowering > lowers every field type, reference, and relation into a seedable fixture graph 1`] = `
+[
+  {
+    "generator": {
+      "kind": "string",
+    },
+    "name": "Text",
+    "required": true,
+    "sourceNodeId": "field.member-0",
+  },
+  {
+    "generator": {
+      "kind": "integer",
+    },
+    "name": "Count",
+    "required": false,
+    "sourceNodeId": "field.member-1",
+  },
+  {
+    "generator": {
+      "kind": "decimal",
+    },
+    "name": "Amount",
+    "required": true,
+    "sourceNodeId": "field.member-2",
+  },
+  {
+    "generator": {
+      "kind": "boolean",
+    },
+    "name": "Flag",
+    "required": false,
+    "sourceNodeId": "field.member-3",
+  },
+  {
+    "generator": {
+      "kind": "date",
+    },
+    "name": "Day",
+    "required": true,
+    "sourceNodeId": "field.member-4",
+  },
+  {
+    "generator": {
+      "kind": "timestamp",
+    },
+    "name": "At",
+    "required": false,
+    "sourceNodeId": "field.member-5",
+  },
+  {
+    "generator": {
+      "kind": "literal",
+      "value": "constant",
+    },
+    "name": "Fixed",
+    "required": true,
+    "sourceNodeId": "field.member-6",
+  },
+  {
+    "generator": {
+      "item": {
+        "kind": "string",
+      },
+      "kind": "list",
+    },
+    "name": "Tags",
+    "required": false,
+    "sourceNodeId": "field.member-7",
+  },
+  {
+    "generator": {
+      "fields": [
+        {
+          "generator": {
+            "kind": "string",
+          },
+          "name": "inner",
+        },
+      ],
+      "kind": "object",
+    },
+    "name": "Shape",
+    "required": true,
+    "sourceNodeId": "field.member-8",
+  },
+  {
+    "generator": {
+      "kind": "union",
+      "members": [
+        {
+          "kind": "string",
+        },
+        {
+          "kind": "integer",
+        },
+      ],
+    },
+    "name": "Either",
+    "required": false,
+    "sourceNodeId": "field.member-9",
+  },
+  {
+    "generator": {
+      "entityId": "entity.group",
+      "fixtureId": "fixture.entity-group",
+      "kind": "reference",
+    },
+    "name": "Owner",
+    "referenceFixtureId": "fixture.entity-group",
+    "required": true,
+    "sourceNodeId": "field.member-10",
+  },
+  {
+    "generator": {
+      "kind": "optional",
+      "value": {
+        "entityId": "entity.group",
+        "fixtureId": "fixture.entity-group",
+        "kind": "reference",
+      },
+    },
+    "name": "MaybeOwner",
+    "referenceFixtureId": "fixture.entity-group",
+    "required": false,
+    "sourceNodeId": "field.member-11",
+  },
+  {
+    "generator": {
+      "kind": "optional",
+      "value": {
+        "kind": "string",
+      },
+    },
+    "name": "Aliased",
+    "required": true,
+    "sourceNodeId": "field.member-12",
+  },
+  {
+    "generator": {
+      "kind": "json",
+    },
+    "name": "Broken",
+    "required": false,
+    "sourceNodeId": "field.member-13",
+  },
+  {
+    "generator": {
+      "kind": "json",
+    },
+    "name": "Missing",
+    "required": true,
+    "sourceNodeId": "field.member-14",
+  },
+  {
+    "generator": {
+      "entityId": "entity.group",
+      "fixtureId": "fixture.entity-group",
+      "kind": "reference",
+    },
+    "name": "group",
+    "referenceFixtureId": "fixture.entity-group",
+    "required": true,
+    "sourceNodeId": "relation.group-members",
+  },
+  {
+    "generator": {
+      "kind": "optional",
+      "value": {
+        "entityId": "entity.member",
+        "fixtureId": "fixture.entity-member",
+        "kind": "reference",
+      },
+    },
+    "name": "sponsor",
+    "referenceFixtureId": "fixture.entity-member",
+    "required": false,
+    "sourceNodeId": "relation.member-sponsor",
+  },
+]
+`;

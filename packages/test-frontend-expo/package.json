@@ -1,0 +1,13 @@
+{
+  "name": "@slopmissle/test-frontend-expo",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@slopmissle/app-generator": "workspace:*",
+    "@slopmissle/expo": "workspace:*",
+    "@slopmissle/test-frontend": "workspace:*",
+    "@slopmissle/test-harness": "workspace:*"
+  }
+}

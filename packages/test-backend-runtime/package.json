@@ -1,0 +1,20 @@
+{
+  "name": "@slopmissle/test-backend-runtime",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@slopmissle/app-generator": "workspace:*",
+    "@slopmissle/cache-memory": "workspace:*",
+    "@slopmissle/ir": "workspace:*",
+    "@slopmissle/key-value-memory": "workspace:*",
+    "@slopmissle/outbox-sqlite": "workspace:*",
+    "@slopmissle/relational": "workspace:*",
+    "@slopmissle/runtime": "workspace:*",
+    "@slopmissle/sqlite": "workspace:*",
+    "@slopmissle/test-backend-sqlite": "workspace:*",
+    "@slopmissle/test-harness": "workspace:*",
+    "@slopmissle/test-plan": "workspace:*"
+  }
+}

@@ -57,6 +57,7 @@
     "skipLibCheck": true,
     "types": ["node", "vitest/globals"]
   },
+  "exclude": ["node_modules", "apps/studio/**"],
   "include": [
     "apps/**/*.ts",
     "examples/**/*.ts",

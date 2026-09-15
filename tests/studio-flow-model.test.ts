@@ -13,7 +13,7 @@ import {
   tierOf,
   type Flow,
   type FlowColumn,
-} from "../apps/grammar-graph/src/flow-model.js";
+} from "@slopmissle/explain";
 
 const exampleNames = [
   "private-club",

@@ -33,6 +33,12 @@ import { postgresSchedulerSchema } from "@slopmissle/scheduler-postgres";
 import { postgresOutboxSchema } from "@slopmissle/outbox-postgres";
 import { sqliteOutboxSchema } from "@slopmissle/outbox-sqlite";
 import { lowerToUi, serializeUiIr, UiLoweringError } from "@slopmissle/ui";
+import { lowerToTestPlan, serializeTestPlan, TestPlanLoweringError } from "@slopmissle/test-plan";
+import { emitTestSuiteBundle, TestHarnessEmitterError } from "@slopmissle/test-harness";
+import { sqliteBackendStack } from "@slopmissle/test-backend-sqlite";
+import { frontendStack } from "@slopmissle/test-frontend";
+import { scriptedAgentStack } from "@slopmissle/test-agent-scripted";
+import { scriptedEvalStack } from "@slopmissle/test-eval-scripted";
 import {
   emitApplicationRuntimeComposition,
   emitAdapterConformanceHarness,
@@ -80,6 +86,8 @@ const typeScriptOutput = option("--typescript");
 const irOutput = option("--ir");
 const uiIrOutput = option("--ui-ir");
 const relationalOutput = option("--relational");
+const testPlanOutput = option("--test-plan");
+const testSuiteOutput = option("--test-suite");
 const databasePlanOutput = option("--database-plan");
 const databaseBootstrapOutput = option("--database-bootstrap");
 const externSqlBindingsInput = option("--extern-sql-bindings");
@@ -164,7 +172,7 @@ if (argumentError) {
   }
 } else if (!input) {
   logError(
-    "Usage: pnpm dev <application.slop> [--target name] [--app directory] [--sql schema.sql] [--database-plan database.plan.json] [--database-bootstrap database.bootstrap.ts] [--extern-sql-bindings bindings.json] [--scheduler-sql scheduler.sql] [--typescript application.ts] [--ir application.ir.json] [--ui-ir application.ui.json] [--relational relational.ir.json] [--assembly runtime.assembly.json] [--bootstrap runtime.bootstrap.ts] [--conformance runtime.conformance.ts] [--composition runtime.composition.ts] [--lifecycle runtime.lifecycle.ts] [--diagnostics runtime.diagnostics.ts] [--entrypoints runtime.entrypoints.ts] [--codecs runtime.codecs.ts] [--client runtime.client.ts] [--transport runtime.transport.ts] [--transport-conformance runtime.transport.conformance.ts] [--openapi openapi.json] [--contract contract.json] [--contract-baseline previous.json --contract-report report.json --compatibility backward-compatible|exact|allow-breaking]",
+    "Usage: pnpm dev <application.slop> [--target name] [--app directory] [--sql schema.sql] [--database-plan database.plan.json] [--database-bootstrap database.bootstrap.ts] [--extern-sql-bindings bindings.json] [--scheduler-sql scheduler.sql] [--typescript application.ts] [--ir application.ir.json] [--ui-ir application.ui.json] [--relational relational.ir.json] [--test-plan application.test-plan.json] [--test-suite tests/] [--assembly runtime.assembly.json] [--bootstrap runtime.bootstrap.ts] [--conformance runtime.conformance.ts] [--composition runtime.composition.ts] [--lifecycle runtime.lifecycle.ts] [--diagnostics runtime.diagnostics.ts] [--entrypoints runtime.entrypoints.ts] [--codecs runtime.codecs.ts] [--client runtime.client.ts] [--transport runtime.transport.ts] [--transport-conformance runtime.transport.conformance.ts] [--openapi openapi.json] [--contract contract.json] [--contract-baseline previous.json --contract-report report.json --compatibility backward-compatible|exact|allow-breaking]",
   );
   setExitCode(1);
 } else {
@@ -357,6 +365,16 @@ if (argumentError) {
     }
     if (uiIrOutput) {
       outputs.push(await writeOutput(uiIrOutput, serializeUiIr(lowerToUi(ir))));
+    }
+    if (testPlanOutput) {
+      outputs.push(await writeOutput(testPlanOutput, serializeTestPlan(lowerToTestPlan(ir))));
+    }
+    if (testSuiteOutput) {
+      const suitePlan = lowerToTestPlan(ir);
+      const stacks = [sqliteBackendStack(), frontendStack(), scriptedAgentStack(), scriptedEvalStack()];
+      for (const file of emitTestSuiteBundle(suitePlan, stacks, { directory: "", application: ir })) {
+        outputs.push(await writeOutput(resolve(testSuiteOutput, file.path), file.contents, file.writeMode));
+      }
     }
     if (relationalOutput) {
       outputs.push(
@@ -584,6 +602,8 @@ if (argumentError) {
     if (
       error instanceof CompileError ||
       error instanceof UiLoweringError ||
+      error instanceof TestPlanLoweringError ||
+      error instanceof TestHarnessEmitterError ||
       error instanceof RuntimeAssemblyError ||
       error instanceof RuntimeContractCompatibilityError
     ) {
