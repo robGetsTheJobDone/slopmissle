@@ -35,10 +35,10 @@ export default async function ProjectPage({
   params, searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ origin?: string }>;
+  searchParams: Promise<{ origin?: string; flow?: string }>;
 }) {
   const { slug } = await params;
-  const { origin } = await searchParams;
+  const { origin, flow } = await searchParams;
   const readOnly = origin === "example";
 
   let source: string;
@@ -60,7 +60,13 @@ export default async function ProjectPage({
           {readOnly ? <span className="font-mono text-[10px] text-muted">example</span> : null}
         </div>
       </header>
-      <Editor slug={slug} initialSource={source} initialEnvelope={compile(slug, source)} readOnly={readOnly} />
+      <Editor
+        slug={slug}
+        initialSource={source}
+        initialEnvelope={compile(slug, source)}
+        readOnly={readOnly}
+        {...(flow ? { initialFlowId: flow } : {})}
+      />
     </div>
   );
 }

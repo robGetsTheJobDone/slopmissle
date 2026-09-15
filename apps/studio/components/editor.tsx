@@ -2,7 +2,7 @@
 
 import CodeMirror from "@uiw/react-codemirror";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+
 import { EditorView } from "@codemirror/view";
 import { slopLanguage } from "@/lib/slop-language";
 import { createCompiler, type CompileState } from "@/lib/compile-client";
@@ -32,24 +32,28 @@ interface Props {
   initialSource: string;
   initialEnvelope: CompileEnvelope;
   readOnly: boolean;
+  /** Read once from the URL on the server, so a shared link opens the flow. */
+  initialFlowId?: string | undefined;
 }
 
-export function Editor({ slug, initialSource, initialEnvelope, readOnly }: Props) {
+export function Editor({ slug, initialSource, initialEnvelope, readOnly, initialFlowId }: Props) {
   const [source, setSource] = useState(initialSource);
   const [state, setState] = useState<CompileState>({ envelope: initialEnvelope, pending: false });
   const [saved, setSaved] = useState(true);
-  // Which flow is open lives in the URL, so "how it works" is a link you can
-  // share and the back button does what it should.
-  const router = useRouter();
-  const pathname = usePathname();
-  const params = useSearchParams();
-  const flowId = params.get("flow") ?? undefined;
+  /**
+   * State owns which flow is open; the URL is written for shareability but not
+   * read back. `useSearchParams` in a client component with no Suspense
+   * boundary does not reliably re-render on replace, which left the button
+   * looking dead.
+   */
+  const [flowId, setOpenFlow] = useState<string | undefined>(initialFlowId);
   const setFlowId = useCallback((next: string | undefined) => {
-    const query = new URLSearchParams(params.toString());
-    if (next) query.set("flow", next); else query.delete("flow");
-    const search = query.toString();
-    router.replace(search ? `${pathname}?${search}` : pathname, { scroll: false });
-  }, [params, pathname, router]);
+    setOpenFlow(next);
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    if (next) url.searchParams.set("flow", next); else url.searchParams.delete("flow");
+    window.history.replaceState(null, "", url);
+  }, []);
   const [gesture, setGesture] = useState<{ kind: Gesture; target: GestureTarget } | undefined>(undefined);
   const [proposal, setProposal] = useState<Proposal | undefined>(undefined);
   const [assumptions, setAssumptions] = useState<string[]>([]);

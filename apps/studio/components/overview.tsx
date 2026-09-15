@@ -1,3 +1,5 @@
+"use client";
+
 import { behaviorOutcomes, findingSentence } from "@slopmissle/explain/copy";
 import type { StudioAppModel, StudioBehavior, StudioSurface } from "@slopmissle/explain/studio";
 import { AccessGrid } from "@/components/access";
