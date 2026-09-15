@@ -1,6 +1,7 @@
-import { automationPhrase, behaviorOutcomes, findingSentence } from "@slopmissle/explain/copy";
+import { behaviorOutcomes, findingSentence } from "@slopmissle/explain/copy";
 import type { StudioAppModel, StudioBehavior, StudioSurface } from "@slopmissle/explain/studio";
 import { AccessGrid } from "@/components/access";
+import { AutomationDetail, BehaviorDetail, ResourceDetail } from "@/components/detail";
 
 type Select = ((stableId: string) => void) | undefined;
 
@@ -85,14 +86,17 @@ export function Overview({ model, names, onSelect, onOpenFlow }: { model: Studio
       </Section>
 
       <Section title="Data" count={model.resources.length}>
-        <ul className="flex flex-wrap gap-2">
+        <ul className="flex flex-col gap-1">
           {model.resources.map((resource) => (
-            <li key={resource.ref.stableId} className="rounded border border-rule bg-surface px-3 py-2 text-sm">
-              <button type="button" onClick={() => onSelect?.(resource.ref.stableId)} className="font-medium hover:text-accent">{resource.ref.name}</button>
-              <span className="ml-2 text-xs text-muted">
-                read by {resource.readBy.length} · changed by {resource.changedBy.length}
-              </span>
-            </li>
+            <ResourceDetail key={resource.ref.stableId} resource={resource} onSelect={onSelect} />
+          ))}
+        </ul>
+      </Section>
+
+      <Section title="What can be done" count={model.behaviors.length}>
+        <ul className="flex flex-col gap-1">
+          {model.behaviors.map((behavior) => (
+            <BehaviorDetail key={behavior.ref.stableId} behavior={behavior} onSelect={onSelect} />
           ))}
         </ul>
       </Section>
@@ -100,11 +104,7 @@ export function Overview({ model, names, onSelect, onOpenFlow }: { model: Studio
       <Section title="Automatic behavior" count={model.automations.length}>
         <ul className="flex flex-col gap-1">
           {model.automations.map((automation) => (
-            <li key={automation.on.stableId} className="flex flex-wrap items-baseline gap-2 text-sm">
-              <span className="text-muted">When</span>
-              <button type="button" onClick={() => onSelect?.(automation.on.stableId)} className="font-medium hover:text-accent">{automation.on.name}</button>
-              <span className="text-muted">happens, it {automationPhrase(automation)}</span>
-            </li>
+            <AutomationDetail key={automation.on.stableId} automation={automation} onSelect={onSelect} />
           ))}
         </ul>
       </Section>
