@@ -15,7 +15,7 @@ import { shadcnApplicationTemplateTarget } from "@slopmissle/template-shadcn";
 import { expoApplicationTemplateTarget } from "@slopmissle/template-expo";
 import { serializeIr } from "@slopmissle/ir";
 import { createPostgresDatabasePlan, emitPostgres, emitPostgresDatabaseBootstrap, postgresNodeApplicationTarget } from "@slopmissle/postgres";
-import { lowerToRelational, serializeDatabasePlanManifest, type ProviderSqlExternBinding } from "@slopmissle/relational";
+import { assertDatabasePlanOutbox, lowerToRelational, MissingOutboxError, serializeDatabasePlanManifest, type ProviderSqlExternBinding } from "@slopmissle/relational";
 import {
   assembleRuntime,
   compareRuntimeContracts,
@@ -292,6 +292,9 @@ if (argumentError) {
             })
           : [],
       ).then((entries) => entries.filter((entry): entry is readonly [string, { fileName: string; contentsBase64: string }] => entry[1] !== undefined)));
+      // A generated application runs its plan for real, so an emit with no
+      // outbox would only surface as a missing table on the first request.
+      assertDatabasePlanOutbox(databasePlan, target.persistenceId);
       const files = generateApplicationPackage({
         application: ir,
         targetName: target.name,
@@ -605,7 +608,8 @@ if (argumentError) {
       error instanceof TestPlanLoweringError ||
       error instanceof TestHarnessEmitterError ||
       error instanceof RuntimeAssemblyError ||
-      error instanceof RuntimeContractCompatibilityError
+      error instanceof RuntimeContractCompatibilityError ||
+      error instanceof MissingOutboxError
     ) {
       logError(error.message);
     }

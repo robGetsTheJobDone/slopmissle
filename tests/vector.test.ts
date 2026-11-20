@@ -21,6 +21,7 @@ entity Article {
   tag: string required
 }
 persistence Primary { stores Article consistency transactional }
+outbox Events { using Primary retries 4 backoff exponential }
 event ArticleChanged { id: string required }
 mutation ChangeArticle(id: string) {
   transaction { emit ArticleChanged { id: id } }

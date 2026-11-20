@@ -8,6 +8,7 @@ import { emitApplicationRuntimeComposition, emitTypeScript } from "@slopmissle/t
 const cacheSource = `app Cached
 entity Restaurant { name: string required }
 persistence Primary { stores Restaurant consistency transactional }
+outbox Events { using Primary retries 4 backoff exponential }
 query Search(search: string, limit: integer) {
   from Restaurant as restaurant
   where restaurant.name contains search

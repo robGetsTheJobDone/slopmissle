@@ -170,6 +170,12 @@ persistence PrimaryStore identity "persistence.primary" {
   consistency transactional
 }
 
+outbox PrimaryEvents identity "outbox.primary.events" {
+  using PrimaryStore
+  retries 4
+  backoff exponential
+}
+
 query SearchRestaurants identity "query.restaurant.search" (
   search: optional<string> = null,
   limit: integer = 20,

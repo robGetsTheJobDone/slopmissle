@@ -2119,15 +2119,17 @@ export function assembleRuntime(
     message: `Persistence ${persistence.name} has multiple outbox declarations`,
   }]);
   const selectedOutbox = matchingOutboxes[0];
-  const outbox = selectedOutbox ? {
+  const emittedEvents = ir.nodes.filter((node) => node.kind === "event" && ir.edges.some(
+    (edge) => edge.kind === "emits" && edge.to === node.id,
+  ));
+  // An outbox with nothing left to carry is dropped like any other dangling reference.
+  const outbox = selectedOutbox && emittedEvents.length > 0 ? {
     id: selectedOutbox.id,
     name: selectedOutbox.name,
     persistenceId: selectedOutbox.persistenceId,
     retries: selectedOutbox.retries,
     backoff: selectedOutbox.backoff,
-    events: ir.nodes.filter((node) => node.kind === "event" && ir.edges.some(
-      (edge) => edge.kind === "emits" && edge.to === node.id,
-    )).map((event) => ({
+    events: emittedEvents.map((event) => ({
       id: event.id,
       name: event.name,
       workflows: ir.edges.filter((edge) => edge.kind === "triggeredBy" && edge.to === event.id)
@@ -8904,6 +8906,28 @@ export function createRuntimeReactiveViewModel(
           };
         }
         const children = render(node.children, scope);
+        // A gesture's release may carry values from the render scope (a prop or
+        // the repeated item). Fix them now, so hosts only ever see literals.
+        const release = node.interaction.gesture?.release;
+        const interaction = release?.arguments.some((argument) => argument.expression !== undefined)
+          ? {
+              ...node.interaction,
+              gesture: {
+                ...node.interaction.gesture!,
+                release: {
+                  ...release,
+                  arguments: release.arguments.map((argument) => {
+                    if (argument.expression === undefined) return argument;
+                    const value = evaluate(argument.expression, scope);
+                    return {
+                      name: argument.name,
+                      value: typeof value === "string" || typeof value === "number" || typeof value === "boolean" ? value : null,
+                    };
+                  }),
+                },
+              },
+            }
+          : node.interaction;
         return {
           kind: "container",
           ...styleIdentity,
@@ -8911,7 +8935,7 @@ export function createRuntimeReactiveViewModel(
           children,
           presentation: node.presentation,
           accessibility: node.accessibility,
-          interaction: node.interaction,
+          interaction,
         };
       });
 

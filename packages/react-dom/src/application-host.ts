@@ -3,6 +3,7 @@ import type { RendererTemplatePackage } from "@slopmissle/renderer-template";
 import {
   createRuntimeActionStateStore,
   createRuntimePaginatedCollection,
+  createRuntimeMutableReactiveValue,
   createRuntimeReactiveViewModel,
   type RuntimePaginatedCollection,
   type RuntimeReactiveViewModel,
@@ -181,8 +182,11 @@ export function startReactDomApplication(options: ReactDomApplicationHostOptions
     const session = principal
       ? { principal: { ...principal.claims, id: principal.id, roles: principal.roles } }
       : undefined;
+    // Local state lives for as long as the surface is mounted. Fields are read
+    // back in expressions as `state.<field>`.
+    const localState = createRuntimeMutableReactiveValue<Record<string, unknown>>({});
     const model = createRuntimeReactiveViewModel(surface.nodes, {
-      roots: { ...(data ? { data } : {}), ...(session ? { session } : {}) },
+      roots: { ...(data ? { data } : {}), ...(session ? { session } : {}), state: localState },
       components,
       actionState,
     });
@@ -215,6 +219,11 @@ export function startReactDomApplication(options: ReactDomApplicationHostOptions
           }
         },
         navigate: navigation.navigate,
+        setState: (command: Extract<RendererCommand, { kind: "state" }>) => {
+          const current = localState.read();
+          if (Object.is(current[command.field], command.value)) return;
+          localState.set({ ...current, [command.field]: command.value });
+        },
         uploadAsset: (asset, selection) => client.uploadAsset(asset, selection),
       },
       {

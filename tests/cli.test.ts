@@ -10,7 +10,7 @@ import { runCli } from "../apps/cli/src/index.js";
 const root = resolve(import.meta.dirname, "..");
 const cli = resolve(root, "apps/cli/src/index.ts");
 const application = resolve(root, "examples/restaurant-sqlite/app.slop");
-const noOutboxApplication = resolve(root, "examples/restaurant/app.slop");
+const restaurantApplication = resolve(root, "examples/restaurant/app.slop");
 const temporaryDirectories: string[] = [];
 
 async function temporaryDirectory(): Promise<string> {
@@ -151,11 +151,11 @@ describe("slopmissle CLI process contract", () => {
       [["--renderer", "react-dom"], "does not select a host package"],
       [["--renderer", "react-dom", "--host", "local-node"], "does not select a template package"],
     ] as const) expectFailure(await runDirect([
-      noOutboxApplication, "--target", "Production", "--app", output(`missing-${options.length}`), ...options,
+      restaurantApplication, "--target", "Production", "--app", output(`missing-${options.length}`), ...options,
     ]), message);
 
     const postgresApp = await runDirect([
-      noOutboxApplication, "--target", "Production", "--app", output("postgres-app"),
+      restaurantApplication, "--target", "Production", "--app", output("postgres-app"),
       "--renderer", "react-dom", "--host", "local-node", "--template", "shadcn",
       "--database-plan", output("postgres-plan.json"),
       "--database-bootstrap", output("postgres-bootstrap.ts"),
@@ -230,7 +230,7 @@ describe("slopmissle CLI process contract", () => {
     expect(await readFile(output("openapi.json"), "utf8")).toContain('"openapi": "3.1.0"');
 
     const postgresSql = output("schema.postgres.sql");
-    await runCli([noOutboxApplication, "--target", "Production", "--sql", postgresSql], {
+    await runCli([restaurantApplication, "--target", "Production", "--sql", postgresSql], {
       log: (message) => messages.push(String(message)),
       error: (message) => messages.push(String(message)), setExitCode: (code) => failures.push(code),
     });
@@ -333,9 +333,34 @@ describe("slopmissle CLI process contract", () => {
     for (const [options, message] of cases) {
       expectFailure(await runDirect([application, "--target", "Local", ...options]), message);
     }
+    const quiet = `app Quiet
+entity Note { body: string required }
+persistence Store { stores Note consistency transactional }
+query Notes: many<object { id: string }> {
+  from Note as note
+  select { id: note.id }
+}
+target Local { persistence Store dialect sqlite }
+`;
+    await writeFile(path("quiet.slop"), quiet);
     expectFailure(await runDirect([
-      noOutboxApplication, "--target", "Local", "--outbox-sql", path("outbox.sql"),
+      path("quiet.slop"), "--target", "Local", "--outbox-sql", path("outbox.sql"),
     ]), "--outbox-sql requires a selected outbox declaration");
+
+    // Emitting with nowhere durable to put the event is a compile error.
+    await writeFile(path("emits.slop"), quiet.replace("target Local", `event NoteAdded { id: string required }
+subscription NoteFeed { on NoteAdded }
+serverState NoteList { query Notes refreshOn NoteFeed }
+mutation AddNote(body: string): string {
+  transaction {
+    let note = create Note { body: body }
+    emit NoteAdded { id: note.id }
+    return note.id
+  }
+}
+target Local`));
+    expectFailure(await runDirect([path("emits.slop"), "--target", "Local", "--sql", path("emits.sql")]),
+      "MISSING_OUTBOX: Mutation AddNote emits NoteAdded, but persistence Store has no outbox");
   }, 20_000);
 
   it("writes requested outputs and preserves project-owned scaffold files", async () => {
@@ -454,9 +479,9 @@ describe("slopmissle SQLite migration CLI", () => {
 
     const postgresMigrations = resolve(directory, "postgres-migrations");
     await runMigrationCli({
-      command: "create", applicationPath: noOutboxApplication,
+      command: "create", applicationPath: restaurantApplication,
       args: [
-        "migration", "create", noOutboxApplication, "--target", "Production",
+        "migration", "create", restaurantApplication, "--target", "Production",
         "--dir", postgresMigrations, "--name", "Initial Postgres",
       ],
       log() {},
@@ -663,9 +688,9 @@ target Local { persistence Main dialect sqlite }
     const directory = await temporaryDirectory();
     const migrations = resolve(directory, "postgres-migrations");
     const createArgs = [
-      "migration", "create", noOutboxApplication, "--target", "Production", "--dir", migrations, "--name", "Initial",
+      "migration", "create", restaurantApplication, "--target", "Production", "--dir", migrations, "--name", "Initial",
     ];
-    await runMigrationCli({ command: "create", applicationPath: noOutboxApplication, args: createArgs, log() {} });
+    await runMigrationCli({ command: "create", applicationPath: restaurantApplication, args: createArgs, log() {} });
     const calls: string[] = [];
     const backend: PostgresMigrationCliBackend = {
       createPool(connectionString) { calls.push(`pool:${connectionString}`); return { connectionString }; },
@@ -674,19 +699,19 @@ target Local { persistence Main dialect sqlite }
       async status() { calls.push("status"); return [{ id: "schema_fingerprint", state: "drifted" }]; },
       async close() { calls.push("close"); },
     };
-    const base = ["migration", "status", noOutboxApplication, "--target", "Production", "--dir", migrations];
+    const base = ["migration", "status", restaurantApplication, "--target", "Production", "--dir", migrations];
     const exits: number[] = [];
     await runMigrationCli({
-      command: "status", applicationPath: noOutboxApplication, args: base,
+      command: "status", applicationPath: restaurantApplication, args: base,
       environment: { DATABASE_URL: "postgresql://test" }, postgresBackend: backend,
       log() {}, setExitCode: (code) => exits.push(code),
     });
     await runMigrationCli({
-      command: "apply", applicationPath: noOutboxApplication, args: base,
+      command: "apply", applicationPath: restaurantApplication, args: base,
       environment: { DATABASE_URL: "postgresql://test" }, postgresBackend: backend, log() {},
     });
     await runMigrationCli({
-      command: "adopt", applicationPath: noOutboxApplication, args: base,
+      command: "adopt", applicationPath: restaurantApplication, args: base,
       environment: { DATABASE_URL: "postgresql://test" }, postgresBackend: backend, log() {},
     });
     expect(exits).toEqual([2]);
@@ -696,7 +721,7 @@ target Local { persistence Main dialect sqlite }
       "pool:postgresql://test", "adopt", "close",
     ]);
     await expect(runMigrationCli({
-      command: "status", applicationPath: noOutboxApplication, args: base,
+      command: "status", applicationPath: restaurantApplication, args: base,
       environment: {}, postgresBackend: backend,
     })).rejects.toThrow("PostgreSQL migrations require DATABASE_URL");
 
@@ -705,7 +730,7 @@ target Local { persistence Main dialect sqlite }
       async apply() { throw new Error("apply failed"); },
     };
     await expect(runMigrationCli({
-      command: "apply", applicationPath: noOutboxApplication, args: base,
+      command: "apply", applicationPath: restaurantApplication, args: base,
       environment: { DATABASE_URL: "postgresql://test" }, postgresBackend: failing, log() {},
     })).rejects.toThrow("apply failed");
     expect(calls.at(-1)).toBe("close");
@@ -722,7 +747,7 @@ target Local { persistence Main dialect sqlite }
     process.exitCode = undefined;
     try {
       await runMigrationCli({
-        command: "status", applicationPath: noOutboxApplication, args: base,
+        command: "status", applicationPath: restaurantApplication, args: base,
         postgresBackend: backend,
       });
       expect(process.exitCode).toBe(2);

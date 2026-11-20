@@ -275,6 +275,32 @@ export const runtimeAssemblyManifest = {
       }
     }
   ],
+  "outbox": {
+    "id": "outbox.primary.events",
+    "name": "PrimaryEvents",
+    "persistenceId": "persistence.primary",
+    "retries": 4,
+    "backoff": "exponential",
+    "events": [
+      {
+        "id": "event.restaurant.active-changed",
+        "name": "RestaurantActiveChanged",
+        "workflows": [
+          "RestaurantStatusPropagation"
+        ],
+        "subscriptions": [
+          "RestaurantUpdates"
+        ],
+        "webhooks": [
+          "RestaurantStatusOutbound",
+          "PartnerStatusInbound"
+        ],
+        "searchIndexes": [
+          "RestaurantSearchProjection"
+        ]
+      }
+    ]
+  },
   "featureFlags": [],
   "configurations": [
     {
@@ -456,6 +482,7 @@ export interface RuntimePersistenceAdapter {
   query<TResult>(request: { query: string; descriptor: unknown; parameters: Record<string, unknown>; authorization?: { principal: { id: string; roles: string[]; memberships?: Array<{ role: string; resourceId: string }> }; permission: string; predicate: unknown } }): Promise<TResult>;
   transaction<TResult>(work: () => Promise<TResult>): Promise<TResult>;
   update<TEntity>(entity: string, key: unknown, changes: Record<string, unknown>): Promise<TEntity>;
+  enqueueOutbox(event: string, payload: unknown, options?: { id?: string; maxAttempts?: number; occurredAt?: Date }): Promise<string>;
 }
 
 export interface RuntimeIntegrationAdapters {
@@ -585,7 +612,7 @@ export function validateRuntimeBootstrap(
   requireMethod(input.adapters.persistence, "query", "adapters.persistence");
   requireMethod(input.adapters.persistence, "transaction", "adapters.persistence");
   requireMethod(input.adapters.persistence, "update", "adapters.persistence");
-
+  requireMethod(input.adapters.persistence, "enqueueOutbox", "adapters.persistence");
   requireRecord(input.adapters.integrations["NotificationGateway"], "adapters.integrations.NotificationGateway");
   requireMethod(input.adapters.integrations["NotificationGateway"], "notifyRestaurantSubscribers", "adapters.integrations.NotificationGateway");
   requireRecord(input.adapters.blobs["MediaStore"], "adapters.blobs.MediaStore");

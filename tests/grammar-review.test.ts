@@ -15,6 +15,7 @@ target Local { persistence Primary dialect sqlite }
     const project = compileProject(`app Signals
 entity Record { value: string required }
 persistence Primary { stores Record consistency transactional }
+outbox Events { using Primary retries 4 backoff exponential }
 event RefreshRequested {}
 mutation RequestRefresh {
   transaction { emit RefreshRequested {} }

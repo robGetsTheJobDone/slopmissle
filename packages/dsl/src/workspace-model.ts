@@ -68,6 +68,18 @@ export interface WorkspaceReference {
   span: WorkspaceSpan;
 }
 
+export interface WorkspaceRoute {
+  name: string;
+  path: string;
+  viewId?: string;
+  viewName: string;
+  navigationId: string;
+  start: boolean;
+  label?: string;
+  requiredCapability?: string;
+  tab: boolean;
+}
+
 export interface WorkspaceTargetBinding {
   /** `blob` | `cache` | `keyValue` | `search` | `embedding` | `vector` | `integration` | `scheduler` | ... */
   kind: string;
@@ -121,6 +133,7 @@ export interface WorkspaceModel {
   app: { name: string; stableId: string } | undefined;
   declarations: WorkspaceDeclaration[];
   references: WorkspaceReference[];
+  routes: WorkspaceRoute[];
   targets: WorkspaceTarget[];
   roles: WorkspaceRole[];
   principals: WorkspacePrincipal[];

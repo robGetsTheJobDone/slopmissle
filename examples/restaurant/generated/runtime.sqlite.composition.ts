@@ -35,7 +35,7 @@ export function composeApplicationRuntime(
     applicationAuthorization as unknown as AuthorizationManifest,
   );
   requireService(services, "authorize");
-  requireService(services, "emit");
+
   requireService(services, "aggregate");
   if (!services.audit || services.audit.atomicity !== "transactional" || typeof services.audit.append !== "function") {
     throw new Error("Missing runtime platform service: audit.append");
@@ -221,7 +221,7 @@ export function composeApplicationRuntime(
         "platform.emit",
         { operation: "emit", event },
         async () => {
-          await services.emit(event, payload);
+          await runtime.adapters.persistence.enqueueOutbox(event, payload, { maxAttempts: 5 });
           await queryCache.invalidateEvent(event);
         },
       );

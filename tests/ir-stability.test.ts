@@ -21,7 +21,7 @@ describe("canonical application IR stability", () => {
     // Deliberately covers the complete canonical document, including manifests and
     // nested expression/render trees, without duplicating a large generated file.
     expect(digest(serialized)).toBe(
-      "8c79419b6bd45f86c4c4b5f784f7d34ec5e6d5af58990d63db2854fc8c05134c",
+      "fc7fa95ad24554d15f6278935cf05ba218227faaee61dc713a28c84250f8a19d",
     );
   });
 

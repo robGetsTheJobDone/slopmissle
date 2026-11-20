@@ -1049,7 +1049,7 @@ const databasePlan = {
           "kind": "outbox",
           "location": "statement.4",
           "event": "ProfilesChanged",
-          "maxAttempts": 8,
+          "maxAttempts": 5,
           "fields": [
             {
               "name": "handle",
@@ -1288,7 +1288,7 @@ const databasePlan = {
         {
           "kind": "if",
           "location": "statement.5",
-          "sql": "select (((?1 = 'like') or (?1 = 'superLike')) and (coalesce(count(?2), 0) > 0)) as \"ok\"",
+          "sql": "select (((?1 = 'like') or (?1 = 'superLike')) and (?2 > 0)) as \"ok\"",
           "parameters": [
             {
               "index": 1,
@@ -1300,7 +1300,9 @@ const databasePlan = {
               "index": 2,
               "source": "local",
               "name": "reciprocal",
-              "path": []
+              "path": [
+                "count"
+              ]
             }
           ],
           "then": [
@@ -1374,7 +1376,7 @@ const databasePlan = {
               "kind": "outbox",
               "location": "statement.5.then.1",
               "event": "MatchOpened",
-              "maxAttempts": 8,
+              "maxAttempts": 5,
               "fields": [
                 {
                   "name": "firstHandle",
@@ -1417,7 +1419,7 @@ const databasePlan = {
           "kind": "outbox",
           "location": "statement.6",
           "event": "SwipeRecorded",
-          "maxAttempts": 8,
+          "maxAttempts": 5,
           "fields": [
             {
               "name": "swiperHandle",
@@ -1646,7 +1648,7 @@ const databasePlan = {
           "kind": "outbox",
           "location": "statement.4",
           "event": "MessageSent",
-          "maxAttempts": 8,
+          "maxAttempts": 5,
           "fields": [
             {
               "name": "matchId",
@@ -1704,10 +1706,16 @@ const databasePlan = {
       ]
     }
   ],
+  "outbox": {
+    "id": "outbox.kindred.events",
+    "name": "KindredEvents",
+    "retries": 4,
+    "backoff": "exponential"
+  },
   "externFunctions": []
 } as DatabasePlanManifest;
 const schemaSql = "-- Generated from the relational target IR for SQLite. Do not edit.\n\npragma foreign_keys = on;\n\ncreate table if not exists slopmissle_app_schema_metadata (id text primary key, fingerprint text not null);\n\ninsert into slopmissle_app_schema_metadata (id, fingerprint) values ('application', 'c4faf10078a78634') on conflict (id) do update set fingerprint = excluded.fingerprint;\n\ncreate table profile (\n  id text primary key,\n  joined_at text not null check (joined_at glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T*' and (joined_at glob '*Z' or joined_at glob '*+[0-9][0-9]:[0-9][0-9]' or joined_at glob '*-[0-9][0-9]:[0-9][0-9]') and datetime(joined_at) is not null),\n  last_seen_at text not null check (last_seen_at glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T*' and (last_seen_at glob '*Z' or last_seen_at glob '*+[0-9][0-9]:[0-9][0-9]' or last_seen_at glob '*-[0-9][0-9]:[0-9][0-9]') and datetime(last_seen_at) is not null),\n  handle text not null,\n  display_name text not null,\n  age integer not null,\n  city text not null,\n  bio text not null,\n  photo_url text not null,\n  active integer not null check (active in (0, 1)),\n  constraint profile_profile_age_check check (age > 17)\n);\n\nalter table profile\nadd column created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) check (created_at glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T*' and (created_at glob '*Z' or created_at glob '*+[0-9][0-9]:[0-9][0-9]' or created_at glob '*-[0-9][0-9]:[0-9][0-9]') and datetime(created_at) is not null);\n\nalter table profile\nadd column updated_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) check (updated_at glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T*' and (updated_at glob '*Z' or updated_at glob '*+[0-9][0-9]:[0-9][0-9]' or updated_at glob '*-[0-9][0-9]:[0-9][0-9]') and datetime(updated_at) is not null);\n\ncreate trigger profile_set_updated_at after update on profile\nfor each row when new.updated_at = old.updated_at\nbegin\n  update profile set updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') where rowid = new.rowid;\nend;\n\ncreate table swipe (\n  id text primary key,\n  swiper_handle text not null,\n  candidate_handle text not null,\n  verdict text not null,\n  swiped_at text not null check (swiped_at glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T*' and (swiped_at glob '*Z' or swiped_at glob '*+[0-9][0-9]:[0-9][0-9]' or swiped_at glob '*-[0-9][0-9]:[0-9][0-9]') and datetime(swiped_at) is not null)\n);\n\nalter table swipe\nadd column created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) check (created_at glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T*' and (created_at glob '*Z' or created_at glob '*+[0-9][0-9]:[0-9][0-9]' or created_at glob '*-[0-9][0-9]:[0-9][0-9]') and datetime(created_at) is not null);\n\nalter table swipe\nadd column updated_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) check (updated_at glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T*' and (updated_at glob '*Z' or updated_at glob '*+[0-9][0-9]:[0-9][0-9]' or updated_at glob '*-[0-9][0-9]:[0-9][0-9]') and datetime(updated_at) is not null);\n\ncreate trigger swipe_set_updated_at after update on swipe\nfor each row when new.updated_at = old.updated_at\nbegin\n  update swipe set updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') where rowid = new.rowid;\nend;\n\ncreate table match (\n  id text primary key,\n  first_handle text not null,\n  second_handle text not null,\n  matched_at text not null check (matched_at glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T*' and (matched_at glob '*Z' or matched_at glob '*+[0-9][0-9]:[0-9][0-9]' or matched_at glob '*-[0-9][0-9]:[0-9][0-9]') and datetime(matched_at) is not null),\n  active integer not null check (active in (0, 1))\n);\n\nalter table match\nadd column created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) check (created_at glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T*' and (created_at glob '*Z' or created_at glob '*+[0-9][0-9]:[0-9][0-9]' or created_at glob '*-[0-9][0-9]:[0-9][0-9]') and datetime(created_at) is not null);\n\nalter table match\nadd column updated_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) check (updated_at glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T*' and (updated_at glob '*Z' or updated_at glob '*+[0-9][0-9]:[0-9][0-9]' or updated_at glob '*-[0-9][0-9]:[0-9][0-9]') and datetime(updated_at) is not null);\n\ncreate trigger match_set_updated_at after update on match\nfor each row when new.updated_at = old.updated_at\nbegin\n  update match set updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') where rowid = new.rowid;\nend;\n\ncreate table message (\n  id text primary key,\n  match_id text not null,\n  sender_handle text not null,\n  body text not null,\n  sent_at text not null check (sent_at glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T*' and (sent_at glob '*Z' or sent_at glob '*+[0-9][0-9]:[0-9][0-9]' or sent_at glob '*-[0-9][0-9]:[0-9][0-9]') and datetime(sent_at) is not null)\n);\n\nalter table message\nadd column created_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) check (created_at glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T*' and (created_at glob '*Z' or created_at glob '*+[0-9][0-9]:[0-9][0-9]' or created_at glob '*-[0-9][0-9]:[0-9][0-9]') and datetime(created_at) is not null);\n\nalter table message\nadd column updated_at text not null default (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) check (updated_at glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T*' and (updated_at glob '*Z' or updated_at glob '*+[0-9][0-9]:[0-9][0-9]' or updated_at glob '*-[0-9][0-9]:[0-9][0-9]') and datetime(updated_at) is not null);\n\ncreate trigger message_set_updated_at after update on message\nfor each row when new.updated_at = old.updated_at\nbegin\n  update message set updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') where rowid = new.rowid;\nend;\n\n";
-const outboxSql = "";
+const outboxSql = "-- Slopmissle SQLite transactional outbox.\ncreate table if not exists slopmissle_outbox_events (\n  id text primary key,\n  event_name text not null,\n  payload text not null check (json_valid(payload)),\n  status text not null default 'pending' check (status in ('pending', 'running', 'succeeded', 'dead')),\n  attempts integer not null default 0,\n  max_attempts integer not null,\n  next_attempt_at text not null,\n  occurred_at text not null,\n  lease_owner text,\n  lease_until text,\n  last_error text,\n  completed_at text,\n  created_at text not null default current_timestamp,\n  updated_at text not null default current_timestamp\n);\ncreate index if not exists slopmissle_outbox_pending_idx\n  on slopmissle_outbox_events (next_attempt_at, id) where status = 'pending';\n\ncreate table if not exists slopmissle_outbox_attempts (\n  event_id text not null references slopmissle_outbox_events(id) on delete cascade,\n  attempt integer not null,\n  worker_id text not null,\n  status text not null check (status in ('running', 'succeeded', 'failed')),\n  started_at text not null,\n  completed_at text,\n  error text,\n  primary key (event_id, attempt)\n);\n";
 export async function createGeneratedPersistence(directory: string) {
   const location = resolve(process.env.DATABASE_PATH ?? resolve(directory, ".data/application.sqlite"));
   mkdirSync(dirname(location), { recursive: true });

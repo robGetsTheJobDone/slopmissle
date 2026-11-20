@@ -117,6 +117,7 @@ describe("runtime assembly manifest boundary", () => {
     const cached = compileProject(`app CachedBoundary
 entity Item { name: string required }
 persistence Store { stores Item consistency transactional }
+outbox Events { using Store retries 4 backoff exponential }
 query Find(name: string) { from Item as item where item.name == name select name }
 event Changed { id: string required }
 mutation Change(name: string) { transaction { emit Changed { id: name } } }
@@ -168,6 +169,7 @@ target Local { persistence Store dialect sqlite deployment Runtime }
     const searched = compileProject(`app SearchBoundary
 entity Item { name: string required }
 persistence Store { stores Item consistency transactional }
+outbox Events { using Store retries 4 backoff exponential }
 event Changed { id: string required }
 mutation Change(name: string) { transaction { emit Changed { id: name } } }
 searchIndex Search { source Item documentId id field name searchable, stored refreshOn Changed consistency eventual }
@@ -185,6 +187,7 @@ target Local { persistence Store dialect sqlite deployment Runtime }
     const vectored = compileProject(`app VectorBoundary
 entity Item { text: string required tag: string required }
 persistence Store { stores Item consistency transactional }
+outbox Events { using Store retries 4 backoff exponential }
 event Changed { id: string required }
 mutation Change(value: string) { transaction { emit Changed { id: value } } }
 vectorIndex Similar { source Item documentId id embed text dimensions 2 metric cosine metadata tag refreshOn Changed consistency eventual }

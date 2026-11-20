@@ -794,6 +794,11 @@ export interface RendererStyleBinding {
   variant: string;
   tokenBindings: Record<string, string>;
   tokenValues: Record<string, string | number>;
+  /**
+   * The design-token category behind each resolved value. Hosts need it to
+   * give a raw number its unit: a spacing or radius of 12 is 12px on the web.
+   */
+  tokenCategories?: Record<string, string> | undefined;
   properties: Record<string, string | number | boolean>;
 }
 
@@ -928,6 +933,7 @@ export function resolveRendererStyle(
     presentation.tokenRoles.map((role) => [role, entry.tokenBindings[role] ?? role]),
   );
   const tokenValues: Record<string, string | number> = {};
+  const tokenCategories: Record<string, string> = {};
   if (themeSelection) {
     if (!themeSelection.theme.modes.includes(themeSelection.mode)) {
       throw new RendererStyleTemplateError([
@@ -953,6 +959,7 @@ export function resolveRendererStyle(
         ]);
       }
       tokenValues[semanticRole] = themed.value;
+      tokenCategories[semanticRole] = token.category;
     }
   }
   return {
@@ -961,6 +968,7 @@ export function resolveRendererStyle(
     variant: entry.resolvedVariant ?? presentation.variant,
     tokenBindings,
     tokenValues,
+    tokenCategories,
     properties: { ...entry.properties },
   };
 }

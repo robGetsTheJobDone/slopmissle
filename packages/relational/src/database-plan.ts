@@ -619,6 +619,41 @@ export interface DatabasePlanEmitterOptions {
   externFunctions?: ReadonlyMap<string, ProviderSqlExternBinding>;
 }
 
+/** A mutation emits an event, but its persistence boundary has nowhere durable to put it. */
+export class MissingOutboxError extends Error {
+  readonly code = "MISSING_OUTBOX";
+  constructor(readonly mutation: string, readonly event: string, readonly persistenceId: string) {
+    super(
+      `MISSING_OUTBOX: Mutation ${mutation} emits ${event}, but ${persistenceId} has no outbox. `
+      + `Declare one: outbox <Name> { using <Persistence> retries 4 backoff exponential }`,
+    );
+    this.name = "MissingOutboxError";
+  }
+}
+
+/**
+ * A plan may carry outbox steps without an outbox: nothing fails until a
+ * mutation actually emits. Anything about to run the plan against a real
+ * database should call this first.
+ */
+export function assertDatabasePlanOutbox(plan: DatabasePlanManifest, persistenceId: string): void {
+  if (plan.outbox) return;
+  const emitted = (steps: readonly DatabaseMutationStep[]): string | undefined => {
+    for (const step of steps) {
+      if (step.kind === "outbox") return step.event;
+      if (step.kind === "if") {
+        const nested = emitted(step.then) ?? emitted(step.otherwise);
+        if (nested) return nested;
+      }
+    }
+    return undefined;
+  };
+  for (const mutation of plan.mutations) {
+    const event = emitted(mutation.steps);
+    if (event) throw new MissingOutboxError(mutation.name, event, persistenceId);
+  }
+}
+
 export function createDatabasePlanManifest(
   application: ApplicationIr,
   relational: RelationalIr,
@@ -1252,6 +1287,10 @@ function runtimePath(value: unknown, path: readonly string[]): unknown {
   let current = value;
   for (const member of path) {
     if (!current || typeof current !== "object") throw new Error(`Cannot read mutation runtime path ${path.join(".")}`);
+    if (Array.isArray(current) && member === "count") {
+      current = current.length;
+      continue;
+    }
     current = (current as Record<string, unknown>)[member];
   }
   return current;
@@ -1278,6 +1317,9 @@ function databaseCodecAtPath(codec: DatabaseValueCodec, path: readonly string[],
     const field = codec.fields.find((candidate) => candidate.name === member);
     if (!field) throw new Error(`Cannot derive database codec for mutation runtime path ${location}`);
     return databaseCodecAtPath(field.codec, remaining, location);
+  }
+  if (codec.kind === "list" && member === "count" && remaining.length === 0) {
+    return { kind: "scalar", type: "integer" };
   }
   if (codec.kind === "list" && /^\d+$/.test(member!)) {
     return databaseCodecAtPath(codec.item, remaining, location);

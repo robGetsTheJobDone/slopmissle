@@ -140,6 +140,22 @@ describe("application template target contracts", () => {
     const darkCss = emittedFile(shadcnApplicationTemplateTarget("dark"), synthetic, "src/theme.generated.css");
     expect(darkCss).toContain(`--slopmissle-${spacing.role.replaceAll(".", "-")}:13px`);
     expect(darkCss).toContain(`--slopmissle-${radius.role.replaceAll(".", "-")}:10px`);
+
+    // With no explicit mode the design system's `default` decides, and the
+    // other mode stays reachable through data-slopmissle-mode.
+    const darkByDefault = {
+      ...synthetic,
+      manifest: { ...synthetic.manifest, designSystem: { ...synthetic.manifest.designSystem!, defaultMode: "dark" } },
+    };
+    const defaulted = shadcnApplicationTemplateTarget().emit(darkByDefault);
+    const defaultedCss = defaulted.files?.find((file) => file.path === "src/theme.generated.css")?.contents ?? "";
+    const [rootRule, alternateRule] = defaultedCss.split("\n");
+    expect(rootRule).toMatch(/^:root \{/);
+    expect(rootRule).toContain(`--slopmissle-${radius.role.replaceAll(".", "-")}:10px`);
+    expect(alternateRule).toMatch(/^:root\[data-slopmissle-mode="light"\] \{/);
+    expect(alternateRule).toContain(`--slopmissle-${radius.role.replaceAll(".", "-")}:9px`);
+    expect(defaulted.files?.find((file) => file.path === "src/renderer-template.config.generated.ts")?.contents)
+      .toContain('export const templateMode = "dark";');
   });
 
   it("rejects colliding token roles and declaration-breaking CSS values", () => {

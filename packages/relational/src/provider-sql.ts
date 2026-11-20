@@ -244,6 +244,15 @@ export function emitProviderSqlExpression(
           const operand = value.function === "count" ? "*" : plan.value;
           return `(select coalesce(${fn}(${operand}), 0) from ${plan.from} where ${plan.predicate})`;
         }
+        // A list held in a mutation local or input is one bound value, not a row
+        // set: SQL count() over it is always 1. Its length is resolved by the
+        // runtime instead, as the reserved "count" path member.
+        if (
+          value.function === "count" && context.bindRuntimeValue && value.operand.kind === "reference"
+          && (value.operand.target.kind === "parameter" || value.operand.target.kind === "local")
+        ) {
+          return context.bindRuntimeValue(value.operand, ["count"]);
+        }
         return `coalesce(${fn}(${scalar(value.operand)}), 0)`;
       }
       case "conditional": return `(case when ${scalar(value.condition)} then ${scalar(value.whenTrue)} else ${scalar(value.whenFalse)} end)`;

@@ -999,6 +999,14 @@
       "placement": "top"
     },
     {
+      "id": "outbox.primary.events",
+      "name": "PrimaryEvents",
+      "kind": "outbox",
+      "persistenceId": "persistence.primary",
+      "retries": 4,
+      "backoff": "exponential"
+    },
+    {
       "id": "persistence.primary",
       "name": "PrimaryStore",
       "kind": "persistence",
@@ -2096,6 +2104,11 @@
       "kind": "contains",
       "from": "app.bistro",
       "to": "navigation.app"
+    },
+    {
+      "kind": "contains",
+      "from": "app.bistro",
+      "to": "outbox.primary.events"
     },
     {
       "kind": "contains",

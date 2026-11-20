@@ -30,6 +30,7 @@ entity Restaurant {
   capacity: integer required
 }
 persistence Primary { stores Restaurant consistency transactional }
+outbox Events { using Primary retries 4 backoff exponential }
 event RestaurantChanged { id: string required }
 mutation ChangeRestaurant(id: string) {
   transaction { emit RestaurantChanged { id: id } }

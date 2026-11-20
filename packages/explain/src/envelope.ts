@@ -12,6 +12,12 @@ import type { StudioAppModel } from "./studio-model.js";
 import type { SourceMap } from "./source-map.js";
 import type { ScreenView } from "./screens.js";
 
+export interface ProjectMap {
+  routes: Array<{ name: string; path: string; viewId?: string; viewName: string; start: boolean; label?: string; requiredCapability?: string; tab: boolean }>;
+  nodes: Array<{ id: string; name: string; kind: string }>;
+  links: Array<{ from: string; to: string; kind: string }>;
+}
+
 export const envelopeVersion = 1;
 
 /**
@@ -49,6 +55,7 @@ export interface CompileEnvelope {
   names: Record<string, string>;
   /** Render trees for every view and component, keyed by stable id. */
   screens: Record<string, ScreenView>;
+  projectMap: ProjectMap;
   /** True when explain and studio predate this source. */
   stale: boolean;
 }

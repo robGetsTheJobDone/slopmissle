@@ -267,6 +267,32 @@
       }
     }
   ],
+  "outbox": {
+    "id": "outbox.primary.events",
+    "name": "PrimaryEvents",
+    "persistenceId": "persistence.primary",
+    "retries": 4,
+    "backoff": "exponential",
+    "events": [
+      {
+        "id": "event.restaurant.active-changed",
+        "name": "RestaurantActiveChanged",
+        "workflows": [
+          "RestaurantStatusPropagation"
+        ],
+        "subscriptions": [
+          "RestaurantUpdates"
+        ],
+        "webhooks": [
+          "RestaurantStatusOutbound",
+          "PartnerStatusInbound"
+        ],
+        "searchIndexes": [
+          "RestaurantSearchProjection"
+        ]
+      }
+    ]
+  },
   "featureFlags": [],
   "configurations": [
     {

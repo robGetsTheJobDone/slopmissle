@@ -449,6 +449,7 @@ persistence Store identity "persistence.bare" {
   stores Note
   consistency transactional
 }
+outbox Events { using Store retries 4 backoff exponential }
 
 query ListNotes identity "query.bare.list" (
   limit: integer = 10

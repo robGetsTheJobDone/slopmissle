@@ -866,6 +866,35 @@
           ]
         },
         {
+          "id": "case:backend:outbox:outbox-primary-events",
+          "name": "PrimaryEvents delivers every enqueued event exactly once",
+          "layer": "backend",
+          "kind": "outbox",
+          "description": "Enqueues events through PrimaryEvents and checks at-least-once delivery with deduplication.",
+          "priority": "high",
+          "sourceNodeIds": [
+            "outbox.primary.events"
+          ],
+          "actorId": "actor.system",
+          "fixtureIds": [],
+          "steps": [
+            {
+              "kind": "concurrently",
+              "count": 2,
+              "operation": "outbox.primary.events"
+            }
+          ],
+          "assertions": [
+            {
+              "kind": "noErrors"
+            }
+          ],
+          "tags": [
+            "outbox",
+            "delivery"
+          ]
+        },
+        {
           "id": "case:backend:query-filter:query-restaurant-search",
           "name": "SearchRestaurants applies its predicate and traversals",
           "layer": "backend",
@@ -2218,6 +2247,13 @@
         "case:agent:exploration:navigation-app:action-restaurant-toggle-active",
         "case:e2e:route-walk:navigation-app",
         "case:frontend:navigation:navigation-app"
+      ]
+    },
+    {
+      "sourceNodeId": "outbox.primary.events",
+      "kind": "outbox",
+      "caseIds": [
+        "case:backend:outbox:outbox-primary-events"
       ]
     },
     {
