@@ -4980,6 +4980,42 @@ export interface RuntimePaginatedCollection<TItem>
   ): RuntimePage<TItem>;
 }
 
+/** An action's promise to remove one item from a server state's list. */
+export interface RuntimeOptimisticHide {
+  query: string;
+  itemField: string;
+  inputName: string;
+}
+
+/**
+ * Removes, from every loaded list of the hidden query, the item whose
+ * `itemField` equals the action input's `inputName`. `rollback` reloads those
+ * lists from the server; a reload after success needs nothing extra, since a
+ * loaded page replaces the optimistic one.
+ */
+export function beginRuntimeOptimisticHide(
+  collections: Iterable<{ query: string; collection: RuntimePaginatedCollection<Record<string, unknown>> }>,
+  hide: RuntimeOptimisticHide | undefined,
+  input: unknown,
+): { rollback(): Promise<void> } {
+  if (hide === undefined || input === null || typeof input !== "object") return { rollback: async () => undefined };
+  const value = (input as Record<string, unknown>)[hide.inputName];
+  const touched: Array<RuntimePaginatedCollection<Record<string, unknown>>> = [];
+  for (const { query, collection } of collections) {
+    if (query !== hide.query || !collection.snapshot.loaded) continue;
+    collection.applyOptimisticUpdate(
+      (items) => items.filter((item) => !Object.is(item[hide.itemField], value)),
+      { pending: 1, replaying: false },
+    );
+    touched.push(collection);
+  }
+  return {
+    rollback: async () => {
+      await Promise.all(touched.map((collection) => collection.refresh()));
+    },
+  };
+}
+
 export interface RuntimePaginatedCollectionOptions<TItem> {
   id: string;
   pageSize: number;

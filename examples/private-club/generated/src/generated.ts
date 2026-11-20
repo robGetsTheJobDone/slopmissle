@@ -11732,6 +11732,7 @@ export const manifest = {
     "ApproveClubMembership": "ApproveMembershipApplication",
     "RejectClubMembership": "RejectMembershipApplication"
   },
+  "optimisticActions": {},
   "eventRoutes": {
     "MemberAccountChanged": {
       "queries": [

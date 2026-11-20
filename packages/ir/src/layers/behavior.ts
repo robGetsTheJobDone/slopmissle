@@ -13,6 +13,16 @@ export const behaviorStubNodeSchema = z.object({
 export const actionNodeSchema = z.object({
   ...namedNodeShape,
   kind: z.literal("action"),
+  /**
+   * Shown before the server answers: the item of `serverStateId` whose
+   * `itemField` equals the action input `inputName` leaves the list at once.
+   */
+  optimistic: z.object({
+    kind: z.literal("hide"),
+    serverStateId: irIdSchema,
+    itemField: z.string().min(1),
+    inputName: z.string().min(1),
+  }).strict().optional(),
 });
 
 export const eventFieldSchema = z.object({

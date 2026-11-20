@@ -51,7 +51,7 @@ function duplicateEveryPopulatedArray(value: unknown, depth = 0): void {
 
 describe("canonical IR diagnostic inventory", () => {
   it("keeps diagnostic codes explicit, stable, and uniquely inventoried", () => {
-    expect(diagnosticInventory).toHaveLength(448);
+    expect(diagnosticInventory).toHaveLength(449);
     expect(diagnosticInventory).toContain("INVALID_ROOT");
     expect(diagnosticInventory).toContain("INVALID_EDGE");
     expect(diagnosticInventory).toContain("UNKNOWN_CALLABLE_TARGET");
@@ -1929,12 +1929,17 @@ describe("canonical IR diagnostic inventory", () => {
     expect(collectDiagnostics(minimalIr([view])).map(({ code }) => code)).toContain("BUTTON_FEEDBACK_WITHOUT_DISPATCH");
   });
 
+  it("rejects an optimistic promise about a list that does not exist", () => {
+    const action = { ...parsedNodeFixtures.action, id: "action.optimistic", optimistic: { kind: "hide" as const, serverStateId: "server-state.missing", itemField: "id", inputName: "id" } };
+    expect(collectDiagnostics(minimalIr([action])).map(({ code }) => code)).toContain("INVALID_OPTIMISTIC_TARGET");
+  });
+
   it("machine-checks the exact remaining diagnostic trigger inventory", () => {
     const remaining = diagnosticInventory.filter((code) => !emittedDiagnosticCodes.has(code));
-    expect(emittedDiagnosticCodes.size).toBe(448);
+    expect(emittedDiagnosticCodes.size).toBe(449);
     expect(remaining).toHaveLength(0);
     expect(remaining).toMatchSnapshot();
-    expect(diagnosticTriggerFixtures.size).toBe(448);
+    expect(diagnosticTriggerFixtures.size).toBe(449);
     for (const code of diagnosticInventory) {
       const fixture = diagnosticTriggerFixtures.get(code);
       expect(fixture, `missing independent trigger fixture for ${code}`).toBeDefined();

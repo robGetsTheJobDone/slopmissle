@@ -8471,6 +8471,7 @@ export const manifest = {
     "Undo": "Rewind",
     "SayHello": "SendMessage"
   },
+  "optimisticActions": {},
   "eventRoutes": {
     "CrowdArrived": {
       "queries": [

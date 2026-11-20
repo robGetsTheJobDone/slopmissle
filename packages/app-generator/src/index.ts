@@ -191,6 +191,8 @@ export interface ApplicationPackageContext {
       pageSize: number;
     }>;
     actions: Record<string, string>;
+    /** Actions that hide an item from a list before the server answers. */
+    optimisticActions: Record<string, { query: string; itemField: string; inputName: string }>;
     eventRoutes: Record<string, { queries: string[] }>;
     authentication: ApplicationIr["authentication"];
     security: {
@@ -267,6 +269,18 @@ function createContext(
         ]);
       }
       return [action.name, mutation.name];
+    }));
+  const optimisticActions = Object.fromEntries(application.nodes
+    .filter((node): node is Extract<Node, { kind: "action" }> => node.kind === "action")
+    .flatMap((action) => {
+      if (action.optimistic === undefined) return [];
+      const queryEdge = application.edges.find((edge) =>
+        edge.kind === "binds" && edge.from === action.optimistic!.serverStateId
+      );
+      const query = queryEdge ? nodes.get(queryEdge.to) : undefined;
+      return query?.kind === "query"
+        ? [[action.name, { query: query.name, itemField: action.optimistic.itemField, inputName: action.optimistic.inputName }] as const]
+        : [];
     }));
   const surfaceQueries = Object.fromEntries(ui.surfaces
     .filter((surface) => surface.kind === "view")
@@ -476,6 +490,7 @@ function createContext(
       designSystem: designSystemManifest,
       surfaceQueries,
       actions,
+      optimisticActions,
       eventRoutes,
       authentication: resolvedApplication.authentication,
       security: {

@@ -4334,6 +4334,7 @@ export const manifest = {
     "RecordSwipe": "SubmitSwipe",
     "SendChatMessage": "SendMessage"
   },
+  "optimisticActions": {},
   "eventRoutes": {
     "ProfilesChanged": {
       "queries": [

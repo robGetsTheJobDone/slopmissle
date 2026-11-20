@@ -2606,6 +2606,7 @@ export const manifest = {
     "CreateRestaurant": "AddRestaurant",
     "ToggleRestaurantActive": "SetRestaurantActive"
   },
+  "optimisticActions": {},
   "eventRoutes": {
     "RestaurantActiveChanged": {
       "queries": [

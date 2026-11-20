@@ -560,6 +560,19 @@ button "Invite the crowd" disabled when data.total > 0 pending "Inviting…" err
 
 `pending` and `errors inline` need a button that dispatches an action. DOM hosts set `disabled` and `aria-disabled` and render the failure as `[data-slopmissle-control-error]` with `role="alert"`; Expo disables the pressable and shows the failure in an alert text beneath it.
 
+### Optimistic actions
+
+An action can promise its effect on a list before the server answers:
+
+```slopmissle
+action RemoveNote {
+  invokes Remove
+  optimistic hide NoteList where id == noteId
+}
+```
+
+When `RemoveNote` is dispatched, every loaded list of `NoteList` drops the item whose `id` equals the action's `noteId` input. If the action fails, those lists reload from the server. Success needs nothing extra, because the reload that follows replaces the optimistic page. Compilation checks that `NoteList` is a server state bound to a query that selects `id`, and that the invoked mutation takes `noteId`.
+
 ### Design assets and design systems
 
 Brand assets are separate from runtime-uploaded `asset` declarations. A `designAsset` describes a stable logo, icon, illustration, font, or texture; a `designSystem` binds those assets, an explicit token set, supported modes, and a renderer-template family into one canonical contract.

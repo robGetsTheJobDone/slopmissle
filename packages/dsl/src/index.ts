@@ -2031,7 +2031,19 @@ function lower(model: Model): ApplicationIr {
       );
     } else if (isActionDeclaration(declaration)) {
       const actionId = actionIdFor(declaration.name);
-      graph.addNode({ id: actionId, kind: "action", name: declaration.name });
+      graph.addNode({
+        id: actionId,
+        kind: "action",
+        name: declaration.name,
+        ...(declaration.optimisticState === undefined ? {} : {
+          optimistic: {
+            kind: "hide" as const,
+            serverStateId: serverStateIdFor(declaration.optimisticState.$refText),
+            itemField: declaration.optimisticItemField!,
+            inputName: declaration.optimisticInput!,
+          },
+        }),
+      });
       graph.addEdge(
         { kind: "contains", from: root, to: actionId },
         {

@@ -485,6 +485,7 @@ export const slopKeywords = [
   "goto",
   "grid",
   "halt",
+  "hide",
   "high",
   "host",
   "http",

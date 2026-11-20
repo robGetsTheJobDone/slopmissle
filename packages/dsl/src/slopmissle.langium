@@ -418,6 +418,9 @@ interface ActionDeclaration {
     name: string
     identity?: string
     mutation: @MutationDeclaration
+    optimisticState?: @ServerStateDeclaration
+    optimisticItemField?: string
+    optimisticInput?: string
 }
 
 interface EventDeclaration {
@@ -2257,6 +2260,10 @@ PersistenceDeclaration returns PersistenceDeclaration:
 ActionDeclaration returns ActionDeclaration:
     'action' name=Identifier ('identity' identity=STRING)? '{'
         'invokes' mutation=[MutationDeclaration:Identifier]
+        // Drops the matching item from that list as soon as the action is
+        // dispatched; the list reloads if the action fails.
+        ('optimistic' 'hide' optimisticState=[ServerStateDeclaration:Identifier]
+            'where' optimisticItemField=FieldName '==' optimisticInput=FieldName)?
     '}';
 
 EventDeclaration returns EventDeclaration:
@@ -2466,7 +2473,7 @@ FieldName returns string:
     // grammar. A field called `title` or `date` is far more common than a
     // collision here, and backticks remain the escape hatch for the rest.
     'title' | 'content' | 'date' | 'type' | 'image' | 'video' | 'color' |
-    'key' | 'password' | 'public' | 'height' | 'width' | 'step' | 'data' | 'part' | 'follow' | 'tilt' | 'pending' | 'errors' | 'inline';
+    'key' | 'password' | 'public' | 'height' | 'width' | 'step' | 'data' | 'part' | 'follow' | 'tilt' | 'pending' | 'errors' | 'inline' | 'hide';
 
 Identifier returns string:
     ID | ESCAPED_ID;

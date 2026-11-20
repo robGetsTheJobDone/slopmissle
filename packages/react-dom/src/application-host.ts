@@ -2,6 +2,7 @@ import type { RendererCommand, ReactiveRendererInstance } from "@slopmissle/rend
 import type { RendererTemplatePackage } from "@slopmissle/renderer-template";
 import {
   createRuntimeActionStateStore,
+  beginRuntimeOptimisticHide,
   createRuntimePaginatedCollection,
   createRuntimeMutableReactiveValue,
   createRuntimeReactiveViewModel,
@@ -56,6 +57,7 @@ export interface ReactDomApplicationHostOptions {
     startRoute: string;
     routes: readonly ReactDomApplicationRoute[];
     designSystem?: { id: string; defaultMode: string } | null;
+    optimisticActions?: Readonly<Record<string, { query: string; itemField: string; inputName: string }>> | undefined;
     surfaceQueries: Readonly<Record<string, ReactDomSurfaceQuery>>;
     authentication?: {
       providers: ReadonlyArray<{ kind: "password" | "oidc"; name: string }>;
@@ -209,12 +211,21 @@ export function startReactDomApplication(options: ReactDomApplicationHostOptions
       {
         dispatch: async (command: Extract<RendererCommand, { kind: "action" }>) => {
           const invocation = actionState.begin(command.action, command.input);
+          const optimistic = beginRuntimeOptimisticHide(
+            [...collections].flatMap(([name, collection]) => {
+              const binding = options.manifest.surfaceQueries[name];
+              return binding ? [{ query: binding.query, collection }] : [];
+            }),
+            options.manifest.optimisticActions?.[command.action],
+            command.input,
+          );
           try {
             const result = await client.action(command.action, command.input);
             invocation.succeed(result);
             await data?.refresh();
           } catch (error) {
             invocation.fail(error);
+            await optimistic.rollback();
             throw error;
           }
         },

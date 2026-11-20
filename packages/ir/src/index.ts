@@ -5705,6 +5705,29 @@ export function analyze(ir: ApplicationIr, options: AnalysisOptions = {}): Diagn
           targetId: node.id,
         });
       }
+      if (node.optimistic !== undefined) {
+        const mutation = invocations.length === 1 ? nodes.get(invocations[0]!.to) : undefined;
+        const state = nodes.get(node.optimistic.serverStateId);
+        const queryEdge = state?.kind === "serverState"
+          ? ir.edges.find((edge) => edge.kind === "binds" && edge.from === state.id)
+          : undefined;
+        const query = queryEdge ? nodes.get(queryEdge.to) : undefined;
+        if (state?.kind !== "serverState" || query?.kind !== "query") diagnostics.push({
+          code: "INVALID_OPTIMISTIC_TARGET",
+          message: `Action ${node.id} optimistically hides from ${node.optimistic.serverStateId}, which is not a server state bound to a query`,
+          targetId: node.id,
+        });
+        else if (!query.selections.some((selection) => selection.name === node.optimistic!.itemField)) diagnostics.push({
+          code: "INVALID_OPTIMISTIC_TARGET",
+          message: `Action ${node.id} matches ${state.name} items on ${node.optimistic.itemField}, which query ${query.name} does not select`,
+          targetId: node.id,
+        });
+        if (mutation?.kind === "mutation" && !mutation.inputs.some((input) => input.name === node.optimistic!.inputName)) diagnostics.push({
+          code: "INVALID_OPTIMISTIC_TARGET",
+          message: `Action ${node.id} matches on input ${node.optimistic.inputName}, which mutation ${mutation.name} does not take`,
+          targetId: node.id,
+        });
+      }
     }
 
     if (node.kind === "transaction") {
