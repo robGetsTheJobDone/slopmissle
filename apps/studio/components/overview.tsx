@@ -35,7 +35,7 @@ function Behavior({ behavior, onSelect }: { behavior: StudioBehavior; onSelect?:
   );
 }
 
-function Surface({ surface, behaviors, onSelect, onOpenFlow }: { surface: StudioSurface; behaviors: StudioBehavior[]; onSelect?: Select; onOpenFlow?: ((flowId: string) => void) | undefined }) {
+function Surface({ surface, behaviors, onSelect, onOpenFlow, onAddButton }: { surface: StudioSurface; behaviors: StudioBehavior[]; onSelect?: Select; onOpenFlow?: ((flowId: string) => void) | undefined; onAddButton?: (() => void) | undefined }) {
   const mine = behaviors.filter((behavior) =>
     surface.behaviors.some((ref) => ref.stableId === behavior.ref.stableId));
   return (
@@ -54,6 +54,7 @@ function Surface({ surface, behaviors, onSelect, onOpenFlow }: { surface: Studio
       ) : (
         <p className="text-sm text-muted">Nothing to do here — this screen only reads.</p>
       )}
+      {onAddButton ? <button type="button" onClick={onAddButton} className="self-start rounded bg-accent-soft px-2 py-1 text-xs text-accent">Add a button</button> : null}
     </div>
   );
 }
@@ -80,7 +81,7 @@ export function Overview({ model, names, onSelect, onOpenFlow, onGesture }: { mo
       <Section title="What users can do" count={model.surfaces.length}>
         <div className="grid gap-3 md:grid-cols-2">
           {model.surfaces.map((surface) => (
-            <Surface key={surface.flowId} surface={surface} behaviors={model.behaviors} onSelect={onSelect} onOpenFlow={onOpenFlow} />
+            <Surface key={surface.flowId} surface={surface} behaviors={model.behaviors} onSelect={onSelect} onOpenFlow={onOpenFlow} {...(onGesture && surface.ref.kind === "view" ? { onAddButton: () => onGesture("addButton", surface.ref) } : {})} />
           ))}
         </div>
         {model.surfaces.length === 0 ? (

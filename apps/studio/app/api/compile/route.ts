@@ -9,6 +9,7 @@ import { NextResponse } from "next/server";
 import { buildWorkspaceModel } from "@slopmissle/dsl";
 import { decompose, explainApp, screensOf, sourceMapOf, studioAppModel } from "@slopmissle/explain";
 import type { CompileDiagnostic, CompileEnvelope } from "@slopmissle/explain/envelope";
+import { projectMapOf } from "@/lib/project-map";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -51,6 +52,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       studio: studioAppModel(project, app.name, app.flows, app.access, app.findings),
       sourceMap: sourceMapOf(model),
       screens: screensOf(model),
+      projectMap: projectMapOf(model),
       names: app.names,
       stale: false,
     };
@@ -75,6 +77,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       studio: previous?.studio ?? studioAppModel(project, project, []),
       sourceMap: previous?.sourceMap ?? {},
       screens: previous?.screens ?? {},
+      projectMap: previous?.projectMap ?? { routes: [], nodes: [], links: [] },
       names: previous?.names ?? {},
       stale: previous !== undefined,
     } satisfies CompileEnvelope);

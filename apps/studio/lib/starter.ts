@@ -28,12 +28,6 @@ entity Note identity "entity.note" {
   pinned: boolean required identity "field.note.pinned"
 }
 
-invariant NoteNeedsHeading identity "invariant.note.headline" {
-  on Note.headline
-  check notEmpty
-  message "Every note needs a headline"
-}
-
 persistence Store identity "persistence.store" {
   stores Note
   consistency transactional

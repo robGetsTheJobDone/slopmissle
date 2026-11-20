@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --webpack --port 4300",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "next start --port 4300"
   },
   "dependencies": {
@@ -12,7 +12,13 @@
     "@slopmissle/dsl": "workspace:*",
     "@slopmissle/explain": "workspace:*",
     "@slopmissle/relational": "workspace:*",
+    "@slopmissle/renderer": "workspace:*",
+    "@slopmissle/renderer-template": "workspace:*",
+    "@slopmissle/react-dom": "workspace:*",
+    "@slopmissle/runtime": "workspace:*",
     "@slopmissle/sqlite": "workspace:*",
+    "@slopmissle/template-shadcn": "workspace:*",
+    "@slopmissle/ui": "workspace:*",
     "monaco-editor": "^0.56.0",
     "next": "^16.3.5",
     "react": "^19.2.8",

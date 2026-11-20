@@ -5,6 +5,7 @@ import { decompose, explainApp, screensOf, sourceMapOf, studioAppModel } from "@
 import type { CompileEnvelope } from "@slopmissle/explain/envelope";
 import { Editor } from "@/components/editor";
 import { ProjectError, readProject } from "@/lib/workspace";
+import { projectMapOf } from "@/lib/project-map";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,12 +22,14 @@ function compile(project: string, source: string): CompileEnvelope {
       envelopeVersion: 1, revision: 0, status: "ok", diagnostics: [],
       explain: app.flows, studio: studioAppModel(project, app.name, app.flows, app.access, app.findings),
       sourceMap: sourceMapOf(model), screens: screensOf(model), names: app.names, stale: false,
+      projectMap: projectMapOf(model),
     };
   } catch (error) {
     return {
       envelopeVersion: 1, revision: 0, status: "invalid",
       diagnostics: [{ code: "COMPILE_FAILED", message: error instanceof Error ? error.message : String(error) }],
       explain: [], studio: studioAppModel(project, project, []), sourceMap: {}, screens: {}, names: {}, stale: false,
+      projectMap: { routes: [], nodes: [], links: [] },
     };
   }
 }

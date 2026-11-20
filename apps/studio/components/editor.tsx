@@ -9,6 +9,7 @@ import type { CompileEnvelope, DiagnosticFix } from "@slopmissle/explain/envelop
 import type { SemanticEditRequest } from "@slopmissle/dsl";
 import { ConsequenceCard, GestureForm, type Consequence, type Gesture, type GestureTarget } from "@/components/gestures";
 import { Chat } from "@/components/chat";
+import { GraphView, PreviewView, RoutesView } from "@/components/project-views";
 import dynamic from "next/dynamic";
 import type * as MonacoApi from "monaco-editor";
 
@@ -46,6 +47,7 @@ export function Editor({ slug, initialSource, initialEnvelope, readOnly, initial
    * looking dead.
    */
   const [flowId, setOpenFlow] = useState<string | undefined>(initialFlowId);
+  const [tab, setTab] = useState<"overview" | "preview" | "routes" | "graph" | "ai">("overview");
   const setFlowId = useCallback((next: string | undefined) => {
     setOpenFlow(next);
     if (typeof window === "undefined") return;
@@ -89,12 +91,18 @@ export function Editor({ slug, initialSource, initialEnvelope, readOnly, initial
   }, [source, onChange]);
 
   const save = useCallback(async () => {
-    await fetch(`/api/projects/${slug}`, {
-      method: "PUT",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ source }),
-    });
-    setSaved(true);
+    try {
+      const response = await fetch(`/api/projects/${slug}`, {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ source }),
+      });
+      if (!response.ok) throw new Error("The project could not be saved.");
+      setSaved(true);
+      setEditError(undefined);
+    } catch (error) {
+      setEditError(error instanceof Error ? error.message : "The project could not be saved.");
+    }
   }, [slug, source]);
 
   // Click anything in the studio, land on its line. Rides the source map that
@@ -160,7 +168,14 @@ export function Editor({ slug, initialSource, initialEnvelope, readOnly, initial
   const openGesture = (kind: Gesture) => (target: GestureTarget) => setGesture({ kind, target });
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-0 lg:flex-row">
+    <div className="flex min-h-0 flex-1 flex-col">
+      <nav aria-label="Project workspace" className="flex shrink-0 flex-wrap items-center gap-1 border-b border-rule bg-surface px-4 py-2">
+        {(["overview", "preview", "routes", "graph", "ai"] as const).map((item) => (
+          <button key={item} type="button" onClick={() => { setTab(item); setFlowId(undefined); }} className={`rounded px-3 py-1.5 text-sm capitalize ${tab === item ? "bg-accent-soft font-medium text-accent" : "text-muted hover:bg-sunk hover:text-ink"}`}>{item === "ai" ? "AI edit" : item}</button>
+        ))}
+        <span className="ml-auto font-mono text-[10px] text-muted">{readOnly ? "Example · fork to edit" : saved ? "Saved" : "Unsaved changes"}</span>
+      </nav>
+      <div className="flex min-h-0 flex-1 flex-col gap-0 lg:flex-row">
       <section className="flex min-h-0 min-w-0 flex-1 flex-col border-rule lg:border-r">
         <div className="flex items-center justify-between gap-3 border-b border-rule px-4 py-2">
           <span className="font-mono text-[11px] tracking-widest text-muted uppercase">Source</span>
@@ -247,7 +262,11 @@ export function Editor({ slug, initialSource, initialEnvelope, readOnly, initial
             The source below no longer compiles, so this describes the last version that did.
           </p>
         ) : null}
-        {flow && envelope ? (
+        {tab === "preview" && envelope ? <PreviewView envelope={envelope} onSelect={reveal} source={source} project={slug} origin={readOnly ? "example" : "workspace"} />
+        : tab === "routes" && envelope ? <RoutesView envelope={envelope} onSelect={reveal} />
+        : tab === "graph" && envelope ? <GraphView envelope={envelope} onSelect={reveal} />
+        : tab === "ai" ? <div className="flex flex-col gap-5"><h2 className="text-xl font-semibold">Describe a change</h2><p className="text-sm text-muted">AI proposes a structured edit, then you review its effect before applying it.</p>{readOnly ? <p className="rounded bg-sunk p-3 text-sm text-muted">Fork this example from the projects page to edit it.</p> : <Chat onPropose={(operations, summary, notes) => void fromChat(operations, summary, notes)} />}</div>
+        : flow && envelope ? (
           <>
             <button type="button" onClick={() => setFlowId(undefined)} className="mb-4 text-sm text-accent">
               ← {envelope.studio.name}
@@ -287,8 +306,9 @@ export function Editor({ slug, initialSource, initialEnvelope, readOnly, initial
             {...(readOnly ? {} : { onGesture: (kind: Gesture, target: GestureTarget) => openGesture(kind)(target) })}
           />
         ) : null}
-        {readOnly ? null : <Chat onPropose={(operations, summary, notes) => void fromChat(operations, summary, notes)} />}
+        {readOnly || tab === "ai" ? null : <Chat onPropose={(operations, summary, notes) => void fromChat(operations, summary, notes)} />}
       </section>
+      </div>
     </div>
   );
 }
