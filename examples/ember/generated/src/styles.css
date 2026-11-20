@@ -1,0 +1,196 @@
+@import "./theme.generated.css";
+/* Project-owned styles for Ember. */
+/* Target one node with [data-slopmissle-id="<canonical-surface-id>.<render-path>"]. */
+/* Actions, forms, components, collections, and routes expose their canonical IDs too. */
+/* Authored variants (project vocabulary, intentionally unstyled by the framework): brand-copy, brand-mark, brand-name, brand-tagline, bubble, bubble-arrow, bubble-author, bubble-body, bubble-meta, bubble-time, bubble-to, card-actions, card-age, card-bio, card-caption, card-headline, card-meta, card-name, card-photo, chip, chip-quiet, composer, conditional, deck, deck-empty, default, display, empty-actions, empty-copy, empty-glyph, empty-title, ghost, grid, headline, hint, icebreakers, lede, list, overlay, pill, primary, retry, round-like, round-pass, round-rewind, round-super, screen-chat, screen-deck, screen-sparks, spark-actions, spark-caption, spark-card, spark-craft, spark-name, spark-photo, stamp-like, stamp-nope, swipe, swipe-slot, tab-bar, tab-chat, tab-deck, tab-sparks, thread, timestamp, top-bar */
+
+:root {
+  font-family: var(--slopmissle-content-typography, Inter), ui-sans-serif, system-ui, sans-serif;
+  color: var(--slopmissle-content-foreground, #17211b);
+  background: var(--slopmissle-surface-canvas, #f4f7f3);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--slopmissle-surface-canvas, #f4f7f3);
+}
+
+button, input {
+  font: inherit;
+}
+
+button {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+}
+
+button:focus-visible, input:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--slopmissle-accent-background, #176b45) 25%, transparent);
+  outline-offset: 2px;
+}
+
+#root {
+  width: min(calc(var(--slopmissle-layout-content-width, 1120) * 1px), calc(100% - 32px));
+  margin: 0 auto;
+  padding: 56px 0 80px;
+}
+
+.slopmissle-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--slopmissle-control-radius, 10px);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.slopmissle-button-default {
+  background: var(--slopmissle-control-background, #176b45);
+  color: var(--slopmissle-control-foreground, #fff);
+}
+
+.slopmissle-button-outline {
+  border: 1px solid var(--slopmissle-border-default, #dce5dc);
+  background: var(--slopmissle-surface-card, #fff);
+  color: var(--slopmissle-content-foreground, #17211b);
+}
+
+.slopmissle-button-default-size {
+  padding: 12px 16px;
+}
+
+.slopmissle-button-sm {
+  padding: 8px 11px;
+  font-size: .8rem;
+}
+
+.slopmissle-button-lg {
+  padding: 14px 20px;
+}
+
+.slopmissle-button-icon {
+  width: 40px;
+  height: 40px;
+}
+
+.slopmissle-input {
+  width: 100%;
+  padding: 12px 13px;
+  color: var(--slopmissle-content-foreground, #17211b);
+  background: var(--slopmissle-surface-subtle, #f7f9f7);
+  border: 1px solid var(--slopmissle-border-default, #dce5dc);
+  border-radius: var(--slopmissle-control-radius, 10px);
+}
+
+.slopmissle-label {
+  display: grid;
+  gap: 7px;
+  font-size: .86rem;
+  font-weight: 700;
+  color: var(--slopmissle-content-muted, #637067);
+}
+
+.slopmissle-card {
+  background: var(--slopmissle-surface-card, #fff);
+  border: 1px solid var(--slopmissle-border-default, #dce5dc);
+  border-radius: var(--slopmissle-component-radius, 18px);
+  box-shadow: 0 1px 2px #15251a0a, 0 18px 50px #15251a0b;
+}
+
+.slopmissle-card-title {
+  margin: 0;
+  font-size: 1.25rem;
+  letter-spacing: -.02em;
+}
+
+.slopmissle-form-card {
+  display: grid;
+  gap: 18px;
+  padding: 24px;
+}
+
+[data-slopmissle-recipe="text"][data-slopmissle-emphasis="low"] {
+  color: var(--slopmissle-content-muted, inherit);
+}
+
+[data-slopmissle-recipe="text"][data-slopmissle-tone="accent"] {
+  color: var(--slopmissle-accent-background);
+}
+
+[data-slopmissle-recipe="text"][data-slopmissle-tone="positive"] {
+  color: var(--slopmissle-positive-background, var(--slopmissle-accent-background));
+}
+
+[data-slopmissle-recipe="text"][data-slopmissle-tone="warning"] {
+  color: var(--slopmissle-warning-background, var(--slopmissle-accent-background));
+}
+
+[data-slopmissle-recipe="text"][data-slopmissle-tone="critical"] {
+  color: var(--slopmissle-critical-background, var(--slopmissle-accent-background));
+}
+
+[data-slopmissle-emphasis="high"] {
+  font-weight: 800;
+}
+
+[data-slopmissle-recipe="control"] {
+  border-radius: var(--slopmissle-control-radius);
+}
+
+[data-slopmissle-recipe="control"][data-slopmissle-density="compact"] {
+  min-height: 40px;
+}
+
+[data-slopmissle-recipe="control"][data-slopmissle-density="comfortable"] {
+  min-height: 48px;
+}
+
+[data-slopmissle-recipe="collection"] {
+  gap: var(--slopmissle-collection-spacing);
+}
+/* ─────────────────────────────────────────────────────────────────────────
+   Ember: the little that design styles cannot say yet.
+
+   Everything else (colour, type, shape, spacing, gradients, transforms,
+   states, the active tab, the form, the drag) lives in app.slop. What is left
+   here is the page backdrop, the two decorative cards behind the deck, and
+   backdrop blur. It is project-owned; the generator never overwrites it.
+   ───────────────────────────────────────────────────────────────────────── */
+
+/* Page backdrop and breathing room for the floating tab bar. */
+body {
+  background:
+    radial-gradient(900px 480px at 50% -160px, color-mix(in srgb, var(--slopmissle-accent-background) 24%, transparent) 0%, transparent 70%),
+    var(--slopmissle-surface-canvas);
+  background-attachment: fixed;
+}
+#root { padding: 18px 0 112px; }
+@media (min-width: 900px) { #root { padding-top: 34px; } }
+
+/* The deck: two paper cards peek out behind the top one. */
+[data-slopmissle-variant="swipe-slot"] { position: relative; }
+[data-slopmissle-variant="swipe-slot"]::before,
+[data-slopmissle-variant="swipe-slot"]::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--slopmissle-card-radius);
+  background: var(--slopmissle-surface-card);
+  border: 1px solid var(--slopmissle-border-default);
+}
+[data-slopmissle-variant="swipe-slot"]::before { transform: translateY(20px) scale(.9); opacity: .55; }
+[data-slopmissle-variant="swipe-slot"]::after  { transform: translateY(10px) scale(.95); opacity: .8; }
+[data-slopmissle-variant="swipe"],
+[data-slopmissle-variant="card-actions"] { position: relative; z-index: 1; }
+
+/* Frosted glass. */
+[data-slopmissle-variant="chip-quiet"] { backdrop-filter: blur(6px); }
+[data-slopmissle-variant="tab-bar"] { backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }

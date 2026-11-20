@@ -1,0 +1,805 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  Ember — a swipe-to-match dating app, described once.
+#
+#  Deck      swipe right to like, left to pass, or use the buttons
+#  Sparks    people who liked you back
+#  Chat      say hello to a spark
+#
+#  The whole product lives in this file. Everything else is generated.
+# ─────────────────────────────────────────────────────────────────────────────
+
+app Ember identity "app.ember"
+
+
+# ── Shapes the screens read ──────────────────────────────────────────────────
+
+type DeckCard = object {
+  id: string
+  displayName: string
+  age: integer
+  city: string
+  craft: string
+  bio: string
+  photoUrl: string
+}
+
+type SparkCard = object {
+  id: string
+  displayName: string
+  city: string
+  craft: string
+  photoUrl: string
+  sparkedAt: timestamp
+}
+
+type ChatLine = object {
+  id: string
+  withName: string
+  author: string
+  body: string
+  sentAt: timestamp
+}
+
+
+# ── Design tokens ────────────────────────────────────────────────────────────
+#  Warm coal in the dark, peach paper in the light. One flame-coloured accent.
+#  Every colour, size and radius in the app comes from this list.
+
+# Colour: ink and surfaces
+designToken Ink          { role "content.foreground"   category color      light "#2a1a1f" dark "#fff3ec" }
+designToken InkSoft      { role "content.muted"        category color      light "#8a6f73" dark "#c4a9a6" }
+designToken Canvas       { role "surface.canvas"       category color      light "#fff4ec" dark "#140c11" }
+designToken Card         { role "surface.card"         category color      light "#ffffff" dark "#21141b" }
+designToken Subtle       { role "surface.subtle"       category color      light "#ffe9dc" dark "#2c1a22" }
+designToken Hairline     { role "border.default"       category color      light "#f3d9cb" dark "#43282f" }
+designToken Panel        { role "component.background" category color      light "#ffffff" dark "#21141b" }
+designToken PanelInk     { role "component.foreground" category color      light "#2a1a1f" dark "#fff3ec" }
+
+# Colour: brand and meaning
+designToken Flame        { role "accent.background"    category color      light "#ff4d2e" dark "#ff6a3d" }
+designToken Glow         { role "accent.glow"          category color      light "#ffb347" dark "#ffb347" }
+designToken OnGlow       { role "accent.glow.ink"      category color      light "#2a0d05" dark "#2a0d05" }
+designToken Yes          { role "positive.background"  category color      light "#12a871" dark "#3ddc97" }
+designToken No           { role "critical.background"  category color      light "#e0364f" dark "#ff6b81" }
+designToken Star         { role "warning.background"   category color      light "#2f7df6" dark "#6aa8ff" }
+designToken Gold         { role "rewind.foreground"    category color      light "#c98a12" dark "#f2b84b" }
+designToken Link         { role "link.foreground"      category color      light "#d93a1c" dark "#ff9a76" }
+designToken Focus        { role "focus.ring"           category color      light "#ff4d2e" dark "#ffb347" }
+designToken Button       { role "control.background"   category color      light "#ff4d2e" dark "#ff6a3d" }
+designToken ButtonInk    { role "control.foreground"   category color      light "#ffffff" dark "#1c0a07" }
+
+# Colour: on top of a photo (the same in both modes)
+designToken OnPhoto      { role "photo.foreground"     category color      light "#ffffff" dark "#ffffff" }
+designToken PhotoShade   { role "photo.shade"          category color      light "#1c1014" dark "#1c1014" }
+designToken PhotoGlass   { role "photo.glass"          category color      light "#ffffff33" dark "#ffffff33" }
+
+# Type
+designToken Typeface     { role "content.typography"   category typography light "Inter" dark "Inter" }
+designToken TextXs       { role "type.size.xs"         category number     light 12 dark 12 }
+designToken TextSm       { role "type.size.sm"         category number     light 14 dark 14 }
+designToken TextMd       { role "type.size.md"         category number     light 16 dark 16 }
+designToken TextLg       { role "type.size.lg"         category number     light 21 dark 21 }
+designToken TextXl       { role "type.size.xl"         category number     light 32 dark 32 }
+designToken TextDisplay  { role "type.size.display"    category number     light 38 dark 38 }
+designToken Thin         { role "type.weight.thin"     category number     light 300 dark 300 }
+designToken Heavy        { role "type.weight.heavy"    category number     light 800 dark 800 }
+
+# Shape and space
+designToken ButtonRound  { role "control.radius"       category radius     light 999 dark 999 }
+designToken PanelRound   { role "component.radius"     category radius     light 24  dark 24 }
+designToken CardRound    { role "card.radius"          category radius     light 30  dark 30 }
+designToken MarkRound    { role "mark.radius"          category radius     light 13  dark 13 }
+designToken ButtonGap    { role "control.spacing"      category spacing    light 10  dark 10 }
+designToken Space        { role "layout.spacing"       category spacing    light 16  dark 16 }
+designToken ListSpace    { role "collection.spacing"   category spacing    light 12  dark 12 }
+designToken Roomy        { role "layout.spacing.roomy" category spacing    light 22  dark 22 }
+designToken ActionSize   { role "action.size"          category number     light 64  dark 64 }
+designToken ActionSmall  { role "action.size.small"    category number     light 52  dark 52 }
+designToken TabHeight    { role "tab.height"           category number     light 44  dark 44 }
+designToken PageWidth    { role "layout.content-width" category number     light 440 dark 440 }
+designToken PhotoScrim   { role "photo.scrim"          category color      light "#12080bf2" dark "#12080bf2" }
+designToken Pressed      { role "state.pressed"        category number     light 78  dark 78 }
+
+# Screen and motion
+designToken Phone        { role "viewport.breakpoint.phone"   category number light 0    dark 0 }
+designToken Tablet       { role "viewport.breakpoint.tablet"  category number light 768  dark 768 }
+designToken Desktop      { role "viewport.breakpoint.desktop" category number light 1200 dark 1200 }
+designToken SwipeSpring  { role "motion.swipe.spring"   category number   light 240 dark 240 }
+designToken SwipeTime    { role "motion.swipe.duration" category duration light 200 dark 200 }
+
+designAsset EmberMark identity "design-asset.ember.mark" {
+  kind logo
+  source "./assets/ember-mark.svg"
+  alt "Ember"
+}
+
+designSystem EmberWeb identity "design-system.ember.web" {
+  template "shadcn"
+  assets EmberMark
+  tokens Ink, InkSoft, Canvas, Card, Subtle, Hairline, Panel, PanelInk, Flame, Glow, OnGlow, Yes, No, Star, Gold, Link, Focus, Button, ButtonInk, OnPhoto, PhotoShade, PhotoGlass, Typeface, TextXs, TextSm, TextMd, TextLg, TextXl, TextDisplay, Thin, Heavy, ButtonRound, PanelRound, CardRound, MarkRound, ButtonGap, Space, ListSpace, Roomy, ActionSize, ActionSmall, TabHeight, PageWidth, PhotoScrim, Pressed, Phone, Tablet, Desktop, SwipeSpring, SwipeTime
+  modes light, dark
+  default dark
+}
+
+
+# ── Design styles ────────────────────────────────────────────────────────────
+#  One block per `style "name"` used in the screens below. Values are tokens,
+#  so the look follows light and dark mode and reads the same on web and native.
+
+# Brand
+designStyle BrandMark    { variant "brand-mark"    width ActionSmall height ActionSmall radius MarkRound elevation 3 }
+designStyle BrandName    { variant "brand-name"    fontSize TextLg fontWeight Heavy lineHeight 22 letterSpacing -1 foreground Flame foregroundTo Glow gradientAngle 135 }
+designStyle BrandTagline { variant "brand-tagline" fontSize TextXs foreground InkSoft }
+
+# The swipe card
+designStyle SwipeCardLook { variant "swipe" width "fill" radius CardRound background PhotoShade overflow "hidden" elevation 5 }
+designStyle CardPhoto    { variant "card-photo" width "fill" }
+# The caption sits at the foot of the photo, on a scrim that fades up into it.
+designStyle CardCaption {
+  variant "card-caption"
+  alignSelf "end"  paddingTop 72  paddingX Roomy  paddingBottom Roomy
+  background "transparent"  gradientTo PhotoScrim
+}
+designStyle CardName     { variant "card-name"  fontSize TextXl fontWeight Heavy lineHeight 32 letterSpacing -1.1 foreground OnPhoto }
+designStyle CardAge      { variant "card-age"   fontSize TextLg fontWeight Thin  lineHeight 30 foreground OnPhoto }
+designStyle CardBio      { variant "card-bio"   fontSize TextSm lineHeight 21 foreground OnPhoto }
+designStyle Chip {
+  variant "chip"
+  paddingX 11  paddingY 4  radius ButtonRound
+  fontSize TextXs  fontWeight Heavy
+  background Flame  gradientTo Glow  gradientAngle 135  foreground OnGlow
+}
+designStyle ChipQuiet {
+  variant "chip-quiet"
+  paddingX 11  paddingY 4  radius ButtonRound
+  fontSize TextXs  fontWeight Heavy
+  background PhotoGlass  foreground OnPhoto
+}
+# The stamps lean in from a top corner of the photo while a card is dragged.
+designStyle Stamp {
+  alignSelf "start"  marginX Roomy  marginY 26
+  paddingX 14  paddingY 4  radius ListSpace  borderWidth 4
+  fontSize TextXl  fontWeight Heavy  lineHeight 36  letterSpacing 2
+}
+designStyle StampLike extends Stamp { variant "stamp-like" justifySelf "start" rotate -14 borderColor Yes foreground Yes }
+designStyle StampNope extends Stamp { variant "stamp-nope" justifySelf "end"   rotate 14  borderColor No  foreground No }
+
+# Rewind · pass · super like · like
+designStyle CardActions { variant "card-actions" justify "center" marginTop 6 }
+designStyle RoundAction {
+  padding 0  radius ButtonRound
+  background Card  borderWidth 1  borderColor Hairline
+  textAlign "center"  contentAlign "center"  transition 150
+  on hover   { scale 106  translateY -3  elevation 4 }
+  on pressed { scale 94  opacity Pressed }
+}
+designStyle RoundLarge extends RoundAction { width ActionSize   height ActionSize   fontSize 26      lineHeight 26     elevation 3 }
+designStyle RoundSmall extends RoundAction { width ActionSmall  height ActionSmall  fontSize TextLg  lineHeight TextLg elevation 2 }
+designStyle RoundRewind extends RoundSmall { variant "round-rewind" foreground Gold on hover { background Gold foreground OnGlow } }
+designStyle RoundPass   extends RoundLarge { variant "round-pass"   foreground No   on hover { background No   foreground OnPhoto } }
+designStyle RoundSuper  extends RoundSmall { variant "round-super"  foreground Star on hover { background Star foreground OnPhoto } }
+designStyle RoundLike   extends RoundLarge { variant "round-like"   foreground Yes  on hover { background Yes  foreground OnPhoto } }
+designStyle Hint { variant "hint" fontSize TextXs foreground InkSoft textAlign "center" }
+
+# Empty, loading and error states
+designStyle EmptyPanel {
+  variant "deck-empty"
+  paddingX 26  paddingY 48  radius CardRound
+  background Card  borderWidth 1  borderStyle "dashed"  borderColor Hairline
+}
+designStyle EmptyActions { variant "empty-actions" wrap "wrap" justify "center" marginTop 6 }
+designStyle EmptyGlyph { variant "empty-glyph" fontSize 42 lineHeight 44 }
+designStyle EmptyTitle { variant "empty-title" fontSize TextLg fontWeight Heavy letterSpacing -0.7 textAlign "center" }
+designStyle EmptyCopy  { variant "empty-copy"  fontSize TextSm lineHeight 21 maxWidth 300 textAlign "center" foreground InkSoft }
+
+# Buttons
+designStyle Primary {
+  variant "primary"
+  paddingX 20  paddingY 12  radius ButtonRound
+  background Flame  gradientTo Glow  gradientAngle 135  foreground ButtonInk
+  fontSize TextSm  fontWeight Heavy  elevation 3
+  on hover   { elevation 4 }
+  on pressed { opacity Pressed }
+  on focused { borderWidth 2  borderColor Focus }
+}
+designStyle Ghost {
+  variant "ghost"
+  paddingX 18  paddingY 10  radius ButtonRound
+  background "transparent"  foreground Link
+  borderWidth 2  borderColor Hairline
+  fontSize TextSm  fontWeight Heavy
+  on hover   { background Subtle }
+  on pressed { opacity Pressed }
+}
+designStyle Pill {
+  variant "pill"
+  paddingX 10  paddingY 9  radius ButtonRound
+  background Subtle  foreground Ink
+  fontSize TextXs  fontWeight Heavy
+  on hover   { background Flame  gradientTo Glow  gradientAngle 135  foreground ButtonInk }
+  on pressed { opacity Pressed }
+}
+
+# Sparks
+designStyle Display   { variant "display" fontSize TextDisplay fontWeight Heavy lineHeight 40 letterSpacing -1.9 foreground Flame foregroundTo Glow gradientAngle 135 }
+designStyle Lede      { variant "lede"    fontSize TextSm foreground InkSoft }
+designStyle SparkCard {
+  variant "spark-card"
+  radius PanelRound  background Card  overflow "hidden"
+  borderWidth 1  borderColor Hairline  elevation 4
+}
+designStyle SparkPhoto { variant "spark-photo" width "fill" }
+designStyle SparkCaption {
+  variant "spark-caption"
+  alignSelf "end"  paddingTop 40  paddingX 16  paddingBottom 14
+  background "transparent"  gradientTo PhotoScrim
+}
+designStyle SparkName  { variant "spark-name"  fontSize TextLg fontWeight Heavy lineHeight 24 letterSpacing -0.7 foreground OnPhoto }
+designStyle SparkCraft { variant "spark-craft" fontSize TextXs foreground OnPhoto }
+designStyle Timestamp  { variant "timestamp"   fontSize TextXs foreground InkSoft }
+
+# Chat
+# Your own lines sit to the right, with the corner nearest you squared off.
+designStyle Bubble {
+  variant "bubble"
+  alignSelf "end"  maxWidth 380  radius Roomy  radiusBottomRight 6
+  background Flame  gradientTo Glow  gradientAngle 135  elevation 3
+}
+designStyle BubbleTime   { variant "bubble-time"   fontSize TextXs foreground ButtonInk opacity 75 }
+designStyle BubbleAuthor { variant "bubble-author" fontSize TextXs fontWeight Heavy foreground ButtonInk }
+designStyle BubbleArrow  { variant "bubble-arrow"  fontSize TextXs foreground ButtonInk }
+designStyle BubbleTo     { variant "bubble-to"     fontSize TextXs fontWeight Heavy foreground ButtonInk }
+designStyle BubbleBody   { variant "bubble-body"   fontSize TextMd lineHeight 22 foreground ButtonInk }
+designStyle Composer {
+  variant "composer"
+  padding 20  gap 14  radius PanelRound
+  background Card  borderWidth 1  borderColor Hairline  elevation 4
+  part input  { paddingX 16  paddingY 13  radius 16  borderColor "transparent" }
+  part submit {
+    justifySelf "end"  paddingX 26  paddingY 12  radius ButtonRound
+    background Flame  gradientTo Glow  gradientAngle 135  foreground ButtonInk
+  }
+}
+
+# Tab bar: floats over the foot of the screen; the tab you are on is lit.
+designStyle TabBar {
+  variant "tab-bar"
+  pin "bottom"  marginBottom 18  maxWidth 360  justify "between"
+  padding 6  radius ButtonRound
+  background Card  borderWidth 1  borderColor Hairline  elevation 4
+}
+designStyle Tab {
+  grow 1  minHeight TabHeight  radius ButtonRound
+  fontSize TextSm  lineHeight TextSm  fontWeight Heavy
+  foreground InkSoft  textAlign "center"  contentAlign "center"  transition 180
+  on hover   { foreground Ink }
+  on current { background Flame  gradientTo Glow  gradientAngle 135  foreground ButtonInk  elevation 2 }
+}
+designStyle TabDeck   extends Tab { variant "tab-deck" }
+designStyle TabSparks extends Tab { variant "tab-sparks" }
+designStyle TabChat   extends Tab { variant "tab-chat" }
+
+
+# ── What is stored ───────────────────────────────────────────────────────────
+
+entity Profile identity "entity.ember.profile" {
+  displayName: string required
+  age: integer required
+  city: string required
+  craft: string required
+  bio: string required
+  photoUrl: string required
+  rank: integer required           # deck order
+  likesYou: boolean required       # have they already liked you?
+  verdict: string required         # "unseen" | "pass" | "like" | "superLike"
+  decidedAt: timestamp required
+}
+
+entity Message identity "entity.ember.message" {
+  withName: string required
+  author: string required
+  body: string required
+  sentAt: timestamp required
+}
+
+invariant AdultsOnly identity "invariant.ember.adults-only" {
+  on Profile.age
+  check greaterThan 17
+  message "Ember is for adults"
+}
+
+persistence EmberStore identity "persistence.ember" {
+  stores Profile, Message
+  consistency transactional
+}
+
+# Events leave through a transactional outbox, so screens refresh reliably.
+outbox EmberEvents identity "outbox.ember.events" {
+  using EmberStore
+  retries 4
+  backoff exponential
+}
+
+classification PrivateChat identity "classification.ember.chat" {
+  field Message.body
+  category sensitive
+  residency `global`
+  retention 90 days
+  encryption required
+  exportable false
+  erasable true
+}
+
+
+# ── Questions the app can ask ────────────────────────────────────────────────
+
+predicate IsLike(verdict: string) {
+  return verdict == "like" or verdict == "superLike"
+}
+
+# Whoever is next: the first person you have not decided on yet.
+query Deck identity "query.ember.deck" (limit: integer = 1, offset: integer = 0): page<DeckCard> {
+  from Profile as profile
+  where profile.verdict == "unseen"
+  order by profile.rank ascending
+  limit limit
+  offset offset
+  select {
+    id: profile.id
+    displayName: profile.displayName
+    age: profile.age
+    city: profile.city
+    craft: profile.craft
+    bio: profile.bio
+    photoUrl: profile.photoUrl
+  }
+}
+
+# A spark is simply a like in both directions.
+query Sparks identity "query.ember.sparks" (limit: integer = 50, offset: integer = 0): page<SparkCard> {
+  from Profile as profile
+  where profile.likesYou == true and IsLike(profile.verdict)
+  order by profile.decidedAt descending
+  limit limit
+  offset offset
+  select {
+    id: profile.id
+    displayName: profile.displayName
+    city: profile.city
+    craft: profile.craft
+    photoUrl: profile.photoUrl
+    sparkedAt: profile.decidedAt
+  }
+}
+
+query Chat identity "query.ember.chat" (limit: integer = 100, offset: integer = 0): page<ChatLine> {
+  from Message as `message`
+  order by `message`.sentAt ascending
+  limit limit
+  offset offset
+  select {
+    id: `message`.id
+    withName: `message`.withName
+    author: `message`.author
+    body: `message`.body
+    sentAt: `message`.sentAt
+  }
+}
+
+# The person you decided on most recently — the one a rewind brings back.
+query LastDecided identity "query.ember.last-decided": one<object { id: string }> {
+  from Profile as profile
+  where profile.verdict != "unseen"
+  order by profile.decidedAt descending
+  limit 1
+  select { id: profile.id }
+}
+
+query Everyone identity "query.ember.everyone": many<object { id: string }> {
+  from Profile as profile
+  select { id: profile.id }
+}
+
+# Did this person already like you?
+query Signal identity "query.ember.signal" (profileId: string): one<object { likesYou: boolean }> {
+  from Profile as profile
+  where profile.id == profileId
+  select { likesYou: profile.likesYou }
+}
+
+
+# ── Things that happen ───────────────────────────────────────────────────────
+
+event CrowdArrived identity "event.ember.crowd-arrived" { count: integer required }
+event Swiped       identity "event.ember.swiped"        { profileId: string required verdict: string required }
+event Sparked      identity "event.ember.sparked"       { profileId: string required }
+event MessageSent  identity "event.ember.message-sent"  { withName: string required }
+
+# Fills an empty app with eight people so there is someone to swipe on.
+mutation InviteCrowd identity "mutation.ember.invite-crowd": string {
+  transaction {
+    let crowd = query Everyone()
+    assert crowd.count == 0 message "The crowd is already here"
+
+    create Profile {
+      displayName: "Mara"  age: 29  city: "Lisbon"  craft: "Ceramicist"
+      bio: "Wheel-thrown mugs, cold-water swims, and a strict no-small-talk policy after 10pm."
+      photoUrl: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=720&h=900&fit=crop&crop=faces&q=80"
+      rank: 1  likesYou: true  verdict: "unseen"  decidedAt: now()
+    }
+    create Profile {
+      displayName: "Theo"  age: 31  city: "Porto"  craft: "Sound designer"
+      bio: "I record rain for a living. Will absolutely make you a playlist too early."
+      photoUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=720&h=900&fit=crop&crop=faces&q=80"
+      rank: 2  likesYou: false  verdict: "unseen"  decidedAt: now()
+    }
+    create Profile {
+      displayName: "Inès"  age: 27  city: "Marseille"  craft: "Pastry chef"
+      bio: "Croissants at 4am, naps at 2pm. Looking for someone who orders dessert first."
+      photoUrl: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=720&h=900&fit=crop&crop=faces&q=80"
+      rank: 3  likesYou: true  verdict: "unseen"  decidedAt: now()
+    }
+    create Profile {
+      displayName: "Jonah"  age: 33  city: "Berlin"  craft: "Bike mechanic"
+      bio: "Fixes anything with two wheels. Slow mornings, fast descents, terrible puns."
+      photoUrl: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=720&h=900&fit=crop&crop=faces&q=80"
+      rank: 4  likesYou: true  verdict: "unseen"  decidedAt: now()
+    }
+    create Profile {
+      displayName: "Sofia"  age: 30  city: "Barcelona"  craft: "Marine biologist"
+      bio: "Counts octopuses for science. Will explain bioluminescence on the first date."
+      photoUrl: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=720&h=900&fit=crop&crop=faces&q=80"
+      rank: 5  likesYou: false  verdict: "unseen"  decidedAt: now()
+    }
+    create Profile {
+      displayName: "Kai"  age: 28  city: "Copenhagen"  craft: "Furniture maker"
+      bio: "Dovetails, sourdough, and sauna. My love language is building you a shelf."
+      photoUrl: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=720&h=900&fit=crop&crop=faces&q=80"
+      rank: 6  likesYou: true  verdict: "unseen"  decidedAt: now()
+    }
+    create Profile {
+      displayName: "Noor"  age: 26  city: "Amsterdam"  craft: "Illustrator"
+      bio: "Draws strangers on trains. Museum sprinter, canal dawdler, dumpling completist."
+      photoUrl: "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=720&h=900&fit=crop&crop=faces&q=80"
+      rank: 7  likesYou: false  verdict: "unseen"  decidedAt: now()
+    }
+    create Profile {
+      displayName: "Luca"  age: 32  city: "Milan"  craft: "Espresso roaster"
+      bio: "Up before the city. Ask me about beans at your own risk."
+      photoUrl: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=720&h=900&fit=crop&crop=faces&q=80"
+      rank: 8  likesYou: true  verdict: "unseen"  decidedAt: now()
+    }
+
+    emit CrowdArrived { count: 8 }
+    return "ready"
+  }
+}
+
+# Record a decision. If they already liked you, that is a spark.
+mutation Decide identity "mutation.ember.decide" (profileId: string, verdict: string): string {
+  transaction {
+    assert profileId != "" message "Pick someone first"
+
+    update Profile by profileId {
+      verdict: verdict
+      decidedAt: now()
+    }
+
+    let them = query Signal(profileId)
+    if IsLike(verdict) and them.likesYou {
+      emit Sparked { profileId: profileId }
+    }
+
+    emit Swiped { profileId: profileId verdict: verdict }
+    return profileId
+  }
+}
+
+# Changed your mind? Put the last person back on top of the deck.
+mutation Rewind identity "mutation.ember.rewind": string {
+  transaction {
+    let last = query LastDecided()
+    let lastId = last.id
+
+    update Profile by lastId {
+      verdict: "unseen"
+      decidedAt: now()
+    }
+
+    emit Swiped { profileId: lastId verdict: "unseen" }
+    return lastId
+  }
+}
+
+mutation SendMessage identity "mutation.ember.send-message" (withName: string, body: string): string {
+  transaction {
+    assert withName != "" message "Who is this for?"
+    assert body != "" message "Say something first"
+
+    let line = create Message {
+      withName: withName
+      author: "You"
+      body: body
+      sentAt: now()
+    }
+
+    emit MessageSent { withName: withName }
+    return line.id
+  }
+}
+
+action Invite   identity "action.ember.invite"   { invokes InviteCrowd }
+action Swipe    identity "action.ember.swipe"    { invokes Decide }
+action Undo     identity "action.ember.undo"     { invokes Rewind }
+action SayHello identity "action.ember.say-hello" { invokes SendMessage }
+
+subscription CrowdFeed   identity "subscription.ember.crowd"   { on CrowdArrived }
+subscription SwipeFeed   identity "subscription.ember.swipes"  { on Swiped }
+subscription SparkFeed   identity "subscription.ember.sparks"  { on Sparked }
+subscription MessageFeed identity "subscription.ember.messages" { on MessageSent }
+
+serverState DeckState  identity "server-state.ember.deck"   { query Deck    refreshOn CrowdFeed, SwipeFeed }
+serverState SparkState identity "server-state.ember.sparks" { query Sparks  refreshOn SparkFeed, SwipeFeed }
+serverState ChatState  identity "server-state.ember.chat"   { query Chat    refreshOn MessageFeed }
+
+observe Decide identity "observe.ember.decide" {
+  trace transaction
+  metric swipes counter
+  log inputs
+  alert when swipes > 1000 for 5 minutes
+}
+
+
+# ── Building blocks ──────────────────────────────────────────────────────────
+
+component TopBar identity "component.ember.top-bar" (tagline: string) {
+  stack horizontal gap 12 align center style "top-bar" {
+    asset EmberMark style "brand-mark"
+    stack vertical gap 0 style "brand-copy" {
+      text "ember" style "brand-name" emphasis high
+      text tagline style "brand-tagline" emphasis low
+    }
+  }
+}
+
+# The three tabs. The one for the screen you are on shows its `current` look.
+component TabBar identity "component.ember.tab-bar" {
+  stack horizontal gap 6 align center style "tab-bar" {
+    button "Deck"   style "tab-deck"   { navigate deck }
+    button "Sparks" style "tab-sparks" { navigate sparks }
+    button "Chat"   style "tab-chat"   { navigate chat }
+  }
+}
+
+# One person in the deck. Drag it right past the threshold to like.
+component SwipeCard identity "component.ember.swipe-card" (
+  profileId: string,
+  displayName: string,
+  age: integer,
+  city: string,
+  craft: string,
+  bio: string,
+  photoUrl: string
+) {
+  stack vertical gap 18 align center style "swipe-slot" {
+    gesture swipe identity "ui.ember.swipe-card.gesture" {
+      set CardDrag.`offsetX` from offsetX
+      set CardDrag.`velocityX` from velocityX
+      threshold 110
+      spring SwipeSpring
+      duration SwipeTime
+      follow offsetX
+      tilt 5
+      on release when offsetX > 110 {
+        dispatch Swipe(profileId: profileId, verdict: "like")
+      }
+      render overlay {
+        image photoUrl alt displayName aspect 4:5 fit cover style "card-photo"
+        stack vertical gap 6 style "card-caption" {
+          stack horizontal gap 10 align end style "card-headline" {
+            text displayName style "card-name" emphasis high
+            text age style "card-age"
+          }
+          stack horizontal gap 8 align center style "card-meta" {
+            text craft style "chip"
+            text city style "chip-quiet" emphasis low
+          }
+          text bio style "card-bio"
+        }
+        # Live feedback while dragging, read straight from the drag state.
+        when state.`offsetX` > 60.5 {
+          text "LIKE" style "stamp-like" tone positive emphasis high
+        }
+        when state.`offsetX` < -60.5 {
+          text "NOPE" style "stamp-nope" tone critical emphasis high
+        }
+      }
+    }
+    stack horizontal gap 18 align center style "card-actions" {
+      button "↺" style "round-rewind" dispatches Undo
+      button "✕" style "round-pass" tone critical {
+        dispatch Swipe(profileId: profileId, verdict: "pass")
+      }
+      button "★" style "round-super" tone warning {
+        dispatch Swipe(profileId: profileId, verdict: "superLike")
+      }
+      button "♥" style "round-like" tone positive {
+        dispatch Swipe(profileId: profileId, verdict: "like")
+      }
+    }
+  }
+}
+
+localState CardDrag identity "local-state.ember.card-drag" {
+  owner SwipeCard
+  field `offsetX`: decimal
+  field `velocityX`: decimal
+}
+
+# True while a card is being dragged far enough to count as a like.
+derivedState CardLeaning identity "derived-state.ember.card-leaning" {
+  from CardDrag compute state.`offsetX` > 110.5
+  exposeTo SwipeCard
+}
+
+
+# ── Screens ──────────────────────────────────────────────────────────────────
+
+view DeckScreen identity "view.ember.deck" {
+  title "Ember"
+  data DeckState
+  stack vertical gap 20 style "screen-deck" {
+    instance TopBar as deckBar { bind tagline to "Swipe right on the good ones" }
+
+    stack vertical gap 0 style "deck" {
+      repeat person in data.items identity "ui.ember.deck.cards" {
+        instance SwipeCard as card {
+          bind profileId to person.id
+          bind displayName to person.displayName
+          bind age to person.age
+          bind city to person.city
+          bind craft to person.craft
+          bind bio to person.bio
+          bind photoUrl to person.photoUrl
+        }
+      } loading {
+        stack vertical gap 8 align center style "deck-empty" {
+          text "Stoking the fire…" style "empty-title" emphasis high
+        }
+      } empty {
+        stack vertical gap 14 align center style "deck-empty" {
+          text "🔥" style "empty-glyph"
+          text "Nobody left to meet" style "empty-title" emphasis high
+          text "You have seen everyone nearby. Go see who sparked, rewind for a second look, or invite the demo crowd if this is a fresh start." style "empty-copy" emphasis low
+          stack horizontal gap 10 align center style "empty-actions" {
+            button "See your sparks" style "primary" { navigate sparks }
+            button "↺ Rewind" style "ghost" dispatches Undo
+            button "Invite the crowd" style "ghost" dispatches Invite
+          }
+        }
+      } error retry "Try again" {
+        stack vertical gap 8 align center style "deck-empty" {
+          text "The deck would not load." style "empty-title" tone critical emphasis high
+        }
+      }
+    }
+
+    text "Drag a card right to like · or use the buttons" style "hint" emphasis low
+    instance TabBar as deckTabs {}
+  }
+}
+
+view SparksScreen identity "view.ember.sparks" {
+  title "Sparks"
+  data SparkState
+  stack vertical gap 20 style "screen-sparks" {
+    instance TopBar as sparksBar { bind tagline to "They liked you back" }
+
+    stack vertical gap 6 style "headline" {
+      text "It’s a spark." style "display" emphasis high
+      text "Everyone here liked you too. Break the ice." style "lede" emphasis low
+    }
+
+    grid columns 2 gap 14 {
+      repeat spark in data.items identity "ui.ember.sparks.list" {
+        stack vertical gap 0 style "spark-card" {
+          overlay {
+            image spark.photoUrl alt spark.displayName aspect 1:1 fit cover style "spark-photo"
+            stack vertical gap 2 style "spark-caption" {
+              text spark.displayName style "spark-name" emphasis high
+              text spark.craft style "spark-craft" emphasis low
+            }
+          }
+          stack vertical gap 8 padding 14 style "spark-actions" {
+            text spark.sparkedAt format datetime style "timestamp" emphasis low
+            stack vertical gap 8 style "icebreakers" {
+              button "👋 Say hi" style "pill" {
+                dispatch SayHello(withName: spark.displayName, body: "Hey! Your profile made me smile.")
+              }
+              button "☕ Coffee?" style "pill" {
+                dispatch SayHello(withName: spark.displayName, body: "Coffee this week? I know a place.")
+              }
+            }
+          }
+        }
+      } loading {
+        text "Looking for sparks…" style "empty-copy"
+      } empty {
+        stack vertical gap 12 align center style "deck-empty" {
+          text "✨" style "empty-glyph"
+          text "No sparks yet" style "empty-title" emphasis high
+          text "Like a few people. When someone likes you back, they land here." style "empty-copy" emphasis low
+          button "Back to the deck" style "primary" { navigate deck }
+        }
+      } error retry "Try again" {
+        text "Sparks would not load." style "empty-copy" tone critical
+      }
+    }
+    instance TabBar as sparksTabs {}
+  }
+}
+
+view ChatScreen identity "view.ember.chat" {
+  title "Chat"
+  data ChatState
+  stack vertical gap 20 style "screen-chat" {
+    instance TopBar as chatBar { bind tagline to "Private by construction" }
+
+    stack vertical gap 10 style "thread" {
+      repeat line in data.items identity "ui.ember.chat.lines" {
+        stack vertical gap 4 padding 14 style "bubble" {
+          stack horizontal gap 6 align center style "bubble-meta" {
+            text line.author style "bubble-author" emphasis high
+            text "→" style "bubble-arrow" emphasis low
+            text line.withName style "bubble-to" tone accent emphasis high
+          }
+          text line.body style "bubble-body"
+          text line.sentAt format datetime style "bubble-time" emphasis low
+        }
+      } loading {
+        text "Loading chat…" style "empty-copy"
+      } empty {
+        stack vertical gap 12 align center style "deck-empty" {
+          text "💬" style "empty-glyph"
+          text "Quiet in here" style "empty-title" emphasis high
+          text "Send an icebreaker from Sparks, or write your own below." style "empty-copy" emphasis low
+        }
+      } error retry "Try again" {
+        text "Chat would not load." style "empty-copy" tone critical
+      }
+    }
+
+    form Composer title "Write to a spark" style "composer" dispatch SayHello {
+      field withName: string required label "To" placeholder "Mara"
+      field body: string required label "Message" placeholder "What’s your ideal Sunday?"
+      submit "Send"
+    }
+    instance TabBar as chatTabs {}
+  }
+}
+
+
+# ── How the screens fit together ─────────────────────────────────────────────
+
+shellLayout EmberShell identity "layout.ember.shell" {
+  region main
+  place DeckScreen in main
+  place SparksScreen in main
+  place ChatScreen in main
+}
+
+navigation EmberNavigation identity "navigation.ember" {
+  layout EmberShell
+  start deck
+  route deck   at "/"       view DeckScreen
+  route sparks at "/sparks" view SparksScreen
+  route chat   at "/chat"   view ChatScreen
+}
+
+target Local {
+  persistence EmberStore
+  dialect sqlite
+  renderer "react-dom"
+  host "local-node"
+  designSystem EmberWeb
+}
