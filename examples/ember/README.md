@@ -14,7 +14,8 @@ examples/ember/generated-expo start`). Point a device at it with
 also serves the logo and other design assets.
 
 Native draws gradients as their start colour (a fade from transparent uses its
-end colour instead), eases nothing, and keeps the pinned tab bar in the flow.
+end colour instead), eases nothing (a dragged card snaps back rather than
+settling), and keeps the pinned tab bar in the flow.
 The typeface falls back to the system font until Inter is bundled.
 
 1. **Deck** — press *Invite the crowd* once, then drag a card right to like or left to pass, or

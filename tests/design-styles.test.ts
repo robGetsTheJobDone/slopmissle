@@ -1021,3 +1021,68 @@ describe("native parity", () => {
     expect(module("")).toContain(`"content": {\n    "flex": 1\n  }`);
   });
 });
+
+describe("gesture follow on Preact and Expo", () => {
+  const semantics = (follow: unknown, nodeId = "gesture.node") => ({
+    nodeId,
+    presentation: { recipe: "layout", variant: "swipe", tone: "neutral", emphasis: "regular", density: "comfortable", tokenRoles: [] },
+    accessibility: { role: "group", live: "off", focus: "none", hidden: false },
+    interaction: { focusable: false, operable: true, gesture: { kind: "swipe", assignments: [], ...(follow === undefined ? {} : { follow }) } },
+    style: { templateId: "template", component: "container", variant: "swipe", tokenBindings: {}, tokenValues: {}, properties: {} },
+    gesture: { kind: "swipe", update: vi.fn(), release: vi.fn() },
+  });
+
+  it("publishes the drag and follow inputs from the Preact host", async () => {
+    const { createPreactDomRendererHost } = await import("@slopmissle/preact-dom") as any;
+    const host = createPreactDomRendererHost();
+    const node = semantics({ axes: ["offsetX"], tilt: 5, settleRole: "motion.settle" });
+    const container = host.createContainer({ kind: "overlay" }, [], node);
+    expect(container.props["data-slopmissle-gesture-follow"]).toBe("offsetX");
+    expect(container.props["data-slopmissle-layout"]).toBe("overlay");
+    expect(container.props.style).toMatchObject({
+      "--slopmissle-gesture-follow-x": 1, "--slopmissle-gesture-tilt": 0.05,
+      "--slopmissle-gesture-settle": "calc(var(--slopmissle-motion-settle) * 1ms)",
+    });
+    const properties = new Map<string, string>();
+    const element = {
+      style: { setProperty: (name: string, value: string) => { properties.set(name, value); }, removeProperty: (name: string) => { properties.delete(name); } },
+      setAttribute: vi.fn(), removeAttribute: vi.fn(), setPointerCapture: vi.fn(),
+    };
+    container.props.onPointerDown({ clientX: 0, clientY: 0, timeStamp: 0, pointerId: 3, currentTarget: element });
+    // A re-render between moves must not lose the drag.
+    const rerendered = host.createContainer({ kind: "overlay" }, [], node);
+    rerendered.props.onPointerMove({ clientX: 30, clientY: 4, timeStamp: 50, currentTarget: element });
+    expect(Object.fromEntries(properties)).toEqual({ "--slopmissle-gesture-x": "30px", "--slopmissle-gesture-y": "4px", "--slopmissle-gesture-dx": "30" });
+    expect(element.setPointerCapture).toHaveBeenCalledWith(3);
+    rerendered.props.onPointerUp({ currentTarget: element });
+    expect(node.gesture.release).toHaveBeenCalledWith(expect.objectContaining({ offsetX: 30, offsetY: 4 }));
+    expect(properties.size).toBe(0);
+    rerendered.props.onPointerCancel({ currentTarget: element });
+    rerendered.props.onPointerMove({ clientX: 1, clientY: 1, timeStamp: 1 });
+    expect(host.createContainer({ kind: "overlay" }, [], semantics(undefined)).props).not.toHaveProperty("data-slopmissle-gesture-follow");
+  });
+
+  it("keeps a native drag alive across re-renders and moves following content", async () => {
+    const { nativeFollowTransform } = await import("@slopmissle/expo");
+    const primitives = { View: "View", Text: "Text", Pressable: "Pressable" } as unknown as ExpoNativePrimitives;
+    const host = createExpoRendererHost({ primitives }) as any;
+    const node = semantics({ axes: ["offsetX"], tilt: 5 }, "gesture.native");
+    const first = host.createContainer({ kind: "overlay" }, [], node);
+    // Following content is wrapped; its real view props travel inside.
+    expect(first.props.semantics).toBe(node);
+    const handlers = first.props.props;
+    handlers.onResponderGrant({ nativeEvent: { pageX: 10, pageY: 10, timestamp: 0 } });
+    const second = host.createContainer({ kind: "overlay" }, [], node).props.props;
+    second.onResponderMove({ nativeEvent: { pageX: 50, pageY: 12, timestamp: 100 } });
+    expect(node.gesture.update).toHaveBeenLastCalledWith(expect.objectContaining({ offsetX: 40, offsetY: 2 }));
+    second.onResponderRelease();
+    expect(node.gesture.release).toHaveBeenCalledWith(expect.objectContaining({ offsetX: 40 }));
+    second.onResponderTerminate();
+    expect(nativeFollowTransform({ axes: ["offsetX"], tilt: 5 }, { x: 40, y: 2 }))
+      .toEqual([{ translateX: 40 }, { translateY: 0 }, { rotate: "2deg" }]);
+    expect(nativeFollowTransform({ axes: ["offsetY"] }, { x: 40, y: 2 }))
+      .toEqual([{ translateX: 0 }, { translateY: 2 }, { rotate: "0deg" }]);
+    // Without follow, the container is the plain view.
+    expect(host.createContainer({ kind: "overlay" }, [], semantics(undefined, "gesture.plain")).props).toHaveProperty("onResponderMove");
+  });
+});

@@ -471,27 +471,64 @@ function accessibilityRole(
   }
 }
 
+type GestureSample = { offsetX: number; offsetY: number; velocityX: number; velocityY: number };
+const restingGestureSample: GestureSample = { offsetX: 0, offsetY: 0, velocityX: 0, velocityY: 0 };
+interface NativeGestureTracking {
+  origin?: { x: number; y: number; time: number } | undefined;
+  lastSample: GestureSample;
+  /** Told about every sample, so content that follows the finger can move. */
+  listener?: ((sample: GestureSample | undefined) => void) | undefined;
+}
+
+/**
+ * Drag progress is keyed by render identity, not held in one render's
+ * closures: a gesture that writes local state re-renders on every move, and
+ * the drag has to survive that.
+ */
+const nativeGestureTracking = new Map<string, NativeGestureTracking>();
+
+function nativeTrackingFor(semantics: RendererHostSemantics): NativeGestureTracking {
+  if (semantics.nodeId === undefined) return { lastSample: restingGestureSample };
+  let tracking = nativeGestureTracking.get(semantics.nodeId);
+  if (!tracking) {
+    tracking = { lastSample: restingGestureSample };
+    nativeGestureTracking.set(semantics.nodeId, tracking);
+  }
+  return tracking;
+}
+
 function semanticProps(semantics: RendererHostSemantics): Record<string, unknown> {
   const role = accessibilityRole(semantics.accessibility.role);
-  let origin: { x: number; y: number; time: number } | undefined;
-  let lastSample = { offsetX: 0, offsetY: 0, velocityX: 0, velocityY: 0 };
-  const gestureProps = semantics.gesture === undefined ? {} : {
+  const tracking = semantics.gesture === undefined ? undefined : nativeTrackingFor(semantics);
+  const gestureProps = tracking === undefined ? {} : {
     onStartShouldSetResponder: () => true,
     onMoveShouldSetResponder: () => true,
     onResponderGrant: (event: { nativeEvent: { pageX: number; pageY: number; timestamp: number } }) => {
-      origin = { x: event.nativeEvent.pageX, y: event.nativeEvent.pageY, time: event.nativeEvent.timestamp };
-      lastSample = { offsetX: 0, offsetY: 0, velocityX: 0, velocityY: 0 };
+      tracking.origin = { x: event.nativeEvent.pageX, y: event.nativeEvent.pageY, time: event.nativeEvent.timestamp };
+      tracking.lastSample = restingGestureSample;
     },
     onResponderMove: (event: { nativeEvent: { pageX: number; pageY: number; timestamp: number } }) => {
+      const origin = tracking.origin;
       if (!origin) return;
       const elapsed = Math.max((event.nativeEvent.timestamp - origin.time) / 1000, 0.001);
       const offsetX = event.nativeEvent.pageX - origin.x;
       const offsetY = event.nativeEvent.pageY - origin.y;
-      lastSample = { offsetX, offsetY, velocityX: offsetX / elapsed, velocityY: offsetY / elapsed };
-      semantics.gesture!.update(lastSample);
+      tracking.lastSample = { offsetX, offsetY, velocityX: offsetX / elapsed, velocityY: offsetY / elapsed };
+      tracking.listener?.(tracking.lastSample);
+      semantics.gesture!.update(tracking.lastSample);
     },
-    onResponderRelease: () => { origin = undefined; return semantics.gesture!.release?.(lastSample); },
-    onResponderTerminate: () => { origin = undefined; },
+    onResponderRelease: () => {
+      const sample = tracking.lastSample;
+      tracking.origin = undefined;
+      tracking.lastSample = restingGestureSample;
+      tracking.listener?.(undefined);
+      return semantics.gesture!.release?.(sample);
+    },
+    onResponderTerminate: () => {
+      tracking.origin = undefined;
+      tracking.lastSample = restingGestureSample;
+      tracking.listener?.(undefined);
+    },
   };
   return {
     testID: semantics.nodeId ?? `slopmissle:${semantics.style.templateId}:${semantics.style.component}`,
@@ -716,6 +753,44 @@ function nativeTextStyle(style: Record<string, unknown>): Record<string, unknown
   return Object.fromEntries(nativeTextStyleKeys.flatMap(
     (key) => style[key] === undefined ? [] : [[key, style[key]] as const],
   ));
+}
+
+/**
+ * Native has no stylesheet to read a live offset from, so content that follows
+ * the finger re-renders with its own transform. It returns to rest at once on
+ * release; React Native style objects cannot ease it back.
+ */
+function NativeGestureFollow(props: {
+  as: ElementType;
+  props: Record<string, unknown>;
+  semantics: RendererHostSemantics;
+  content: readonly ReactNode[];
+}): ReactElement {
+  const follow = props.semantics.interaction.gesture!.follow!;
+  const [offset, setOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  useEffect(() => {
+    if (props.semantics.nodeId === undefined) return undefined;
+    const tracking = nativeGestureTracking.get(props.semantics.nodeId);
+    if (!tracking) return undefined;
+    tracking.listener = (sample) => setOffset(sample === undefined ? { x: 0, y: 0 } : { x: sample.offsetX, y: sample.offsetY });
+    return () => { tracking.listener = undefined; };
+  }, [props.semantics.nodeId]);
+  return element(
+    props.as,
+    { ...props.props, style: { ...(props.props.style as Record<string, unknown>), transform: nativeFollowTransform(follow, offset) } },
+    ...props.content,
+  );
+}
+
+export function nativeFollowTransform(
+  follow: { axes: ReadonlyArray<"offsetX" | "offsetY">; tilt?: number | undefined },
+  offset: { x: number; y: number },
+): Array<Record<string, number | string>> {
+  return [
+    { translateX: follow.axes.includes("offsetX") ? offset.x : 0 },
+    { translateY: follow.axes.includes("offsetY") ? offset.y : 0 },
+    { rotate: `${follow.tilt === undefined ? 0 : (offset.x * follow.tilt) / 100}deg` },
+  ];
 }
 
 export interface ExpoCollectionVirtualizationPolicy {
@@ -1180,18 +1255,18 @@ export function createExpoRendererHost(
           element(options.primitives.ScrollView, null, ...content),
         );
       }
-      return element(
-        selected,
-        {
-          ...semanticProps(semantics),
-          ...styleProperties(semantics, semantics.style.component),
-          ...(layout.kind === "scroll"
-            ? { horizontal: layout.axis === "horizontal" }
-            : {}),
-          style: { ...layoutStyle(layout), ...resolvedNativeStyle(options, semantics) },
-        },
-        ...content,
-      );
+      const containerProps = {
+        ...semanticProps(semantics),
+        ...styleProperties(semantics, semantics.style.component),
+        ...(layout.kind === "scroll"
+          ? { horizontal: layout.axis === "horizontal" }
+          : {}),
+        style: { ...layoutStyle(layout), ...resolvedNativeStyle(options, semantics) },
+      };
+      if (semantics.gesture !== undefined && semantics.interaction.gesture?.follow !== undefined) {
+        return element(NativeGestureFollow, { as: selected, props: containerProps, semantics, content });
+      }
+      return element(selected, containerProps, ...content);
     },
     createText: (value, semantics) => element(
       component(semantics.style.component, options.primitives.Text),

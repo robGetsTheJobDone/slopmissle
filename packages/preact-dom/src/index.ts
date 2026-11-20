@@ -213,25 +213,96 @@ function accessibilityProps(semantics: RendererHostSemantics): Record<string, un
   };
 }
 
+interface GestureElement {
+  style?: { setProperty(name: string, value: string): void; removeProperty(name: string): void };
+  setAttribute?(name: string, value: string): void;
+  removeAttribute?(name: string): void;
+  setPointerCapture?(id: number): void;
+}
+
+/** Same contract as the React DOM host: the live drag offset, for the follow transform. */
+function exposeGestureSample(element: GestureElement | undefined, sample: { offsetX: number; offsetY: number } | undefined): void {
+  if (!element?.style) return;
+  if (sample === undefined) {
+    for (const name of ["--slopmissle-gesture-x", "--slopmissle-gesture-y", "--slopmissle-gesture-dx"]) element.style.removeProperty(name);
+    element.removeAttribute?.("data-slopmissle-gesture-active");
+    return;
+  }
+  element.style.setProperty("--slopmissle-gesture-x", `${sample.offsetX}px`);
+  element.style.setProperty("--slopmissle-gesture-y", `${sample.offsetY}px`);
+  element.style.setProperty("--slopmissle-gesture-dx", String(sample.offsetX));
+  element.setAttribute?.("data-slopmissle-gesture-active", "true");
+}
+
+const restingSample = { offsetX: 0, offsetY: 0, velocityX: 0, velocityY: 0 };
+
+/**
+ * Drag progress lives with the element, not one render's closures: a gesture
+ * that writes local state re-renders on every move, and the drag must survive.
+ */
+const gestureTracking = new WeakMap<object, { origin?: { x: number; y: number; time: number } | undefined; lastSample: typeof restingSample }>();
+const detachedTracking = { lastSample: restingSample } as { origin?: { x: number; y: number; time: number } | undefined; lastSample: typeof restingSample };
+
+function trackingFor(element: object | undefined) {
+  if (element === undefined) return detachedTracking;
+  let tracking = gestureTracking.get(element);
+  if (!tracking) {
+    tracking = { lastSample: restingSample };
+    gestureTracking.set(element, tracking);
+  }
+  return tracking;
+}
+
+/** Inputs to the follow transform in the shared DOM mechanics stylesheet. */
+function gestureFollowStyle(semantics: RendererHostSemantics): Record<string, string | number> {
+  const follow = semantics.interaction.gesture?.follow;
+  if (follow === undefined) return {};
+  return {
+    "--slopmissle-gesture-follow-x": follow.axes.includes("offsetX") ? 1 : 0,
+    "--slopmissle-gesture-follow-y": follow.axes.includes("offsetY") ? 1 : 0,
+    ...(follow.tilt === undefined ? {} : { "--slopmissle-gesture-tilt": follow.tilt / 100 }),
+    ...(follow.settleRole === undefined
+      ? {}
+      : { "--slopmissle-gesture-settle": `calc(var(--slopmissle-${follow.settleRole.replaceAll(".", "-")}) * 1ms)` }),
+  };
+}
+
 function semanticProps(semantics: RendererHostSemantics): Record<string, unknown> {
-  let origin: { x: number; y: number; time: number } | undefined;
-  let lastSample = { offsetX: 0, offsetY: 0, velocityX: 0, velocityY: 0 };
+  const follow = semantics.interaction.gesture?.follow;
   const gestureProps = semantics.gesture === undefined ? {} : {
     "data-slopmissle-gesture": semantics.gesture.kind,
-    onPointerDown: (event: { clientX: number; clientY: number; timeStamp: number }) => {
-      origin = { x: event.clientX, y: event.clientY, time: event.timeStamp };
-      lastSample = { offsetX: 0, offsetY: 0, velocityX: 0, velocityY: 0 };
+    ...(follow === undefined ? {} : { "data-slopmissle-gesture-follow": follow.axes.join(" ") }),
+    onPointerDown: (event: { clientX: number; clientY: number; timeStamp: number; pointerId?: number; currentTarget?: GestureElement }) => {
+      const tracking = trackingFor(event.currentTarget);
+      tracking.origin = { x: event.clientX, y: event.clientY, time: event.timeStamp };
+      tracking.lastSample = restingSample;
+      if (event.pointerId !== undefined) event.currentTarget?.setPointerCapture?.(event.pointerId);
     },
-    onPointerMove: (event: { clientX: number; clientY: number; timeStamp: number }) => {
+    onPointerMove: (event: { clientX: number; clientY: number; timeStamp: number; currentTarget?: GestureElement }) => {
+      const tracking = trackingFor(event.currentTarget);
+      const origin = tracking.origin;
       if (!origin) return;
       const elapsed = Math.max((event.timeStamp - origin.time) / 1000, 0.001);
       const offsetX = event.clientX - origin.x;
       const offsetY = event.clientY - origin.y;
-      lastSample = { offsetX, offsetY, velocityX: offsetX / elapsed, velocityY: offsetY / elapsed };
-      semantics.gesture!.update(lastSample);
+      tracking.lastSample = { offsetX, offsetY, velocityX: offsetX / elapsed, velocityY: offsetY / elapsed };
+      exposeGestureSample(event.currentTarget, tracking.lastSample);
+      semantics.gesture!.update(tracking.lastSample);
     },
-    onPointerUp: () => { origin = undefined; return semantics.gesture!.release?.(lastSample); },
-    onPointerCancel: () => { origin = undefined; },
+    onPointerUp: (event?: { currentTarget?: GestureElement }) => {
+      const tracking = trackingFor(event?.currentTarget);
+      const sample = tracking.lastSample;
+      tracking.origin = undefined;
+      tracking.lastSample = restingSample;
+      exposeGestureSample(event?.currentTarget, undefined);
+      return semantics.gesture!.release?.(sample);
+    },
+    onPointerCancel: (event?: { currentTarget?: GestureElement }) => {
+      const tracking = trackingFor(event?.currentTarget);
+      tracking.origin = undefined;
+      tracking.lastSample = restingSample;
+      exposeGestureSample(event?.currentTarget, undefined);
+    },
   };
   return {
     ...(semantics.nodeId === undefined ? {} : { "data-slopmissle-id": semantics.nodeId }),
@@ -324,7 +395,7 @@ export function createPreactDomRendererHost(
         ...semanticProps(semantics),
         ...styleProperties(semantics, semantics.style.component),
         "data-slopmissle-layout": layout.kind,
-        style: { ...semanticStyle(semantics), ...layoutStyle(layout) },
+        style: { ...semanticStyle(semantics), ...layoutStyle(layout), ...gestureFollowStyle(semantics) },
       },
       ...children,
     ),
