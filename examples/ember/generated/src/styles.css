@@ -191,6 +191,13 @@ body {
 [data-slopmissle-variant="swipe"],
 [data-slopmissle-variant="card-actions"] { position: relative; z-index: 1; }
 
+/* The card leans as it is dragged: 5° per 100px, from the live offset the host publishes. */
+[data-slopmissle-variant="swipe"][data-slopmissle-gesture-follow] {
+  rotate: calc(var(--slopmissle-gesture-dx, 0) * .05deg);
+  transition: transform var(--slopmissle-gesture-settle, 200ms) cubic-bezier(.2, .9, .3, 1.25), rotate var(--slopmissle-gesture-settle, 200ms) cubic-bezier(.2, .9, .3, 1.25);
+}
+[data-slopmissle-variant="swipe"][data-slopmissle-gesture-follow][data-slopmissle-gesture-active] { transition: none; }
+
 /* Frosted glass. */
 [data-slopmissle-variant="chip-quiet"] { backdrop-filter: blur(6px); }
 [data-slopmissle-variant="tab-bar"] { backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
