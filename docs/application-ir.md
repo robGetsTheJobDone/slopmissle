@@ -546,6 +546,20 @@ All three hosts implement `follow`. The DOM hosts ease the content back to rest 
 
 Two scaffolded defaults changed with this: text now takes the colour of what contains it and low emphasis is a muted colour rather than a see-through one, and component instances no longer receive padding or a background unless a design style gives them one. A number token with the role `layout.content-width` sets the page width. Existing projects keep their preserved `styles.css` and are unaffected until they regenerate it.
 
+### Button feedback
+
+A button can say when it may be used and what its own dispatch is doing:
+
+```slopmissle
+button "Invite the crowd" disabled when data.total > 0 pending "Inviting…" errors inline dispatches Invite
+```
+
+- `disabled when <condition>` makes the button inoperable while a boolean expression holds.
+- `pending "…"` swaps the label, and disables the button, while its own dispatch runs: the same action with the same input, so one card's save does not grey out another's.
+- `errors inline` shows the last failure of that dispatch beside the button until the next attempt succeeds.
+
+`pending` and `errors inline` need a button that dispatches an action. DOM hosts set `disabled` and `aria-disabled` and render the failure as `[data-slopmissle-control-error]` with `role="alert"`; Expo disables the pressable and shows the failure in an alert text beneath it.
+
 ### Design assets and design systems
 
 Brand assets are separate from runtime-uploaded `asset` declarations. A `designAsset` describes a stable logo, icon, illustration, font, or texture; a `designSystem` binds those assets, an explicit token set, supported modes, and a renderer-template family into one canonical contract.

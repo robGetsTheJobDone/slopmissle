@@ -201,6 +201,7 @@ export type SlopmissleKeywordNames =
     | "ephemeral"
     | "erasable"
     | "error"
+    | "errors"
     | "euclidean"
     | "event"
     | "eventual"
@@ -274,6 +275,7 @@ export type SlopmissleKeywordNames =
     | "in"
     | "includes"
     | "indexPrefix"
+    | "inline"
     | "input"
     | "inputs"
     | "instance"
@@ -390,6 +392,7 @@ export type SlopmissleKeywordNames =
     | "passwordReset"
     | "path"
     | "pathStyle"
+    | "pending"
     | "per"
     | "percent"
     | "permanent"
@@ -704,7 +707,7 @@ export function isAgentToolDeclaration(item: unknown): item is AgentToolDeclarat
 }
 
 export interface AggregateExpression extends langium.AstNode {
-    readonly $container: AgentGuard | AggregateExpression | AssertStatement | AuthorizationRestriction | BinaryExpression | CallExpression | ComponentBinding | ConditionAuthorizationRule | ConditionalExpression | ConditionalRenderNode | ConsistencyDeclaration | DeleteStatement | DerivedStateDeclaration | ExpressionField | FormField | FunctionDeclaration | HandlerArgument | HandoffDeclaration | IfStatement | ImageRenderNode | InvariantDeclaration | LetStatement | ListExpression | MigrationBackfill | MigrationDeclaration | PredicateDeclaration | ProcessTransition | PropertyDeclaration | QueryDeclaration | QueryMutationStatement | QueryOrdering | QuerySelection | RepeatRenderNode | ReturnStatement | SetStateHandler | SpecDeclaration | SyncDeclaration | TestExpectStatement | TestWhenStatement | TextRenderNode | UnaryExpression | UpdateStatement;
+    readonly $container: AgentGuard | AggregateExpression | AssertStatement | AuthorizationRestriction | BinaryExpression | ButtonRenderNode | CallExpression | ComponentBinding | ConditionAuthorizationRule | ConditionalExpression | ConditionalRenderNode | ConsistencyDeclaration | DeleteStatement | DerivedStateDeclaration | ExpressionField | FormField | FunctionDeclaration | HandlerArgument | HandoffDeclaration | IfStatement | ImageRenderNode | InvariantDeclaration | LetStatement | ListExpression | MigrationBackfill | MigrationDeclaration | PredicateDeclaration | ProcessTransition | PropertyDeclaration | QueryDeclaration | QueryMutationStatement | QueryOrdering | QuerySelection | RepeatRenderNode | ReturnStatement | SetStateHandler | SpecDeclaration | SyncDeclaration | TestExpectStatement | TestWhenStatement | TextRenderNode | UnaryExpression | UpdateStatement;
     readonly $type: 'AggregateExpression';
     function: string;
     operand: Expression;
@@ -1076,7 +1079,7 @@ export function isAuthorizationTransfer(item: unknown): item is AuthorizationTra
 }
 
 export interface BinaryExpression extends langium.AstNode {
-    readonly $container: AgentGuard | AggregateExpression | AssertStatement | AuthorizationRestriction | BinaryExpression | CallExpression | ComponentBinding | ConditionAuthorizationRule | ConditionalExpression | ConditionalRenderNode | ConsistencyDeclaration | DeleteStatement | DerivedStateDeclaration | ExpressionField | FormField | FunctionDeclaration | HandlerArgument | HandoffDeclaration | IfStatement | ImageRenderNode | InvariantDeclaration | LetStatement | ListExpression | MigrationBackfill | MigrationDeclaration | PredicateDeclaration | ProcessTransition | PropertyDeclaration | QueryDeclaration | QueryMutationStatement | QueryOrdering | QuerySelection | RepeatRenderNode | ReturnStatement | SetStateHandler | SpecDeclaration | SyncDeclaration | TestExpectStatement | TestWhenStatement | TextRenderNode | UnaryExpression | UpdateStatement;
+    readonly $container: AgentGuard | AggregateExpression | AssertStatement | AuthorizationRestriction | BinaryExpression | ButtonRenderNode | CallExpression | ComponentBinding | ConditionAuthorizationRule | ConditionalExpression | ConditionalRenderNode | ConsistencyDeclaration | DeleteStatement | DerivedStateDeclaration | ExpressionField | FormField | FunctionDeclaration | HandlerArgument | HandoffDeclaration | IfStatement | ImageRenderNode | InvariantDeclaration | LetStatement | ListExpression | MigrationBackfill | MigrationDeclaration | PredicateDeclaration | ProcessTransition | PropertyDeclaration | QueryDeclaration | QueryMutationStatement | QueryOrdering | QuerySelection | RepeatRenderNode | ReturnStatement | SetStateHandler | SpecDeclaration | SyncDeclaration | TestExpectStatement | TestWhenStatement | TextRenderNode | UnaryExpression | UpdateStatement;
     readonly $type: 'BinaryExpression';
     left: Expression;
     operator: string;
@@ -1174,7 +1177,7 @@ export function isBooleanLiteralValue(item: unknown): item is BooleanLiteralValu
 }
 
 export interface BooleanQueryLiteral extends langium.AstNode {
-    readonly $container: AgentGuard | AggregateExpression | AssertStatement | AuthorizationRestriction | BinaryExpression | CallExpression | ComponentBinding | ConditionAuthorizationRule | ConditionalExpression | ConditionalRenderNode | ConsistencyDeclaration | DeleteStatement | DerivedStateDeclaration | ExpressionField | FormField | FunctionDeclaration | HandlerArgument | HandoffDeclaration | IfStatement | ImageRenderNode | InvariantDeclaration | LetStatement | ListExpression | MigrationBackfill | MigrationDeclaration | PredicateDeclaration | ProcessTransition | PropertyDeclaration | QueryDeclaration | QueryMutationStatement | QueryOrdering | QueryParameter | QuerySelection | RepeatRenderNode | ReturnStatement | SetStateHandler | SpecDeclaration | SyncDeclaration | TestExpectStatement | TestWhenStatement | TextRenderNode | UnaryExpression | UpdateStatement;
+    readonly $container: AgentGuard | AggregateExpression | AssertStatement | AuthorizationRestriction | BinaryExpression | ButtonRenderNode | CallExpression | ComponentBinding | ConditionAuthorizationRule | ConditionalExpression | ConditionalRenderNode | ConsistencyDeclaration | DeleteStatement | DerivedStateDeclaration | ExpressionField | FormField | FunctionDeclaration | HandlerArgument | HandoffDeclaration | IfStatement | ImageRenderNode | InvariantDeclaration | LetStatement | ListExpression | MigrationBackfill | MigrationDeclaration | PredicateDeclaration | ProcessTransition | PropertyDeclaration | QueryDeclaration | QueryMutationStatement | QueryOrdering | QueryParameter | QuerySelection | RepeatRenderNode | ReturnStatement | SetStateHandler | SpecDeclaration | SyncDeclaration | TestExpectStatement | TestWhenStatement | TextRenderNode | UnaryExpression | UpdateStatement;
     readonly $type: 'BooleanQueryLiteral';
     value: boolean;
 }
@@ -1247,18 +1250,24 @@ export interface ButtonRenderNode extends langium.AstNode {
     readonly $type: 'ButtonRenderNode';
     action?: langium.Reference<ActionDeclaration>;
     appearance?: RenderAppearance;
+    disabledWhen?: Expression;
     handler?: RenderHandler;
     identity?: string;
     label: string;
+    pendingLabel?: string;
+    showErrors: boolean;
 }
 
 export const ButtonRenderNode = {
     $type: 'ButtonRenderNode',
     action: 'action',
     appearance: 'appearance',
+    disabledWhen: 'disabledWhen',
     handler: 'handler',
     identity: 'identity',
-    label: 'label'
+    label: 'label',
+    pendingLabel: 'pendingLabel',
+    showErrors: 'showErrors'
 } as const;
 
 export function isButtonRenderNode(item: unknown): item is ButtonRenderNode {
@@ -1301,7 +1310,7 @@ export function isCallableDeclaration(item: unknown): item is CallableDeclaratio
 }
 
 export interface CallExpression extends langium.AstNode {
-    readonly $container: AgentGuard | AggregateExpression | AssertStatement | AuthorizationRestriction | BinaryExpression | CallExpression | ComponentBinding | ConditionAuthorizationRule | ConditionalExpression | ConditionalRenderNode | ConsistencyDeclaration | DeleteStatement | DerivedStateDeclaration | ExpressionField | FormField | FunctionDeclaration | HandlerArgument | HandoffDeclaration | IfStatement | ImageRenderNode | InvariantDeclaration | LetStatement | ListExpression | MigrationBackfill | MigrationDeclaration | PredicateDeclaration | ProcessTransition | PropertyDeclaration | QueryDeclaration | QueryMutationStatement | QueryOrdering | QuerySelection | RepeatRenderNode | ReturnStatement | SetStateHandler | SpecDeclaration | SyncDeclaration | TestExpectStatement | TestWhenStatement | TextRenderNode | UnaryExpression | UpdateStatement;
+    readonly $container: AgentGuard | AggregateExpression | AssertStatement | AuthorizationRestriction | BinaryExpression | ButtonRenderNode | CallExpression | ComponentBinding | ConditionAuthorizationRule | ConditionalExpression | ConditionalRenderNode | ConsistencyDeclaration | DeleteStatement | DerivedStateDeclaration | ExpressionField | FormField | FunctionDeclaration | HandlerArgument | HandoffDeclaration | IfStatement | ImageRenderNode | InvariantDeclaration | LetStatement | ListExpression | MigrationBackfill | MigrationDeclaration | PredicateDeclaration | ProcessTransition | PropertyDeclaration | QueryDeclaration | QueryMutationStatement | QueryOrdering | QuerySelection | RepeatRenderNode | ReturnStatement | SetStateHandler | SpecDeclaration | SyncDeclaration | TestExpectStatement | TestWhenStatement | TextRenderNode | UnaryExpression | UpdateStatement;
     readonly $type: 'CallExpression';
     actionStateAction?: langium.Reference<ActionDeclaration>;
     actionStateMember?: string;
@@ -1502,7 +1511,7 @@ export function isComponentProp(item: unknown): item is ComponentProp {
 }
 
 export interface ConditionalExpression extends langium.AstNode {
-    readonly $container: AgentGuard | AggregateExpression | AssertStatement | AuthorizationRestriction | BinaryExpression | CallExpression | ComponentBinding | ConditionAuthorizationRule | ConditionalExpression | ConditionalRenderNode | ConsistencyDeclaration | DeleteStatement | DerivedStateDeclaration | ExpressionField | FormField | FunctionDeclaration | HandlerArgument | HandoffDeclaration | IfStatement | ImageRenderNode | InvariantDeclaration | LetStatement | ListExpression | MigrationBackfill | MigrationDeclaration | PredicateDeclaration | ProcessTransition | PropertyDeclaration | QueryDeclaration | QueryMutationStatement | QueryOrdering | QuerySelection | RepeatRenderNode | ReturnStatement | SetStateHandler | SpecDeclaration | SyncDeclaration | TestExpectStatement | TestWhenStatement | TextRenderNode | UnaryExpression | UpdateStatement;
+    readonly $container: AgentGuard | AggregateExpression | AssertStatement | AuthorizationRestriction | BinaryExpression | ButtonRenderNode | CallExpression | ComponentBinding | ConditionAuthorizationRule | ConditionalExpression | ConditionalRenderNode | ConsistencyDeclaration | DeleteStatement | DerivedStateDeclaration | ExpressionField | FormField | FunctionDeclaration | HandlerArgument | HandoffDeclaration | IfStatement | ImageRenderNode | InvariantDeclaration | LetStatement | ListExpression | MigrationBackfill | MigrationDeclaration | PredicateDeclaration | ProcessTransition | PropertyDeclaration | QueryDeclaration | QueryMutationStatement | QueryOrdering | QuerySelection | RepeatRenderNode | ReturnStatement | SetStateHandler | SpecDeclaration | SyncDeclaration | TestExpectStatement | TestWhenStatement | TextRenderNode | UnaryExpression | UpdateStatement;
     readonly $type: 'ConditionalExpression';
     condition: Expression;
     whenFalse: Expression;
@@ -1701,7 +1710,7 @@ export function isDecimalLiteralType(item: unknown): item is DecimalLiteralType 
 }
 
 export interface DecimalQueryLiteral extends langium.AstNode {
-    readonly $container: AgentGuard | AggregateExpression | AssertStatement | AuthorizationRestriction | BinaryExpression | CallExpression | ComponentBinding | ConditionAuthorizationRule | ConditionalExpression | ConditionalRenderNode | ConsistencyDeclaration | DeleteStatement | DerivedStateDeclaration | ExpressionField | FormField | FunctionDeclaration | HandlerArgument | HandoffDeclaration | IfStatement | ImageRenderNode | InvariantDeclaration | LetStatement | ListExpression | MigrationBackfill | MigrationDeclaration | PredicateDeclaration | ProcessTransition | PropertyDeclaration | QueryDeclaration | QueryMutationStatement | QueryOrdering | QueryParameter | QuerySelection | RepeatRenderNode | ReturnStatement | SetStateHandler | SpecDeclaration | SyncDeclaration | TestExpectStatement | TestWhenStatement | TextRenderNode | UnaryExpression | UpdateStatement;
+    readonly $container: AgentGuard | AggregateExpression | AssertStatement | AuthorizationRestriction | BinaryExpression | ButtonRenderNode | CallExpression | ComponentBinding | ConditionAuthorizationRule | ConditionalExpression | ConditionalRenderNode | ConsistencyDeclaration | DeleteStatement | DerivedStateDeclaration | ExpressionField | FormField | FunctionDeclaration | HandlerArgument | HandoffDeclaration | IfStatement | ImageRenderNode | InvariantDeclaration | LetStatement | ListExpression | MigrationBackfill | MigrationDeclaration | PredicateDeclaration | ProcessTransition | PropertyDeclaration | QueryDeclaration | QueryMutationStatement | QueryOrdering | QueryParameter | QuerySelection | RepeatRenderNode | ReturnStatement | SetStateHandler | SpecDeclaration | SyncDeclaration | TestExpectStatement | TestWhenStatement | TextRenderNode | UnaryExpression | UpdateStatement;
     readonly $type: 'DecimalQueryLiteral';
     value: number;
 }
@@ -2545,10 +2554,10 @@ export function isFieldDeclaration(item: unknown): item is FieldDeclaration {
     return reflection.isInstance(item, FieldDeclaration.$type);
 }
 
-export type FieldName = 'alt' | 'and' | 'append' | 'approve' | 'as' | 'ascending' | 'assert' | 'assets' | 'assign' | 'authenticated' | 'authorization' | 'average' | 'budget' | 'cardinality' | 'category' | 'collection' | 'color' | 'comfortable' | 'compact' | 'compute' | 'contains' | 'content' | 'conversation' | 'count' | 'create' | 'currency' | 'data' | 'date' | 'days' | 'default' | 'delete' | 'descending' | 'designSystem' | 'disabled' | 'duration' | 'emit' | 'empty' | 'enabled' | 'enum' | 'error' | 'event' | 'everyone' | 'exposeTo' | 'failures' | 'false' | 'field' | 'fields' | 'follow' | 'font' | 'form' | 'format' | 'from' | 'group' | 'has' | 'height' | 'hours' | 'icon' | 'illustration' | 'image' | 'immutable' | 'invocation' | 'invoke' | 'kb' | 'key' | 'kind' | 'label' | 'let' | 'limit' | 'loading' | 'local' | 'locale' | 'logo' | 'many' | 'maximum' | 'merge' | 'message' | 'metadata' | 'milliseconds' | 'minimum' | 'minutes' | 'modes' | 'mutability' | 'mutable' | 'not' | 'null' | 'offset' | 'onCreate' | 'one' | 'optional' | 'optionalOne' | 'options' | 'or' | 'order' | 'owner' | 'page' | 'parent' | 'part' | 'password' | 'path' | 'percent' | 'permission' | 'placeholder' | 'principal' | 'public' | 'query' | 'read' | 'reason' | 'reference' | 'reject' | 'related' | 'relationship' | 'remote' | 'resource' | 'restrict' | 'result' | 'retry' | 'return' | 'role' | 'roles' | 'scoped' | 'seconds' | 'secret' | 'select' | 'source' | 'sqlite' | 'state' | 'status' | 'step' | 'style' | 'subject' | 'submit' | 'sum' | 'text' | 'texture' | 'tilt' | 'title' | 'tokens' | 'total' | 'transaction' | 'transfer' | 'transferable' | 'traverse' | 'true' | 'type' | 'update' | 'url' | 'usd' | 'video' | 'where' | 'width' | 'write' | 'years' | string;
+export type FieldName = 'alt' | 'and' | 'append' | 'approve' | 'as' | 'ascending' | 'assert' | 'assets' | 'assign' | 'authenticated' | 'authorization' | 'average' | 'budget' | 'cardinality' | 'category' | 'collection' | 'color' | 'comfortable' | 'compact' | 'compute' | 'contains' | 'content' | 'conversation' | 'count' | 'create' | 'currency' | 'data' | 'date' | 'days' | 'default' | 'delete' | 'descending' | 'designSystem' | 'disabled' | 'duration' | 'emit' | 'empty' | 'enabled' | 'enum' | 'error' | 'errors' | 'event' | 'everyone' | 'exposeTo' | 'failures' | 'false' | 'field' | 'fields' | 'follow' | 'font' | 'form' | 'format' | 'from' | 'group' | 'has' | 'height' | 'hours' | 'icon' | 'illustration' | 'image' | 'immutable' | 'inline' | 'invocation' | 'invoke' | 'kb' | 'key' | 'kind' | 'label' | 'let' | 'limit' | 'loading' | 'local' | 'locale' | 'logo' | 'many' | 'maximum' | 'merge' | 'message' | 'metadata' | 'milliseconds' | 'minimum' | 'minutes' | 'modes' | 'mutability' | 'mutable' | 'not' | 'null' | 'offset' | 'onCreate' | 'one' | 'optional' | 'optionalOne' | 'options' | 'or' | 'order' | 'owner' | 'page' | 'parent' | 'part' | 'password' | 'path' | 'pending' | 'percent' | 'permission' | 'placeholder' | 'principal' | 'public' | 'query' | 'read' | 'reason' | 'reference' | 'reject' | 'related' | 'relationship' | 'remote' | 'resource' | 'restrict' | 'result' | 'retry' | 'return' | 'role' | 'roles' | 'scoped' | 'seconds' | 'secret' | 'select' | 'source' | 'sqlite' | 'state' | 'status' | 'step' | 'style' | 'subject' | 'submit' | 'sum' | 'text' | 'texture' | 'tilt' | 'title' | 'tokens' | 'total' | 'transaction' | 'transfer' | 'transferable' | 'traverse' | 'true' | 'type' | 'update' | 'url' | 'usd' | 'video' | 'where' | 'width' | 'write' | 'years' | string;
 
 export function isFieldName(item: unknown): item is FieldName {
-    return item === 'compact' || item === 'comfortable' || item === 'where' || item === 'group' || item === 'order' || item === 'limit' || item === 'offset' || item === 'select' || item === 'from' || item === 'as' || item === 'traverse' || item === 'optional' || item === 'ascending' || item === 'descending' || item === 'one' || item === 'optionalOne' || item === 'many' || item === 'page' || item === 'or' || item === 'and' || item === 'contains' || item === 'not' || item === 'count' || item === 'sum' || item === 'average' || item === 'minimum' || item === 'maximum' || item === 'true' || item === 'false' || item === 'null' || item === 'owner' || item === 'field' || item === 'compute' || item === 'exposeTo' || item === 'transaction' || item === 'create' || item === 'update' || item === 'delete' || item === 'assert' || item === 'invoke' || item === 'emit' || item === 'return' || item === 'let' || item === 'query' || item === 'message' || item === 'reference' || item === 'status' || item === 'total' || item === 'principal' || item === 'resource' || item === 'relationship' || item === 'permission' || item === 'authorization' || item === 'subject' || item === 'cardinality' || item === 'mutability' || item === 'onCreate' || item === 'immutable' || item === 'transferable' || item === 'mutable' || item === 'everyone' || item === 'authenticated' || item === 'restrict' || item === 'related' || item === 'scoped' || item === 'read' || item === 'fields' || item === 'write' || item === 'collection' || item === 'role' || item === 'parent' || item === 'assign' || item === 'transfer' || item === 'enabled' || item === 'disabled' || item === 'loading' || item === 'empty' || item === 'error' || item === 'retry' || item === 'url' || item === 'path' || item === 'state' || item === 'secret' || item === 'local' || item === 'remote' || item === 'budget' || item === 'category' || item === 'text' || item === 'conversation' || item === 'sqlite' || item === 'duration' || item === 'failures' || item === 'reason' || item === 'result' || item === 'event' || item === 'milliseconds' || item === 'seconds' || item === 'minutes' || item === 'hours' || item === 'days' || item === 'years' || item === 'usd' || item === 'kb' || item === 'percent' || item === 'invocation' || item === 'merge' || item === 'has' || item === 'append' || item === 'metadata' || item === 'label' || item === 'placeholder' || item === 'submit' || item === 'form' || item === 'style' || item === 'tokens' || item === 'modes' || item === 'default' || item === 'assets' || item === 'kind' || item === 'source' || item === 'alt' || item === 'designSystem' || item === 'enum' || item === 'options' || item === 'approve' || item === 'reject' || item === 'roles' || item === 'logo' || item === 'icon' || item === 'illustration' || item === 'font' || item === 'texture' || item === 'format' || item === 'currency' || item === 'locale' || item === 'title' || item === 'content' || item === 'date' || item === 'type' || item === 'image' || item === 'video' || item === 'color' || item === 'key' || item === 'password' || item === 'public' || item === 'height' || item === 'width' || item === 'step' || item === 'data' || item === 'part' || item === 'follow' || item === 'tilt' || (typeof item === 'string' && (/[A-Za-z][A-Za-z0-9_]*/.test(item) || /`[A-Za-z][A-Za-z0-9_]*`/.test(item)));
+    return item === 'compact' || item === 'comfortable' || item === 'where' || item === 'group' || item === 'order' || item === 'limit' || item === 'offset' || item === 'select' || item === 'from' || item === 'as' || item === 'traverse' || item === 'optional' || item === 'ascending' || item === 'descending' || item === 'one' || item === 'optionalOne' || item === 'many' || item === 'page' || item === 'or' || item === 'and' || item === 'contains' || item === 'not' || item === 'count' || item === 'sum' || item === 'average' || item === 'minimum' || item === 'maximum' || item === 'true' || item === 'false' || item === 'null' || item === 'owner' || item === 'field' || item === 'compute' || item === 'exposeTo' || item === 'transaction' || item === 'create' || item === 'update' || item === 'delete' || item === 'assert' || item === 'invoke' || item === 'emit' || item === 'return' || item === 'let' || item === 'query' || item === 'message' || item === 'reference' || item === 'status' || item === 'total' || item === 'principal' || item === 'resource' || item === 'relationship' || item === 'permission' || item === 'authorization' || item === 'subject' || item === 'cardinality' || item === 'mutability' || item === 'onCreate' || item === 'immutable' || item === 'transferable' || item === 'mutable' || item === 'everyone' || item === 'authenticated' || item === 'restrict' || item === 'related' || item === 'scoped' || item === 'read' || item === 'fields' || item === 'write' || item === 'collection' || item === 'role' || item === 'parent' || item === 'assign' || item === 'transfer' || item === 'enabled' || item === 'disabled' || item === 'loading' || item === 'empty' || item === 'error' || item === 'retry' || item === 'url' || item === 'path' || item === 'state' || item === 'secret' || item === 'local' || item === 'remote' || item === 'budget' || item === 'category' || item === 'text' || item === 'conversation' || item === 'sqlite' || item === 'duration' || item === 'failures' || item === 'reason' || item === 'result' || item === 'event' || item === 'milliseconds' || item === 'seconds' || item === 'minutes' || item === 'hours' || item === 'days' || item === 'years' || item === 'usd' || item === 'kb' || item === 'percent' || item === 'invocation' || item === 'merge' || item === 'has' || item === 'append' || item === 'metadata' || item === 'label' || item === 'placeholder' || item === 'submit' || item === 'form' || item === 'style' || item === 'tokens' || item === 'modes' || item === 'default' || item === 'assets' || item === 'kind' || item === 'source' || item === 'alt' || item === 'designSystem' || item === 'enum' || item === 'options' || item === 'approve' || item === 'reject' || item === 'roles' || item === 'logo' || item === 'icon' || item === 'illustration' || item === 'font' || item === 'texture' || item === 'format' || item === 'currency' || item === 'locale' || item === 'title' || item === 'content' || item === 'date' || item === 'type' || item === 'image' || item === 'video' || item === 'color' || item === 'key' || item === 'password' || item === 'public' || item === 'height' || item === 'width' || item === 'step' || item === 'data' || item === 'part' || item === 'follow' || item === 'tilt' || item === 'pending' || item === 'errors' || item === 'inline' || (typeof item === 'string' && (/[A-Za-z][A-Za-z0-9_]*/.test(item) || /`[A-Za-z][A-Za-z0-9_]*`/.test(item)));
 }
 
 export interface FormField extends langium.AstNode {
@@ -2953,7 +2962,7 @@ export function isIntegerLiteralType(item: unknown): item is IntegerLiteralType 
 }
 
 export interface IntegerQueryLiteral extends langium.AstNode {
-    readonly $container: AgentGuard | AggregateExpression | AssertStatement | AuthorizationRestriction | BinaryExpression | CallExpression | ComponentBinding | ConditionAuthorizationRule | ConditionalExpression | ConditionalRenderNode | ConsistencyDeclaration | DeleteStatement | DerivedStateDeclaration | ExpressionField | FormField | FunctionDeclaration | HandlerArgument | HandoffDeclaration | IfStatement | ImageRenderNode | InvariantDeclaration | LetStatement | ListExpression | MigrationBackfill | MigrationDeclaration | PredicateDeclaration | ProcessTransition | PropertyDeclaration | QueryDeclaration | QueryMutationStatement | QueryOrdering | QueryParameter | QuerySelection | RepeatRenderNode | ReturnStatement | SetStateHandler | SpecDeclaration | SyncDeclaration | TestExpectStatement | TestWhenStatement | TextRenderNode | UnaryExpression | UpdateStatement;
+    readonly $container: AgentGuard | AggregateExpression | AssertStatement | AuthorizationRestriction | BinaryExpression | ButtonRenderNode | CallExpression | ComponentBinding | ConditionAuthorizationRule | ConditionalExpression | ConditionalRenderNode | ConsistencyDeclaration | DeleteStatement | DerivedStateDeclaration | ExpressionField | FormField | FunctionDeclaration | HandlerArgument | HandoffDeclaration | IfStatement | ImageRenderNode | InvariantDeclaration | LetStatement | ListExpression | MigrationBackfill | MigrationDeclaration | PredicateDeclaration | ProcessTransition | PropertyDeclaration | QueryDeclaration | QueryMutationStatement | QueryOrdering | QueryParameter | QuerySelection | RepeatRenderNode | ReturnStatement | SetStateHandler | SpecDeclaration | SyncDeclaration | TestExpectStatement | TestWhenStatement | TextRenderNode | UnaryExpression | UpdateStatement;
     readonly $type: 'IntegerQueryLiteral';
     value: number;
 }
@@ -3217,7 +3226,7 @@ export function isLetValue(item: unknown): item is LetValue {
 }
 
 export interface ListExpression extends langium.AstNode {
-    readonly $container: AgentGuard | AggregateExpression | AssertStatement | AuthorizationRestriction | BinaryExpression | CallExpression | ComponentBinding | ConditionAuthorizationRule | ConditionalExpression | ConditionalRenderNode | ConsistencyDeclaration | DeleteStatement | DerivedStateDeclaration | ExpressionField | FormField | FunctionDeclaration | HandlerArgument | HandoffDeclaration | IfStatement | ImageRenderNode | InvariantDeclaration | LetStatement | ListExpression | MigrationBackfill | MigrationDeclaration | PredicateDeclaration | ProcessTransition | PropertyDeclaration | QueryDeclaration | QueryMutationStatement | QueryOrdering | QuerySelection | RepeatRenderNode | ReturnStatement | SetStateHandler | SpecDeclaration | SyncDeclaration | TestExpectStatement | TestWhenStatement | TextRenderNode | UnaryExpression | UpdateStatement;
+    readonly $container: AgentGuard | AggregateExpression | AssertStatement | AuthorizationRestriction | BinaryExpression | ButtonRenderNode | CallExpression | ComponentBinding | ConditionAuthorizationRule | ConditionalExpression | ConditionalRenderNode | ConsistencyDeclaration | DeleteStatement | DerivedStateDeclaration | ExpressionField | FormField | FunctionDeclaration | HandlerArgument | HandoffDeclaration | IfStatement | ImageRenderNode | InvariantDeclaration | LetStatement | ListExpression | MigrationBackfill | MigrationDeclaration | PredicateDeclaration | ProcessTransition | PropertyDeclaration | QueryDeclaration | QueryMutationStatement | QueryOrdering | QuerySelection | RepeatRenderNode | ReturnStatement | SetStateHandler | SpecDeclaration | SyncDeclaration | TestExpectStatement | TestWhenStatement | TextRenderNode | UnaryExpression | UpdateStatement;
     readonly $type: 'ListExpression';
     items: Array<Expression>;
 }
@@ -3583,7 +3592,7 @@ export function isNavigationDeclaration(item: unknown): item is NavigationDeclar
 }
 
 export interface NullLiteral extends langium.AstNode {
-    readonly $container: AgentGuard | AggregateExpression | AssertStatement | AuthorizationRestriction | BinaryExpression | CallExpression | ComponentBinding | ConditionAuthorizationRule | ConditionalExpression | ConditionalRenderNode | ConsistencyDeclaration | DeleteStatement | DerivedStateDeclaration | ExpressionField | FormField | FunctionDeclaration | HandlerArgument | HandoffDeclaration | IfStatement | ImageRenderNode | InvariantDeclaration | LetStatement | ListExpression | MigrationBackfill | MigrationDeclaration | PredicateDeclaration | ProcessTransition | PropertyDeclaration | QueryDeclaration | QueryMutationStatement | QueryOrdering | QueryParameter | QuerySelection | RepeatRenderNode | ReturnStatement | SetStateHandler | SpecDeclaration | SyncDeclaration | TestExpectStatement | TestWhenStatement | TextRenderNode | UnaryExpression | UpdateStatement;
+    readonly $container: AgentGuard | AggregateExpression | AssertStatement | AuthorizationRestriction | BinaryExpression | ButtonRenderNode | CallExpression | ComponentBinding | ConditionAuthorizationRule | ConditionalExpression | ConditionalRenderNode | ConsistencyDeclaration | DeleteStatement | DerivedStateDeclaration | ExpressionField | FormField | FunctionDeclaration | HandlerArgument | HandoffDeclaration | IfStatement | ImageRenderNode | InvariantDeclaration | LetStatement | ListExpression | MigrationBackfill | MigrationDeclaration | PredicateDeclaration | ProcessTransition | PropertyDeclaration | QueryDeclaration | QueryMutationStatement | QueryOrdering | QueryParameter | QuerySelection | RepeatRenderNode | ReturnStatement | SetStateHandler | SpecDeclaration | SyncDeclaration | TestExpectStatement | TestWhenStatement | TextRenderNode | UnaryExpression | UpdateStatement;
     readonly $type: 'NullLiteral';
     kind: string;
 }
@@ -3619,7 +3628,7 @@ export function isNumberValue(item: unknown): item is NumberValue {
 }
 
 export interface ObjectExpression extends langium.AstNode {
-    readonly $container: AgentGuard | AggregateExpression | AssertStatement | AuthorizationRestriction | BinaryExpression | CallExpression | ComponentBinding | ConditionAuthorizationRule | ConditionalExpression | ConditionalRenderNode | ConsistencyDeclaration | DeleteStatement | DerivedStateDeclaration | ExpressionField | FormField | FunctionDeclaration | HandlerArgument | HandoffDeclaration | IfStatement | ImageRenderNode | InvariantDeclaration | LetStatement | ListExpression | MigrationBackfill | MigrationDeclaration | PredicateDeclaration | ProcessTransition | PropertyDeclaration | QueryDeclaration | QueryMutationStatement | QueryOrdering | QuerySelection | RepeatRenderNode | ReturnStatement | SetStateHandler | SpecDeclaration | SyncDeclaration | TestExpectStatement | TestWhenStatement | TextRenderNode | UnaryExpression | UpdateStatement;
+    readonly $container: AgentGuard | AggregateExpression | AssertStatement | AuthorizationRestriction | BinaryExpression | ButtonRenderNode | CallExpression | ComponentBinding | ConditionAuthorizationRule | ConditionalExpression | ConditionalRenderNode | ConsistencyDeclaration | DeleteStatement | DerivedStateDeclaration | ExpressionField | FormField | FunctionDeclaration | HandlerArgument | HandoffDeclaration | IfStatement | ImageRenderNode | InvariantDeclaration | LetStatement | ListExpression | MigrationBackfill | MigrationDeclaration | PredicateDeclaration | ProcessTransition | PropertyDeclaration | QueryDeclaration | QueryMutationStatement | QueryOrdering | QuerySelection | RepeatRenderNode | ReturnStatement | SetStateHandler | SpecDeclaration | SyncDeclaration | TestExpectStatement | TestWhenStatement | TextRenderNode | UnaryExpression | UpdateStatement;
     readonly $type: 'ObjectExpression';
     fields: Array<ExpressionField>;
 }
@@ -3829,7 +3838,7 @@ export function isPasswordAuthenticationProviderDeclaration(item: unknown): item
 }
 
 export interface PathExpression extends langium.AstNode {
-    readonly $container: AgentGuard | AggregateExpression | AssertStatement | AuthorizationRestriction | BinaryExpression | CallExpression | ComponentBinding | ConditionAuthorizationRule | ConditionalExpression | ConditionalRenderNode | ConsistencyDeclaration | DeleteStatement | DerivedStateDeclaration | ExpressionField | FormField | FunctionDeclaration | HandlerArgument | HandoffDeclaration | IfStatement | ImageRenderNode | InvariantDeclaration | LetStatement | ListExpression | MigrationBackfill | MigrationDeclaration | PredicateDeclaration | ProcessTransition | PropertyDeclaration | QueryDeclaration | QueryMutationStatement | QueryOrdering | QuerySelection | QueryTraversal | RepeatRenderNode | ReturnStatement | SetStateHandler | SpecDeclaration | SyncDeclaration | TestExpectStatement | TestWhenStatement | TextRenderNode | UnaryExpression | UpdateStatement;
+    readonly $container: AgentGuard | AggregateExpression | AssertStatement | AuthorizationRestriction | BinaryExpression | ButtonRenderNode | CallExpression | ComponentBinding | ConditionAuthorizationRule | ConditionalExpression | ConditionalRenderNode | ConsistencyDeclaration | DeleteStatement | DerivedStateDeclaration | ExpressionField | FormField | FunctionDeclaration | HandlerArgument | HandoffDeclaration | IfStatement | ImageRenderNode | InvariantDeclaration | LetStatement | ListExpression | MigrationBackfill | MigrationDeclaration | PredicateDeclaration | ProcessTransition | PropertyDeclaration | QueryDeclaration | QueryMutationStatement | QueryOrdering | QuerySelection | QueryTraversal | RepeatRenderNode | ReturnStatement | SetStateHandler | SpecDeclaration | SyncDeclaration | TestExpectStatement | TestWhenStatement | TextRenderNode | UnaryExpression | UpdateStatement;
     readonly $type: 'PathExpression';
     root: string;
     segments: Array<string>;
@@ -5118,7 +5127,7 @@ export function isStringLiteralType(item: unknown): item is StringLiteralType {
 }
 
 export interface StringQueryLiteral extends langium.AstNode {
-    readonly $container: AgentGuard | AggregateExpression | AssertStatement | AuthorizationRestriction | BinaryExpression | CallExpression | ComponentBinding | ConditionAuthorizationRule | ConditionalExpression | ConditionalRenderNode | ConsistencyDeclaration | DeleteStatement | DerivedStateDeclaration | ExpressionField | FormField | FunctionDeclaration | HandlerArgument | HandoffDeclaration | IfStatement | ImageRenderNode | InvariantDeclaration | LetStatement | ListExpression | MigrationBackfill | MigrationDeclaration | PredicateDeclaration | ProcessTransition | PropertyDeclaration | QueryDeclaration | QueryMutationStatement | QueryOrdering | QueryParameter | QuerySelection | RepeatRenderNode | ReturnStatement | SetStateHandler | SpecDeclaration | SyncDeclaration | TestExpectStatement | TestWhenStatement | TextRenderNode | UnaryExpression | UpdateStatement;
+    readonly $container: AgentGuard | AggregateExpression | AssertStatement | AuthorizationRestriction | BinaryExpression | ButtonRenderNode | CallExpression | ComponentBinding | ConditionAuthorizationRule | ConditionalExpression | ConditionalRenderNode | ConsistencyDeclaration | DeleteStatement | DerivedStateDeclaration | ExpressionField | FormField | FunctionDeclaration | HandlerArgument | HandoffDeclaration | IfStatement | ImageRenderNode | InvariantDeclaration | LetStatement | ListExpression | MigrationBackfill | MigrationDeclaration | PredicateDeclaration | ProcessTransition | PropertyDeclaration | QueryDeclaration | QueryMutationStatement | QueryOrdering | QueryParameter | QuerySelection | RepeatRenderNode | ReturnStatement | SetStateHandler | SpecDeclaration | SyncDeclaration | TestExpectStatement | TestWhenStatement | TextRenderNode | UnaryExpression | UpdateStatement;
     readonly $type: 'StringQueryLiteral';
     value: string;
 }
@@ -5372,7 +5381,7 @@ export function isTypeExpression(item: unknown): item is TypeExpression {
 }
 
 export interface UnaryExpression extends langium.AstNode {
-    readonly $container: AgentGuard | AggregateExpression | AssertStatement | AuthorizationRestriction | BinaryExpression | CallExpression | ComponentBinding | ConditionAuthorizationRule | ConditionalExpression | ConditionalRenderNode | ConsistencyDeclaration | DeleteStatement | DerivedStateDeclaration | ExpressionField | FormField | FunctionDeclaration | HandlerArgument | HandoffDeclaration | IfStatement | ImageRenderNode | InvariantDeclaration | LetStatement | ListExpression | MigrationBackfill | MigrationDeclaration | PredicateDeclaration | ProcessTransition | PropertyDeclaration | QueryDeclaration | QueryMutationStatement | QueryOrdering | QuerySelection | RepeatRenderNode | ReturnStatement | SetStateHandler | SpecDeclaration | SyncDeclaration | TestExpectStatement | TestWhenStatement | TextRenderNode | UnaryExpression | UpdateStatement;
+    readonly $container: AgentGuard | AggregateExpression | AssertStatement | AuthorizationRestriction | BinaryExpression | ButtonRenderNode | CallExpression | ComponentBinding | ConditionAuthorizationRule | ConditionalExpression | ConditionalRenderNode | ConsistencyDeclaration | DeleteStatement | DerivedStateDeclaration | ExpressionField | FormField | FunctionDeclaration | HandlerArgument | HandoffDeclaration | IfStatement | ImageRenderNode | InvariantDeclaration | LetStatement | ListExpression | MigrationBackfill | MigrationDeclaration | PredicateDeclaration | ProcessTransition | PropertyDeclaration | QueryDeclaration | QueryMutationStatement | QueryOrdering | QuerySelection | RepeatRenderNode | ReturnStatement | SetStateHandler | SpecDeclaration | SyncDeclaration | TestExpectStatement | TestWhenStatement | TextRenderNode | UnaryExpression | UpdateStatement;
     readonly $type: 'UnaryExpression';
     operand: Expression;
     operator: string;
@@ -6473,6 +6482,10 @@ export class SlopmissleAstReflection extends langium.AbstractAstReflection {
                     name: ButtonRenderNode.appearance,
                     optional: true
                 },
+                disabledWhen: {
+                    name: ButtonRenderNode.disabledWhen,
+                    optional: true
+                },
                 handler: {
                     name: ButtonRenderNode.handler,
                     optional: true
@@ -6483,6 +6496,14 @@ export class SlopmissleAstReflection extends langium.AbstractAstReflection {
                 },
                 label: {
                     name: ButtonRenderNode.label
+                },
+                pendingLabel: {
+                    name: ButtonRenderNode.pendingLabel,
+                    optional: true
+                },
+                showErrors: {
+                    name: ButtonRenderNode.showErrors,
+                    defaultValue: false
                 }
             },
             superTypes: [RenderNode.$type]

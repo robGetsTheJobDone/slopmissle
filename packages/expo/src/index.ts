@@ -1307,11 +1307,12 @@ export function createExpoRendererHost(
             style: { color: tokenStyle(binding.semantics).color, ...nativeTextStyle(resting) },
           }, binding.label)
         : binding.label;
-      return element(
+      const control = element(
         custom ?? component(key, options.primitives.Pressable),
         {
           ...semanticProps(binding.semantics),
           ...styleProperties(binding.semantics, key),
+          key: "control",
           accessibilityState: { disabled: !binding.semantics.interaction.operable },
           disabled: !binding.semantics.interaction.operable,
           onPress: () => { void binding.invoke(); },
@@ -1320,6 +1321,18 @@ export function createExpoRendererHost(
             : ({ pressed }: { pressed: boolean }) => pressed ? { ...resting, ...pressedStyle } : resting,
         },
         label,
+      );
+      if (binding.error === undefined) return control;
+      return element(
+        Fragment,
+        null,
+        control,
+        element(options.primitives.Text, {
+          key: "error",
+          accessibilityRole: "alert",
+          // The same colour the native form uses for its own failures.
+          style: { color: "#b42318", fontSize: 13 },
+        }, binding.error),
       );
     },
     createForm: (binding: RendererFormBinding) => element(NativeForm, { binding }),

@@ -1420,6 +1420,11 @@ function lower(model: Model): ApplicationIr {
     const button = node as import("./generated/ast.js").ButtonRenderNode;
     const action = button.action?.$refText;
     const handler = button.handler;
+    const feedback = {
+      ...(button.disabledWhen === undefined ? {} : { disabledWhen: lowerQueryExpression(button.disabledWhen, scope) }),
+      ...(button.pendingLabel === undefined ? {} : { pendingLabel: button.pendingLabel }),
+      ...(button.showErrors ? { showErrors: true as const } : {}),
+    };
     if (action) {
       return {
         kind: "button",
@@ -1427,6 +1432,7 @@ function lower(model: Model): ApplicationIr {
         label: button.label,
         handler: { kind: "dispatch", actionId: actionIdFor(action) },
         ...lowerAppearance(button.appearance),
+        ...feedback,
       };
     }
     if (isDispatchHandler(handler)) {
@@ -1447,6 +1453,7 @@ function lower(model: Model): ApplicationIr {
             : {}),
         },
         ...lowerAppearance(button.appearance),
+        ...feedback,
       };
     }
     if (isSetStateHandler(handler)) {
@@ -1461,6 +1468,7 @@ function lower(model: Model): ApplicationIr {
           value: lowerQueryExpression(handler.value, scope),
         },
         ...lowerAppearance(button.appearance),
+        ...feedback,
       };
     }
     const navigation = handler as import("./generated/ast.js").NavigateHandler;
@@ -1477,6 +1485,7 @@ function lower(model: Model): ApplicationIr {
         })),
       },
       ...lowerAppearance(button.appearance),
+      ...feedback,
     };
   };
 

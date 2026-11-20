@@ -2349,6 +2349,19 @@ function validateInterfaceRenderTree(
         continue;
       }
       if (renderNode.kind === "button") {
+        if (renderNode.disabledWhen !== undefined) {
+          const condition = infer(renderNode.disabledWhen, scope);
+          if (condition !== "unknown" && condition && primitiveName(condition, nodes) !== "boolean") diagnostics.push({
+            code: "INTERFACE_CONDITION_NOT_BOOLEAN",
+            message: `${owner.kind} ${owner.id} button disabled condition must be boolean`,
+            targetId: owner.id,
+          });
+        }
+        if ((renderNode.pendingLabel !== undefined || renderNode.showErrors) && renderNode.handler.kind !== "dispatch") diagnostics.push({
+          code: "BUTTON_FEEDBACK_WITHOUT_DISPATCH",
+          message: `${owner.kind} ${owner.id} button "${renderNode.label}" shows pending or error feedback but dispatches no action`,
+          targetId: owner.id,
+        });
         if (renderNode.handler.kind === "dispatch") {
           const arguments_ = renderNode.handler.arguments ?? [];
           const action = nodes.get(renderNode.handler.actionId);

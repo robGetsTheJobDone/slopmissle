@@ -686,7 +686,7 @@ view DeckScreen identity "view.ember.deck" {
           stack horizontal gap 10 align center style "empty-actions" {
             button "See your sparks" style "primary" { navigate sparks }
             button "↺ Rewind" style "ghost" dispatches Undo
-            button "Invite the crowd" style "ghost" dispatches Invite
+            button "Invite the crowd" style "ghost" pending "Inviting…" errors inline dispatches Invite
           }
         }
       } error retry "Try again" {
@@ -725,10 +725,10 @@ view SparksScreen identity "view.ember.sparks" {
           stack vertical gap 8 padding 14 style "spark-actions" {
             text spark.sparkedAt format datetime style "timestamp" emphasis low
             stack vertical gap 8 style "icebreakers" {
-              button "👋 Say hi" style "pill" {
+              button "👋 Say hi" style "pill" pending "Sending…" errors inline {
                 dispatch SayHello(withName: spark.displayName, body: "Hey! Your profile made me smile.")
               }
-              button "☕ Coffee?" style "pill" {
+              button "☕ Coffee?" style "pill" pending "Sending…" errors inline {
                 dispatch SayHello(withName: spark.displayName, body: "Coffee this week? I know a place.")
               }
             }

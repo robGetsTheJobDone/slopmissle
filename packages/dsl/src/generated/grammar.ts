@@ -7758,6 +7758,35 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "$ref": "#/interfaces@151"
             }
           }
+        },
+        {
+          "$type": "TypeAttribute",
+          "name": "disabledWhen",
+          "isOptional": true,
+          "type": {
+            "$type": "SimpleType",
+            "typeRef": {
+              "$ref": "#/types@8"
+            }
+          }
+        },
+        {
+          "$type": "TypeAttribute",
+          "name": "pendingLabel",
+          "isOptional": true,
+          "type": {
+            "$type": "SimpleType",
+            "primitiveType": "string"
+          }
+        },
+        {
+          "$type": "TypeAttribute",
+          "name": "showErrors",
+          "type": {
+            "$type": "SimpleType",
+            "primitiveType": "boolean"
+          },
+          "isOptional": false
         }
       ],
       "superTypes": []
@@ -34876,6 +34905,73 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "cardinality": "?"
           },
           {
+            "$type": "Group",
+            "elements": [
+              {
+                "$type": "Keyword",
+                "value": "disabled"
+              },
+              {
+                "$type": "Keyword",
+                "value": "when"
+              },
+              {
+                "$type": "Assignment",
+                "feature": "disabledWhen",
+                "operator": "=",
+                "terminal": {
+                  "$type": "RuleCall",
+                  "rule": {
+                    "$ref": "#/rules@71"
+                  },
+                  "arguments": []
+                }
+              }
+            ],
+            "cardinality": "?"
+          },
+          {
+            "$type": "Group",
+            "elements": [
+              {
+                "$type": "Keyword",
+                "value": "pending"
+              },
+              {
+                "$type": "Assignment",
+                "feature": "pendingLabel",
+                "operator": "=",
+                "terminal": {
+                  "$type": "RuleCall",
+                  "rule": {
+                    "$ref": "#/rules@261"
+                  },
+                  "arguments": []
+                }
+              }
+            ],
+            "cardinality": "?"
+          },
+          {
+            "$type": "Group",
+            "elements": [
+              {
+                "$type": "Assignment",
+                "feature": "showErrors",
+                "operator": "?=",
+                "terminal": {
+                  "$type": "Keyword",
+                  "value": "errors"
+                }
+              },
+              {
+                "$type": "Keyword",
+                "value": "inline"
+              }
+            ],
+            "cardinality": "?"
+          },
+          {
             "$type": "Alternatives",
             "elements": [
               {
@@ -36291,6 +36387,18 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "Keyword",
             "value": "tilt"
+          },
+          {
+            "$type": "Keyword",
+            "value": "pending"
+          },
+          {
+            "$type": "Keyword",
+            "value": "errors"
+          },
+          {
+            "$type": "Keyword",
+            "value": "inline"
           }
         ]
       },

@@ -470,6 +470,7 @@ export function createReactDomRendererHost(
       "data-slopmissle-asset-kind": binding.assetKind,
     }),
     createControl: (binding: RendererControlBinding) => {
+      const operable = binding.semantics.interaction.operable;
       const navigationControl = binding.command.kind === "navigation";
       const custom = !navigationControl &&
         options.catalog?.[binding.semantics.style.component] !== undefined;
@@ -492,6 +493,10 @@ export function createReactDomRendererHost(
               ? { "data-slopmissle-state-field": `${binding.command.stateId}.${binding.command.field}` }
               : { "data-slopmissle-collection-id": binding.command.collectionId }),
         onClick: (event: ReactDomNavigationEvent) => {
+          if (!operable) {
+            event.preventDefault();
+            return;
+          }
           if (binding.command.kind === "navigation") {
             const intercept = options.navigation?.intercept?.(event, binding.command) ??
               shouldInterceptNavigation(event);
@@ -504,11 +509,20 @@ export function createReactDomRendererHost(
         ...(binding.command.kind === "navigation"
           ? { href: options.navigation?.href(binding.command) ?? "#" }
           : {}),
+        // A link cannot be disabled natively, so every control says so in ARIA.
+        ...(operable ? {} : { "aria-disabled": "true", ...(binding.command.kind === "navigation" ? {} : { disabled: true }) }),
       };
-      return reactElement(
+      const control = reactElement(
         selected,
-        props,
+        { ...props, key: "control" },
         binding.label,
+      );
+      if (binding.error === undefined) return control;
+      return reactElement(
+        Fragment,
+        null,
+        control,
+        reactElement("span", { key: "error", role: "alert", "data-slopmissle-control-error": "" }, binding.error),
       );
     },
     createForm: (binding: RendererFormBinding) => {

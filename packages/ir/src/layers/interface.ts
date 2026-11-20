@@ -478,7 +478,18 @@ export type RenderNode = (
       submitLabel: string;
       appearance?: RenderAppearance | undefined;
     }
-  | { kind: "button"; label: string; handler: RenderHandler; appearance?: RenderAppearance | undefined }
+  | {
+      kind: "button";
+      label: string;
+      handler: RenderHandler;
+      appearance?: RenderAppearance | undefined;
+      /** The button cannot be used while this is true. */
+      disabledWhen?: Expression | undefined;
+      /** Shown instead of the label, and the button disabled, while its own dispatch runs. */
+      pendingLabel?: string | undefined;
+      /** Shows the last failure of its own dispatch next to the button. */
+      showErrors?: boolean | undefined;
+    }
 ) & { identity?: string | undefined };
 
 const renderValueSchema = expressionSchema;
@@ -675,6 +686,9 @@ export const renderNodeSchema: z.ZodType<RenderNode> = z.lazy(() =>
       label: z.string().min(1),
       handler: renderHandlerSchema,
       appearance: renderAppearanceSchema.optional(),
+      disabledWhen: expressionSchema.optional(),
+      pendingLabel: z.string().min(1).optional(),
+      showErrors: z.literal(true).optional(),
     }),
   ]),
 );

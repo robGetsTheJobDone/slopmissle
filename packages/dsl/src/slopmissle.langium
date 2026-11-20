@@ -1012,6 +1012,9 @@ interface ButtonRenderNode {
     action?: @ActionDeclaration
     handler?: RenderHandler
     appearance?: RenderAppearance
+    disabledWhen?: Expression
+    pendingLabel?: string
+    showErrors: boolean
 }
 
 interface RenderAppearance {
@@ -2396,6 +2399,11 @@ ButtonRenderNode returns ButtonRenderNode:
     'button' label=STRING
     ('identity' identity=STRING)?
     ('style' appearance=RenderAppearance)?
+    ('disabled' 'when' disabledWhen=Expression)?
+    // While this button's own dispatch runs: the label it shows instead.
+    ('pending' pendingLabel=STRING)?
+    // Shows the last failure of this button's own dispatch next to it.
+    (showErrors?='errors' 'inline')?
     ('dispatches' action=[ActionDeclaration:Identifier] | '{' handler=RenderHandler '}');
 
 RenderAppearance returns RenderAppearance:
@@ -2458,7 +2466,7 @@ FieldName returns string:
     // grammar. A field called `title` or `date` is far more common than a
     // collision here, and backticks remain the escape hatch for the rest.
     'title' | 'content' | 'date' | 'type' | 'image' | 'video' | 'color' |
-    'key' | 'password' | 'public' | 'height' | 'width' | 'step' | 'data' | 'part' | 'follow' | 'tilt';
+    'key' | 'password' | 'public' | 'height' | 'width' | 'step' | 'data' | 'part' | 'follow' | 'tilt' | 'pending' | 'errors' | 'inline';
 
 Identifier returns string:
     ID | ESCAPED_ID;

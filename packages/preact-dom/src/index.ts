@@ -416,6 +416,7 @@ export function createPreactDomRendererHost(
       "data-slopmissle-asset-kind": binding.assetKind,
     }),
     createControl: (binding: RendererControlBinding) => {
+      const operable = binding.semantics.interaction.operable;
       const navigationControl = binding.command.kind === "navigation";
       const custom = !navigationControl &&
         options.catalog?.[binding.semantics.style.component] !== undefined;
@@ -427,9 +428,10 @@ export function createPreactDomRendererHost(
         : binding.semantics.style.component === "control"
           ? fallback
           : component(binding.semantics.style.component, fallback);
-      return vnode(
+      const control = vnode(
         selected,
         {
+          key: "control",
           ...semanticProps(binding.semantics),
           ...styleProperties(binding.semantics, binding.semantics.style.component),
           ...(binding.command.kind === "action"
@@ -440,6 +442,10 @@ export function createPreactDomRendererHost(
                 ? { "data-slopmissle-state-field": `${binding.command.stateId}.${binding.command.field}` }
                 : { "data-slopmissle-collection-id": binding.command.collectionId }),
           onClick: (event: PreactDomNavigationEvent) => {
+            if (!operable) {
+              event.preventDefault();
+              return;
+            }
             if (binding.command.kind === "navigation") {
               const intercept = options.navigation?.intercept?.(event, binding.command) ??
                 shouldInterceptNavigation(event);
@@ -452,8 +458,16 @@ export function createPreactDomRendererHost(
           ...(binding.command.kind === "navigation"
             ? { href: options.navigation?.href(binding.command) ?? "#" }
             : {}),
+          ...(operable ? {} : { "aria-disabled": "true", ...(binding.command.kind === "navigation" ? {} : { disabled: true }) }),
         },
         binding.label,
+      );
+      if (binding.error === undefined) return control;
+      return h(
+        Fragment,
+        null,
+        control,
+        h("span", { key: "error", role: "alert", "data-slopmissle-control-error": "" }, binding.error),
       );
     },
     createForm: (binding: RendererFormBinding) => h(

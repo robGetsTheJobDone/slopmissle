@@ -8272,6 +8272,8 @@ export type RuntimeViewModelNode =
             collectionId: string;
             operation: "prepend" | "append" | "refresh";
           };
+      /** The last failure of this button's own dispatch, when it shows errors inline. */
+      error?: string | undefined;
     } & UiSemantics);
 
 export interface RuntimeViewModelSnapshot {
@@ -8631,25 +8633,41 @@ export function createRuntimeReactiveViewModel(
           };
         }
         if (node.kind === "control") {
+          const disabled = node.disabled !== undefined && evaluate(node.disabled, scope) === true;
+          const interaction = disabled ? { ...node.interaction, operable: false } : node.interaction;
           if (node.handler.kind === "action") {
+            const input = Object.fromEntries(
+              node.handler.input.map((argument) => [
+                argument.name,
+                evaluate(argument.value, scope),
+              ]),
+            );
+            // Pending and error feedback follow this button's own dispatch: the
+            // same action with the same input, tracked like an actionState read.
+            const tracked = (node.pendingLabel !== undefined || node.showErrors === true) && options.actionState !== undefined
+              ? (() => {
+                  dependencies.set(runtimeQueryCacheKey(node.handler.actionId, input), { action: node.handler.action, input });
+                  return options.actionState!.peek(node.handler.action, input);
+                })()
+              : undefined;
+            const pending = node.pendingLabel !== undefined && tracked?.status === "pending";
+            const error = node.showErrors === true && tracked?.error !== undefined
+              ? (options.errorMessage ?? defaultErrorMessage)(tracked.error)
+              : undefined;
             return {
               kind: "button",
               ...styleIdentity,
-              label: node.label,
+              label: pending ? node.pendingLabel! : node.label,
               handler: {
                 kind: "dispatch",
                 actionId: node.handler.actionId,
                 action: node.handler.action,
-                input: Object.fromEntries(
-                  node.handler.input.map((argument) => [
-                    argument.name,
-                    evaluate(argument.value, scope),
-                  ]),
-                ),
+                input,
               },
+              ...(error === undefined ? {} : { error }),
               presentation: node.presentation,
-              accessibility: node.accessibility,
-              interaction: node.interaction,
+              accessibility: pending ? { ...node.accessibility, label: node.pendingLabel! } : node.accessibility,
+              interaction: pending ? { ...interaction, operable: false } : interaction,
             };
           }
           if (node.handler.kind === "state") {
@@ -8665,7 +8683,7 @@ export function createRuntimeReactiveViewModel(
               },
               presentation: node.presentation,
               accessibility: node.accessibility,
-              interaction: node.interaction,
+              interaction,
             };
           }
           return {
@@ -8684,7 +8702,7 @@ export function createRuntimeReactiveViewModel(
             },
             presentation: node.presentation,
             accessibility: node.accessibility,
-            interaction: node.interaction,
+            interaction,
           };
         }
         if (node.kind === "form") {

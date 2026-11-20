@@ -17,6 +17,10 @@ const rules: ReadonlyArray<readonly [selector: string, declarations: readonly st
   ['img[data-slopmissle-recipe="image"]', ["display: block", "max-width: 100%"]],
   // A navigation control is a link, but it is styled as a control.
   ['a[data-slopmissle-recipe="control"]', ["text-decoration: none"]],
+  // A control's own failure, shown beside it.
+  // In a wrapping row it takes a line of its own rather than crowding the button.
+  ["[data-slopmissle-control-error]", ["display: block", "flex-basis: 100%", "font-size: .8rem", "color: var(--slopmissle-critical-background, #b42318)"]],
+  ['[aria-disabled="true"][data-slopmissle-recipe="control"]', ["cursor: not-allowed", "opacity: .55"]],
   // Leave the browser the scroll axis the gesture does not use.
   ['[data-slopmissle-gesture="swipe"]', ["touch-action: pan-y", "user-select: none", "-webkit-user-select: none"]],
   ['[data-slopmissle-gesture="drag"]', ["touch-action: none", "user-select: none", "-webkit-user-select: none"]],
