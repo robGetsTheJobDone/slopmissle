@@ -467,7 +467,10 @@ describe("designStyle wider vocabulary", () => {
   it("places an overlay child side to side on the web", () => {
     const { css, native } = emit(`justifySelf "end" alignSelf "start"`);
     expect(css).toContain("  align-self: flex-start;\n  justify-self: end;\n");
-    expect(native.variants.look).toEqual({ alignSelf: "flex-start" });
+    expect(native.variants.look).toEqual({ alignSelf: "flex-start", flexGrow: 0, marginLeft: "auto" });
+    expect(emit(`justifySelf "start"`).native.variants.look).toEqual({ flexGrow: 0, marginRight: "auto" });
+    expect(emit(`justifySelf "center"`).native.variants.look).toEqual({ flexGrow: 0, marginHorizontal: "auto" });
+    expect(emit(`justifySelf "stretch"`).native.variants.look).toEqual({ flexGrow: 1 });
   });
 
   it("lowers sides, corners, margins and tracking to both targets", () => {
@@ -501,15 +504,16 @@ describe("designStyle wider vocabulary", () => {
       "overflow: hidden;", "position: fixed;", "left: 50%;", "transform: translateX(-50%);", "width: calc(100% - 32px);", "bottom: 0;", "z-index: 30;",
     ]) expect(css, line).toContain(`  ${line}\n`);
     expect(native.variants.look).toEqual({
-      alignSelf: "flex-end", flexGrow: 1, flexShrink: 1, flexBasis: 0,
+      alignSelf: "center", flexGrow: 1, flexShrink: 1, flexBasis: 0,
       justifyContent: "space-between", flexWrap: "wrap", overflow: "hidden",
-      position: "absolute", left: 16, right: 16, bottom: 0, zIndex: 30,
+      // `pin` stays in the flow on native, so it only centres and spans.
+      width: "100%",
     });
     const still = emit(`grow 0 pin "top" alignSelf "stretch" justify "center"`);
     expect(still.css).toContain("flex: 0 1 auto;");
     expect(still.css).not.toContain("min-width: 0;");
     expect(still.css).toContain("top: 0;");
-    expect(still.native.variants.look).toMatchObject({ flexGrow: 0, flexBasis: "auto", top: 0, alignSelf: "stretch", justifyContent: "center" });
+    expect(still.native.variants.look).toMatchObject({ flexGrow: 0, flexBasis: "auto", alignSelf: "center", justifyContent: "center" });
   });
 
   it("composes transforms per state and restates the resting ones", () => {
@@ -957,5 +961,63 @@ derivedState Leaning { from Drag compute state.\`offsetX\` > 100.5 exposeTo Deck
   it("checks each rule's action and arguments", () => {
     const broken = source.replace(`on release when offsetX < -100 { dispatch Choose(id: cardId, verdict: "pass") }`, `on release when offsetX < -100 { dispatch Choose(verdict: "pass") }`);
     expect(compileCodes(broken)).toEqual(["MISSING_ACTION_ARGUMENT"]);
+  });
+});
+
+describe("native parity", () => {
+  it("backs a fade from transparent with its end colour on native", () => {
+    const native = (declarations: string) => emitDesignStyleNative(
+      lowerToUi(compile(app(`designStyle Look { variant "look" ${declarations} }`))), "light",
+    );
+    expect(native(`background "transparent" gradientTo "#12080bf2"`).variants.look).toEqual({ backgroundColor: "#12080bf2" });
+    expect(native(`background Brand gradientTo Accent`).variants.look).toEqual({ backgroundColor: "#ff4d2e" });
+    const stated = native(`background "transparent" on hover { gradientTo Brand }`);
+    expect(stated.variants.look).toEqual({ backgroundColor: "transparent" });
+    expect(stated.states.hover!.variants.look).toEqual({ backgroundColor: "#ff4d2e" });
+  });
+
+  it("lays out native overlay layers like grid cells", () => {
+    const primitives = { View: "View", Text: "Text", Pressable: "Pressable" } as unknown as ExpoNativePrimitives;
+    const host = createExpoRendererHost({ primitives }) as any;
+    const semantics = {
+      nodeId: "node",
+      presentation: { recipe: "layout", variant: "stack", tone: "neutral", emphasis: "regular", density: "comfortable", tokenRoles: [] },
+      accessibility: { role: "group", live: "off", focus: "none", hidden: false },
+      interaction: { focusable: false, operable: false },
+      style: { templateId: "template", component: "container", variant: "stack", tokenBindings: {}, tokenValues: {}, properties: {} },
+    };
+    const caption = { $$typeof: Symbol.for("react.transitional.element"), type: "View", key: null, ref: null, props: { style: { alignSelf: "flex-end" } } };
+    const pressable = { ...caption, props: { style: () => ({}) } };
+    const overlay = host.createContainer({ kind: "overlay" }, ["photo", caption, pressable, "text"], semantics);
+    const layers = overlay.props.children;
+    expect(layers[0].props.style).toBeUndefined();
+    expect(layers[1].props.style).toMatchObject({ position: "absolute", flexDirection: "row" });
+    expect(layers[1].props.children.props.style).toEqual([{ flexGrow: 1, flexShrink: 1 }, { alignSelf: "flex-end" }]);
+    expect(typeof layers[2].props.children.props.style).toBe("function");
+    expect(layers[3].props.children).toBe("text");
+  });
+
+  it("keeps native component instances layout only", () => {
+    const primitives = { View: "View", Text: "Text", Pressable: "Pressable" } as unknown as ExpoNativePrimitives;
+    const component = (createExpoRendererHost({ primitives }) as any).createComponent({
+      componentId: "component.bar", instanceId: "bar", component: "Bar", props: {}, slots: [], children: [], variants: [],
+      semantics: {
+        nodeId: "node",
+        presentation: { recipe: "component", variant: "bar", tone: "neutral", emphasis: "regular", density: "comfortable", tokenRoles: ["component.background"] },
+        accessibility: { role: "region", live: "off", focus: "none", hidden: false },
+        interaction: { focusable: false, operable: false },
+        style: { templateId: "template", component: "component", variant: "bar", tokenBindings: {}, tokenValues: { "component.background": "#ffffff", "component.radius": 18 }, properties: {} },
+      },
+    });
+    expect(component.props.style).toEqual({});
+  });
+
+  it("caps the native screen column by the content width token", () => {
+    const module = (styles: string) => expoApplicationTemplateTarget().emit({
+      ui: lowerToUi(compile(app(styles))), application: {}, applicationName: "Styled",
+    } as never).files!.find((candidate) => candidate.path === "src/shell-styles.generated.ts")!.contents;
+    expect(module(`designToken Width { role "layout.content-width" category number light 440 dark 440 }`))
+      .toContain(`"content": {\n    "flex": 1,\n    "width": "100%",\n    "maxWidth": 440,\n    "alignSelf": "center"\n  }`);
+    expect(module("")).toContain(`"content": {\n    "flex": 1\n  }`);
   });
 });

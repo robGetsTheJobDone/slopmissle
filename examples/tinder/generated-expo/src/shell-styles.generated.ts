@@ -36,6 +36,9 @@ export const shellStyles = {
   "applicationRoot": {
     "flex": 1,
     "backgroundColor": "#fff7fa"
+  },
+  "content": {
+    "flex": 1
   }
 } as const;
 export const breakpoints = {

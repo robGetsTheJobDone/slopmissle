@@ -89,6 +89,14 @@ describe("composable complete application generation", () => {
     expect(bootstrap).toContain('from "@slopmissle/expo/application-host"');
     expect(bootstrap).toContain('from "@slopmissle/http-json"');
     expect(bootstrap).not.toMatch(/api\/queries|api\/actions|authentication|approved|rejected/i);
+    // Metro inlines only a literal env access, so the entry point reads it.
+    expect(bootstrap).toContain("const apiUrl = process.env.EXPO_PUBLIC_API_URL;");
+    expect(bootstrap).toContain("createApplicationClient: createClient");
+    // With no web frontend, the API host serves design assets itself.
+    const server = files.find((file) => file.path === "server.ts")!.contents;
+    expect(server).toContain('import { readFile } from "node:fs/promises";');
+    expect(server).toContain("/^\\/assets\\/([A-Za-z0-9][A-Za-z0-9._-]*)$/");
+    expect(server).toContain('".svg": "image/svg+xml"');
     const packageJson = files.find((file) => file.path === "package.json")!.contents;
     expect(packageJson).not.toContain("expo-image-picker");
     const expoTargetSource = readFileSync(resolve("packages/expo/src/application-target.ts"), "utf8");

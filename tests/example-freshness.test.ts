@@ -67,6 +67,8 @@ const appGeneration = (
 const generations: readonly Generation[] = [
   appGeneration("restaurant-sqlite Local", "examples/restaurant-sqlite/app.slop", "Local", "examples/restaurant-sqlite/generated", "src/styles.css"),
   appGeneration("restaurant-sqlite Expo", "examples/restaurant-sqlite/app.slop", "Expo", "examples/restaurant-sqlite/generated-expo", "src/styles.ts"),
+  appGeneration("ember Local", "examples/ember/app.slop", "Local", "examples/ember/generated", "src/styles.css"),
+  appGeneration("ember Phone", "examples/ember/app.slop", "Phone", "examples/ember/generated-expo", "src/styles.ts"),
   appGeneration("tinder Local", "examples/tinder/app.slop", "Local", "examples/tinder/generated", "src/styles.css"),
   appGeneration("tinder Expo", "examples/tinder/app.slop", "Expo", "examples/tinder/generated-expo", "src/styles.ts"),
   appGeneration("private-club Local", "examples/private-club/app.slop", "Local", "examples/private-club/generated", "src/styles.css"),

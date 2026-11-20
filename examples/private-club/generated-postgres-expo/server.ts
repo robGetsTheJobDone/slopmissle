@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-
+import { readFile } from "node:fs/promises";
 import { createAuthorizationEngineFromManifest, type AuthenticationRuntime } from "@slopmissle/runtime";
 import { createHttpJsonAssetRequestHandler, createHttpJsonAuthenticationRequestHandler } from "@slopmissle/http-json";
 import { manifest, ui } from "./src/generated.js";
@@ -9,6 +9,7 @@ import { createGeneratedPersistence } from "./src/persistence.generated.js";
 
 
 const directory = dirname(fileURLToPath(import.meta.url));
+const staticAssetTypes: Record<string, string> = { ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf", ".otf": "font/otf" };
 const port = Number(process.env.PORT ?? 4173);
 const hostname = process.env.HOST ?? "0.0.0.0";
 const runtime = await createGeneratedPersistence(directory);
@@ -168,6 +169,18 @@ const server = createServer((request, response) => { void (async () => {
       }
       json(response, 200, { result: await persistence.executeMutation(mutation, input) });
       return;
+    }
+    // With no web frontend to serve them, design assets (logos, icons) come from
+    // here: a native app resolves their /assets/ paths against this server.
+    const staticAsset = request.method === "GET" ? /^\/assets\/([A-Za-z0-9][A-Za-z0-9._-]*)$/.exec(url.pathname) : null;
+    const assetType = staticAsset ? staticAssetTypes[staticAsset[1]!.slice(staticAsset[1]!.lastIndexOf(".")).toLowerCase()] : undefined;
+    if (staticAsset && assetType && !staticAsset[1]!.includes("..")) {
+      try {
+        const body = await readFile(`${directory}/public/assets/${staticAsset[1]}`);
+        response.writeHead(200, { "content-type": assetType, "cache-control": "public, max-age=31536000, immutable", "access-control-allow-origin": "*" });
+        response.end(body);
+        return;
+      } catch {}
     }
     json(response, 404, { error: "Route not found" });
   } catch (error) {

@@ -8,4 +8,7 @@ const styles = styleModule as Record<string, unknown>;
 const shellStyles = styles.shellStyles ?? styles.accountStyles;
 const breakpoints = styles.breakpoints as Record<string, number> | undefined;
 if (!styles.projectStyles || !shellStyles) throw new Error("Generated application styles are incomplete");
-startApplication({ manifest, ui, componentCatalog, rendererTemplatePackage, templateMode, createApplicationClient, projectStyles: styles.projectStyles, shellStyles, breakpoints });
+declare const process: { env: Record<string, string | undefined> };
+const apiUrl = process.env.EXPO_PUBLIC_API_URL;
+const createClient = () => createApplicationClient(apiUrl === undefined ? {} : { baseUrl: apiUrl });
+startApplication({ manifest, ui, componentCatalog, rendererTemplatePackage, templateMode, createApplicationClient: createClient, projectStyles: styles.projectStyles, shellStyles, breakpoints });

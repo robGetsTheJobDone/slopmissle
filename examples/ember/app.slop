@@ -121,6 +121,15 @@ designSystem EmberWeb identity "design-system.ember.web" {
   default dark
 }
 
+# The same tokens, drawn with native primitives.
+designSystem EmberNative identity "design-system.ember.native" {
+  template "expo-native"
+  assets EmberMark
+  tokens Ink, InkSoft, Canvas, Card, Subtle, Hairline, Panel, PanelInk, Flame, Glow, OnGlow, Yes, No, Star, Gold, Link, Focus, Button, ButtonInk, OnPhoto, PhotoShade, PhotoGlass, Typeface, TextXs, TextSm, TextMd, TextLg, TextXl, TextDisplay, Thin, Heavy, ButtonRound, PanelRound, CardRound, MarkRound, ButtonGap, Space, ListSpace, Roomy, ActionSize, ActionSmall, TabHeight, PageWidth, PhotoScrim, Pressed, Phone, Tablet, Desktop, SwipeSpring, SwipeTime
+  modes light, dark
+  default dark
+}
+
 
 # ── Design styles ────────────────────────────────────────────────────────────
 #  One block per `style "name"` used in the screens below. Values are tokens,
@@ -805,4 +814,12 @@ target Local {
   renderer "react-dom"
   host "local-node"
   designSystem EmberWeb
+}
+
+target Phone {
+  persistence EmberStore
+  dialect sqlite
+  renderer "expo-native"
+  host "local-node-api"
+  designSystem EmberNative
 }

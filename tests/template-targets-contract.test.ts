@@ -77,7 +77,9 @@ describe("application template target contracts", () => {
     const styles = emittedFile(expoApplicationTemplateTarget(), synthetic, "src/styles.ts");
     expect(styles).toContain('"variant-0": {}');
     expect(styles).toContain('"minHeight": 40');
-    expect(styles).toContain('"padding": 16');
+    // Component instances are layout only until a design style says otherwise.
+    expect(styles).not.toContain('"padding": 16');
+    expect(styles).not.toContain('"padding": 10');
     expect(styles).toContain('"gap": 8');
     expect(styles).toContain('"gap": 16');
     expect(styles).toContain('"variant-8": {}');

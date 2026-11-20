@@ -91,6 +91,8 @@ export interface ExpoApplicationHostOptions {
 
 interface ExpoShellStyles {
     applicationRoot: object;
+    /** The column screens render into; older generated styles omit it. */
+    content?: object | undefined;
     tabBar: object;
     tab: object;
     tabSelected: object;
@@ -435,7 +437,7 @@ export function startExpoApplication(options: ExpoApplicationHostOptions): () =>
       View,
       { style: shellStyles.applicationRoot },
       options.manifest.navigation.placement === "top" ? tabBar : null,
-      createElement(View, { style: { flex: 1 } }, createElement(RendererRoot, { key: selectedRoute })),
+      createElement(View, { style: shellStyles.content ?? { flex: 1 } }, createElement(RendererRoot, { key: selectedRoute })),
       options.manifest.navigation.placement === "bottom" ? tabBar : null,
     );
   }

@@ -1,5 +1,6 @@
 import {
   Fragment,
+  cloneElement,
   createElement,
   isValidElement,
   useEffect,
@@ -518,6 +519,9 @@ function semanticProps(semantics: RendererHostSemantics): Record<string, unknown
 
 function tokenStyle(semantics: RendererHostSemantics): Record<string, unknown> {
   const style: Record<string, unknown> = {};
+  // A component instance is layout only, as on the web, until a design style
+  // gives it a surface; its panel tokens are for the template's own components.
+  if (semantics.presentation.recipe === "component") return style;
   for (const [role, value] of Object.entries(semantics.style.tokenValues)) {
     if (role.endsWith(".background")) style.backgroundColor = value;
     else if (role.endsWith(".foreground")) style.color = value;
@@ -604,18 +608,30 @@ function realizeLayoutChildren(
     ];
   }
   if (layout.kind === "overlay") {
+    // Each later layer covers the first. Laid out as a row, a child's
+    // `alignSelf` moves it top to bottom and margins move it side to side,
+    // exactly as `align-self` / `justify-self` do in the web overlay grid,
+    // and by default the child fills the layer, as a grid cell does.
     return children.map((child, index) => element(
       View,
       {
         key: index,
         style: index === 0
           ? undefined
-          : { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
+          : { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, flexDirection: "row" },
       },
-      child,
+      index === 0 ? child : fillOverlayLayer(child),
     ));
   }
   return [...children];
+}
+
+function fillOverlayLayer(child: ReactNode): ReactNode {
+  if (!isValidElement<{ style?: unknown }>(child)) return child;
+  const style = child.props.style;
+  // A pressable's style may be a function of its pressed state; leave it be.
+  if (typeof style === "function") return child;
+  return cloneElement(child, { style: [{ flexGrow: 1, flexShrink: 1 }, style] });
 }
 
 export interface ExpoRendererHostOptions {

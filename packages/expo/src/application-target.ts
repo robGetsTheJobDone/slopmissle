@@ -58,6 +58,7 @@ export function expoApplicationTarget(): ApplicationTargetContributor {
           module: "@slopmissle/expo/application-host",
           exportName: "startExpoApplication",
           style: { kind: "module", module: "./shell-styles.generated.js" },
+          apiUrlEnvironment: "EXPO_PUBLIC_API_URL",
         },
       },
     }),

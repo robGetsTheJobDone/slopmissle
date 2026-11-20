@@ -440,14 +440,23 @@ function nativeDeclaration(
     case "minHeight": return { minHeight: raw };
     case "maxWidth": return { maxWidth: raw };
     case "alignSelf": return { alignSelf: flexPlacement[String(raw)] };
-    // Native overlays stretch each layer edge to edge, so there is no separate
-    // side-to-side slot to place into; the layer's own content alignment applies.
-    case "justifySelf": return {};
+    // Native overlay layers are rows whose children fill by default (see the
+    // Expo host). Auto margins then place a child the way justify-self does.
+    case "justifySelf": return raw === "stretch"
+      ? { flexGrow: 1 }
+      : {
+          flexGrow: 0,
+          ...(raw === "start" ? { marginRight: "auto" } : {}),
+          ...(raw === "end" ? { marginLeft: "auto" } : {}),
+          ...(raw === "center" ? { marginHorizontal: "auto" } : {}),
+        };
     case "justify": return { justifyContent: flexPlacement[String(raw)] };
     case "wrap": return { flexWrap: raw };
     case "overflow": return { overflow: raw };
-    // Fixed to the edge of the nearest screen-sized ancestor, above its content.
-    case "pin": return { position: "absolute", left: 16, right: 16, [String(raw)]: 0, zIndex: 30 };
+    // React Native has no viewport-fixed position, and absolute is relative to
+    // a parent that is only as tall as its content. A pinned element therefore
+    // keeps its place in the flow on native, centred like its web counterpart.
+    case "pin": return { alignSelf: "center", width: "100%" };
     case "grow": return Number(raw) > 0
       ? { flexGrow: raw, flexShrink: 1, flexBasis: 0 }
       : { flexGrow: 0, flexShrink: 1, flexBasis: "auto" };
@@ -497,6 +506,22 @@ function nativeTransform(effective: Declarations): NativeStyle[] {
   });
 }
 
+/**
+ * Native draws no gradients, so a fade becomes its start colour. A fade that
+ * starts from nothing (a scrim over a photo) would then vanish, so it takes its
+ * end colour instead: the closest solid that still does the fade's job.
+ */
+function nativeFadeFallback(block: Declarations, resting: Declarations, theme: UiTheme, mode: string): NativeStyle {
+  if (!touches(block, backgroundGradient)) return {};
+  const effective = inForce(resting, block);
+  const from = find(effective, "background");
+  const to = find(effective, "gradientTo");
+  if (!from || !to) return {};
+  const start = from.value.kind === "token" ? tokenValue(theme, from.value.tokenId, mode) : from.value.value;
+  if (start !== "transparent") return {};
+  return { backgroundColor: to.value.kind === "token" ? tokenValue(theme, to.value.tokenId, mode) : to.value.value };
+}
+
 function nativeStyle(
   block: Declarations,
   resting: Declarations,
@@ -506,6 +531,7 @@ function nativeStyle(
   return Object.assign(
     {},
     ...ordered(block).map((declaration) => nativeDeclaration(declaration, theme, mode)),
+    nativeFadeFallback(block, resting, theme, mode),
     // A layer replaces the whole transform list, so it restates the resting one.
     touches(block, transformation) ? { transform: nativeTransform(inForce(resting, block)) } : {},
   );

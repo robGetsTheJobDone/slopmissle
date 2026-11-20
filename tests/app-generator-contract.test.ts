@@ -240,6 +240,20 @@ describe("application generator trust-boundary contracts", () => {
     expect(bootstrap).not.toContain("projectStyles:");
   });
 
+  it("reads a declared API URL variable literally, and only a safe name", () => {
+    const client = { applicationClient: { module: "client", exportName: "createClient" } };
+    const host = (apiUrlEnvironment: string) => ({
+      bootstrap: { applicationHost: { module: "host", exportName: "start", style: { kind: "side-effect" as const, modules: [] }, apiUrlEnvironment } },
+    });
+    const bootstrap = generate(targets(application(), { renderer: { bootstrap: client }, host: host("PUBLIC_API") }))
+      .find((file) => file.path === "src/application.generated.ts")!.contents;
+    expect(bootstrap).toContain("const apiUrl = process.env.PUBLIC_API;");
+    expect(bootstrap).toContain("createApplicationClient(apiUrl === undefined ? {} : { baseUrl: apiUrl })");
+    expect(bootstrap).toContain("createApplicationClient: createClient");
+    expect(() => generate(targets(application(), { renderer: { bootstrap: client }, host: host("x; alert(1)") })))
+      .toThrow("API URL environment variable must be an upper-case identifier");
+  });
+
   it.each(["", "/absolute", "C:/drive", "a\\b", "a//b", "a/./b", "a/../b", "nul\0byte"])(
     "rejects unsafe output path %j",
     (path) => {

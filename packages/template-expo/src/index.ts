@@ -99,7 +99,9 @@ function presentationStyle(
     case "text": return { color: foreground, fontWeight: weight };
     case "image": return {};
     case "control": return { minHeight: compact ? 40 : 48, paddingHorizontal: compact ? 10 : 14, paddingVertical: compact ? 8 : 12, borderRadius: tokens["control.radius"] };
-    case "component": return { padding: compact ? 10 : 16, borderRadius: tokens["component.radius"], backgroundColor: tokens["component.background"] ?? tokens["surface.card"] };
+    // Like the web scaffold, a component instance is layout only until a
+    // design style gives it a surface.
+    case "component": return {};
     case "collection": return { gap: compact ? 8 : 12 };
     case "layout": return { gap: compact ? 10 : 16 };
     default: return {};
@@ -114,6 +116,11 @@ function shellStyles(tokens: Record<string, string | number>) {
     tabText: { color: String(tokens["content.muted"]), fontSize: 12, fontWeight: "800" },
     tabTextSelected: { color: String(tokens["control.foreground"]) },
     applicationRoot: { flex: 1, backgroundColor: String(tokens["surface.canvas"]) },
+    // The screen column. `layout.content-width` caps it on wide screens, as it
+    // caps the page on the web; a phone is narrower than any sensible cap.
+    content: typeof tokens["layout.content-width"] === "number"
+      ? { flex: 1, width: "100%", maxWidth: tokens["layout.content-width"], alignSelf: "center" }
+      : { flex: 1 },
   };
 }
 
