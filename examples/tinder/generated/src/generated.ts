@@ -4358,6 +4358,7 @@ export const manifest = {
       ]
     }
   },
+  "mcp": null,
   "authentication": null,
   "security": {
     "roleCapabilities": {},

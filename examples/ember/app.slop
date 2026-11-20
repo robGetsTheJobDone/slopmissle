@@ -139,6 +139,14 @@ designSystem EmberNative identity "design-system.ember.native" {
 designStyle BrandMark    { variant "brand-mark"    width ActionSmall height ActionSmall radius MarkRound elevation 3 }
 designStyle BrandName    { variant "brand-name"    fontSize TextLg fontWeight Heavy lineHeight 22 letterSpacing -1 foreground Flame foregroundTo Glow gradientAngle 135 }
 designStyle BrandTagline { variant "brand-tagline" fontSize TextXs foreground InkSoft }
+designStyle Language {
+  variant "language"
+  paddingX 9  paddingY 5  radius ButtonRound
+  fontSize TextXs  fontWeight Heavy
+  background "transparent"  foreground InkSoft
+  on hover   { background Subtle  foreground Ink }
+  on pressed { opacity Pressed }
+}
 
 # The swipe card
 designStyle SwipeCardLook { variant "swipe" width "fill" radius CardRound background PhotoShade overflow "hidden" elevation 5 }
@@ -348,6 +356,11 @@ predicate IsLike(verdict: string) {
 
 # Whoever is next: the first person you have not decided on yet.
 query Deck identity "query.ember.deck" (limit: integer = 1, offset: integer = 0): page<DeckCard> {
+  mcp {
+    tool "next_in_deck"
+    title "Next in the deck"
+    description "The people still waiting for a decision, in deck order. Returns one by default; raise limit to look further ahead."
+  }
   from Profile as profile
   where profile.verdict == "unseen"
   order by profile.rank ascending
@@ -366,6 +379,11 @@ query Deck identity "query.ember.deck" (limit: integer = 1, offset: integer = 0)
 
 # A spark is simply a like in both directions.
 query Sparks identity "query.ember.sparks" (limit: integer = 50, offset: integer = 0): page<SparkCard> {
+  mcp {
+    tool "list_sparks"
+    title "Sparks"
+    description "Everyone who liked you and whom you liked back, newest first."
+  }
   from Profile as profile
   where profile.likesYou == true and IsLike(profile.verdict)
   order by profile.decidedAt descending
@@ -382,6 +400,11 @@ query Sparks identity "query.ember.sparks" (limit: integer = 50, offset: integer
 }
 
 query Chat identity "query.ember.chat" (limit: integer = 100, offset: integer = 0): page<ChatLine> {
+  mcp {
+    tool "read_chat"
+    title "Chat history"
+    description "Every message sent so far, oldest first."
+  }
   from Message as `message`
   order by `message`.sentAt ascending
   limit limit
@@ -414,6 +437,83 @@ query Signal identity "query.ember.signal" (profileId: string): one<object { lik
   from Profile as profile
   where profile.id == profileId
   select { likesYou: profile.likesYou }
+}
+
+
+# ── Languages ────────────────────────────────────────────────────────────────
+#  The screens are written in English. Every other language lists the same
+#  text in its own words; the compiler refuses a build with a line missing.
+
+localization EmberLanguages identity "localization.ember" {
+  default "en"
+  locales "en", "pt-BR"
+}
+
+translation Portuguese identity "translation.ember.pt-br" for "pt-BR" {
+  # Brand and navigation
+  "Ember": "Ember"
+  "ember": "ember"
+  "EN": "EN"
+  "PT": "PT"
+  "Deck": "Baralho"
+  "Sparks": "Faíscas"
+  "Chat": "Conversa"
+  "Swipe right on the good ones": "Deslize para a direita em quem valer a pena"
+  "They liked you back": "Também curtiram você"
+  "Private by construction": "Privado por construção"
+
+  # The deck
+  "LIKE": "CURTI"
+  "NOPE": "NÃO"
+  "Stoking the fire…": "Atiçando o fogo…"
+  "Nobody left to meet": "Não sobrou ninguém para conhecer"
+  "You have seen everyone nearby. Go see who sparked, rewind for a second look, or invite the demo crowd if this is a fresh start.": "Você já viu todo mundo por perto. Veja quem deu faísca, volte para olhar de novo, ou convide a turma de demonstração se estiver começando agora."
+  "See your sparks": "Ver suas faíscas"
+  "↺ Rewind": "↺ Voltar"
+  "Invite the crowd": "Convidar a turma"
+  "The deck would not load.": "Não foi possível carregar o baralho."
+  "Drag right to like, left to pass · or use the buttons": "Arraste para a direita para curtir, para a esquerda para passar · ou use os botões"
+  "Try again": "Tentar de novo"
+
+  # Sparks
+  "It’s a spark.": "Deu faísca."
+  "Everyone here liked you too. Break the ice.": "Todo mundo aqui também curtiu você. Quebre o gelo."
+  "👋 Say hi": "👋 Dizer oi"
+  "☕ Coffee?": "☕ Um café?"
+  "Looking for sparks…": "Procurando faíscas…"
+  "No sparks yet": "Nenhuma faísca ainda"
+  "Like a few people. When someone likes you back, they land here.": "Curta algumas pessoas. Quando alguém curtir você de volta, aparece aqui."
+  "Back to the deck": "Voltar ao baralho"
+  "Sparks would not load.": "Não foi possível carregar as faíscas."
+
+  # Chat
+  "Loading chat…": "Carregando a conversa…"
+  "Quiet in here": "Está quieto por aqui"
+  "Send an icebreaker from Sparks, or write your own below.": "Mande um quebra-gelo pelas Faíscas, ou escreva o seu abaixo."
+  "Chat would not load.": "Não foi possível carregar a conversa."
+  "Write to a spark": "Escreva para uma faísca"
+  "To": "Para"
+  "Mara": "Mara"
+  "Message": "Mensagem"
+  "What’s your ideal Sunday?": "Qual é o seu domingo ideal?"
+  "Send": "Enviar"
+
+  # Messages from the rules
+  "Ember is for adults": "O Ember é para adultos"
+  "The crowd is already here": "A turma já está aqui"
+  "Pick someone first": "Escolha alguém primeiro"
+  "Who is this for?": "Para quem é?"
+  "Say something first": "Diga alguma coisa primeiro"
+}
+
+
+# ── What an AI client may do ─────────────────────────────────────────────────
+#  Queries and actions marked `mcp` become tools at /mcp. Nothing else is
+#  reachable there, and each tool runs through the same rules as the screens.
+
+mcpServer EmberTools identity "mcp-server.ember" {
+  title "Ember"
+  instructions "Ember is a swipe-to-match dating app with one signed-in person. Read next_in_deck before swiping, and use the id it returns. A spark is a like in both directions; only sparks can be messaged."
 }
 
 
@@ -537,10 +637,37 @@ mutation SendMessage identity "mutation.ember.send-message" (withName: string, b
   }
 }
 
-action Invite   identity "action.ember.invite"   { invokes InviteCrowd }
-action Swipe    identity "action.ember.swipe"    { invokes Decide }
-action Undo     identity "action.ember.undo"     { invokes Rewind }
-action SayHello identity "action.ember.say-hello" { invokes SendMessage }
+action Invite identity "action.ember.invite" { invokes InviteCrowd }
+
+action Swipe identity "action.ember.swipe" {
+  invokes Decide
+  mcp {
+    tool "swipe"
+    title "Swipe on a profile"
+    description "Record a decision about one person. profileId comes from next_in_deck; verdict is \"like\", \"superLike\" or \"pass\". A like on someone who already liked you creates a spark."
+    destructive false
+  }
+}
+
+action Undo identity "action.ember.undo" {
+  invokes Rewind
+  mcp {
+    tool "rewind"
+    title "Rewind the last swipe"
+    description "Put the most recently decided person back on top of the deck."
+    destructive false
+  }
+}
+
+action SayHello identity "action.ember.say-hello" {
+  invokes SendMessage
+  mcp {
+    tool "send_message"
+    title "Send a message"
+    description "Send a chat message to a spark. withName is the person's display name as shown by list_sparks."
+    destructive false
+  }
+}
 
 subscription CrowdFeed   identity "subscription.ember.crowd"   { on CrowdArrived }
 subscription SwipeFeed   identity "subscription.ember.swipes"  { on Swiped }
@@ -561,12 +688,18 @@ observe Decide identity "observe.ember.decide" {
 
 # ── Building blocks ──────────────────────────────────────────────────────────
 
-component TopBar identity "component.ember.top-bar" (tagline: string) {
+# `text` is the type of words written for a person: the tagline each screen
+# hands over is translated. A `string` prop would be data, shown as given.
+component TopBar identity "component.ember.top-bar" (tagline: text) {
   stack horizontal gap 12 align center style "top-bar" {
     asset EmberMark style "brand-mark"
     stack vertical gap 0 style "brand-copy" {
       text "ember" style "brand-name" emphasis high
       text tagline style "brand-tagline" emphasis low
+    }
+    stack horizontal gap 4 align center style "languages" {
+      button "EN" style "language" { locale "en" }
+      button "PT" style "language" { locale "pt-BR" }
     }
   }
 }

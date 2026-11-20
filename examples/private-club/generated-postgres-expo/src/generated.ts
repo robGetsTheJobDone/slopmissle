@@ -11795,6 +11795,7 @@ export const manifest = {
       ]
     }
   },
+  "mcp": null,
   "authentication": {
     "schemaVersion": 1,
     "id": "authentication.club",

@@ -34,3 +34,39 @@ Half of the demo crowd already likes you, so sparks appear quickly.
 
 If you change entities, delete `generated/.data/` before restarting: the demo
 database is not migrated.
+
+## Languages
+
+Ember is written in English and also offered in Brazilian Portuguese. The
+`EN` / `PT` buttons in the top bar switch; the choice is remembered, and a
+first visit follows the browser's language.
+
+- `localization` in `app.slop` lists the languages and the default.
+- `translation Portuguese for "pt-BR"` gives every string in Portuguese, keyed
+  by the English text. The compiler refuses a build with a line missing, and
+  refuses a translation of text no screen says any more.
+- Dates and money follow the active language.
+- Translatability is a type. A component prop declared `text` (the top bar's
+  tagline) takes words for a person and is translated; a `string` prop is
+  data and is shown as stored, like a profile's bio. The compiler refuses a
+  literal handed to a `string` prop that shows it, and refuses `text` used in
+  a comparison or sent to an action.
+
+## AI tools (MCP)
+
+The running app serves a Model Context Protocol endpoint at `/mcp`. An AI
+client can read the deck, swipe, rewind, list sparks, read the chat and send
+a message; nothing else is reachable there.
+
+- A query or action becomes a tool by adding an `mcp { description "…" }`
+  block to it. The input schema comes from its parameters.
+- `mcpServer` holds the name and the instructions an AI client is given.
+- Each tool call runs through the same rules as the screens.
+
+```sh
+PORT=4391 pnpm --dir examples/ember/generated start
+# then point an MCP client at http://127.0.0.1:4391/mcp
+```
+
+Use a port other than 4190 for MCP clients built on `fetch`: browsers and Node
+refuse to connect to a short list of ports, and 4190 is on it.

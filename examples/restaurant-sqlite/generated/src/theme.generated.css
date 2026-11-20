@@ -8,6 +8,7 @@
 [data-slopmissle-recipe="collection"][data-slopmissle-collection-boundary] { display: block; grid-column: 1 / -1; }
 img[data-slopmissle-recipe="image"] { display: block; max-width: 100%; }
 a[data-slopmissle-recipe="control"] { text-decoration: none; }
+[data-slopmissle-input-label] { display: grid; gap: 6px; }
 [aria-disabled="true"][data-slopmissle-recipe="control"] { cursor: not-allowed; opacity: .55; }
 [data-slopmissle-gesture="swipe"] { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 [data-slopmissle-gesture="drag"] { touch-action: none; user-select: none; -webkit-user-select: none; }

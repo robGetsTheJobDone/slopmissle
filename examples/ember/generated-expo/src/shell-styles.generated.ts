@@ -220,6 +220,16 @@ export const designStyles: StyleSheet = {
       "fontSize": 12,
       "textAlign": "center"
     },
+    "language": {
+      "minHeight": 48,
+      "paddingHorizontal": 9,
+      "paddingVertical": 5,
+      "borderRadius": 999,
+      "backgroundColor": "transparent",
+      "color": "#c4a9a6",
+      "fontSize": 12,
+      "fontWeight": "800"
+    },
     "lede": {
       "color": "#c4a9a6",
       "fontWeight": "400",
@@ -526,6 +536,10 @@ export const designStyles: StyleSheet = {
         "ghost": {
           "backgroundColor": "#2c1a22"
         },
+        "language": {
+          "backgroundColor": "#2c1a22",
+          "color": "#fff3ec"
+        },
         "pill": {
           "backgroundColor": "#ff6a3d",
           "color": "#1c0a07"
@@ -634,6 +648,9 @@ export const designStyles: StyleSheet = {
     "pressed": {
       "variants": {
         "ghost": {
+          "opacity": 0.78
+        },
+        "language": {
           "opacity": 0.78
         },
         "pill": {

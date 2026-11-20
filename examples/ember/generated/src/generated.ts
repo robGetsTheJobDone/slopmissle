@@ -172,6 +172,101 @@ export const ui = {
                 "focusable": false,
                 "operable": false
               }
+            },
+            {
+              "kind": "container",
+              "layout": {
+                "kind": "flex",
+                "direction": "horizontal",
+                "gap": 4,
+                "alignment": "center"
+              },
+              "children": [
+                {
+                  "kind": "control",
+                  "label": "EN",
+                  "handler": {
+                    "kind": "locale",
+                    "locale": "en"
+                  },
+                  "presentation": {
+                    "recipe": "control",
+                    "variant": "language",
+                    "tone": "accent",
+                    "emphasis": "high",
+                    "density": "comfortable",
+                    "tokenRoles": [
+                      "control.background",
+                      "control.foreground",
+                      "control.radius",
+                      "control.spacing"
+                    ]
+                  },
+                  "accessibility": {
+                    "role": "button",
+                    "label": "EN",
+                    "live": "off",
+                    "focus": "automatic",
+                    "hidden": false
+                  },
+                  "interaction": {
+                    "focusable": true,
+                    "operable": true
+                  }
+                },
+                {
+                  "kind": "control",
+                  "label": "PT",
+                  "handler": {
+                    "kind": "locale",
+                    "locale": "pt-BR"
+                  },
+                  "presentation": {
+                    "recipe": "control",
+                    "variant": "language",
+                    "tone": "accent",
+                    "emphasis": "high",
+                    "density": "comfortable",
+                    "tokenRoles": [
+                      "control.background",
+                      "control.foreground",
+                      "control.radius",
+                      "control.spacing"
+                    ]
+                  },
+                  "accessibility": {
+                    "role": "button",
+                    "label": "PT",
+                    "live": "off",
+                    "focus": "automatic",
+                    "hidden": false
+                  },
+                  "interaction": {
+                    "focusable": true,
+                    "operable": true
+                  }
+                }
+              ],
+              "presentation": {
+                "recipe": "layout",
+                "variant": "languages",
+                "tone": "neutral",
+                "emphasis": "regular",
+                "density": "comfortable",
+                "tokenRoles": [
+                  "layout.spacing"
+                ]
+              },
+              "accessibility": {
+                "role": "group",
+                "live": "off",
+                "focus": "none",
+                "hidden": false
+              },
+              "interaction": {
+                "focusable": false,
+                "operable": false
+              }
             }
           ],
           "presentation": {
@@ -1418,7 +1513,8 @@ export const ui = {
                       "value": "Swipe right on the good ones"
                     },
                     "dependencies": []
-                  }
+                  },
+                  "text": true
                 }
               ],
               "slots": [],
@@ -2283,7 +2379,8 @@ export const ui = {
                       "value": "They liked you back"
                     },
                     "dependencies": []
-                  }
+                  },
+                  "text": true
                 }
               ],
               "slots": [],
@@ -3341,7 +3438,8 @@ export const ui = {
                       "value": "Private by construction"
                     },
                     "dependencies": []
-                  }
+                  },
+                  "text": true
                 }
               ],
               "slots": [],
@@ -6215,6 +6313,110 @@ export const ui = {
       "breakpoints": []
     },
     {
+      "id": "design-style.language",
+      "name": "Language",
+      "variant": "language",
+      "declarations": [
+        {
+          "property": "paddingX",
+          "value": {
+            "kind": "literal",
+            "value": 9
+          }
+        },
+        {
+          "property": "paddingY",
+          "value": {
+            "kind": "literal",
+            "value": 5
+          }
+        },
+        {
+          "property": "radius",
+          "value": {
+            "kind": "token",
+            "tokenId": "design-token.button-round",
+            "role": "control.radius",
+            "category": "radius"
+          }
+        },
+        {
+          "property": "fontSize",
+          "value": {
+            "kind": "token",
+            "tokenId": "design-token.text-xs",
+            "role": "type.size.xs",
+            "category": "number"
+          }
+        },
+        {
+          "property": "fontWeight",
+          "value": {
+            "kind": "token",
+            "tokenId": "design-token.heavy",
+            "role": "type.weight.heavy",
+            "category": "number"
+          }
+        },
+        {
+          "property": "background",
+          "value": {
+            "kind": "literal",
+            "value": "transparent"
+          }
+        },
+        {
+          "property": "foreground",
+          "value": {
+            "kind": "token",
+            "tokenId": "design-token.ink-soft",
+            "role": "content.muted",
+            "category": "color"
+          }
+        }
+      ],
+      "states": [
+        {
+          "state": "hover",
+          "declarations": [
+            {
+              "property": "background",
+              "value": {
+                "kind": "token",
+                "tokenId": "design-token.subtle",
+                "role": "surface.subtle",
+                "category": "color"
+              }
+            },
+            {
+              "property": "foreground",
+              "value": {
+                "kind": "token",
+                "tokenId": "design-token.ink",
+                "role": "content.foreground",
+                "category": "color"
+              }
+            }
+          ]
+        },
+        {
+          "state": "pressed",
+          "declarations": [
+            {
+              "property": "opacity",
+              "value": {
+                "kind": "token",
+                "tokenId": "design-token.pressed",
+                "role": "state.pressed",
+                "category": "number"
+              }
+            }
+          ]
+        }
+      ],
+      "breakpoints": []
+    },
+    {
       "id": "design-style.lede",
       "name": "Lede",
       "variant": "lede",
@@ -8321,7 +8523,63 @@ export const ui = {
       "states": [],
       "breakpoints": []
     }
-  ]
+  ],
+  "localization": {
+    "defaultLocale": "en",
+    "locales": [
+      "en",
+      "pt-BR"
+    ],
+    "messages": {
+      "pt-BR": {
+        "Ember": "Ember",
+        "ember": "ember",
+        "EN": "EN",
+        "PT": "PT",
+        "Deck": "Baralho",
+        "Sparks": "Faíscas",
+        "Chat": "Conversa",
+        "Swipe right on the good ones": "Deslize para a direita em quem valer a pena",
+        "They liked you back": "Também curtiram você",
+        "Private by construction": "Privado por construção",
+        "LIKE": "CURTI",
+        "NOPE": "NÃO",
+        "Stoking the fire…": "Atiçando o fogo…",
+        "Nobody left to meet": "Não sobrou ninguém para conhecer",
+        "You have seen everyone nearby. Go see who sparked, rewind for a second look, or invite the demo crowd if this is a fresh start.": "Você já viu todo mundo por perto. Veja quem deu faísca, volte para olhar de novo, ou convide a turma de demonstração se estiver começando agora.",
+        "See your sparks": "Ver suas faíscas",
+        "↺ Rewind": "↺ Voltar",
+        "Invite the crowd": "Convidar a turma",
+        "The deck would not load.": "Não foi possível carregar o baralho.",
+        "Drag right to like, left to pass · or use the buttons": "Arraste para a direita para curtir, para a esquerda para passar · ou use os botões",
+        "Try again": "Tentar de novo",
+        "It’s a spark.": "Deu faísca.",
+        "Everyone here liked you too. Break the ice.": "Todo mundo aqui também curtiu você. Quebre o gelo.",
+        "👋 Say hi": "👋 Dizer oi",
+        "☕ Coffee?": "☕ Um café?",
+        "Looking for sparks…": "Procurando faíscas…",
+        "No sparks yet": "Nenhuma faísca ainda",
+        "Like a few people. When someone likes you back, they land here.": "Curta algumas pessoas. Quando alguém curtir você de volta, aparece aqui.",
+        "Back to the deck": "Voltar ao baralho",
+        "Sparks would not load.": "Não foi possível carregar as faíscas.",
+        "Loading chat…": "Carregando a conversa…",
+        "Quiet in here": "Está quieto por aqui",
+        "Send an icebreaker from Sparks, or write your own below.": "Mande um quebra-gelo pelas Faíscas, ou escreva o seu abaixo.",
+        "Chat would not load.": "Não foi possível carregar a conversa.",
+        "Write to a spark": "Escreva para uma faísca",
+        "To": "Para",
+        "Mara": "Mara",
+        "Message": "Mensagem",
+        "What’s your ideal Sunday?": "Qual é o seu domingo ideal?",
+        "Send": "Enviar",
+        "Ember is for adults": "O Ember é para adultos",
+        "The crowd is already here": "A turma já está aqui",
+        "Pick someone first": "Escolha alguém primeiro",
+        "Who is this for?": "Para quem é?",
+        "Say something first": "Diga alguma coisa primeiro"
+      }
+    }
+  }
 } as const;
 export const manifest = {
   "applicationName": "Ember",
@@ -8487,6 +8745,162 @@ export const manifest = {
         "Chat"
       ]
     }
+  },
+  "mcp": {
+    "name": "EmberTools",
+    "title": "Ember",
+    "instructions": "Ember is a swipe-to-match dating app with one signed-in person. Read next_in_deck before swiping, and use the id it returns. A spark is a like in both directions; only sparks can be messaged.",
+    "tools": [
+      {
+        "name": "list_sparks",
+        "title": "Sparks",
+        "description": "Everyone who liked you and whom you liked back, newest first.",
+        "kind": "query",
+        "target": "Sparks",
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true,
+        "capabilities": [],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "default": 50
+            },
+            "offset": {
+              "type": "integer",
+              "default": 0
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "next_in_deck",
+        "title": "Next in the deck",
+        "description": "The people still waiting for a decision, in deck order. Returns one by default; raise limit to look further ahead.",
+        "kind": "query",
+        "target": "Deck",
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true,
+        "capabilities": [],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "default": 1
+            },
+            "offset": {
+              "type": "integer",
+              "default": 0
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "read_chat",
+        "title": "Chat history",
+        "description": "Every message sent so far, oldest first.",
+        "kind": "query",
+        "target": "Chat",
+        "readOnly": true,
+        "destructive": false,
+        "idempotent": true,
+        "capabilities": [],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "default": 100
+            },
+            "offset": {
+              "type": "integer",
+              "default": 0
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "rewind",
+        "title": "Rewind the last swipe",
+        "description": "Put the most recently decided person back on top of the deck.",
+        "kind": "action",
+        "target": "Undo",
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false,
+        "capabilities": [],
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "send_message",
+        "title": "Send a message",
+        "description": "Send a chat message to a spark. withName is the person's display name as shown by list_sparks.",
+        "kind": "action",
+        "target": "SayHello",
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false,
+        "capabilities": [],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "withName": {
+              "type": "string"
+            },
+            "body": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "withName",
+            "body"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "swipe",
+        "title": "Swipe on a profile",
+        "description": "Record a decision about one person. profileId comes from next_in_deck; verdict is \"like\", \"superLike\" or \"pass\". A like on someone who already liked you creates a spark.",
+        "kind": "action",
+        "target": "Swipe",
+        "readOnly": false,
+        "destructive": false,
+        "idempotent": false,
+        "capabilities": [],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "profileId": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "profileId",
+            "verdict"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
   },
   "authentication": null,
   "security": {

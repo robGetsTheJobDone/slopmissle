@@ -74,6 +74,53 @@ function requireOperationRole(principal: RequestPrincipal, allowed: readonly str
     throw Object.assign(new Error("Operation is not authorized for this role"), { status: 403, code: "forbidden" });
   }
 }
+async function runQuery(request: IncomingMessage, name: string, parameters: Record<string, unknown>): Promise<unknown> {
+  const required = (manifest.security.queryCapabilities as Record<string, readonly string[]>)[name] ?? [];
+  const allowedRoles = (manifest.security.queryRoles as Record<string, readonly string[]>)[name] ?? [];
+  const authorization = (manifest.security.queryAuthorization as Record<string, { permission: string; predicateId: string }>)[name];
+  const principal = required.length || manifest.security.policyEnforced || authorization
+    ? await requirePrincipal(request)
+    : undefined;
+  if (required.length) requireCapabilities(principal!, required);
+  if (manifest.security.policyEnforced) requireOperationRole(principal!, allowedRoles);
+  return persistence.query({
+    query: name,
+    descriptor: null,
+    parameters,
+    ...(authorization ? {
+      authorization: {
+        principal: applicationPrincipal(principal!),
+        permission: authorization.permission,
+        predicate: { id: authorization.predicateId },
+      },
+    } : {}),
+  });
+}
+async function runAction(request: IncomingMessage, name: string, input: Record<string, unknown>): Promise<unknown> {
+  const mutation = (manifest.actions as Record<string, string>)[name];
+  if (!mutation) throw Object.assign(new Error(`Unknown action ${name}`), { status: 404, code: "not_found" });
+  const required = (manifest.security.actionCapabilities as Record<string, readonly string[]>)[name] ?? [];
+  const allowedRoles = (manifest.security.actionRoles as Record<string, readonly string[]>)[name] ?? [];
+  const authorization = (manifest.security.actionAuthorization as Record<string, { permission: string; resource: { kind: "existing" | "parent" | "collection"; entity: string; keyInput?: string } }>)[name];
+  const principal = required.length || manifest.security.policyEnforced || authorization
+    ? await requirePrincipal(request)
+    : undefined;
+  if (required.length) requireCapabilities(principal!, required);
+  if (manifest.security.policyEnforced) requireOperationRole(principal!, allowedRoles);
+  if (authorization) {
+    if (authorization.resource.kind === "collection" || !authorization.resource.keyInput) {
+      throw Object.assign(new Error("Unsupported action authorization resource selector"), { status: 500, code: "authorization_configuration" });
+    }
+    const key = input[authorization.resource.keyInput];
+    if (key === undefined || key === null) throw Object.assign(new Error(`Missing authorization key ${authorization.resource.keyInput}`), { status: 400, code: "invalid_request" });
+    const resource = await persistence.get<Record<string, unknown>>(authorization.resource.entity, key);
+    authorizationEngine.assert(authorization.permission, {
+      principal: applicationPrincipal(principal!),
+      resource,
+    });
+  }
+  return persistence.executeMutation(mutation, input);
+}
 
 const server = createServer((request, response) => { void (async () => {
   try {
@@ -118,56 +165,12 @@ const server = createServer((request, response) => { void (async () => {
     }
     const query = /^\/api\/queries\/([^/]+)$/.exec(url.pathname);
     if (request.method === "POST" && query) {
-      const name = decodeURIComponent(query[1]!);
-      const required = (manifest.security.queryCapabilities as Record<string, readonly string[]>)[name] ?? [];
-      const allowedRoles = (manifest.security.queryRoles as Record<string, readonly string[]>)[name] ?? [];
-      const authorization = (manifest.security.queryAuthorization as Record<string, { permission: string; predicateId: string }>)[name];
-      const principal = required.length || manifest.security.policyEnforced || authorization
-        ? await requirePrincipal(request)
-        : undefined;
-      if (required.length) requireCapabilities(principal!, required);
-      if (manifest.security.policyEnforced) requireOperationRole(principal!, allowedRoles);
-      json(response, 200, await persistence.query({
-        query: name,
-        descriptor: null,
-        parameters: await readJson(request),
-        ...(authorization ? {
-          authorization: {
-            principal: applicationPrincipal(principal!),
-            permission: authorization.permission,
-            predicate: { id: authorization.predicateId },
-          },
-        } : {}),
-      }));
+      json(response, 200, await runQuery(request, decodeURIComponent(query[1]!), await readJson(request)));
       return;
     }
     const action = /^\/api\/actions\/([^/]+)$/.exec(url.pathname);
     if (request.method === "POST" && action) {
-      const name = decodeURIComponent(action[1]!);
-      const mutation = (manifest.actions as Record<string, string>)[name];
-      if (!mutation) { json(response, 404, { error: `Unknown action ${name}` }); return; }
-      const required = (manifest.security.actionCapabilities as Record<string, readonly string[]>)[name] ?? [];
-      const allowedRoles = (manifest.security.actionRoles as Record<string, readonly string[]>)[name] ?? [];
-      const authorization = (manifest.security.actionAuthorization as Record<string, { permission: string; resource: { kind: "existing" | "parent" | "collection"; entity: string; keyInput?: string } }>)[name];
-      const principal = required.length || manifest.security.policyEnforced || authorization
-        ? await requirePrincipal(request)
-        : undefined;
-      if (required.length) requireCapabilities(principal!, required);
-      if (manifest.security.policyEnforced) requireOperationRole(principal!, allowedRoles);
-      const input = await readJson(request);
-      if (authorization) {
-        if (authorization.resource.kind === "collection" || !authorization.resource.keyInput) {
-          throw Object.assign(new Error("Unsupported action authorization resource selector"), { status: 500, code: "authorization_configuration" });
-        }
-        const key = input[authorization.resource.keyInput];
-        if (key === undefined || key === null) throw Object.assign(new Error(`Missing authorization key ${authorization.resource.keyInput}`), { status: 400, code: "invalid_request" });
-        const resource = await persistence.get<Record<string, unknown>>(authorization.resource.entity, key);
-        authorizationEngine.assert(authorization.permission, {
-          principal: applicationPrincipal(principal!),
-          resource,
-        });
-      }
-      json(response, 200, { result: await persistence.executeMutation(mutation, input) });
+      json(response, 200, { result: await runAction(request, decodeURIComponent(action[1]!), await readJson(request)) });
       return;
     }
     // With no web frontend to serve them, design assets (logos, icons) come from
