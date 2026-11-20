@@ -233,7 +233,6 @@ function gestureFollowStyle(semantics: RendererHostSemantics): CSSProperties {
   return {
     "--slopmissle-gesture-follow-x": follow.axes.includes("offsetX") ? 1 : 0,
     "--slopmissle-gesture-follow-y": follow.axes.includes("offsetY") ? 1 : 0,
-    ...(follow.tilt === undefined ? {} : { "--slopmissle-gesture-tilt": follow.tilt / 100 }),
     ...(follow.settleRole === undefined
       ? {}
       : { "--slopmissle-gesture-settle": `calc(var(${cssVariableName(follow.settleRole)}) * 1ms)` }),
@@ -512,17 +511,10 @@ export function createReactDomRendererHost(
         // A link cannot be disabled natively, so every control says so in ARIA.
         ...(operable ? {} : { "aria-disabled": "true", ...(binding.command.kind === "navigation" ? {} : { disabled: true }) }),
       };
-      const control = reactElement(
-        selected,
-        { ...props, key: "control" },
-        binding.label,
-      );
-      if (binding.error === undefined) return control;
       return reactElement(
-        Fragment,
-        null,
-        control,
-        reactElement("span", { key: "error", role: "alert", "data-slopmissle-control-error": "" }, binding.error),
+        selected,
+        props,
+        binding.label,
       );
     },
     createForm: (binding: RendererFormBinding) => {

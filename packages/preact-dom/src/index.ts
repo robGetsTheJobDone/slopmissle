@@ -260,7 +260,6 @@ function gestureFollowStyle(semantics: RendererHostSemantics): Record<string, st
   return {
     "--slopmissle-gesture-follow-x": follow.axes.includes("offsetX") ? 1 : 0,
     "--slopmissle-gesture-follow-y": follow.axes.includes("offsetY") ? 1 : 0,
-    ...(follow.tilt === undefined ? {} : { "--slopmissle-gesture-tilt": follow.tilt / 100 }),
     ...(follow.settleRole === undefined
       ? {}
       : { "--slopmissle-gesture-settle": `calc(var(--slopmissle-${follow.settleRole.replaceAll(".", "-")}) * 1ms)` }),
@@ -428,10 +427,9 @@ export function createPreactDomRendererHost(
         : binding.semantics.style.component === "control"
           ? fallback
           : component(binding.semantics.style.component, fallback);
-      const control = vnode(
+      return vnode(
         selected,
         {
-          key: "control",
           ...semanticProps(binding.semantics),
           ...styleProperties(binding.semantics, binding.semantics.style.component),
           ...(binding.command.kind === "action"
@@ -461,13 +459,6 @@ export function createPreactDomRendererHost(
           ...(operable ? {} : { "aria-disabled": "true", ...(binding.command.kind === "navigation" ? {} : { disabled: true }) }),
         },
         binding.label,
-      );
-      if (binding.error === undefined) return control;
-      return h(
-        Fragment,
-        null,
-        control,
-        h("span", { key: "error", role: "alert", "data-slopmissle-control-error": "" }, binding.error),
       );
     },
     createForm: (binding: RendererFormBinding) => h(

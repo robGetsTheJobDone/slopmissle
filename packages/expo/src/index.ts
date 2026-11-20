@@ -783,13 +783,12 @@ function NativeGestureFollow(props: {
 }
 
 export function nativeFollowTransform(
-  follow: { axes: ReadonlyArray<"offsetX" | "offsetY">; tilt?: number | undefined },
+  follow: { axes: ReadonlyArray<"offsetX" | "offsetY"> },
   offset: { x: number; y: number },
-): Array<Record<string, number | string>> {
+): Array<Record<string, number>> {
   return [
     { translateX: follow.axes.includes("offsetX") ? offset.x : 0 },
     { translateY: follow.axes.includes("offsetY") ? offset.y : 0 },
-    { rotate: `${follow.tilt === undefined ? 0 : (offset.x * follow.tilt) / 100}deg` },
   ];
 }
 
@@ -1307,12 +1306,11 @@ export function createExpoRendererHost(
             style: { color: tokenStyle(binding.semantics).color, ...nativeTextStyle(resting) },
           }, binding.label)
         : binding.label;
-      const control = element(
+      return element(
         custom ?? component(key, options.primitives.Pressable),
         {
           ...semanticProps(binding.semantics),
           ...styleProperties(binding.semantics, key),
-          key: "control",
           accessibilityState: { disabled: !binding.semantics.interaction.operable },
           disabled: !binding.semantics.interaction.operable,
           onPress: () => { void binding.invoke(); },
@@ -1321,18 +1319,6 @@ export function createExpoRendererHost(
             : ({ pressed }: { pressed: boolean }) => pressed ? { ...resting, ...pressedStyle } : resting,
         },
         label,
-      );
-      if (binding.error === undefined) return control;
-      return element(
-        Fragment,
-        null,
-        control,
-        element(options.primitives.Text, {
-          key: "error",
-          accessibilityRole: "alert",
-          // The same colour the native form uses for its own failures.
-          style: { color: "#b42318", fontSize: 13 },
-        }, binding.error),
       );
     },
     createForm: (binding: RendererFormBinding) => element(NativeForm, { binding }),

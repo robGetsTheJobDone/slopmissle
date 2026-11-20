@@ -94,8 +94,6 @@ export interface UiInteraction {
     /** Present when the rendered content itself tracks the pointer. */
     follow?: {
       axes: Array<"offsetX" | "offsetY">;
-      /** Degrees of lean per 100 pixels of horizontal drag. */
-      tilt?: number | undefined;
       /** Role of the duration token that times the return to rest. */
       settleRole?: string | undefined;
     } | undefined;
@@ -159,7 +157,6 @@ export const uiInteractionSchema: z.ZodType<UiInteraction> = z.object({
     durationTokenId: z.string().min(1).optional(),
     follow: z.object({
       axes: z.array(z.enum(["offsetX", "offsetY"])).min(1),
-      tilt: z.number().int().min(-90).max(90).optional(),
       settleRole: z.string().min(1).optional(),
     }).strict().optional(),
     releases: z.array(z.object({
@@ -300,10 +297,6 @@ export type UiNode =
           };
       /** While true, the control cannot be used. */
       disabled?: UiResolvedExpression | undefined;
-      /** Shown instead of the label while the control's own dispatch runs. */
-      pendingLabel?: string | undefined;
-      /** Shows the last failure of the control's own dispatch next to it. */
-      showErrors?: true | undefined;
     } & UiSemantics)
   | ({
       kind: "repeat";
@@ -492,14 +485,8 @@ export const uiNodeSchema: z.ZodType<UiNode> = z.lazy(() =>
         }).strict(),
       ]),
       disabled: uiResolvedExpressionSchema.optional(),
-      pendingLabel: z.string().min(1).optional(),
-      showErrors: z.literal(true).optional(),
       ...uiSemanticsSchema,
-    }).strict().superRefine((control, context) => {
-      if ((control.pendingLabel !== undefined || control.showErrors) && control.handler.kind !== "action") {
-        context.addIssue({ code: "custom", path: ["handler"], message: "Pending and error feedback require an action control" });
-      }
-    }),
+    }).strict(),
     z.object({
       kind: z.literal("repeat"),
       source: uiResolvedExpressionSchema,
@@ -1023,8 +1010,6 @@ export function lowerToUi(applicationInput: ApplicationIr): UiIr {
       if (node.kind === "button") {
         const feedback = {
           ...(node.disabledWhen === undefined ? {} : { disabled: resolveExpression(node.disabledWhen, lexical) }),
-          ...(node.pendingLabel === undefined ? {} : { pendingLabel: node.pendingLabel }),
-          ...(node.showErrors ? { showErrors: true as const } : {}),
         };
         if (node.handler.kind === "dispatch") {
           const action = nodes.get(node.handler.actionId);
@@ -1262,11 +1247,9 @@ export function lowerToUi(applicationInput: ApplicationIr): UiIr {
               ...(node.threshold === undefined ? {} : { threshold: node.threshold }),
               ...(node.springTokenId === undefined ? {} : { springTokenId: node.springTokenId }),
               ...(node.durationTokenId === undefined ? {} : { durationTokenId: node.durationTokenId }),
-              ...(node.follow === undefined && node.tilt === undefined ? {} : {
+              ...(node.follow === undefined ? {} : {
                 follow: {
-                  // A lean with no stated axis still has to track the drag it leans with.
-                  axes: node.follow ?? ["offsetX"],
-                  ...(node.tilt === undefined ? {} : { tilt: node.tilt }),
+                  axes: node.follow,
                   ...(settleToken?.kind === "designToken" ? { settleRole: settleToken.role } : {}),
                 },
               }),

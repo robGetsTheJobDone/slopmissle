@@ -106,7 +106,7 @@ export const designStyles: StyleSheet = {
     },
     "card-caption": {
       "gap": 16,
-      "backgroundColor": "#12080bf2",
+      "backgroundColor": "transparent",
       "paddingHorizontal": 22,
       "paddingTop": 72,
       "paddingBottom": 22,
@@ -351,7 +351,7 @@ export const designStyles: StyleSheet = {
     },
     "spark-caption": {
       "gap": 16,
-      "backgroundColor": "#12080bf2",
+      "backgroundColor": "transparent",
       "paddingHorizontal": 16,
       "paddingTop": 40,
       "paddingBottom": 14,

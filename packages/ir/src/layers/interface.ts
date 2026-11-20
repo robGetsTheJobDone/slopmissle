@@ -430,8 +430,6 @@ export type RenderNode = (
       durationTokenId?: string | undefined;
       /** Axes along which the rendered content tracks the pointer while dragged. */
       follow?: Array<"offsetX" | "offsetY"> | undefined;
-      /** Degrees the content leans per 100 pixels of horizontal drag. */
-      tilt?: number | undefined;
       /** Checked in order when the drag ends; the first matching rule dispatches. */
       releases?: Array<{
         source: "offsetX" | "offsetY" | "velocityX" | "velocityY";
@@ -485,10 +483,6 @@ export type RenderNode = (
       appearance?: RenderAppearance | undefined;
       /** The button cannot be used while this is true. */
       disabledWhen?: Expression | undefined;
-      /** Shown instead of the label, and the button disabled, while its own dispatch runs. */
-      pendingLabel?: string | undefined;
-      /** Shows the last failure of its own dispatch next to the button. */
-      showErrors?: boolean | undefined;
     }
 ) & { identity?: string | undefined };
 
@@ -617,7 +611,6 @@ export const renderNodeSchema: z.ZodType<RenderNode> = z.lazy(() =>
       springTokenId: irIdSchema.optional(),
       durationTokenId: irIdSchema.optional(),
       follow: z.array(z.enum(["offsetX", "offsetY"])).min(1).optional(),
-      tilt: z.number().int().min(-90).max(90).optional(),
       releases: z.array(z.object({
         source: z.enum(["offsetX", "offsetY", "velocityX", "velocityY"]),
         operator: z.enum(["==", "!=", "<", "<=", ">", ">="]),
@@ -687,8 +680,6 @@ export const renderNodeSchema: z.ZodType<RenderNode> = z.lazy(() =>
       handler: renderHandlerSchema,
       appearance: renderAppearanceSchema.optional(),
       disabledWhen: expressionSchema.optional(),
-      pendingLabel: z.string().min(1).optional(),
-      showErrors: z.literal(true).optional(),
     }),
   ]),
 );

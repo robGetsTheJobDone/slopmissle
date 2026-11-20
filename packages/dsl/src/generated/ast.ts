@@ -201,7 +201,6 @@ export type SlopmissleKeywordNames =
     | "ephemeral"
     | "erasable"
     | "error"
-    | "errors"
     | "euclidean"
     | "event"
     | "eventual"
@@ -276,7 +275,6 @@ export type SlopmissleKeywordNames =
     | "in"
     | "includes"
     | "indexPrefix"
-    | "inline"
     | "input"
     | "inputs"
     | "instance"
@@ -393,7 +391,6 @@ export type SlopmissleKeywordNames =
     | "passwordReset"
     | "path"
     | "pathStyle"
-    | "pending"
     | "per"
     | "percent"
     | "permanent"
@@ -559,7 +556,6 @@ export type SlopmissleKeywordNames =
     | "then"
     | "threshold"
     | "through"
-    | "tilt"
     | "timeout"
     | "timestamp"
     | "timezone"
@@ -1261,8 +1257,6 @@ export interface ButtonRenderNode extends langium.AstNode {
     handler?: RenderHandler;
     identity?: string;
     label: string;
-    pendingLabel?: string;
-    showErrors: boolean;
 }
 
 export const ButtonRenderNode = {
@@ -1272,9 +1266,7 @@ export const ButtonRenderNode = {
     disabledWhen: 'disabledWhen',
     handler: 'handler',
     identity: 'identity',
-    label: 'label',
-    pendingLabel: 'pendingLabel',
-    showErrors: 'showErrors'
+    label: 'label'
 } as const;
 
 export function isButtonRenderNode(item: unknown): item is ButtonRenderNode {
@@ -2561,10 +2553,10 @@ export function isFieldDeclaration(item: unknown): item is FieldDeclaration {
     return reflection.isInstance(item, FieldDeclaration.$type);
 }
 
-export type FieldName = 'alt' | 'and' | 'append' | 'approve' | 'as' | 'ascending' | 'assert' | 'assets' | 'assign' | 'authenticated' | 'authorization' | 'average' | 'budget' | 'cardinality' | 'category' | 'collection' | 'color' | 'comfortable' | 'compact' | 'compute' | 'contains' | 'content' | 'conversation' | 'count' | 'create' | 'currency' | 'data' | 'date' | 'days' | 'default' | 'delete' | 'descending' | 'designSystem' | 'disabled' | 'duration' | 'emit' | 'empty' | 'enabled' | 'enum' | 'error' | 'errors' | 'event' | 'everyone' | 'exposeTo' | 'failures' | 'false' | 'field' | 'fields' | 'follow' | 'font' | 'form' | 'format' | 'from' | 'group' | 'has' | 'height' | 'hide' | 'hours' | 'icon' | 'illustration' | 'image' | 'immutable' | 'inline' | 'invocation' | 'invoke' | 'kb' | 'key' | 'kind' | 'label' | 'let' | 'limit' | 'loading' | 'local' | 'locale' | 'logo' | 'many' | 'maximum' | 'merge' | 'message' | 'metadata' | 'milliseconds' | 'minimum' | 'minutes' | 'modes' | 'mutability' | 'mutable' | 'not' | 'null' | 'offset' | 'onCreate' | 'one' | 'optional' | 'optionalOne' | 'options' | 'or' | 'order' | 'owner' | 'page' | 'parent' | 'part' | 'password' | 'path' | 'pending' | 'percent' | 'permission' | 'placeholder' | 'principal' | 'public' | 'query' | 'read' | 'reason' | 'reference' | 'reject' | 'related' | 'relationship' | 'remote' | 'resource' | 'restrict' | 'result' | 'retry' | 'return' | 'role' | 'roles' | 'scoped' | 'seconds' | 'secret' | 'select' | 'source' | 'sqlite' | 'state' | 'status' | 'step' | 'style' | 'subject' | 'submit' | 'sum' | 'text' | 'texture' | 'tilt' | 'title' | 'tokens' | 'total' | 'transaction' | 'transfer' | 'transferable' | 'traverse' | 'true' | 'type' | 'update' | 'url' | 'usd' | 'video' | 'where' | 'width' | 'write' | 'years' | string;
+export type FieldName = 'alt' | 'and' | 'append' | 'approve' | 'as' | 'ascending' | 'assert' | 'assets' | 'assign' | 'authenticated' | 'authorization' | 'average' | 'budget' | 'cardinality' | 'category' | 'collection' | 'color' | 'comfortable' | 'compact' | 'compute' | 'contains' | 'content' | 'conversation' | 'count' | 'create' | 'currency' | 'data' | 'date' | 'days' | 'default' | 'delete' | 'descending' | 'designSystem' | 'disabled' | 'duration' | 'emit' | 'empty' | 'enabled' | 'enum' | 'error' | 'event' | 'everyone' | 'exposeTo' | 'failures' | 'false' | 'field' | 'fields' | 'follow' | 'font' | 'form' | 'format' | 'from' | 'group' | 'has' | 'height' | 'hide' | 'hours' | 'icon' | 'illustration' | 'image' | 'immutable' | 'invocation' | 'invoke' | 'kb' | 'key' | 'kind' | 'label' | 'let' | 'limit' | 'loading' | 'local' | 'locale' | 'logo' | 'many' | 'maximum' | 'merge' | 'message' | 'metadata' | 'milliseconds' | 'minimum' | 'minutes' | 'modes' | 'mutability' | 'mutable' | 'not' | 'null' | 'offset' | 'onCreate' | 'one' | 'optional' | 'optionalOne' | 'options' | 'or' | 'order' | 'owner' | 'page' | 'parent' | 'part' | 'password' | 'path' | 'percent' | 'permission' | 'placeholder' | 'principal' | 'public' | 'query' | 'read' | 'reason' | 'reference' | 'reject' | 'related' | 'relationship' | 'remote' | 'resource' | 'restrict' | 'result' | 'retry' | 'return' | 'role' | 'roles' | 'scoped' | 'seconds' | 'secret' | 'select' | 'source' | 'sqlite' | 'state' | 'status' | 'step' | 'style' | 'subject' | 'submit' | 'sum' | 'text' | 'texture' | 'title' | 'tokens' | 'total' | 'transaction' | 'transfer' | 'transferable' | 'traverse' | 'true' | 'type' | 'update' | 'url' | 'usd' | 'video' | 'where' | 'width' | 'write' | 'years' | string;
 
 export function isFieldName(item: unknown): item is FieldName {
-    return item === 'compact' || item === 'comfortable' || item === 'where' || item === 'group' || item === 'order' || item === 'limit' || item === 'offset' || item === 'select' || item === 'from' || item === 'as' || item === 'traverse' || item === 'optional' || item === 'ascending' || item === 'descending' || item === 'one' || item === 'optionalOne' || item === 'many' || item === 'page' || item === 'or' || item === 'and' || item === 'contains' || item === 'not' || item === 'count' || item === 'sum' || item === 'average' || item === 'minimum' || item === 'maximum' || item === 'true' || item === 'false' || item === 'null' || item === 'owner' || item === 'field' || item === 'compute' || item === 'exposeTo' || item === 'transaction' || item === 'create' || item === 'update' || item === 'delete' || item === 'assert' || item === 'invoke' || item === 'emit' || item === 'return' || item === 'let' || item === 'query' || item === 'message' || item === 'reference' || item === 'status' || item === 'total' || item === 'principal' || item === 'resource' || item === 'relationship' || item === 'permission' || item === 'authorization' || item === 'subject' || item === 'cardinality' || item === 'mutability' || item === 'onCreate' || item === 'immutable' || item === 'transferable' || item === 'mutable' || item === 'everyone' || item === 'authenticated' || item === 'restrict' || item === 'related' || item === 'scoped' || item === 'read' || item === 'fields' || item === 'write' || item === 'collection' || item === 'role' || item === 'parent' || item === 'assign' || item === 'transfer' || item === 'enabled' || item === 'disabled' || item === 'loading' || item === 'empty' || item === 'error' || item === 'retry' || item === 'url' || item === 'path' || item === 'state' || item === 'secret' || item === 'local' || item === 'remote' || item === 'budget' || item === 'category' || item === 'text' || item === 'conversation' || item === 'sqlite' || item === 'duration' || item === 'failures' || item === 'reason' || item === 'result' || item === 'event' || item === 'milliseconds' || item === 'seconds' || item === 'minutes' || item === 'hours' || item === 'days' || item === 'years' || item === 'usd' || item === 'kb' || item === 'percent' || item === 'invocation' || item === 'merge' || item === 'has' || item === 'append' || item === 'metadata' || item === 'label' || item === 'placeholder' || item === 'submit' || item === 'form' || item === 'style' || item === 'tokens' || item === 'modes' || item === 'default' || item === 'assets' || item === 'kind' || item === 'source' || item === 'alt' || item === 'designSystem' || item === 'enum' || item === 'options' || item === 'approve' || item === 'reject' || item === 'roles' || item === 'logo' || item === 'icon' || item === 'illustration' || item === 'font' || item === 'texture' || item === 'format' || item === 'currency' || item === 'locale' || item === 'title' || item === 'content' || item === 'date' || item === 'type' || item === 'image' || item === 'video' || item === 'color' || item === 'key' || item === 'password' || item === 'public' || item === 'height' || item === 'width' || item === 'step' || item === 'data' || item === 'part' || item === 'follow' || item === 'tilt' || item === 'pending' || item === 'errors' || item === 'inline' || item === 'hide' || (typeof item === 'string' && (/[A-Za-z][A-Za-z0-9_]*/.test(item) || /`[A-Za-z][A-Za-z0-9_]*`/.test(item)));
+    return item === 'compact' || item === 'comfortable' || item === 'where' || item === 'group' || item === 'order' || item === 'limit' || item === 'offset' || item === 'select' || item === 'from' || item === 'as' || item === 'traverse' || item === 'optional' || item === 'ascending' || item === 'descending' || item === 'one' || item === 'optionalOne' || item === 'many' || item === 'page' || item === 'or' || item === 'and' || item === 'contains' || item === 'not' || item === 'count' || item === 'sum' || item === 'average' || item === 'minimum' || item === 'maximum' || item === 'true' || item === 'false' || item === 'null' || item === 'owner' || item === 'field' || item === 'compute' || item === 'exposeTo' || item === 'transaction' || item === 'create' || item === 'update' || item === 'delete' || item === 'assert' || item === 'invoke' || item === 'emit' || item === 'return' || item === 'let' || item === 'query' || item === 'message' || item === 'reference' || item === 'status' || item === 'total' || item === 'principal' || item === 'resource' || item === 'relationship' || item === 'permission' || item === 'authorization' || item === 'subject' || item === 'cardinality' || item === 'mutability' || item === 'onCreate' || item === 'immutable' || item === 'transferable' || item === 'mutable' || item === 'everyone' || item === 'authenticated' || item === 'restrict' || item === 'related' || item === 'scoped' || item === 'read' || item === 'fields' || item === 'write' || item === 'collection' || item === 'role' || item === 'parent' || item === 'assign' || item === 'transfer' || item === 'enabled' || item === 'disabled' || item === 'loading' || item === 'empty' || item === 'error' || item === 'retry' || item === 'url' || item === 'path' || item === 'state' || item === 'secret' || item === 'local' || item === 'remote' || item === 'budget' || item === 'category' || item === 'text' || item === 'conversation' || item === 'sqlite' || item === 'duration' || item === 'failures' || item === 'reason' || item === 'result' || item === 'event' || item === 'milliseconds' || item === 'seconds' || item === 'minutes' || item === 'hours' || item === 'days' || item === 'years' || item === 'usd' || item === 'kb' || item === 'percent' || item === 'invocation' || item === 'merge' || item === 'has' || item === 'append' || item === 'metadata' || item === 'label' || item === 'placeholder' || item === 'submit' || item === 'form' || item === 'style' || item === 'tokens' || item === 'modes' || item === 'default' || item === 'assets' || item === 'kind' || item === 'source' || item === 'alt' || item === 'designSystem' || item === 'enum' || item === 'options' || item === 'approve' || item === 'reject' || item === 'roles' || item === 'logo' || item === 'icon' || item === 'illustration' || item === 'font' || item === 'texture' || item === 'format' || item === 'currency' || item === 'locale' || item === 'title' || item === 'content' || item === 'date' || item === 'type' || item === 'image' || item === 'video' || item === 'color' || item === 'key' || item === 'password' || item === 'public' || item === 'height' || item === 'width' || item === 'step' || item === 'data' || item === 'part' || item === 'follow' || item === 'hide' || (typeof item === 'string' && (/[A-Za-z][A-Za-z0-9_]*/.test(item) || /`[A-Za-z][A-Za-z0-9_]*`/.test(item)));
 }
 
 export interface FormField extends langium.AstNode {
@@ -2712,7 +2704,6 @@ export interface GestureRenderNode extends langium.AstNode {
     releases: Array<GestureRelease>;
     spring?: langium.Reference<DesignTokenDeclaration>;
     threshold?: number;
-    tilt?: number;
 }
 
 export const GestureRenderNode = {
@@ -2725,8 +2716,7 @@ export const GestureRenderNode = {
     identity: 'identity',
     releases: 'releases',
     spring: 'spring',
-    threshold: 'threshold',
-    tilt: 'tilt'
+    threshold: 'threshold'
 } as const;
 
 export function isGestureRenderNode(item: unknown): item is GestureRenderNode {
@@ -6516,14 +6506,6 @@ export class SlopmissleAstReflection extends langium.AbstractAstReflection {
                 },
                 label: {
                     name: ButtonRenderNode.label
-                },
-                pendingLabel: {
-                    name: ButtonRenderNode.pendingLabel,
-                    optional: true
-                },
-                showErrors: {
-                    name: ButtonRenderNode.showErrors,
-                    defaultValue: false
                 }
             },
             superTypes: [RenderNode.$type]
@@ -7903,10 +7885,6 @@ export class SlopmissleAstReflection extends langium.AbstractAstReflection {
                 },
                 threshold: {
                     name: GestureRenderNode.threshold,
-                    optional: true
-                },
-                tilt: {
-                    name: GestureRenderNode.tilt,
                     optional: true
                 }
             },

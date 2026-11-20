@@ -205,7 +205,7 @@ export type RendererPlanNode =
       }>;
       submitLabel: string;
     } & UiSemantics & RendererNodeIdentity)
-  | ({ kind: "control"; label: string; command: RendererControlCommand; error?: string | undefined } & UiSemantics & RendererNodeIdentity)
+  | ({ kind: "control"; label: string; command: RendererControlCommand } & UiSemantics & RendererNodeIdentity)
   | ({
       kind: "component";
       instanceId: string;
@@ -365,7 +365,6 @@ export const rendererPlanNodeSchema: z.ZodType<RendererPlanNode> = z.lazy(() =>
       kind: z.literal("control"),
       label: z.string(),
       command: rendererCommandSchema,
-      error: z.string().min(1).optional(),
       ...rendererSemanticsSchema,
     }).strict(),
     z.object({
@@ -621,7 +620,6 @@ function lowerRuntimeNodes(
                 action: node.handler.action,
                 input: node.handler.input,
               },
-              ...(node.error === undefined ? {} : { error: node.error }),
               presentation: node.presentation,
               accessibility: node.accessibility,
               interaction: node.interaction,
@@ -1050,8 +1048,6 @@ export interface RendererHostSemantics {
 export interface RendererControlBinding {
   label: string;
   command: RendererControlCommand;
-  /** The control's last dispatch failure, to show beside it; absent when none. */
-  error?: string | undefined;
   semantics: RendererHostSemantics;
   invoke(): Promise<unknown>;
 }
@@ -1315,7 +1311,6 @@ function realizePlan<TNode, TTarget>(
         return host.createControl({
           label: node.label,
           command: node.command,
-          ...(node.error === undefined ? {} : { error: node.error }),
           semantics: semantics("control", node),
           invoke: () => Promise.resolve(
             node.command.kind === "action"

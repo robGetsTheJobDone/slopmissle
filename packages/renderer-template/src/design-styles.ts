@@ -506,22 +506,6 @@ function nativeTransform(effective: Declarations): NativeStyle[] {
   });
 }
 
-/**
- * Native draws no gradients, so a fade becomes its start colour. A fade that
- * starts from nothing (a scrim over a photo) would then vanish, so it takes its
- * end colour instead: the closest solid that still does the fade's job.
- */
-function nativeFadeFallback(block: Declarations, resting: Declarations, theme: UiTheme, mode: string): NativeStyle {
-  if (!touches(block, backgroundGradient)) return {};
-  const effective = inForce(resting, block);
-  const from = find(effective, "background");
-  const to = find(effective, "gradientTo");
-  if (!from || !to) return {};
-  const start = from.value.kind === "token" ? tokenValue(theme, from.value.tokenId, mode) : from.value.value;
-  if (start !== "transparent") return {};
-  return { backgroundColor: to.value.kind === "token" ? tokenValue(theme, to.value.tokenId, mode) : to.value.value };
-}
-
 function nativeStyle(
   block: Declarations,
   resting: Declarations,
@@ -531,7 +515,6 @@ function nativeStyle(
   return Object.assign(
     {},
     ...ordered(block).map((declaration) => nativeDeclaration(declaration, theme, mode)),
-    nativeFadeFallback(block, resting, theme, mode),
     // A layer replaces the whole transform list, so it restates the resting one.
     touches(block, transformation) ? { transform: nativeTransform(inForce(resting, block)) } : {},
   );

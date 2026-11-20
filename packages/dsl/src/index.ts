@@ -1312,7 +1312,6 @@ function lower(model: Model): ApplicationIr {
         ...(node.spring === undefined ? {} : { springTokenId: designTokenIdFor(node.spring.$refText) }),
         ...(node.duration === undefined ? {} : { durationTokenId: designTokenIdFor(node.duration.$refText) }),
         ...(node.follow.length === 0 ? {} : { follow: [...new Set(node.follow)] as Array<"offsetX" | "offsetY"> }),
-        ...(node.tilt === undefined ? {} : { tilt: node.tilt }),
         ...(node.releases.length === 0 ? {} : {
           releases: node.releases.map((release) => ({
             source: release.source as "offsetX" | "offsetY" | "velocityX" | "velocityY",
@@ -1422,8 +1421,6 @@ function lower(model: Model): ApplicationIr {
     const handler = button.handler;
     const feedback = {
       ...(button.disabledWhen === undefined ? {} : { disabledWhen: lowerQueryExpression(button.disabledWhen, scope) }),
-      ...(button.pendingLabel === undefined ? {} : { pendingLabel: button.pendingLabel }),
-      ...(button.showErrors ? { showErrors: true as const } : {}),
     };
     if (action) {
       return {

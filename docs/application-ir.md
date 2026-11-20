@@ -528,14 +528,13 @@ The same regenerated sheet carries the behaviour every DOM host needs before any
 - A `repeat` adds no box of its own. Its items are laid out by the enclosing `stack` or `grid`, so `grid columns 2 { repeat … }` is a two-up wall and a `stack vertical gap 10 { repeat … }` spaces its items. A loading, empty, or error state takes the whole row.
 - Navigation controls are links without underlines; images are block-level and never wider than their container.
 
-A gesture can move what it renders. `follow` names the axes along which the content tracks the pointer, `tilt` leans it by that many degrees per 100 pixels of horizontal drag, and the gesture's `duration` token times the return to rest:
+A gesture can move what it renders. `follow` names the axes along which the content tracks the pointer, and the gesture's `duration` token times the return to rest. DOM hosts also publish the live offset as `--slopmissle-gesture-x`, `--slopmissle-gesture-y` and the unitless `--slopmissle-gesture-dx`, so a project stylesheet can add its own effects (a lean, a fade) on top:
 
 ```slopmissle
 gesture swipe {
   set CardDrag.offsetX from offsetX
   duration SwipeTime
   follow offsetX
-  tilt 5
   render overlay { … }
 }
 ```
@@ -546,19 +545,15 @@ All three hosts implement `follow`. The DOM hosts ease the content back to rest 
 
 Two scaffolded defaults changed with this: text now takes the colour of what contains it and low emphasis is a muted colour rather than a see-through one, and component instances no longer receive padding or a background unless a design style gives them one. A number token with the role `layout.content-width` sets the page width. Existing projects keep their preserved `styles.css` and are unaffected until they regenerate it.
 
-### Button feedback
+### Disabling a button
 
-A button can say when it may be used and what its own dispatch is doing:
+`disabled when <condition>` makes a button inoperable while a boolean expression holds:
 
 ```slopmissle
-button "Invite the crowd" disabled when data.total > 0 pending "Inviting…" errors inline dispatches Invite
+button "Invite the crowd" disabled when data.total > 0 dispatches Invite
 ```
 
-- `disabled when <condition>` makes the button inoperable while a boolean expression holds.
-- `pending "…"` swaps the label, and disables the button, while its own dispatch runs: the same action with the same input, so one card's save does not grey out another's.
-- `errors inline` shows the last failure of that dispatch beside the button until the next attempt succeeds.
-
-`pending` and `errors inline` need a button that dispatches an action. DOM hosts set `disabled` and `aria-disabled` and render the failure as `[data-slopmissle-control-error]` with `role="alert"`; Expo disables the pressable and shows the failure in an alert text beneath it.
+DOM hosts set `disabled` (or `aria-disabled` on a link) and ignore presses; Expo disables the pressable. A label that changes while an action runs, or an inline failure message, needs no extra syntax: read `actionState.<Action>.pending(...)` or `.error(...)` in a `when` or a `text`.
 
 ### Optimistic actions
 

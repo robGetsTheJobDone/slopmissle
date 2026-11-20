@@ -1013,7 +1013,6 @@ export const ui = {
                     "axes": [
                       "offsetX"
                     ],
-                    "tilt": 5,
                     "settleRole": "motion.swipe.duration"
                   },
                   "releases": [
@@ -1957,8 +1956,6 @@ export const ui = {
                                   "action": "Invite",
                                   "input": []
                                 },
-                                "pendingLabel": "Inviting…",
-                                "showErrors": true,
                                 "presentation": {
                                   "recipe": "control",
                                   "variant": "ghost",
@@ -2794,8 +2791,6 @@ export const ui = {
                                       }
                                     ]
                                   },
-                                  "pendingLabel": "Sending…",
-                                  "showErrors": true,
                                   "presentation": {
                                     "recipe": "control",
                                     "variant": "pill",
@@ -2868,8 +2863,6 @@ export const ui = {
                                       }
                                     ]
                                   },
-                                  "pendingLabel": "Sending…",
-                                  "showErrors": true,
                                   "presentation": {
                                     "recipe": "control",
                                     "variant": "pill",

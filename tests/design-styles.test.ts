@@ -673,7 +673,7 @@ designStyle Tab {
     expect(compileCodes(app(`designStyle Bad { variant "bad" part input { gap 1 } part input { gap 2 } }`)))
       .toEqual(["DUPLICATE_DESIGN_STYLE_PART"]);
     // `part` stays an ordinary word outside a design style.
-    expect(compileCodes(`app Words\nentity Spare { part: string required follow: boolean required tilt: integer required }\n`)).toEqual([]);
+    expect(compileCodes(`app Words\nentity Spare { part: string required follow: boolean required }\n`)).toEqual([]);
   });
 
   it("matches the current route with one selector per navigable route", () => {
@@ -739,12 +739,10 @@ derivedState Leaning { from Drag compute state.\`offsetX\` > 100.5 exposeTo Deck
   };
 
   it("carries the followed axes, the lean and the settle timing to the UI IR", () => {
-    expect(followOf("follow offsetX, offsetY, offsetX tilt 5")).toEqual({ axes: ["offsetX", "offsetY"], tilt: 5, settleRole: "motion.settle" });
+    expect(followOf("follow offsetX, offsetY, offsetX")).toEqual({ axes: ["offsetX", "offsetY"], settleRole: "motion.settle" });
     expect(followOf("follow offsetY")).toEqual({ axes: ["offsetY"], settleRole: "motion.settle" });
     // A lean implies following the drag it leans with.
-    expect(followOf("tilt -3")).toEqual({ axes: ["offsetX"], tilt: -3, settleRole: "motion.settle" });
     expect(followOf("")).toBeUndefined();
-    expect(() => compile(gesture("tilt 91"))).toThrow();
   });
 
   it("publishes the follow inputs from the React DOM host", async () => {
@@ -758,18 +756,16 @@ derivedState Leaning { from Drag compute state.\`offsetX\` > 100.5 exposeTo Deck
       style: { templateId: "template", component: "container", variant: "swipe", tokenBindings: {}, tokenValues: {}, properties: {} },
       gesture: { kind: "swipe", update() {}, release: undefined },
     });
-    const followed = host.createContainer({ kind: "overlay" }, [], semantics({ axes: ["offsetX"], tilt: 5, settleRole: "motion.settle" }));
+    const followed = host.createContainer({ kind: "overlay" }, [], semantics({ axes: ["offsetX"], settleRole: "motion.settle" }));
     expect(followed.props["data-slopmissle-gesture-follow"]).toBe("offsetX");
     expect(followed.props["data-slopmissle-layout"]).toBe("overlay");
     expect(followed.props.style).toMatchObject({
       "--slopmissle-gesture-follow-x": 1,
       "--slopmissle-gesture-follow-y": 0,
-      "--slopmissle-gesture-tilt": 0.05,
       "--slopmissle-gesture-settle": "calc(var(--slopmissle-motion-settle) * 1ms)",
     });
     const vertical = host.createContainer({ kind: "overlay" }, [], semantics({ axes: ["offsetY"] }));
     expect(vertical.props.style).toMatchObject({ "--slopmissle-gesture-follow-x": 0, "--slopmissle-gesture-follow-y": 1 });
-    expect(vertical.props.style).not.toHaveProperty("--slopmissle-gesture-tilt");
     expect(vertical.props.style).not.toHaveProperty("--slopmissle-gesture-settle");
     const plain = host.createContainer({ kind: "flex", direction: "vertical" }, [], semantics());
     expect(plain.props).not.toHaveProperty("data-slopmissle-gesture-follow");
@@ -808,7 +804,8 @@ describe("DOM host mechanics", () => {
       '[data-slopmissle-gesture="swipe"] { touch-action: pan-y;',
       "[data-slopmissle-gesture-follow][data-slopmissle-gesture-active] { cursor: grabbing; transition: none; }",
     ]) expect(sheet, rule).toContain(rule);
-    expect(sheet).toContain("rotate(calc(var(--slopmissle-gesture-dx, 0) * var(--slopmissle-gesture-tilt, 0) * 1deg))");
+    expect(sheet).toContain("transform: translate(calc(var(--slopmissle-gesture-x, 0px) * var(--slopmissle-gesture-follow-x, 0)), calc(var(--slopmissle-gesture-y, 0px) * var(--slopmissle-gesture-follow-y, 0)))");
+    expect(sheet).not.toContain("rotate(");
     // Every mechanics selector is weaker than a design style, which carries three attributes.
     expect(emitDomHostMechanicsCss().split("\n").filter((line) => line.startsWith("[") || line.startsWith("a[") || line.startsWith("img["))
       .every((line) => (line.split(" {")[0]!.match(/\[/g) ?? []).length <= 2)).toBe(true);
@@ -965,15 +962,12 @@ derivedState Leaning { from Drag compute state.\`offsetX\` > 100.5 exposeTo Deck
 });
 
 describe("native parity", () => {
-  it("backs a fade from transparent with its end colour on native", () => {
+  it("draws every fade as its start colour on native", () => {
     const native = (declarations: string) => emitDesignStyleNative(
       lowerToUi(compile(app(`designStyle Look { variant "look" ${declarations} }`))), "light",
     );
-    expect(native(`background "transparent" gradientTo "#12080bf2"`).variants.look).toEqual({ backgroundColor: "#12080bf2" });
+    expect(native(`background "transparent" gradientTo "#12080bf2"`).variants.look).toEqual({ backgroundColor: "transparent" });
     expect(native(`background Brand gradientTo Accent`).variants.look).toEqual({ backgroundColor: "#ff4d2e" });
-    const stated = native(`background "transparent" on hover { gradientTo Brand }`);
-    expect(stated.variants.look).toEqual({ backgroundColor: "transparent" });
-    expect(stated.states.hover!.variants.look).toEqual({ backgroundColor: "#ff4d2e" });
   });
 
   it("lays out native overlay layers like grid cells", () => {
@@ -1035,12 +1029,12 @@ describe("gesture follow on Preact and Expo", () => {
   it("publishes the drag and follow inputs from the Preact host", async () => {
     const { createPreactDomRendererHost } = await import("@slopmissle/preact-dom") as any;
     const host = createPreactDomRendererHost();
-    const node = semantics({ axes: ["offsetX"], tilt: 5, settleRole: "motion.settle" });
+    const node = semantics({ axes: ["offsetX"], settleRole: "motion.settle" });
     const container = host.createContainer({ kind: "overlay" }, [], node);
     expect(container.props["data-slopmissle-gesture-follow"]).toBe("offsetX");
     expect(container.props["data-slopmissle-layout"]).toBe("overlay");
     expect(container.props.style).toMatchObject({
-      "--slopmissle-gesture-follow-x": 1, "--slopmissle-gesture-tilt": 0.05,
+      "--slopmissle-gesture-follow-x": 1,
       "--slopmissle-gesture-settle": "calc(var(--slopmissle-motion-settle) * 1ms)",
     });
     const properties = new Map<string, string>();
@@ -1066,7 +1060,7 @@ describe("gesture follow on Preact and Expo", () => {
     const { nativeFollowTransform } = await import("@slopmissle/expo");
     const primitives = { View: "View", Text: "Text", Pressable: "Pressable" } as unknown as ExpoNativePrimitives;
     const host = createExpoRendererHost({ primitives }) as any;
-    const node = semantics({ axes: ["offsetX"], tilt: 5 }, "gesture.native");
+    const node = semantics({ axes: ["offsetX"] }, "gesture.native");
     const first = host.createContainer({ kind: "overlay" }, [], node);
     // Following content is wrapped; its real view props travel inside.
     expect(first.props.semantics).toBe(node);
@@ -1078,10 +1072,10 @@ describe("gesture follow on Preact and Expo", () => {
     second.onResponderRelease();
     expect(node.gesture.release).toHaveBeenCalledWith(expect.objectContaining({ offsetX: 40 }));
     second.onResponderTerminate();
-    expect(nativeFollowTransform({ axes: ["offsetX"], tilt: 5 }, { x: 40, y: 2 }))
-      .toEqual([{ translateX: 40 }, { translateY: 0 }, { rotate: "2deg" }]);
+    expect(nativeFollowTransform({ axes: ["offsetX"] }, { x: 40, y: 2 }))
+      .toEqual([{ translateX: 40 }, { translateY: 0 }]);
     expect(nativeFollowTransform({ axes: ["offsetY"] }, { x: 40, y: 2 }))
-      .toEqual([{ translateX: 0 }, { translateY: 2 }, { rotate: "0deg" }]);
+      .toEqual([{ translateX: 0 }, { translateY: 2 }]);
     // Without follow, the container is the plain view.
     expect(host.createContainer({ kind: "overlay" }, [], semantics(undefined, "gesture.plain")).props).toHaveProperty("onResponderMove");
   });

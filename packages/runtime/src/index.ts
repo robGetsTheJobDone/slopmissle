@@ -8308,8 +8308,6 @@ export type RuntimeViewModelNode =
             collectionId: string;
             operation: "prepend" | "append" | "refresh";
           };
-      /** The last failure of this button's own dispatch, when it shows errors inline. */
-      error?: string | undefined;
     } & UiSemantics);
 
 export interface RuntimeViewModelSnapshot {
@@ -8678,32 +8676,19 @@ export function createRuntimeReactiveViewModel(
                 evaluate(argument.value, scope),
               ]),
             );
-            // Pending and error feedback follow this button's own dispatch: the
-            // same action with the same input, tracked like an actionState read.
-            const tracked = (node.pendingLabel !== undefined || node.showErrors === true) && options.actionState !== undefined
-              ? (() => {
-                  dependencies.set(runtimeQueryCacheKey(node.handler.actionId, input), { action: node.handler.action, input });
-                  return options.actionState!.peek(node.handler.action, input);
-                })()
-              : undefined;
-            const pending = node.pendingLabel !== undefined && tracked?.status === "pending";
-            const error = node.showErrors === true && tracked?.error !== undefined
-              ? (options.errorMessage ?? defaultErrorMessage)(tracked.error)
-              : undefined;
             return {
               kind: "button",
               ...styleIdentity,
-              label: pending ? node.pendingLabel! : node.label,
+              label: node.label,
               handler: {
                 kind: "dispatch",
                 actionId: node.handler.actionId,
                 action: node.handler.action,
                 input,
               },
-              ...(error === undefined ? {} : { error }),
               presentation: node.presentation,
-              accessibility: pending ? { ...node.accessibility, label: node.pendingLabel! } : node.accessibility,
-              interaction: pending ? { ...interaction, operable: false } : interaction,
+              accessibility: node.accessibility,
+              interaction,
             };
           }
           if (node.handler.kind === "state") {

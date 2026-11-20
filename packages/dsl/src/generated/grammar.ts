@@ -6576,15 +6576,6 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
         },
         {
           "$type": "TypeAttribute",
-          "name": "tilt",
-          "isOptional": true,
-          "type": {
-            "$type": "SimpleType",
-            "primitiveType": "number"
-          }
-        },
-        {
-          "$type": "TypeAttribute",
           "name": "releases",
           "type": {
             "$type": "ArrayType",
@@ -7802,24 +7793,6 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "$ref": "#/types@8"
             }
           }
-        },
-        {
-          "$type": "TypeAttribute",
-          "name": "pendingLabel",
-          "isOptional": true,
-          "type": {
-            "$type": "SimpleType",
-            "primitiveType": "string"
-          }
-        },
-        {
-          "$type": "TypeAttribute",
-          "name": "showErrors",
-          "type": {
-            "$type": "SimpleType",
-            "primitiveType": "boolean"
-          },
-          "isOptional": false
         }
       ],
       "superTypes": []
@@ -33711,28 +33684,6 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "elements": [
               {
                 "$type": "Keyword",
-                "value": "tilt"
-              },
-              {
-                "$type": "Assignment",
-                "feature": "tilt",
-                "operator": "=",
-                "terminal": {
-                  "$type": "RuleCall",
-                  "rule": {
-                    "$ref": "#/rules@260"
-                  },
-                  "arguments": []
-                }
-              }
-            ],
-            "cardinality": "?"
-          },
-          {
-            "$type": "Group",
-            "elements": [
-              {
-                "$type": "Keyword",
                 "value": "on"
               },
               {
@@ -35025,47 +34976,6 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   },
                   "arguments": []
                 }
-              }
-            ],
-            "cardinality": "?"
-          },
-          {
-            "$type": "Group",
-            "elements": [
-              {
-                "$type": "Keyword",
-                "value": "pending"
-              },
-              {
-                "$type": "Assignment",
-                "feature": "pendingLabel",
-                "operator": "=",
-                "terminal": {
-                  "$type": "RuleCall",
-                  "rule": {
-                    "$ref": "#/rules@261"
-                  },
-                  "arguments": []
-                }
-              }
-            ],
-            "cardinality": "?"
-          },
-          {
-            "$type": "Group",
-            "elements": [
-              {
-                "$type": "Assignment",
-                "feature": "showErrors",
-                "operator": "?=",
-                "terminal": {
-                  "$type": "Keyword",
-                  "value": "errors"
-                }
-              },
-              {
-                "$type": "Keyword",
-                "value": "inline"
               }
             ],
             "cardinality": "?"
@@ -36482,22 +36392,6 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "Keyword",
             "value": "follow"
-          },
-          {
-            "$type": "Keyword",
-            "value": "tilt"
-          },
-          {
-            "$type": "Keyword",
-            "value": "pending"
-          },
-          {
-            "$type": "Keyword",
-            "value": "errors"
-          },
-          {
-            "$type": "Keyword",
-            "value": "inline"
           },
           {
             "$type": "Keyword",
