@@ -24,6 +24,10 @@ import {
   designStyleParts,
   designStyleProperties,
   designStyleStates,
+  mcpToolNamePattern,
+  textTypeProblems,
+  translationProblems,
+  type McpExposure,
   type DesignStylePart,
   type DesignStyleProperty,
   type DesignStyleState,
@@ -46,6 +50,7 @@ import {
   isBlobAdapterDeclaration,
   isBlobStoreDeclaration,
   isButtonRenderNode,
+  isInputRenderNode,
   isCapabilityDeclaration,
   isComponentDeclaration,
   isConfigurationDeclaration,
@@ -96,6 +101,10 @@ import {
   isLetStatement,
   isObjectExpression,
   isObjectType,
+  isLocaleHandler,
+  isLocalizationDeclaration,
+  isTranslationDeclaration,
+  isMcpServerDeclaration,
   isOutboxDeclaration,
   isOidcAuthenticationProviderDeclaration,
   isOverlayRenderNode,
@@ -181,6 +190,7 @@ import {
   isPredicateDeclaration,
   isTraitDeclaration,
   isListType,
+  type McpExposure as McpExposureSyntax,
   type PathExpression as AstPathExpression,
   type CallExpression as AstCallExpression,
   type AuthorizationRule as AstAuthorizationRule,
@@ -543,6 +553,56 @@ function lower(model: Model): ApplicationIr {
         isObserveDeclaration(declaration) || isPerformanceBudgetDeclaration(declaration) ||
         isClassificationDeclaration(declaration) || isConsentDeclaration(declaration),
       );
+  let mcpServerName: string | undefined;
+  const mcpToolOwners = new Map<string, string>();
+  /** `ReadyMissions` -> `ready_missions`: the default MCP tool name. */
+  const mcpToolNameFor = (name: string): string =>
+    name.replace(/([a-z0-9])([A-Z])/g, "$1_$2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1_$2").toLowerCase();
+  const lowerMcpExposure = (
+    ownerKind: "Query" | "Action",
+    ownerName: string,
+    exposure: McpExposureSyntax | undefined,
+    reads: boolean,
+  ): { mcp?: McpExposure } => {
+    if (exposure === undefined) return {};
+    const owner = `${ownerKind} ${ownerName}`;
+    if (exposure.description === undefined || exposure.description.trim() === "") throw new CompileError([{
+      code: "MCP_DESCRIPTION_REQUIRED",
+      message: `${owner} is offered over MCP and needs a description: an AI client only knows a tool by what it says about itself`,
+    }]);
+    const tool = exposure.toolName ?? mcpToolNameFor(ownerName);
+    if (!mcpToolNamePattern.test(tool)) throw new CompileError([{
+      code: "INVALID_MCP_TOOL_NAME",
+      message: `${owner} MCP tool name "${tool}" must be 1-64 letters, digits, underscores or hyphens`,
+    }]);
+    const taken = mcpToolOwners.get(tool);
+    if (taken !== undefined) throw new CompileError([{
+      code: "DUPLICATE_MCP_TOOL",
+      message: `${owner} and ${taken} are both offered as MCP tool "${tool}"; give one of them its own name with tool "..."`,
+    }]);
+    mcpToolOwners.set(tool, owner);
+    if (reads && exposure.readOnly === "false") throw new CompileError([{
+      code: "INVALID_MCP_HINT",
+      message: `${owner} only reads, so it cannot be marked readOnly false`,
+    }]);
+    const readOnly = reads || exposure.readOnly === "true";
+    if (readOnly && exposure.destructive === "true") throw new CompileError([{
+      code: "INVALID_MCP_HINT",
+      message: `${owner} cannot be both readOnly and destructive`,
+    }]);
+    return {
+      mcp: {
+        tool,
+        ...(exposure.title === undefined ? {} : { title: exposure.title }),
+        description: exposure.description,
+        readOnly,
+        // Unless told otherwise, a tool that writes is assumed able to do harm.
+        destructive: readOnly ? false : exposure.destructive !== "false",
+        idempotent: readOnly ? true : exposure.idempotent === "true",
+        capabilityIds: exposure.capabilities.map((capability) => capabilityIdFor(capability.$refText)),
+      },
+    };
+  };
   const stableId = (identity: string | undefined, fallback: string): string =>
     identity ?? fallback;
   const advancedIdFor = (kind: string, name: string): string => {
@@ -1368,6 +1428,17 @@ function lower(model: Model): ApplicationIr {
         ...lowerAppearance(node.appearance),
       };
     }
+    if (isInputRenderNode(node)) {
+      return {
+        kind: "input",
+        ...lowerIdentity(node.identity),
+        stateId: localStateIdFor(node.state.$refText),
+        field: node.field,
+        ...(node.label === undefined ? {} : { label: node.label }),
+        ...(node.placeholder === undefined ? {} : { placeholder: node.placeholder }),
+        ...lowerAppearance(node.appearance),
+      };
+    }
     if (isFormRenderNode(node)) {
       const action = actions.get(node.action.$refText);
       const mutation = mutations.get(action!.mutation.$refText)!;
@@ -1468,6 +1539,16 @@ function lower(model: Model): ApplicationIr {
         ...feedback,
       };
     }
+    if (isLocaleHandler(handler)) {
+      return {
+        kind: "button",
+        ...lowerIdentity(button.identity),
+        label: button.label,
+        handler: { kind: "locale", locale: handler.locale },
+        ...lowerAppearance(button.appearance),
+        ...feedback,
+      };
+    }
     const navigation = handler as import("./generated/ast.js").NavigateHandler;
     return {
       kind: "button",
@@ -1552,6 +1633,41 @@ function lower(model: Model): ApplicationIr {
   for (const declaration of model.declarations) {
     if (isFeatureFlagDeclaration(declaration)) {
       lowerFeatureFlagDeclaration(declaration, operationalConfigurationContext);
+    } else if (isLocalizationDeclaration(declaration)) {
+      const localizationId = stableId(declaration.identity, `localization.${slug(declaration.name)}`);
+      graph.addNode({
+        id: localizationId,
+        kind: "localization",
+        name: declaration.name,
+        defaultLocale: declaration.defaultLocale,
+        locales: [...declaration.locales],
+      });
+      graph.addEdge({ kind: "contains", from: root, to: localizationId });
+    } else if (isTranslationDeclaration(declaration)) {
+      const translationId = stableId(declaration.identity, `translation.${slug(declaration.name)}`);
+      graph.addNode({
+        id: translationId,
+        kind: "translation",
+        name: declaration.name,
+        locale: declaration.locale,
+        entries: declaration.entries.map((entry) => ({ source: entry.source, target: entry.target })),
+      });
+      graph.addEdge({ kind: "contains", from: root, to: translationId });
+    } else if (isMcpServerDeclaration(declaration)) {
+      const serverId = stableId(declaration.identity, `mcp-server.${slug(declaration.name)}`);
+      if (mcpServerName !== undefined) throw new CompileError([{
+        code: "DUPLICATE_MCP_SERVER",
+        message: `An application has one mcpServer; found ${mcpServerName} and ${declaration.name}`,
+      }]);
+      mcpServerName = declaration.name;
+      graph.addNode({
+        id: serverId,
+        kind: "mcpServer",
+        name: declaration.name,
+        ...(declaration.title === undefined ? {} : { title: declaration.title }),
+        ...(declaration.instructions === undefined ? {} : { instructions: declaration.instructions }),
+      });
+      graph.addEdge({ kind: "contains", from: root, to: serverId });
     } else if (isOutboxDeclaration(declaration)) {
       if (declaration.retries < 0) throw new CompileError([{
         code: "INVALID_OUTBOX_RETRIES",
@@ -1735,6 +1851,7 @@ function lower(model: Model): ApplicationIr {
         id: queryId,
         kind: "query",
         name: declaration.name,
+        ...lowerMcpExposure("Query", declaration.name, declaration.mcp, true),
         parameters,
         sourceAlias,
         traversals: declaration.traversals.map((traversal) => ({
@@ -2032,6 +2149,7 @@ function lower(model: Model): ApplicationIr {
         id: actionId,
         kind: "action",
         name: declaration.name,
+        ...lowerMcpExposure("Action", declaration.name, declaration.mcp, false),
         ...(declaration.optimisticState === undefined ? {} : {
           optimistic: {
             kind: "hide" as const,
@@ -4197,6 +4315,13 @@ export function compileProject(source: string): CompiledProject {
   const ir = lowered;
   const diagnostics = analyze(ir);
   if (diagnostics.length > 0) throw new CompileError(diagnostics);
+  // Every language the application declares must say everything the default
+  // one does, so nobody is handed a half-translated screen.
+  // `text` is the type of words written for a person; it has its own rules.
+  const textDiagnostics = textTypeProblems(ir);
+  if (textDiagnostics.length > 0) throw new CompileError(textDiagnostics);
+  const translationDiagnostics = translationProblems(ir);
+  if (translationDiagnostics.length > 0) throw new CompileError(translationDiagnostics);
 
   const { targets, diagnostics: targetDiagnostics } = buildTargetProfiles(parsed.model);
   if (targetDiagnostics.length > 0) throw new CompileError(targetDiagnostics);

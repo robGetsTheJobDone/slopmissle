@@ -66,6 +66,10 @@ function collectBindings(node: UiNode, output: NodeSelector[]): void {
           selector: attribute("data-slopmissle-route", node.handler.route),
           description: `route · ${node.handler.route}`,
         }
+      : node.handler.kind === "locale" ? {
+          selector: attribute("data-slopmissle-locale", node.handler.locale),
+          description: `language · ${node.handler.locale}`,
+        }
       : {
           selector: attribute("data-slopmissle-state-field", `${node.handler.stateId}.${node.handler.field}`),
           description: `state · ${node.handler.field}`,

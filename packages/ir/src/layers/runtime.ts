@@ -93,6 +93,30 @@ export const featureFlagNodeSchema = z.object({
   whenUnavailable: z.enum(["useDefault", "fail"]),
 });
 
+/** The languages an application is offered in. */
+export const localizationNodeSchema = z.object({
+  ...namedNodeShape,
+  kind: z.literal("localization"),
+  defaultLocale: z.string().min(1),
+  locales: z.array(z.string().min(1)).min(1),
+});
+
+/** One language: the default-language text of the screens, and what it says there. */
+export const translationNodeSchema = z.object({
+  ...namedNodeShape,
+  kind: z.literal("translation"),
+  locale: z.string().min(1),
+  entries: z.array(z.object({ source: z.string().min(1), target: z.string().min(1) }).strict()),
+});
+
+/** What an AI client is told about the application as a whole. */
+export const mcpServerNodeSchema = z.object({
+  ...namedNodeShape,
+  kind: z.literal("mcpServer"),
+  title: z.string().min(1).optional(),
+  instructions: z.string().min(1).optional(),
+});
+
 export const outboxNodeSchema = z.object({
   ...namedNodeShape,
   kind: z.literal("outbox"),

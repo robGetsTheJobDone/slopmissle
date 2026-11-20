@@ -162,10 +162,12 @@ export type SlopmissleKeywordNames =
     | "derived"
     | "derivedState"
     | "descending"
+    | "description"
     | "designAsset"
     | "designStyle"
     | "designSystem"
     | "designToken"
+    | "destructive"
     | "determinism"
     | "deterministic"
     | "dialect"
@@ -263,6 +265,7 @@ export type SlopmissleKeywordNames =
     | "http"
     | "icon"
     | "idempotencyPolicy"
+    | "idempotent"
     | "identifier"
     | "identifierLabel"
     | "identity"
@@ -310,6 +313,8 @@ export type SlopmissleKeywordNames =
     | "local"
     | "localState"
     | "locale"
+    | "locales"
+    | "localization"
     | "log"
     | "login"
     | "logo"
@@ -323,6 +328,8 @@ export type SlopmissleKeywordNames =
     | "maximumLength"
     | "maximumSize"
     | "mb"
+    | "mcp"
+    | "mcpServer"
     | "memory"
     | "merge"
     | "message"
@@ -432,6 +439,7 @@ export type SlopmissleKeywordNames =
     | "ratio"
     | "read"
     | "readCommitted"
+    | "readOnly"
     | "readonly"
     | "reads"
     | "reason"
@@ -564,6 +572,7 @@ export type SlopmissleKeywordNames =
     | "tokens"
     | "tombstones"
     | "tone"
+    | "tool"
     | "tools"
     | "top"
     | "total"
@@ -574,6 +583,7 @@ export type SlopmissleKeywordNames =
     | "transfer"
     | "transferable"
     | "transition"
+    | "translation"
     | "transport"
     | "traverse"
     | "true"
@@ -620,6 +630,7 @@ export interface ActionDeclaration extends langium.AstNode {
     readonly $container: Model | ModuleDeclaration;
     readonly $type: 'ActionDeclaration';
     identity?: string;
+    mcp?: McpExposure;
     mutation: langium.Reference<MutationDeclaration>;
     name: string;
     optimisticInput?: string;
@@ -630,6 +641,7 @@ export interface ActionDeclaration extends langium.AstNode {
 export const ActionDeclaration = {
     $type: 'ActionDeclaration',
     identity: 'identity',
+    mcp: 'mcp',
     mutation: 'mutation',
     name: 'name',
     optimisticInput: 'optimisticInput',
@@ -1723,7 +1735,7 @@ export function isDecimalQueryLiteral(item: unknown): item is DecimalQueryLitera
     return reflection.isInstance(item, DecimalQueryLiteral.$type);
 }
 
-export type Declaration = ActionDeclaration | AgentDeclaration | AssetDeclaration | AuditDeclaration | AuthenticationDeclaration | AuthorizationOperationDeclaration | AuthorizationRelationshipDeclaration | BlobAdapterDeclaration | BlobStoreDeclaration | CacheAdapterDeclaration | CapabilityDeclaration | ClassificationDeclaration | CollaborationDeclaration | ComponentDeclaration | ConfigurationDeclaration | ConsentDeclaration | ConsistencyDeclaration | DeploymentDeclaration | DeprecationDeclaration | DerivedStateDeclaration | DesignAssetDeclaration | DesignStyleDeclaration | DesignSystemDeclaration | DesignTokenDeclaration | EffectDeclaration | EmbeddingProviderDeclaration | EntityDeclaration | EventDeclaration | ExternFunctionDeclaration | ExternHandlerDeclaration | FeatureFlagDeclaration | FunctionDeclaration | HandoffDeclaration | IdempotencyPolicyDeclaration | IdentityDeclaration | IntegrationDeclaration | InvariantDeclaration | JobDeclaration | KeyValueAdapterDeclaration | KeyValueStoreDeclaration | LayoutDeclaration | LocalStateDeclaration | MigrationDeclaration | MutationDeclaration | NavigationDeclaration | ObserveDeclaration | OutboxDeclaration | PerformanceBudgetDeclaration | PermissionDeclaration | PersistenceDeclaration | PolicyDeclaration | PredicateDeclaration | ProcessDeclaration | PropertyDeclaration | QueryCacheDeclaration | QueryDeclaration | RateLimitDeclaration | RelationDeclaration | RoleDeclaration | SagaDeclaration | ScheduleDeclaration | SchedulerAdapterDeclaration | SearchAdapterDeclaration | SearchIndexDeclaration | SemanticTestDeclaration | ServerStateDeclaration | SessionStateDeclaration | SpecDeclaration | SubscriptionDeclaration | SyncDeclaration | TraitDeclaration | TransactionDeclaration | TypeDeclaration | VectorAdapterDeclaration | VectorIndexDeclaration | ViewDeclaration | WebhookDeclaration | WorkflowDeclaration;
+export type Declaration = ActionDeclaration | AgentDeclaration | AssetDeclaration | AuditDeclaration | AuthenticationDeclaration | AuthorizationOperationDeclaration | AuthorizationRelationshipDeclaration | BlobAdapterDeclaration | BlobStoreDeclaration | CacheAdapterDeclaration | CapabilityDeclaration | ClassificationDeclaration | CollaborationDeclaration | ComponentDeclaration | ConfigurationDeclaration | ConsentDeclaration | ConsistencyDeclaration | DeploymentDeclaration | DeprecationDeclaration | DerivedStateDeclaration | DesignAssetDeclaration | DesignStyleDeclaration | DesignSystemDeclaration | DesignTokenDeclaration | EffectDeclaration | EmbeddingProviderDeclaration | EntityDeclaration | EventDeclaration | ExternFunctionDeclaration | ExternHandlerDeclaration | FeatureFlagDeclaration | FunctionDeclaration | HandoffDeclaration | IdempotencyPolicyDeclaration | IdentityDeclaration | IntegrationDeclaration | InvariantDeclaration | JobDeclaration | KeyValueAdapterDeclaration | KeyValueStoreDeclaration | LayoutDeclaration | LocalStateDeclaration | LocalizationDeclaration | McpServerDeclaration | MigrationDeclaration | MutationDeclaration | NavigationDeclaration | ObserveDeclaration | OutboxDeclaration | PerformanceBudgetDeclaration | PermissionDeclaration | PersistenceDeclaration | PolicyDeclaration | PredicateDeclaration | ProcessDeclaration | PropertyDeclaration | QueryCacheDeclaration | QueryDeclaration | RateLimitDeclaration | RelationDeclaration | RoleDeclaration | SagaDeclaration | ScheduleDeclaration | SchedulerAdapterDeclaration | SearchAdapterDeclaration | SearchIndexDeclaration | SemanticTestDeclaration | ServerStateDeclaration | SessionStateDeclaration | SpecDeclaration | SubscriptionDeclaration | SyncDeclaration | TraitDeclaration | TransactionDeclaration | TranslationDeclaration | TypeDeclaration | VectorAdapterDeclaration | VectorIndexDeclaration | ViewDeclaration | WebhookDeclaration | WorkflowDeclaration;
 
 export const Declaration = {
     $type: 'Declaration'
@@ -2553,10 +2565,10 @@ export function isFieldDeclaration(item: unknown): item is FieldDeclaration {
     return reflection.isInstance(item, FieldDeclaration.$type);
 }
 
-export type FieldName = 'alt' | 'and' | 'append' | 'approve' | 'as' | 'ascending' | 'assert' | 'assets' | 'assign' | 'authenticated' | 'authorization' | 'average' | 'budget' | 'cardinality' | 'category' | 'collection' | 'color' | 'comfortable' | 'compact' | 'compute' | 'contains' | 'content' | 'conversation' | 'count' | 'create' | 'currency' | 'data' | 'date' | 'days' | 'default' | 'delete' | 'descending' | 'designSystem' | 'disabled' | 'duration' | 'emit' | 'empty' | 'enabled' | 'enum' | 'error' | 'event' | 'everyone' | 'exposeTo' | 'failures' | 'false' | 'field' | 'fields' | 'follow' | 'font' | 'form' | 'format' | 'from' | 'group' | 'has' | 'height' | 'hide' | 'hours' | 'icon' | 'illustration' | 'image' | 'immutable' | 'invocation' | 'invoke' | 'kb' | 'key' | 'kind' | 'label' | 'let' | 'limit' | 'loading' | 'local' | 'locale' | 'logo' | 'many' | 'maximum' | 'merge' | 'message' | 'metadata' | 'milliseconds' | 'minimum' | 'minutes' | 'modes' | 'mutability' | 'mutable' | 'not' | 'null' | 'offset' | 'onCreate' | 'one' | 'optional' | 'optionalOne' | 'options' | 'or' | 'order' | 'owner' | 'page' | 'parent' | 'part' | 'password' | 'path' | 'percent' | 'permission' | 'placeholder' | 'principal' | 'public' | 'query' | 'read' | 'reason' | 'reference' | 'reject' | 'related' | 'relationship' | 'remote' | 'resource' | 'restrict' | 'result' | 'retry' | 'return' | 'role' | 'roles' | 'scoped' | 'seconds' | 'secret' | 'select' | 'source' | 'sqlite' | 'state' | 'status' | 'step' | 'style' | 'subject' | 'submit' | 'sum' | 'text' | 'texture' | 'title' | 'tokens' | 'total' | 'transaction' | 'transfer' | 'transferable' | 'traverse' | 'true' | 'type' | 'update' | 'url' | 'usd' | 'video' | 'where' | 'width' | 'write' | 'years' | string;
+export type FieldName = 'alt' | 'and' | 'append' | 'approve' | 'as' | 'ascending' | 'assert' | 'assets' | 'assign' | 'authenticated' | 'authorization' | 'average' | 'budget' | 'cardinality' | 'category' | 'collection' | 'color' | 'comfortable' | 'compact' | 'compute' | 'contains' | 'content' | 'conversation' | 'count' | 'create' | 'currency' | 'data' | 'date' | 'days' | 'default' | 'delete' | 'descending' | 'description' | 'designSystem' | 'destructive' | 'disabled' | 'duration' | 'emit' | 'empty' | 'enabled' | 'enum' | 'error' | 'event' | 'everyone' | 'exposeTo' | 'failures' | 'false' | 'field' | 'fields' | 'follow' | 'font' | 'form' | 'format' | 'from' | 'group' | 'has' | 'height' | 'hide' | 'hours' | 'icon' | 'idempotent' | 'illustration' | 'image' | 'immutable' | 'invocation' | 'invoke' | 'kb' | 'key' | 'kind' | 'label' | 'let' | 'limit' | 'loading' | 'local' | 'locale' | 'locales' | 'localization' | 'logo' | 'many' | 'maximum' | 'mcp' | 'merge' | 'message' | 'metadata' | 'milliseconds' | 'minimum' | 'minutes' | 'modes' | 'mutability' | 'mutable' | 'not' | 'null' | 'offset' | 'onCreate' | 'one' | 'optional' | 'optionalOne' | 'options' | 'or' | 'order' | 'owner' | 'page' | 'parent' | 'part' | 'password' | 'path' | 'percent' | 'permission' | 'placeholder' | 'principal' | 'public' | 'query' | 'read' | 'readOnly' | 'reason' | 'reference' | 'reject' | 'related' | 'relationship' | 'remote' | 'resource' | 'restrict' | 'result' | 'retry' | 'return' | 'role' | 'roles' | 'scoped' | 'seconds' | 'secret' | 'select' | 'source' | 'sqlite' | 'state' | 'status' | 'step' | 'style' | 'subject' | 'submit' | 'sum' | 'text' | 'texture' | 'title' | 'tokens' | 'tool' | 'total' | 'transaction' | 'transfer' | 'transferable' | 'translation' | 'traverse' | 'true' | 'type' | 'update' | 'url' | 'usd' | 'video' | 'where' | 'width' | 'write' | 'years' | string;
 
 export function isFieldName(item: unknown): item is FieldName {
-    return item === 'compact' || item === 'comfortable' || item === 'where' || item === 'group' || item === 'order' || item === 'limit' || item === 'offset' || item === 'select' || item === 'from' || item === 'as' || item === 'traverse' || item === 'optional' || item === 'ascending' || item === 'descending' || item === 'one' || item === 'optionalOne' || item === 'many' || item === 'page' || item === 'or' || item === 'and' || item === 'contains' || item === 'not' || item === 'count' || item === 'sum' || item === 'average' || item === 'minimum' || item === 'maximum' || item === 'true' || item === 'false' || item === 'null' || item === 'owner' || item === 'field' || item === 'compute' || item === 'exposeTo' || item === 'transaction' || item === 'create' || item === 'update' || item === 'delete' || item === 'assert' || item === 'invoke' || item === 'emit' || item === 'return' || item === 'let' || item === 'query' || item === 'message' || item === 'reference' || item === 'status' || item === 'total' || item === 'principal' || item === 'resource' || item === 'relationship' || item === 'permission' || item === 'authorization' || item === 'subject' || item === 'cardinality' || item === 'mutability' || item === 'onCreate' || item === 'immutable' || item === 'transferable' || item === 'mutable' || item === 'everyone' || item === 'authenticated' || item === 'restrict' || item === 'related' || item === 'scoped' || item === 'read' || item === 'fields' || item === 'write' || item === 'collection' || item === 'role' || item === 'parent' || item === 'assign' || item === 'transfer' || item === 'enabled' || item === 'disabled' || item === 'loading' || item === 'empty' || item === 'error' || item === 'retry' || item === 'url' || item === 'path' || item === 'state' || item === 'secret' || item === 'local' || item === 'remote' || item === 'budget' || item === 'category' || item === 'text' || item === 'conversation' || item === 'sqlite' || item === 'duration' || item === 'failures' || item === 'reason' || item === 'result' || item === 'event' || item === 'milliseconds' || item === 'seconds' || item === 'minutes' || item === 'hours' || item === 'days' || item === 'years' || item === 'usd' || item === 'kb' || item === 'percent' || item === 'invocation' || item === 'merge' || item === 'has' || item === 'append' || item === 'metadata' || item === 'label' || item === 'placeholder' || item === 'submit' || item === 'form' || item === 'style' || item === 'tokens' || item === 'modes' || item === 'default' || item === 'assets' || item === 'kind' || item === 'source' || item === 'alt' || item === 'designSystem' || item === 'enum' || item === 'options' || item === 'approve' || item === 'reject' || item === 'roles' || item === 'logo' || item === 'icon' || item === 'illustration' || item === 'font' || item === 'texture' || item === 'format' || item === 'currency' || item === 'locale' || item === 'title' || item === 'content' || item === 'date' || item === 'type' || item === 'image' || item === 'video' || item === 'color' || item === 'key' || item === 'password' || item === 'public' || item === 'height' || item === 'width' || item === 'step' || item === 'data' || item === 'part' || item === 'follow' || item === 'hide' || (typeof item === 'string' && (/[A-Za-z][A-Za-z0-9_]*/.test(item) || /`[A-Za-z][A-Za-z0-9_]*`/.test(item)));
+    return item === 'compact' || item === 'comfortable' || item === 'where' || item === 'group' || item === 'order' || item === 'limit' || item === 'offset' || item === 'select' || item === 'from' || item === 'as' || item === 'traverse' || item === 'optional' || item === 'ascending' || item === 'descending' || item === 'one' || item === 'optionalOne' || item === 'many' || item === 'page' || item === 'or' || item === 'and' || item === 'contains' || item === 'not' || item === 'count' || item === 'sum' || item === 'average' || item === 'minimum' || item === 'maximum' || item === 'true' || item === 'false' || item === 'null' || item === 'owner' || item === 'field' || item === 'compute' || item === 'exposeTo' || item === 'transaction' || item === 'create' || item === 'update' || item === 'delete' || item === 'assert' || item === 'invoke' || item === 'emit' || item === 'return' || item === 'let' || item === 'query' || item === 'message' || item === 'reference' || item === 'status' || item === 'total' || item === 'principal' || item === 'resource' || item === 'relationship' || item === 'permission' || item === 'authorization' || item === 'subject' || item === 'cardinality' || item === 'mutability' || item === 'onCreate' || item === 'immutable' || item === 'transferable' || item === 'mutable' || item === 'everyone' || item === 'authenticated' || item === 'restrict' || item === 'related' || item === 'scoped' || item === 'read' || item === 'fields' || item === 'write' || item === 'collection' || item === 'role' || item === 'parent' || item === 'assign' || item === 'transfer' || item === 'enabled' || item === 'disabled' || item === 'loading' || item === 'empty' || item === 'error' || item === 'retry' || item === 'url' || item === 'path' || item === 'state' || item === 'secret' || item === 'local' || item === 'remote' || item === 'budget' || item === 'category' || item === 'text' || item === 'conversation' || item === 'sqlite' || item === 'duration' || item === 'failures' || item === 'reason' || item === 'result' || item === 'event' || item === 'milliseconds' || item === 'seconds' || item === 'minutes' || item === 'hours' || item === 'days' || item === 'years' || item === 'usd' || item === 'kb' || item === 'percent' || item === 'invocation' || item === 'merge' || item === 'has' || item === 'append' || item === 'metadata' || item === 'label' || item === 'placeholder' || item === 'submit' || item === 'form' || item === 'style' || item === 'tokens' || item === 'modes' || item === 'default' || item === 'assets' || item === 'kind' || item === 'source' || item === 'alt' || item === 'designSystem' || item === 'enum' || item === 'options' || item === 'approve' || item === 'reject' || item === 'roles' || item === 'logo' || item === 'icon' || item === 'illustration' || item === 'font' || item === 'texture' || item === 'format' || item === 'currency' || item === 'locale' || item === 'title' || item === 'content' || item === 'date' || item === 'type' || item === 'image' || item === 'video' || item === 'color' || item === 'key' || item === 'password' || item === 'public' || item === 'height' || item === 'width' || item === 'step' || item === 'data' || item === 'part' || item === 'follow' || item === 'hide' || item === 'mcp' || item === 'tool' || item === 'description' || item === 'readOnly' || item === 'destructive' || item === 'idempotent' || item === 'localization' || item === 'translation' || item === 'locales' || (typeof item === 'string' && (/[A-Za-z][A-Za-z0-9_]*/.test(item) || /`[A-Za-z][A-Za-z0-9_]*`/.test(item)));
 }
 
 export interface FormField extends langium.AstNode {
@@ -2943,6 +2955,32 @@ export function isIncludedPermissionAuthorizationRule(item: unknown): item is In
     return reflection.isInstance(item, IncludedPermissionAuthorizationRule.$type);
 }
 
+/** Types into one field of the local state the component owns. */
+export interface InputRenderNode extends langium.AstNode {
+    readonly $container: ComponentDeclaration | ComponentInstance | ConditionalRenderNode | GestureRenderNode | GridRenderNode | OverlayRenderNode | RepeatRenderNode | ScrollRenderNode | SlotFill | SlotRenderNode | SplitRenderNode | StackRenderNode | ViewDeclaration;
+    readonly $type: 'InputRenderNode';
+    appearance?: RenderAppearance;
+    field: string;
+    identity?: string;
+    label?: string;
+    placeholder?: string;
+    state: langium.Reference<LocalStateDeclaration>;
+}
+
+export const InputRenderNode = {
+    $type: 'InputRenderNode',
+    appearance: 'appearance',
+    field: 'field',
+    identity: 'identity',
+    label: 'label',
+    placeholder: 'placeholder',
+    state: 'state'
+} as const;
+
+export function isInputRenderNode(item: unknown): item is InputRenderNode {
+    return reflection.isInstance(item, InputRenderNode.$type);
+}
+
 export interface IntegerLiteralType extends langium.AstNode {
     readonly $container: ComponentProp | EventField | ExternFunctionDeclaration | ExternHandlerDeclaration | ExternParameter | FieldDeclaration | FunctionDeclaration | IdentityClaim | IntegrationOperation | ListType | LocalStateField | MigrationAdd | MutationDeclaration | MutationInput | MutationParameter | ObjectTypeField | OptionalType | QueryParameter | QueryResult | TypeDeclaration | UnionType;
     readonly $type: 'IntegerLiteralType';
@@ -3262,6 +3300,42 @@ export function isLiteralType(item: unknown): item is LiteralType {
     return reflection.isInstance(item, LiteralType.$type);
 }
 
+export interface LocaleHandler extends langium.AstNode {
+    readonly $container: ButtonRenderNode;
+    readonly $type: 'LocaleHandler';
+    locale: string;
+}
+
+export const LocaleHandler = {
+    $type: 'LocaleHandler',
+    locale: 'locale'
+} as const;
+
+export function isLocaleHandler(item: unknown): item is LocaleHandler {
+    return reflection.isInstance(item, LocaleHandler.$type);
+}
+
+export interface LocalizationDeclaration extends langium.AstNode {
+    readonly $container: Model | ModuleDeclaration;
+    readonly $type: 'LocalizationDeclaration';
+    defaultLocale: string;
+    identity?: string;
+    locales: Array<string>;
+    name: string;
+}
+
+export const LocalizationDeclaration = {
+    $type: 'LocalizationDeclaration',
+    defaultLocale: 'defaultLocale',
+    identity: 'identity',
+    locales: 'locales',
+    name: 'name'
+} as const;
+
+export function isLocalizationDeclaration(item: unknown): item is LocalizationDeclaration {
+    return reflection.isInstance(item, LocalizationDeclaration.$type);
+}
+
 export interface LocalStateDeclaration extends langium.AstNode {
     readonly $container: Model | ModuleDeclaration;
     readonly $type: 'LocalStateDeclaration';
@@ -3298,6 +3372,54 @@ export const LocalStateField = {
 
 export function isLocalStateField(item: unknown): item is LocalStateField {
     return reflection.isInstance(item, LocalStateField.$type);
+}
+
+export interface McpExposure extends langium.AstNode {
+    readonly $container: ActionDeclaration | QueryDeclaration;
+    readonly $type: 'McpExposure';
+    capabilities: Array<langium.Reference<CapabilityDeclaration>>;
+    description?: string;
+    destructive?: string;
+    idempotent?: string;
+    readOnly?: string;
+    title?: string;
+    toolName?: string;
+}
+
+export const McpExposure = {
+    $type: 'McpExposure',
+    capabilities: 'capabilities',
+    description: 'description',
+    destructive: 'destructive',
+    idempotent: 'idempotent',
+    readOnly: 'readOnly',
+    title: 'title',
+    toolName: 'toolName'
+} as const;
+
+export function isMcpExposure(item: unknown): item is McpExposure {
+    return reflection.isInstance(item, McpExposure.$type);
+}
+
+export interface McpServerDeclaration extends langium.AstNode {
+    readonly $container: Model | ModuleDeclaration;
+    readonly $type: 'McpServerDeclaration';
+    identity?: string;
+    instructions?: string;
+    name: string;
+    title?: string;
+}
+
+export const McpServerDeclaration = {
+    $type: 'McpServerDeclaration',
+    identity: 'identity',
+    instructions: 'instructions',
+    name: 'name',
+    title: 'title'
+} as const;
+
+export function isMcpServerDeclaration(item: unknown): item is McpServerDeclaration {
+    return reflection.isInstance(item, McpServerDeclaration.$type);
 }
 
 export interface MigrationAdd extends langium.AstNode {
@@ -3979,10 +4101,10 @@ export function isPrimitiveType(item: unknown): item is PrimitiveType {
     return reflection.isInstance(item, PrimitiveType.$type);
 }
 
-export type PrimitiveTypeName = 'boolean' | 'date' | 'decimal' | 'integer' | 'string' | 'timestamp';
+export type PrimitiveTypeName = 'boolean' | 'date' | 'decimal' | 'integer' | 'string' | 'text' | 'timestamp';
 
 export function isPrimitiveTypeName(item: unknown): item is PrimitiveTypeName {
-    return item === 'string' || item === 'integer' || item === 'decimal' || item === 'boolean' || item === 'date' || item === 'timestamp';
+    return item === 'string' || item === 'integer' || item === 'decimal' || item === 'boolean' || item === 'date' || item === 'timestamp' || item === 'text';
 }
 
 export interface ProcessCompensation extends langium.AstNode {
@@ -4144,6 +4266,7 @@ export interface QueryDeclaration extends langium.AstNode {
     groups: Array<Expression>;
     identity?: string;
     limit?: Expression;
+    mcp?: McpExposure;
     name: string;
     offset?: Expression;
     orderings: Array<QueryOrdering>;
@@ -4163,6 +4286,7 @@ export const QueryDeclaration = {
     groups: 'groups',
     identity: 'identity',
     limit: 'limit',
+    mcp: 'mcp',
     name: 'name',
     offset: 'offset',
     orderings: 'orderings',
@@ -4241,10 +4365,10 @@ export function isQueryParameter(item: unknown): item is QueryParameter {
     return reflection.isInstance(item, QueryParameter.$type);
 }
 
-export type QueryPathRoot = 'as' | 'ascending' | 'budget' | 'currency' | 'data' | 'descending' | 'disabled' | 'empty' | 'enabled' | 'error' | 'event' | 'format' | 'from' | 'group' | 'limit' | 'loading' | 'locale' | 'many' | 'offset' | 'one' | 'optional' | 'optionalOne' | 'order' | 'owner' | 'page' | 'path' | 'principal' | 'reference' | 'resource' | 'result' | 'retry' | 'select' | 'session' | 'state' | 'status' | 'total' | 'traverse' | 'url' | 'where' | string;
+export type QueryPathRoot = 'as' | 'ascending' | 'budget' | 'currency' | 'data' | 'descending' | 'description' | 'destructive' | 'disabled' | 'empty' | 'enabled' | 'error' | 'event' | 'format' | 'from' | 'group' | 'idempotent' | 'limit' | 'loading' | 'locale' | 'locales' | 'localization' | 'many' | 'mcp' | 'offset' | 'one' | 'optional' | 'optionalOne' | 'order' | 'owner' | 'page' | 'path' | 'principal' | 'readOnly' | 'reference' | 'resource' | 'result' | 'retry' | 'select' | 'session' | 'state' | 'status' | 'tool' | 'total' | 'translation' | 'traverse' | 'url' | 'where' | string;
 
 export function isQueryPathRoot(item: unknown): item is QueryPathRoot {
-    return item === 'data' || item === 'state' || item === 'session' || item === 'principal' || item === 'resource' || item === 'where' || item === 'group' || item === 'order' || item === 'limit' || item === 'offset' || item === 'select' || item === 'from' || item === 'as' || item === 'traverse' || item === 'optional' || item === 'ascending' || item === 'descending' || item === 'one' || item === 'optionalOne' || item === 'many' || item === 'page' || item === 'owner' || item === 'status' || item === 'total' || item === 'reference' || item === 'enabled' || item === 'disabled' || item === 'loading' || item === 'empty' || item === 'error' || item === 'retry' || item === 'url' || item === 'path' || item === 'budget' || item === 'event' || item === 'result' || item === 'format' || item === 'currency' || item === 'locale' || (typeof item === 'string' && (/[A-Za-z][A-Za-z0-9_]*/.test(item) || /`[A-Za-z][A-Za-z0-9_]*`/.test(item)));
+    return item === 'data' || item === 'state' || item === 'session' || item === 'principal' || item === 'resource' || item === 'where' || item === 'group' || item === 'order' || item === 'limit' || item === 'offset' || item === 'select' || item === 'from' || item === 'as' || item === 'traverse' || item === 'optional' || item === 'ascending' || item === 'descending' || item === 'one' || item === 'optionalOne' || item === 'many' || item === 'page' || item === 'owner' || item === 'status' || item === 'total' || item === 'reference' || item === 'enabled' || item === 'disabled' || item === 'loading' || item === 'empty' || item === 'error' || item === 'retry' || item === 'url' || item === 'path' || item === 'budget' || item === 'event' || item === 'result' || item === 'format' || item === 'currency' || item === 'locale' || item === 'mcp' || item === 'tool' || item === 'description' || item === 'readOnly' || item === 'destructive' || item === 'idempotent' || item === 'localization' || item === 'translation' || item === 'locales' || (typeof item === 'string' && (/[A-Za-z][A-Za-z0-9_]*/.test(item) || /`[A-Za-z][A-Za-z0-9_]*`/.test(item)));
 }
 
 export interface QueryResult extends langium.AstNode {
@@ -4424,7 +4548,7 @@ export function isRelationshipAuthorizationRule(item: unknown): item is Relation
 }
 
 export interface RenderAppearance extends langium.AstNode {
-    readonly $container: AssetRenderNode | ButtonRenderNode | FormRenderNode | ImageRenderNode | StackRenderNode | TextRenderNode;
+    readonly $container: AssetRenderNode | ButtonRenderNode | FormRenderNode | ImageRenderNode | InputRenderNode | StackRenderNode | TextRenderNode;
     readonly $type: 'RenderAppearance';
     density?: string;
     emphasis?: string;
@@ -4444,7 +4568,7 @@ export function isRenderAppearance(item: unknown): item is RenderAppearance {
     return reflection.isInstance(item, RenderAppearance.$type);
 }
 
-export type RenderHandler = DispatchHandler | NavigateHandler | SetStateHandler;
+export type RenderHandler = DispatchHandler | LocaleHandler | NavigateHandler | SetStateHandler;
 
 export const RenderHandler = {
     $type: 'RenderHandler'
@@ -4454,7 +4578,7 @@ export function isRenderHandler(item: unknown): item is RenderHandler {
     return reflection.isInstance(item, RenderHandler.$type);
 }
 
-export type RenderNode = AssetRenderNode | ButtonRenderNode | ComponentInstance | ConditionalRenderNode | FormRenderNode | GestureRenderNode | GridRenderNode | ImageRenderNode | OverlayRenderNode | RepeatRenderNode | ScrollRenderNode | SlotRenderNode | SplitRenderNode | StackRenderNode | TextRenderNode;
+export type RenderNode = AssetRenderNode | ButtonRenderNode | ComponentInstance | ConditionalRenderNode | FormRenderNode | GestureRenderNode | GridRenderNode | ImageRenderNode | InputRenderNode | OverlayRenderNode | RepeatRenderNode | ScrollRenderNode | SlotRenderNode | SplitRenderNode | StackRenderNode | TextRenderNode;
 
 export const RenderNode = {
     $type: 'RenderNode'
@@ -5348,6 +5472,44 @@ export function isTransactionDeclaration(item: unknown): item is TransactionDecl
     return reflection.isInstance(item, TransactionDeclaration.$type);
 }
 
+export interface TranslationDeclaration extends langium.AstNode {
+    readonly $container: Model | ModuleDeclaration;
+    readonly $type: 'TranslationDeclaration';
+    entries: Array<TranslationEntry>;
+    identity?: string;
+    locale: string;
+    name: string;
+}
+
+export const TranslationDeclaration = {
+    $type: 'TranslationDeclaration',
+    entries: 'entries',
+    identity: 'identity',
+    locale: 'locale',
+    name: 'name'
+} as const;
+
+export function isTranslationDeclaration(item: unknown): item is TranslationDeclaration {
+    return reflection.isInstance(item, TranslationDeclaration.$type);
+}
+
+export interface TranslationEntry extends langium.AstNode {
+    readonly $container: TranslationDeclaration;
+    readonly $type: 'TranslationEntry';
+    source: string;
+    target: string;
+}
+
+export const TranslationEntry = {
+    $type: 'TranslationEntry',
+    source: 'source',
+    target: 'target'
+} as const;
+
+export function isTranslationEntry(item: unknown): item is TranslationEntry {
+    return reflection.isInstance(item, TranslationEntry.$type);
+}
+
 export interface TypeDeclaration extends langium.AstNode {
     readonly $container: Model | ModuleDeclaration;
     readonly $type: 'TypeDeclaration';
@@ -5707,6 +5869,7 @@ export type SlopmissleAstType = {
     ImageRenderNode: ImageRenderNode
     ImportDeclaration: ImportDeclaration
     IncludedPermissionAuthorizationRule: IncludedPermissionAuthorizationRule
+    InputRenderNode: InputRenderNode
     IntegerLiteralType: IntegerLiteralType
     IntegerQueryLiteral: IntegerQueryLiteral
     IntegrationDeclaration: IntegrationDeclaration
@@ -5726,6 +5889,10 @@ export type SlopmissleAstType = {
     LiteralType: LiteralType
     LocalStateDeclaration: LocalStateDeclaration
     LocalStateField: LocalStateField
+    LocaleHandler: LocaleHandler
+    LocalizationDeclaration: LocalizationDeclaration
+    McpExposure: McpExposure
+    McpServerDeclaration: McpServerDeclaration
     MigrationAdd: MigrationAdd
     MigrationBackfill: MigrationBackfill
     MigrationDeclaration: MigrationDeclaration
@@ -5827,6 +5994,8 @@ export type SlopmissleAstType = {
     TextRenderNode: TextRenderNode
     TraitDeclaration: TraitDeclaration
     TransactionDeclaration: TransactionDeclaration
+    TranslationDeclaration: TranslationDeclaration
+    TranslationEntry: TranslationEntry
     TypeDeclaration: TypeDeclaration
     TypeExpression: TypeExpression
     UnaryExpression: UnaryExpression
@@ -5847,6 +6016,10 @@ export class SlopmissleAstReflection extends langium.AbstractAstReflection {
             properties: {
                 identity: {
                     name: ActionDeclaration.identity,
+                    optional: true
+                },
+                mcp: {
+                    name: ActionDeclaration.mcp,
                     optional: true
                 },
                 mutation: {
@@ -8099,6 +8272,35 @@ export class SlopmissleAstReflection extends langium.AbstractAstReflection {
             },
             superTypes: [AuthorizationRule.$type]
         },
+        InputRenderNode: {
+            name: InputRenderNode.$type,
+            properties: {
+                appearance: {
+                    name: InputRenderNode.appearance,
+                    optional: true
+                },
+                field: {
+                    name: InputRenderNode.field
+                },
+                identity: {
+                    name: InputRenderNode.identity,
+                    optional: true
+                },
+                label: {
+                    name: InputRenderNode.label,
+                    optional: true
+                },
+                placeholder: {
+                    name: InputRenderNode.placeholder,
+                    optional: true
+                },
+                state: {
+                    name: InputRenderNode.state,
+                    referenceType: LocalStateDeclaration.$type
+                }
+            },
+            superTypes: [RenderNode.$type]
+        },
         IntegerLiteralType: {
             name: IntegerLiteralType.$type,
             properties: {
@@ -8408,6 +8610,91 @@ export class SlopmissleAstReflection extends langium.AbstractAstReflection {
                 }
             },
             superTypes: []
+        },
+        LocaleHandler: {
+            name: LocaleHandler.$type,
+            properties: {
+                locale: {
+                    name: LocaleHandler.locale
+                }
+            },
+            superTypes: [RenderHandler.$type]
+        },
+        LocalizationDeclaration: {
+            name: LocalizationDeclaration.$type,
+            properties: {
+                defaultLocale: {
+                    name: LocalizationDeclaration.defaultLocale
+                },
+                identity: {
+                    name: LocalizationDeclaration.identity,
+                    optional: true
+                },
+                locales: {
+                    name: LocalizationDeclaration.locales,
+                    defaultValue: []
+                },
+                name: {
+                    name: LocalizationDeclaration.name
+                }
+            },
+            superTypes: [Declaration.$type]
+        },
+        McpExposure: {
+            name: McpExposure.$type,
+            properties: {
+                capabilities: {
+                    name: McpExposure.capabilities,
+                    defaultValue: [],
+                    referenceType: CapabilityDeclaration.$type
+                },
+                description: {
+                    name: McpExposure.description,
+                    optional: true
+                },
+                destructive: {
+                    name: McpExposure.destructive,
+                    optional: true
+                },
+                idempotent: {
+                    name: McpExposure.idempotent,
+                    optional: true
+                },
+                readOnly: {
+                    name: McpExposure.readOnly,
+                    optional: true
+                },
+                title: {
+                    name: McpExposure.title,
+                    optional: true
+                },
+                toolName: {
+                    name: McpExposure.toolName,
+                    optional: true
+                }
+            },
+            superTypes: []
+        },
+        McpServerDeclaration: {
+            name: McpServerDeclaration.$type,
+            properties: {
+                identity: {
+                    name: McpServerDeclaration.identity,
+                    optional: true
+                },
+                instructions: {
+                    name: McpServerDeclaration.instructions,
+                    optional: true
+                },
+                name: {
+                    name: McpServerDeclaration.name
+                },
+                title: {
+                    name: McpServerDeclaration.title,
+                    optional: true
+                }
+            },
+            superTypes: [Declaration.$type]
         },
         MigrationAdd: {
             name: MigrationAdd.$type,
@@ -9250,6 +9537,10 @@ export class SlopmissleAstReflection extends langium.AbstractAstReflection {
                 },
                 limit: {
                     name: QueryDeclaration.limit,
+                    optional: true
+                },
+                mcp: {
+                    name: QueryDeclaration.mcp,
                     optional: true
                 },
                 name: {
@@ -10339,6 +10630,38 @@ export class SlopmissleAstReflection extends langium.AbstractAstReflection {
                 }
             },
             superTypes: [Declaration.$type]
+        },
+        TranslationDeclaration: {
+            name: TranslationDeclaration.$type,
+            properties: {
+                entries: {
+                    name: TranslationDeclaration.entries,
+                    defaultValue: []
+                },
+                identity: {
+                    name: TranslationDeclaration.identity,
+                    optional: true
+                },
+                locale: {
+                    name: TranslationDeclaration.locale
+                },
+                name: {
+                    name: TranslationDeclaration.name
+                }
+            },
+            superTypes: [Declaration.$type]
+        },
+        TranslationEntry: {
+            name: TranslationEntry.$type,
+            properties: {
+                source: {
+                    name: TranslationEntry.source
+                },
+                target: {
+                    name: TranslationEntry.target
+                }
+            },
+            superTypes: []
         },
         TypeDeclaration: {
             name: TypeDeclaration.$type,

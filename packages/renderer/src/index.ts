@@ -43,7 +43,9 @@ export type RendererCommand =
       stateId: string;
       field: string;
       value: unknown;
-    };
+    }
+  /** Switch the language the application is read in. */
+  | { kind: "locale"; locale: string };
 
 export type RendererControlCommand = RendererCommand;
 
@@ -182,6 +184,15 @@ export type RendererPlanNode =
       alt: string;
     } & UiSemantics & RendererNodeIdentity)
   | ({
+      kind: "input";
+      stateId: string;
+      field: string;
+      inputType: "text" | "integer" | "decimal" | "boolean";
+      value: string | number | boolean | null;
+      label?: string | undefined;
+      placeholder?: string | undefined;
+    } & UiSemantics & RendererNodeIdentity)
+  | ({
       kind: "form";
       formId: string;
       title?: string | undefined;
@@ -290,6 +301,7 @@ const rendererCommandSchema: z.ZodType<RendererControlCommand> = z.discriminated
     field: z.string().min(1),
     value: z.unknown(),
   }).strict(),
+  z.object({ kind: z.literal("locale"), locale: z.string().min(1) }).strict(),
 ]);
 
 const rendererSemanticsSchema = {
@@ -329,6 +341,16 @@ export const rendererPlanNodeSchema: z.ZodType<RendererPlanNode> = z.lazy(() =>
       assetKind: z.enum(["logo", "icon", "illustration", "font", "texture"]),
       source: z.string().min(1),
       alt: z.string(),
+      ...rendererSemanticsSchema,
+    }).strict(),
+    z.object({
+      kind: z.literal("input"),
+      stateId: z.string().min(1),
+      field: z.string().min(1),
+      inputType: z.enum(["text", "integer", "decimal", "boolean"]),
+      value: z.union([z.string(), z.number(), z.boolean(), z.null()]),
+      label: z.string().min(1).optional(),
+      placeholder: z.string().min(1).optional(),
       ...rendererSemanticsSchema,
     }).strict(),
     z.object({
@@ -543,6 +565,24 @@ function lowerRuntimeNodes(
     const identity = `${path}.${index}`;
     const styleIdentity = node.styleId === undefined ? {} : { styleId: node.styleId };
     switch (node.kind) {
+      case "input":
+        return {
+          kind: "input",
+          nodeId: identity,
+          ...styleIdentity,
+          stateId: node.stateId,
+          field: node.field,
+          inputType: node.inputType,
+          // A field not yet typed into reads as empty, not as missing.
+          value: typeof node.value === "string" || typeof node.value === "number" || typeof node.value === "boolean"
+            ? node.value
+            : null,
+          ...(node.label === undefined ? {} : { label: node.label }),
+          ...(node.placeholder === undefined ? {} : { placeholder: node.placeholder }),
+          presentation: node.presentation,
+          accessibility: node.accessibility,
+          interaction: node.interaction,
+        };
       case "container":
         return {
           kind: "container",
@@ -648,6 +688,15 @@ function lowerRuntimeNodes(
                 field: node.handler.field,
                 value: node.handler.value,
               },
+              presentation: node.presentation,
+              accessibility: node.accessibility,
+              interaction: node.interaction,
+            } : node.handler.kind === "locale" ? {
+              kind: "control",
+              nodeId: identity,
+              ...styleIdentity,
+              label: node.label,
+              command: { kind: "locale", locale: node.handler.locale },
               presentation: node.presentation,
               accessibility: node.accessibility,
               interaction: node.interaction,
@@ -995,7 +1044,7 @@ export function assertRendererStyleTemplateCoverage(
     try {
       resolveRendererStyle(
         template,
-        node.kind === "asset" ? "text" : node.kind,
+        node.kind === "asset" ? "text" : node.kind === "input" ? "control" : node.kind,
         node.presentation,
         themeSelection,
       );
@@ -1148,6 +1197,19 @@ export interface RendererCollectionBinding<TNode> {
   semantics: RendererHostSemantics;
 }
 
+/** One typed field of local state, edited in place. */
+export interface RendererInputBinding {
+  stateId: string;
+  field: string;
+  inputType: "text" | "integer" | "decimal" | "boolean";
+  value: string | number | boolean | null;
+  label?: string | undefined;
+  placeholder?: string | undefined;
+  semantics: RendererHostSemantics;
+  /** Writes a new value; hosts pass the parsed value, never raw text for numbers. */
+  change(value: string | number | boolean): Promise<unknown>;
+}
+
 export interface RendererHost<TNode, TTarget> {
   name: string;
   capabilities: readonly UiCapability[];
@@ -1163,6 +1225,8 @@ export interface RendererHost<TNode, TTarget> {
   createImage(binding: RendererImageBinding): TNode;
   createAsset(binding: RendererAssetBinding): TNode;
   createControl(binding: RendererControlBinding): TNode;
+  /** Optional so existing hosts keep compiling; a plan with an input needs it. */
+  createInput?(binding: RendererInputBinding): TNode;
   createForm(binding: RendererFormBinding): TNode;
   createComponent(binding: RendererComponentBinding<TNode>): TNode;
   createSlot(
@@ -1188,6 +1252,7 @@ export interface RendererCommandHandler {
     command: Extract<RendererCommand, { kind: "collection" }>,
   ): unknown | Promise<unknown>;
   setState?(command: Extract<RendererCommand, { kind: "state" }>): unknown;
+  setLocale?(command: Extract<RendererCommand, { kind: "locale" }>): unknown;
   collectionAnchor?(anchor: RendererCollectionScrollAnchor): unknown;
   uploadAsset?(asset: string, selection: RendererUploadSelection): Promise<RendererUploadedAsset>;
 }
@@ -1307,6 +1372,22 @@ function realizePlan<TNode, TTarget>(
           alt: node.alt,
           semantics: semantics("text", node),
         });
+      case "input": {
+        if (!host.createInput) throw new Error(`Renderer host ${host.name} cannot draw text inputs`);
+        const input = node;
+        return host.createInput({
+          stateId: input.stateId,
+          field: input.field,
+          inputType: input.inputType,
+          value: input.value,
+          ...(input.label === undefined ? {} : { label: input.label }),
+          ...(input.placeholder === undefined ? {} : { placeholder: input.placeholder }),
+          semantics: semantics("control", input),
+          change: (value) => Promise.resolve(commands.setState
+            ? commands.setState({ kind: "state", stateId: input.stateId, field: input.field, value })
+            : Promise.reject(new Error("No local state command handler"))),
+        });
+      }
       case "control":
         return host.createControl({
           label: node.label,
@@ -1321,6 +1402,10 @@ function realizePlan<TNode, TTarget>(
                   ? commands.setState
                     ? commands.setState(node.command)
                     : Promise.reject(new Error("No local state command handler"))
+                  : node.command.kind === "locale"
+                    ? commands.setLocale
+                      ? commands.setLocale(node.command)
+                      : Promise.reject(new Error("No locale command handler"))
                   : commands.collection
                     ? commands.collection(node.command)
                     : Promise.reject(new Error("No collection command handler")),
@@ -1708,6 +1793,7 @@ export type InMemoryRendererNode =
   | { kind: "image"; binding: RendererImageBinding }
   | { kind: "control"; binding: RendererControlBinding }
   | { kind: "form"; binding: RendererFormBinding }
+  | { kind: "input"; binding: RendererInputBinding }
   | {
       kind: "component";
       binding: RendererComponentBinding<InMemoryRendererNode>;
@@ -1784,6 +1870,7 @@ export const inMemoryRendererHost: RendererHost<
   createAsset: (binding) => ({ kind: "asset", binding }),
   createControl: (binding) => ({ kind: "control", binding }),
   createForm: (binding) => ({ kind: "form", binding }),
+  createInput: (binding) => ({ kind: "input", binding }),
   createComponent: (binding) => ({ kind: "component", binding }),
   createSlot: (name, fallback, semantics) => ({
     kind: "slot",
@@ -1995,6 +2082,10 @@ export function snapshotInMemoryRenderer(
       };
     }
     if (node.kind === "asset" || node.kind === "image") return node;
+    if (node.kind === "input") {
+      const { change: _change, ...binding } = node.binding;
+      return { kind: "input", ...binding };
+    }
     return {
       kind: "component",
       instanceId: node.binding.instanceId,

@@ -160,6 +160,7 @@ function typeScriptType(
     case "primitive":
       switch (valueType.name) {
         case "string":
+        case "text":
         case "date":
         case "timestamp":
           return "string";

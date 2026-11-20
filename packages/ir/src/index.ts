@@ -28,6 +28,9 @@ import {
   componentNodeSchema,
   configurationNodeSchema,
   featureFlagNodeSchema,
+  localizationNodeSchema,
+  translationNodeSchema,
+  mcpServerNodeSchema,
   outboxNodeSchema,
   derivedStateNodeSchema,
   designTokenNodeSchema,
@@ -96,6 +99,7 @@ import {
 } from "./layers/index.js";
 
 export * from "./base.js";
+export * from "./localization.js";
 export * from "./expression.js";
 export * from "./provider.js";
 export * from "./retrieval.js";
@@ -163,6 +167,9 @@ const nodeSchemaOptions = [
   vectorAdapterNodeSchema,
   configurationNodeSchema,
   featureFlagNodeSchema,
+  localizationNodeSchema,
+  translationNodeSchema,
+  mcpServerNodeSchema,
   outboxNodeSchema,
   rateLimitNodeSchema,
   idempotencyPolicyNodeSchema,
@@ -465,6 +472,9 @@ export const applicationIrEdgeRules: Record<Edge["kind"], ReadonlyArray<readonly
     ["application", "searchAdapter"],
     ["application", "configuration"],
     ["application", "outbox"],
+    ["application", "mcpServer"],
+    ["application", "localization"],
+    ["application", "translation"],
     ["application", "featureFlag"],
     ["application", "agent"],
     ["application", "handoff"],
@@ -688,7 +698,7 @@ function primitiveName(
 ): "string" | "integer" | "decimal" | "boolean" | "date" | "timestamp" | undefined {
   const resolved = resolveNamedType(expression, nodes);
   if (!resolved) return undefined;
-  if (resolved.kind === "primitive") return resolved.name;
+  if (resolved.kind === "primitive") return resolved.name === "text" ? "string" : resolved.name;
   if (allowOptional && resolved.kind === "optional") {
     return primitiveName(resolved.value, nodes, false);
   }
@@ -2060,6 +2070,16 @@ function interfaceTypeAssignable(
   if (actual === undefined || actual === "unknown") return true;
   const resolvedExpected = resolveNamedType(expected, nodes);
   if (actual === null) return resolvedExpected?.kind === "optional";
+  // `text` takes text or a string (data shown as given). The reverse is not
+  // allowed: translated words must never become data.
+  const expectedBase = resolvedExpected?.kind === "optional" ? resolveNamedType(resolvedExpected.value, nodes) : resolvedExpected;
+  if (expectedBase?.kind === "primitive" && expectedBase.name === "text") {
+    const resolvedActual = resolveNamedType(actual, nodes);
+    const actualBase = resolvedActual?.kind === "optional" ? resolveNamedType(resolvedActual.value, nodes) : resolvedActual;
+    if (actualBase?.kind === "primitive" && (actualBase.name === "string" || actualBase.name === "text")) {
+      return resolvedActual?.kind !== "optional" || resolvedExpected?.kind === "optional";
+    }
+  }
   if (resolvedExpected?.kind === "optional") {
     const resolvedActual = resolveNamedType(actual, nodes);
     return (
@@ -2346,6 +2366,26 @@ function validateInterfaceRenderTree(
             });
           }
         }
+        continue;
+      }
+      if (renderNode.kind === "input") {
+        const state = nodes.get(renderNode.stateId);
+        const field = state?.kind === "localState"
+          ? state.fields.find((candidate) => candidate.name === renderNode.field)
+          : undefined;
+        const owned = state?.kind === "localState" && ir.edges.some(
+          (edge) => edge.kind === "ownedBy" && edge.from === state.id && edge.to === owner.id,
+        );
+        if (!field || !owned) diagnostics.push({
+          code: "UNKNOWN_INTERFACE_PATH",
+          message: `${owner.kind} ${owner.id} cannot type into local state ${renderNode.stateId}.${renderNode.field}`,
+          targetId: owner.id,
+        });
+        else if (!["string", "integer", "decimal", "boolean"].includes(primitiveName(field.valueType, nodes, true) ?? "")) diagnostics.push({
+          code: "INPUT_FIELD_NOT_TYPEABLE",
+          message: `${owner.kind} ${owner.id} input ${renderNode.stateId}.${renderNode.field} must be a string, integer, decimal or boolean field`,
+          targetId: owner.id,
+        });
         continue;
       }
       if (renderNode.kind === "button") {

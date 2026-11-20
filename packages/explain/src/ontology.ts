@@ -121,6 +121,7 @@ const placementByKind: Readonly<Record<string, Readonly<{ category: Category; re
   predicate: { category: "behaviour", reach: "catalogue" },
   handler: { category: "behaviour", reach: "catalogue" },
   integration: { category: "behaviour", reach: "catalogue" },
+  mcpServer: { category: "behaviour", reach: "catalogue" },
   webhook: { category: "behaviour", reach: "flow" },
   agent: { category: "behaviour", reach: "catalogue" },
   handoff: { category: "behaviour", reach: "catalogue" },
@@ -171,6 +172,8 @@ const placementByKind: Readonly<Record<string, Readonly<{ category: Category; re
   designAsset: { category: "appearance", reach: "catalogue" },
   designSystem: { category: "appearance", reach: "catalogue" },
   designStyle: { category: "appearance", reach: "catalogue" },
+  localization: { category: "appearance", reach: "catalogue" },
+  translation: { category: "appearance", reach: "catalogue" },
 
   // -- infrastructure: where the app runs and what it runs against. --------
   persistence: { category: "infrastructure", reach: "catalogue" },

@@ -134,6 +134,7 @@ const familyByKind: Readonly<Record<string, Family>> = {
   predicate: "moves",
   handler: "moves",
   integration: "moves",
+  mcpServer: "moves",
   webhook: "moves",
   agent: "moves",
   handoff: "moves",
@@ -175,6 +176,8 @@ const familyByKind: Readonly<Record<string, Family>> = {
   designAsset: "look",
   designSystem: "look",
   designStyle: "look",
+  localization: "look",
+  translation: "look",
 
   // plumbing - runtime wiring nobody reads for meaning.
   persistence: "plumbing",

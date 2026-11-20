@@ -68,7 +68,8 @@ seven-layer core, the main extensions are:
 | Domain and runtime extensions | `function`, `externFunction`, `externHandler` |
 | Retrieval | `searchIndex`, `vectorIndex`, `embeddingProvider` |
 | Runtime resources | `asset`, `blobStore`, `queryCache`, `keyValueStore` |
-| Operations | `schedule`, `configuration`, `featureFlag`, `outbox`, `rateLimit`, `idempotencyPolicy`, `webhook`, `audit` |
+| Languages | `localization`, `translation` |
+| Operations | `schedule`, `configuration`, `featureFlag`, `outbox`, `mcpServer`, `rateLimit`, `idempotencyPolicy`, `webhook`, `audit` |
 | Deployment | `blobAdapter`, `cacheAdapter`, `keyValueAdapter`, `schedulerAdapter`, `searchAdapter`, `vectorAdapter` |
 | Agents and orchestration | `agent`, `handoff`, `process`, `consistency`, `saga` |
 | Evolution and collaboration | `migration`, `deprecation`, `sync`, `collaboration` |
@@ -554,6 +555,26 @@ button "Invite the crowd" disabled when data.total > 0 dispatches Invite
 ```
 
 DOM hosts set `disabled` (or `aria-disabled` on a link) and ignore presses; Expo disables the pressable. A label that changes while an action runs, or an inline failure message, needs no extra syntax: read `actionState.<Action>.pending(...)` or `.error(...)` in a `when` or a `text`.
+
+### Inputs bound to local state
+
+`input State.field` types straight into a field of the component's own local state, with no form and no action:
+
+```slopmissle
+component Finder {
+  stack vertical {
+    input Search.query label "Search" placeholder "Name"
+    input Search.urgent label "Urgent only"
+  }
+}
+localState Search {
+  owner Finder
+  field query: string
+  field urgent: boolean
+}
+```
+
+The field's type picks the control: `string` is a text field, `integer` and `decimal` are number fields (a value that is not yet a number, such as an empty field, leaves the state unchanged), and `boolean` is a checkbox on the web and a switch on Expo. Expressions read what was typed as `state.query`, so queries, `when` branches and derived state can react to it. Compilation requires the component to own the state and the field to be one of those four types.
 
 ### Optimistic actions
 

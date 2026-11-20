@@ -288,6 +288,27 @@ const entries: readonly Label[] = [
     astType: "IntegrationDeclaration",
   },
   {
+    keyword: "localization",
+    human: "languages",
+    gloss: "The languages the app is offered in, and which one the screens are written in.",
+    aliases: ["localization", "languages", "locales", "i18n", "internationalization", "language", "default language"],
+    astType: "LocalizationDeclaration",
+  },
+  {
+    keyword: "translation",
+    human: "translation",
+    gloss: "The text of the app in one more language, keyed by what the screens say in the default one.",
+    aliases: ["translation", "translations", "translated text", "strings", "messages", "l10n", "wording"],
+    astType: "TranslationDeclaration",
+  },
+  {
+    keyword: "mcpServer",
+    human: "AI tool server",
+    gloss: "Tells AI clients what the app is for. The queries and actions they may call are the ones marked with mcp.",
+    aliases: ["mcpserver", "mcp", "mcp server", "ai tools", "tool server", "model context protocol", "agent access", "assistant", "tools"],
+    astType: "McpServerDeclaration",
+  },
+  {
     keyword: "webhook",
     human: "events over http",
     gloss: "Sends or receives events over signed HTTP, with secrets, retries or replay window.",

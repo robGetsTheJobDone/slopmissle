@@ -93,7 +93,7 @@ describe("flow-model kind vocabulary", () => {
   const kinds = grammarDeclarationKinds();
 
   it("classifies exactly the grammar's declaration keywords", () => {
-    expect(kinds.size).toBe(79);
+    expect(kinds.size).toBe(82);
     expect([...kinds].sort()).toEqual([...declarationKinds].sort());
   });
 

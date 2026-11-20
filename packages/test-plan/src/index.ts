@@ -125,7 +125,7 @@ function generatorFor(expression: TypeExpression, graph: Graph): TestValueGenera
   if (!resolved) return { kind: "json" };
   switch (resolved.kind) {
     case "primitive":
-      return { kind: resolved.name };
+      return { kind: resolved.name === "text" ? "string" : resolved.name };
     case "literal":
       return { kind: "literal", value: resolved.value };
     case "reference":

@@ -252,6 +252,8 @@ const uiPrimitive: Record<UiNode["kind"], RendererPrimitive> = {
   image: "image",
   form: "form",
   control: "control",
+  // An input is styled as a control by every template.
+  input: "control",
   repeat: "collection",
   conditional: "fragment",
   component: "component",

@@ -194,6 +194,8 @@ export interface ApplicationPackageContext {
     /** Actions that hide an item from a list before the server answers. */
     optimisticActions: Record<string, { query: string; itemField: string; inputName: string }>;
     eventRoutes: Record<string, { queries: string[] }>;
+    /** The MCP tools this application offers, or null when nothing opted in. */
+    mcp: ApplicationMcpManifest | null;
     authentication: ApplicationIr["authentication"];
     security: {
       roleCapabilities: Record<string, string[]>;
@@ -210,6 +212,30 @@ export interface ApplicationPackageContext {
       authorization: ApplicationIr["authorization"];
     };
   };
+}
+
+export type McpJsonSchema = Record<string, unknown>;
+
+export interface ApplicationMcpTool {
+  name: string;
+  title?: string;
+  description: string;
+  /** What the tool runs: a query by name, or an action by name. */
+  kind: "query" | "action";
+  target: string;
+  readOnly: boolean;
+  destructive: boolean;
+  idempotent: boolean;
+  /** Capabilities an MCP caller needs on top of the target's own rules. */
+  capabilities: string[];
+  inputSchema: McpJsonSchema;
+}
+
+export interface ApplicationMcpManifest {
+  name: string;
+  title: string;
+  instructions?: string;
+  tools: ApplicationMcpTool[];
 }
 
 export interface ApplicationTargetContributor {
@@ -236,6 +262,147 @@ export class ApplicationTargetCompatibilityError extends Error {
     super(issues.join("\n"));
     this.name = "ApplicationTargetCompatibilityError";
   }
+}
+
+type IrTypeExpression = NonNullable<Extract<Node, { kind: "mutation" }>["resultType"]>;
+
+/** JSON Schema for one declared parameter type, as an MCP client expects it. */
+function mcpJsonSchemaForType(
+  valueType: IrTypeExpression,
+  nodes: ReadonlyMap<string, Node>,
+  seen: ReadonlySet<string> = new Set(),
+): McpJsonSchema {
+  switch (valueType.kind) {
+    case "primitive":
+      switch (valueType.name) {
+        case "integer": return { type: "integer" };
+        case "decimal": return { type: "number" };
+        case "boolean": return { type: "boolean" };
+        case "date": return { type: "string", format: "date" };
+        case "timestamp": return { type: "string", format: "date-time" };
+        default: return { type: "string" };
+      }
+    case "literal":
+      return valueType.value === null ? { type: "null" } : { const: valueType.value };
+    case "optional": {
+      const inner = mcpJsonSchemaForType(valueType.value, nodes, seen);
+      return { anyOf: [inner, { type: "null" }] };
+    }
+    case "list":
+      return { type: "array", items: mcpJsonSchemaForType(valueType.item, nodes, seen) };
+    case "reference": {
+      const entity = nodes.get(valueType.entityId);
+      return { type: "string", description: `The id of a ${entity?.name ?? "record"}` };
+    }
+    case "object":
+      return {
+        type: "object",
+        properties: Object.fromEntries(valueType.fields.map((field) => [
+          field.name,
+          mcpJsonSchemaForType(field.valueType, nodes, seen),
+        ])),
+        required: valueType.fields.filter((field) => field.valueType.kind !== "optional").map((field) => field.name),
+        additionalProperties: false,
+      };
+    case "union":
+      return { anyOf: valueType.members.map((member) => mcpJsonSchemaForType(member, nodes, seen)) };
+    case "named": {
+      const named = nodes.get(valueType.typeId);
+      // A type that refers back to itself stays open rather than recursing forever.
+      if (named?.kind !== "type" || seen.has(named.id)) return {};
+      return mcpJsonSchemaForType(named.value, nodes, new Set([...seen, named.id]));
+    }
+  }
+}
+
+/** The MCP tools an application offers: its queries and actions marked `mcp`. */
+export function createApplicationMcpManifest(application: ApplicationIr): ApplicationMcpManifest | null {
+  const names = new Map(application.nodes.map((node) => [node.id, node]));
+  const root = names.get(application.root);
+  return mcpManifest(application, root?.name ?? "Application", (id) => {
+    const node = names.get(id);
+    return node?.kind === "capability" ? node.name : undefined;
+  });
+}
+
+function mcpManifest(
+  application: ApplicationIr,
+  applicationName: string,
+  capabilityName: (id: string) => string | undefined,
+): ApplicationMcpManifest | null {
+  const nodes = new Map(application.nodes.map((node) => [node.id, node]));
+  const capabilities = (ids: readonly string[]): string[] => ids
+    .map(capabilityName)
+    .filter((name): name is string => name !== undefined)
+    .sort();
+  const inputSchema = (
+    parameters: ReadonlyArray<{ name: string; valueType: IrTypeExpression; required: boolean; defaultValue?: unknown }>,
+  ): McpJsonSchema => ({
+    type: "object",
+    properties: Object.fromEntries(parameters.map((parameter) => [
+      parameter.name,
+      {
+        ...mcpJsonSchemaForType(parameter.valueType, nodes),
+        ...(parameter.defaultValue === undefined ? {} : { default: parameter.defaultValue }),
+      },
+    ])),
+    required: parameters.filter((parameter) => parameter.required).map((parameter) => parameter.name),
+    additionalProperties: false,
+  });
+  const tools: ApplicationMcpTool[] = [];
+  for (const node of application.nodes) {
+    if (node.kind === "query" && node.mcp) {
+      tools.push({
+        name: node.mcp.tool,
+        ...(node.mcp.title === undefined ? {} : { title: node.mcp.title }),
+        description: node.mcp.description,
+        kind: "query",
+        target: node.name,
+        readOnly: node.mcp.readOnly,
+        destructive: node.mcp.destructive,
+        idempotent: node.mcp.idempotent,
+        capabilities: capabilities(node.mcp.capabilityIds),
+        inputSchema: inputSchema(node.parameters.map((parameter) => ({
+          name: parameter.name,
+          valueType: parameter.valueType,
+          required: parameter.defaultValue === undefined && parameter.valueType.kind !== "optional",
+          ...(parameter.defaultValue === undefined ? {} : { defaultValue: parameter.defaultValue }),
+        }))),
+      });
+    }
+    if (node.kind === "action" && node.mcp) {
+      const invocation = application.edges.find((edge) => edge.kind === "invokes" && edge.from === node.id);
+      const mutation = invocation ? nodes.get(invocation.to) : undefined;
+      tools.push({
+        name: node.mcp.tool,
+        ...(node.mcp.title === undefined ? {} : { title: node.mcp.title }),
+        description: node.mcp.description,
+        kind: "action",
+        target: node.name,
+        readOnly: node.mcp.readOnly,
+        destructive: node.mcp.destructive,
+        idempotent: node.mcp.idempotent,
+        capabilities: capabilities(node.mcp.capabilityIds),
+        inputSchema: inputSchema(mutation?.kind === "mutation"
+          ? mutation.inputs.map((input) => ({
+              name: input.name,
+              valueType: input.valueType,
+              required: input.required && input.valueType.kind !== "optional",
+            }))
+          : []),
+      });
+    }
+  }
+  if (tools.length === 0) return null;
+  const server = application.nodes.find(
+    (node): node is Extract<Node, { kind: "mcpServer" }> => node.kind === "mcpServer",
+  );
+  return {
+    name: server?.name ?? applicationName,
+    title: server?.title ?? applicationName,
+    ...(server?.instructions === undefined ? {} : { instructions: server.instructions }),
+    tools: tools.sort((left, right) => left.name.localeCompare(right.name)),
+  };
 }
 
 function createContext(
@@ -348,6 +515,7 @@ function createContext(
       const invocation = application.edges.find((edge) => edge.kind === "invokes" && edge.from === action.id);
       return [action.name, invocation ? requiredCapabilities(invocation.to) : []];
     }));
+  const mcp = mcpManifest(application, applicationName, capabilityName);
   const policies = application.nodes.filter(
     (node): node is Extract<Node, { kind: "policy" }> => node.kind === "policy",
   );
@@ -492,6 +660,7 @@ function createContext(
       actions,
       optimisticActions,
       eventRoutes,
+      mcp,
       authentication: resolvedApplication.authentication,
       security: {
         roleCapabilities,

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { irIdSchema, namedNodeShape } from "../base.js";
+import { irIdSchema, mcpExposureSchema, namedNodeShape } from "../base.js";
 import { expressionSchema, type Expression } from "../expression.js";
 import { typeExpressionSchema } from "./domain.js";
 
@@ -13,6 +13,7 @@ export const dataStubNodeSchema = z.object({
 export const queryNodeSchema = z.object({
   ...namedNodeShape,
   kind: z.literal("query"),
+  mcp: mcpExposureSchema.optional(),
   parameters: z
     .array(
       z.object({

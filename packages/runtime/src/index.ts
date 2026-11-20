@@ -8268,6 +8268,15 @@ export type RuntimeViewModelNode =
       alt: string;
     } & UiSemantics)
   | ({
+      kind: "input";
+      stateId: string;
+      field: string;
+      inputType: "text" | "integer" | "decimal" | "boolean";
+      value: unknown;
+      label?: string | undefined;
+      placeholder?: string | undefined;
+    } & UiSemantics)
+  | ({
       kind: "form";
       formId: string;
       title?: string | undefined;
@@ -8303,6 +8312,7 @@ export type RuntimeViewModelNode =
           }
         | { kind: "navigate"; route: string; arguments: Record<string, unknown> }
         | { kind: "state"; stateId: string; field: string; value: unknown }
+        | { kind: "locale"; locale: string }
         | {
             kind: "collection";
             collectionId: string;
@@ -8322,6 +8332,13 @@ export interface RuntimeReactiveViewModelOptions {
   actionState?: RuntimeActionStateStore;
   functions?: Readonly<Record<string, (...arguments_: unknown[]) => unknown>>;
   errorMessage?: (error: unknown) => string;
+  /**
+   * The language being read. Dates and money without a locale of their own
+   * are formatted for it.
+   */
+  locale?: string | undefined;
+  /** Text as written in the default language -> text in the active one. */
+  translate?: ((text: string) => string) | undefined;
 }
 
 export interface RuntimeReactiveViewModel {
@@ -8466,6 +8483,19 @@ export function createRuntimeReactiveViewModel(
   );
   const defaultErrorMessage = (error: unknown): string =>
     error instanceof Error ? error.message : error === undefined ? "" : "Action failed";
+  const translate = (text: string): string => options.translate?.(text) ?? text;
+  /** Only text written in the application is translated; data is shown as stored. */
+  const authoredText = (expression: UiResolvedExpression, value: unknown): unknown =>
+    expression.value.kind === "literal" && typeof value === "string" ? translate(value) : value;
+  const localizedFormat = (format: RuntimeTextFormat | undefined): RuntimeTextFormat | undefined =>
+    format !== undefined && format.locale === undefined && options.locale !== undefined
+      ? { ...format, locale: options.locale }
+      : format;
+  const localizedAccessibility = <TAccessibility extends { label?: string | undefined }>(
+    accessibility: TAccessibility,
+  ): TAccessibility => accessibility.label === undefined
+    ? accessibility
+    : { ...accessibility, label: translate(accessibility.label) };
 
   const recompute = (): void => {
     if (disposed) return;
@@ -8630,7 +8660,7 @@ export function createRuntimeReactiveViewModel(
           return {
             kind: "text",
             ...styleIdentity,
-            value: formatRuntimeTextValue(evaluate(node.value, scope), node.format),
+            value: formatRuntimeTextValue(authoredText(node.value, evaluate(node.value, scope)), localizedFormat(node.format)),
             presentation: node.presentation,
             accessibility: node.accessibility,
             interaction: node.interaction,
@@ -8651,7 +8681,7 @@ export function createRuntimeReactiveViewModel(
         }
         if (node.kind === "image") {
           const source = evaluate(node.source, scope);
-          const alt = evaluate(node.alt, scope);
+          const alt = authoredText(node.alt, evaluate(node.alt, scope));
           return {
             kind: "image",
             ...styleIdentity,
@@ -8679,7 +8709,7 @@ export function createRuntimeReactiveViewModel(
             return {
               kind: "button",
               ...styleIdentity,
-              label: node.label,
+              label: translate(node.label),
               handler: {
                 kind: "dispatch",
                 actionId: node.handler.actionId,
@@ -8687,7 +8717,7 @@ export function createRuntimeReactiveViewModel(
                 input,
               },
               presentation: node.presentation,
-              accessibility: node.accessibility,
+              accessibility: localizedAccessibility(node.accessibility),
               interaction,
             };
           }
@@ -8695,7 +8725,7 @@ export function createRuntimeReactiveViewModel(
             return {
               kind: "button",
               ...styleIdentity,
-              label: node.label,
+              label: translate(node.label),
               handler: {
                 kind: "state",
                 stateId: node.handler.stateId,
@@ -8703,14 +8733,25 @@ export function createRuntimeReactiveViewModel(
                 value: evaluate(node.handler.value, scope),
               },
               presentation: node.presentation,
-              accessibility: node.accessibility,
+              accessibility: localizedAccessibility(node.accessibility),
+              interaction,
+            };
+          }
+          if (node.handler.kind === "locale") {
+            return {
+              kind: "button",
+              ...styleIdentity,
+              label: translate(node.label),
+              handler: { kind: "locale", locale: node.handler.locale },
+              presentation: node.presentation,
+              accessibility: localizedAccessibility(node.accessibility),
               interaction,
             };
           }
           return {
             kind: "button",
             ...styleIdentity,
-            label: node.label,
+            label: translate(node.label),
             handler: {
               kind: "navigate",
               route: node.handler.route,
@@ -8722,8 +8763,23 @@ export function createRuntimeReactiveViewModel(
               ),
             },
             presentation: node.presentation,
-            accessibility: node.accessibility,
+            accessibility: localizedAccessibility(node.accessibility),
             interaction,
+          };
+        }
+        if (node.kind === "input") {
+          return {
+            kind: "input",
+            ...styleIdentity,
+            stateId: node.stateId,
+            field: node.field,
+            inputType: node.inputType,
+            value: evaluate(node.value, scope),
+            ...(node.label === undefined ? {} : { label: node.label }),
+            ...(node.placeholder === undefined ? {} : { placeholder: node.placeholder }),
+            presentation: node.presentation,
+            accessibility: node.accessibility,
+            interaction: node.interaction,
           };
         }
         if (node.kind === "form") {
@@ -8731,7 +8787,7 @@ export function createRuntimeReactiveViewModel(
             kind: "form",
             ...styleIdentity,
             formId: node.formId,
-            ...(node.title === undefined ? {} : { title: node.title }),
+            ...(node.title === undefined ? {} : { title: translate(node.title) }),
             actionId: node.actionId,
             action: node.action,
             fields: node.fields.map((field) => {
@@ -8744,12 +8800,12 @@ export function createRuntimeReactiveViewModel(
                 : [];
               return {
                 name: field.name,
-                label: field.label,
+                label: translate(field.label),
                 input: field.input,
                 required: field.required,
                 ...(field.currency === undefined ? {} : { currency: field.currency }),
                 ...(field.upload === undefined ? {} : { upload: { ...field.upload, mediaTypes: [...field.upload.mediaTypes] } }),
-                ...(field.placeholder === undefined ? {} : { placeholder: field.placeholder }),
+                ...(field.placeholder === undefined ? {} : { placeholder: translate(field.placeholder) }),
                 options: [...field.options],
                 ...(field.lookup === undefined ? {} : {
                   choices: records.map((record) => ({
@@ -8766,7 +8822,7 @@ export function createRuntimeReactiveViewModel(
                 }),
               };
             }),
-            submitLabel: node.submitLabel,
+            submitLabel: translate(node.submitLabel),
             presentation: node.presentation,
             accessibility: node.accessibility,
             interaction: node.interaction,
@@ -8778,7 +8834,7 @@ export function createRuntimeReactiveViewModel(
             kind: "conditional",
             ...styleIdentity,
             condition,
-            children: render(condition ? node.branches[0] : node.branches[1], scope),
+            children: render(condition ? node.branches[0] : node.branches[1], scope, suppliedSlots),
             presentation: node.presentation,
             accessibility: node.accessibility,
             interaction: node.interaction,
@@ -8812,11 +8868,11 @@ export function createRuntimeReactiveViewModel(
                 : undefined;
           const boundaryChildren = boundaryKind === undefined
             ? undefined
-            : render(boundaries![boundaryKind], scope);
+            : render(boundaries![boundaryKind], scope, suppliedSlots);
           if (boundaryKind === "error" && boundaries?.retry !== undefined && paginated) {
             boundaryChildren!.push({
               kind: "button",
-              label: boundaries.retry.label,
+              label: translate(boundaries.retry.label),
               handler: {
                 kind: "collection",
                 collectionId: paginated.collectionId,
@@ -8825,7 +8881,7 @@ export function createRuntimeReactiveViewModel(
                   : pagination?.lastOperation === "append" ? "append" : "refresh",
               },
               presentation: boundaries.retry.presentation,
-              accessibility: boundaries.retry.accessibility,
+              accessibility: localizedAccessibility(boundaries.retry.accessibility),
               interaction: boundaries.retry.interaction,
             });
           }
@@ -8837,7 +8893,7 @@ export function createRuntimeReactiveViewModel(
               identity: identities[index]!.identity,
               stableIdentity: identities[index]!.stable,
               value,
-              children: render(node.body, { ...scope, [node.item]: value }),
+              children: render(node.body, { ...scope, [node.item]: value }, suppliedSlots),
             })),
             ...(pagination === undefined
               ? {}
@@ -8908,7 +8964,11 @@ export function createRuntimeReactiveViewModel(
         }
         if (node.kind === "component") {
           const props = Object.fromEntries(
-            node.props.map((binding) => [binding.name, evaluate(binding.value, scope)]),
+            node.props.map((binding) => [
+              binding.name,
+              // A literal handed to a `text` prop is authored text; anything else is data.
+              binding.text ? authoredText(binding.value, evaluate(binding.value, scope)) : evaluate(binding.value, scope),
+            ]),
           );
           const slots = Object.fromEntries(node.slots.map((slot) => [
             slot.name,
@@ -8944,7 +9004,9 @@ export function createRuntimeReactiveViewModel(
             interaction: node.interaction,
           };
         }
-        const children = render(node.children, scope);
+        // Slots filled by the surrounding instance stay reachable however deep
+        // the component nests them.
+        const children = render(node.children, scope, suppliedSlots);
         // A gesture's release may carry values from the render scope (a prop or
         // the repeated item). Fix them now, so hosts only ever see literals.
         const releases = node.interaction.gesture?.releases;

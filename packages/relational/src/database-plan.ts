@@ -523,7 +523,7 @@ export function databaseCodecForType(
   const nodes = new Map(application.nodes.map((node) => [node.id, node]));
   const codec = (input: TypeExpression, expandEntityRow = false): DatabaseValueCodec => {
     const value = resolveType(input, nodes);
-    if (value.kind === "primitive") return { kind: "scalar", type: value.name };
+    if (value.kind === "primitive") return { kind: "scalar", type: value.name === "text" ? "string" : value.name };
     if (value.kind === "literal") return { kind: "literal", value: value.value };
     if (value.kind === "optional") return { kind: "nullable", value: codec(value.value) };
     if (value.kind === "list") return { kind: "list", item: codec(value.item) };

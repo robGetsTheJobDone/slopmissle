@@ -129,6 +129,31 @@ export function startReactDomApplication(options: ReactDomApplicationHostOptions
   const routes = options.manifest.routes;
   const client = options.createApplicationClient();
   const mountRenderer = options.mountRenderer ?? mountReactDomRenderer;
+
+  // The language being read: what the person chose last time, else the best
+  // match for their browser, else the language the screens are written in.
+  const localization = ui.localization;
+  const localeStorageKey = `slopmissle.locale.${options.manifest.applicationName}`;
+  const supportedLocale = (candidate: string | null | undefined): string | undefined => {
+    if (!localization || !candidate) return undefined;
+    if (localization.locales.includes(candidate)) return candidate;
+    const language = candidate.split("-", 1)[0]!.toLowerCase();
+    return localization.locales.find((locale) => locale.split("-", 1)[0]!.toLowerCase() === language);
+  };
+  const storedLocale = (): string | null => {
+    try { return globalThis.localStorage?.getItem(localeStorageKey) ?? null; } catch { return null; }
+  };
+  let activeLocale: string | undefined = localization === undefined
+    ? undefined
+    : supportedLocale(storedLocale())
+      ?? (globalThis.navigator?.languages ?? []).map(supportedLocale).find((locale) => locale !== undefined)
+      ?? localization.defaultLocale;
+  const translate = (text: string): string =>
+    localization === undefined || activeLocale === undefined || activeLocale === localization.defaultLocale
+      ? text
+      : localization.messages[activeLocale]?.[text] ?? text;
+  if (activeLocale !== undefined) globalThis.document.documentElement.lang = activeLocale;
+  let currentRoute: ReactDomApplicationRoute | undefined;
   const collections = new Map<string, RuntimePaginatedCollection<Record<string, unknown>>>();
   const components = Object.fromEntries(
     ui.surfaces.filter((surface) => surface.kind === "component").map((surface) => [surface.id, surface.nodes]),
@@ -178,6 +203,7 @@ export function startReactDomApplication(options: ReactDomApplicationHostOptions
     if (!routeAllowed(route)) throw new Error(`Generated route ${route.name} is not available to the current principal`);
     const surface = ui.surfaces.find((candidate) => candidate.name === route.surface);
     if (!surface) throw new Error(`Generated route ${route.name} cannot resolve surface ${route.surface}`);
+    currentRoute = route;
     activeRenderer?.dispose();
     activeModel?.dispose();
     const data = collectionFor(surface.name);
@@ -191,6 +217,13 @@ export function startReactDomApplication(options: ReactDomApplicationHostOptions
       roots: { ...(data ? { data } : {}), ...(session ? { session } : {}), state: localState },
       components,
       actionState,
+      ...(activeLocale === undefined ? {} : {
+        locale: activeLocale,
+        translate,
+        // Messages raised by the server are written in the default language too.
+        errorMessage: (error: unknown) =>
+          error instanceof Error ? translate(error.message) : error === undefined ? "" : translate("Action failed"),
+      }),
     });
     const navigation = {
       href: (command: Extract<RendererCommand, { kind: "navigation" }>) =>
@@ -230,6 +263,17 @@ export function startReactDomApplication(options: ReactDomApplicationHostOptions
           }
         },
         navigate: navigation.navigate,
+        setLocale: (command: Extract<RendererCommand, { kind: "locale" }>) => {
+          const next = supportedLocale(command.locale);
+          if (next === undefined || next === activeLocale) return;
+          activeLocale = next;
+          try { globalThis.localStorage?.setItem(localeStorageKey, next); } catch { /* private mode: keep it for this visit */ }
+          globalThis.document.documentElement.lang = next;
+          // Every authored string on the screen changes, so the screen is rebuilt.
+          // Not from inside the click that asked for it: let that event finish.
+          const route = currentRoute;
+          if (route) queueMicrotask(() => mountRoute(route));
+        },
         setState: (command: Extract<RendererCommand, { kind: "state" }>) => {
           const current = localState.read();
           if (Object.is(current[command.field], command.value)) return;

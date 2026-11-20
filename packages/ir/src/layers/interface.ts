@@ -365,7 +365,9 @@ export type RenderHandler =
       stateId: string;
       field: string;
       value: Expression;
-    };
+    }
+  /** Switches the language the person reads the application in. */
+  | { kind: "locale"; locale: string };
 
 export type RenderNode = (
   | {
@@ -453,6 +455,15 @@ export type RenderNode = (
       appearance?: RenderAppearance | undefined;
     }
   | {
+      /** Types into one field of the owning component's local state. */
+      kind: "input";
+      stateId: string;
+      field: string;
+      label?: string | undefined;
+      placeholder?: string | undefined;
+      appearance?: RenderAppearance | undefined;
+    }
+  | {
       kind: "form";
       id: string;
       title?: string | undefined;
@@ -516,6 +527,7 @@ const renderHandlerSchema = z.discriminatedUnion("kind", [
     field: z.string().min(1),
     value: expressionSchema,
   }),
+  z.object({ kind: z.literal("locale"), locale: z.string().min(1) }),
 ]);
 
 export const renderNodeSchema: z.ZodType<RenderNode> = z.lazy(() =>
@@ -646,6 +658,15 @@ export const renderNodeSchema: z.ZodType<RenderNode> = z.lazy(() =>
       height: z.number().int().positive().optional(),
       aspectRatio: z.number().positive().optional(),
       fit: z.enum(["cover", "contain", "fill", "none"]),
+      appearance: renderAppearanceSchema.optional(),
+    }).strict(),
+    z.object({
+      kind: z.literal("input"),
+      ...renderIdentitySchema,
+      stateId: irIdSchema,
+      field: z.string().min(1),
+      label: z.string().min(1).optional(),
+      placeholder: z.string().min(1).optional(),
       appearance: renderAppearanceSchema.optional(),
     }).strict(),
     z.object({

@@ -24,6 +24,7 @@ import {
   type RendererComponentBinding,
   type RendererControlBinding,
   type RendererFormBinding,
+  type RendererInputBinding,
   type RendererUploadSelection,
   type RendererHost,
   type RendererHostConformanceDriver,
@@ -1321,6 +1322,40 @@ export function createExpoRendererHost(
         label,
       );
     },
+    createInput: (binding: RendererInputBinding) => {
+      const { TextInput, Switch } = options.primitives;
+      const operable = binding.semantics.interaction.operable;
+      const field = binding.inputType === "boolean"
+        ? Switch === undefined
+          ? (() => { throw new Error("Expo boolean inputs require a Switch primitive"); })()
+          : element(Switch, {
+              ...semanticProps(binding.semantics),
+              accessibilityLabel: binding.label,
+              value: binding.value === true,
+              disabled: !operable,
+              onValueChange: (value: boolean) => { void binding.change(value); },
+            })
+        : TextInput === undefined
+          ? (() => { throw new Error("Expo text inputs require a TextInput primitive"); })()
+          : element(TextInput, {
+              ...semanticProps(binding.semantics),
+              accessibilityLabel: binding.label,
+              value: binding.value === null || typeof binding.value === "boolean" ? "" : String(binding.value),
+              placeholder: binding.placeholder,
+              editable: operable,
+              keyboardType: binding.inputType === "integer" ? "number-pad" : binding.inputType === "decimal" ? "decimal-pad" : "default",
+              onChangeText: (raw: string) => {
+                const value = parsedInputValue(binding.inputType, raw);
+                if (value !== undefined) void binding.change(value);
+              },
+              style: resolvedNativeStyle(options, binding.semantics),
+            });
+      return binding.label === undefined
+        ? field
+        : element(options.primitives.View, { style: { gap: 6 } },
+            element(options.primitives.Text, { style: { color: tokenStyle(binding.semantics).color } }, binding.label),
+            field);
+    },
     createForm: (binding: RendererFormBinding) => element(NativeForm, { binding }),
     createComponent: (binding: RendererComponentBinding<ReactNode>) => {
       const key = binding.semantics.style.component;
@@ -1685,4 +1720,19 @@ export function createExpoRendererConformanceDriver(
       return handler();
     },
   };
+}
+
+/**
+ * Reads what a person typed as the field's type. A number field that does not
+ * hold a number yet (empty, a lone minus sign) leaves the state untouched.
+ */
+function parsedInputValue(
+  inputType: RendererInputBinding["inputType"],
+  raw: string,
+): string | number | undefined {
+  if (inputType === "text") return raw;
+  if (raw.trim() === "") return undefined;
+  const value = Number(raw);
+  if (!Number.isFinite(value)) return undefined;
+  return inputType === "integer" && !Number.isInteger(value) ? undefined : value;
 }

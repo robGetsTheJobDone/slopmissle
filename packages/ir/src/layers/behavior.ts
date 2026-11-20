@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { namedNodeShape } from "../base.js";
-import { irIdSchema } from "../base.js";
+import { irIdSchema, mcpExposureSchema } from "../base.js";
 import { typeExpressionSchema } from "./domain.js";
 
 export const behaviorStubKinds = [] as const;
@@ -13,6 +13,7 @@ export const behaviorStubNodeSchema = z.object({
 export const actionNodeSchema = z.object({
   ...namedNodeShape,
   kind: z.literal("action"),
+  mcp: mcpExposureSchema.optional(),
   /**
    * Shown before the server answers: the item of `serverStateId` whose
    * `itemField` equals the action input `inputName` leaves the list at once.

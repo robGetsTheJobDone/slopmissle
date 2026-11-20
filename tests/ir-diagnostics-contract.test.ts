@@ -51,7 +51,7 @@ function duplicateEveryPopulatedArray(value: unknown, depth = 0): void {
 
 describe("canonical IR diagnostic inventory", () => {
   it("keeps diagnostic codes explicit, stable, and uniquely inventoried", () => {
-    expect(diagnosticInventory).toHaveLength(448);
+    expect(diagnosticInventory).toHaveLength(449);
     expect(diagnosticInventory).toContain("INVALID_ROOT");
     expect(diagnosticInventory).toContain("INVALID_EDGE");
     expect(diagnosticInventory).toContain("UNKNOWN_CALLABLE_TARGET");
@@ -1927,12 +1927,22 @@ describe("canonical IR diagnostic inventory", () => {
     expect(collectDiagnostics(minimalIr([action])).map(({ code }) => code)).toContain("INVALID_OPTIMISTIC_TARGET");
   });
 
+  it("rejects an input bound to a field that cannot be typed into", () => {
+    const component = { ...parsedNodeFixtures.component, id: "component.typed", props: [], renderTree: [
+      { kind: "input" as const, stateId: "local-state.typed", field: "tags" },
+    ] };
+    const state = { ...parsedNodeFixtures.localState, id: "local-state.typed", fields: [{ name: "tags", valueType: { kind: "list" as const, item: { kind: "primitive" as const, name: "string" as const } } }] };
+    const ir = minimalIr([component, state]);
+    ir.edges = [{ kind: "ownedBy", from: state.id, to: component.id }];
+    expect(collectDiagnostics(ir).map(({ code }) => code)).toContain("INPUT_FIELD_NOT_TYPEABLE");
+  });
+
   it("machine-checks the exact remaining diagnostic trigger inventory", () => {
     const remaining = diagnosticInventory.filter((code) => !emittedDiagnosticCodes.has(code));
-    expect(emittedDiagnosticCodes.size).toBe(448);
+    expect(emittedDiagnosticCodes.size).toBe(449);
     expect(remaining).toHaveLength(0);
     expect(remaining).toMatchSnapshot();
-    expect(diagnosticTriggerFixtures.size).toBe(448);
+    expect(diagnosticTriggerFixtures.size).toBe(449);
     for (const code of diagnosticInventory) {
       const fixture = diagnosticTriggerFixtures.get(code);
       expect(fixture, `missing independent trigger fixture for ${code}`).toBeDefined();

@@ -17,6 +17,8 @@ const rules: ReadonlyArray<readonly [selector: string, declarations: readonly st
   ['img[data-slopmissle-recipe="image"]', ["display: block", "max-width: 100%"]],
   // A navigation control is a link, but it is styled as a control.
   ['a[data-slopmissle-recipe="control"]', ["text-decoration: none"]],
+  // A labelled input stacks its label above the field.
+  ["[data-slopmissle-input-label]", ["display: grid", "gap: 6px"]],
   ['[aria-disabled="true"][data-slopmissle-recipe="control"]', ["cursor: not-allowed", "opacity: .55"]],
   // Leave the browser the scroll axis the gesture does not use.
   ['[data-slopmissle-gesture="swipe"]', ["touch-action: pan-y", "user-select: none", "-webkit-user-select: none"]],

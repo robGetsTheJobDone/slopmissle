@@ -27,7 +27,7 @@ interface BuildTarget {
     designSystem?: @DesignSystemDeclaration
 }
 
-type Declaration = FeatureFlagDeclaration | OutboxDeclaration | ConfigurationDeclaration | TypeDeclaration | TraitDeclaration | EntityDeclaration | RelationDeclaration | InvariantDeclaration | QueryDeclaration | QueryCacheDeclaration | MutationDeclaration | TransactionDeclaration | SubscriptionDeclaration | ActionDeclaration | EventDeclaration | EffectDeclaration | WorkflowDeclaration | ScheduleDeclaration | JobDeclaration | FunctionDeclaration | PredicateDeclaration | ExternFunctionDeclaration | ExternHandlerDeclaration | IntegrationDeclaration | WebhookDeclaration | AuditDeclaration | SearchIndexDeclaration | SearchAdapterDeclaration | VectorIndexDeclaration | EmbeddingProviderDeclaration | VectorAdapterDeclaration | DeploymentDeclaration | AssetDeclaration | BlobStoreDeclaration | BlobAdapterDeclaration | CacheAdapterDeclaration | KeyValueStoreDeclaration | KeyValueAdapterDeclaration | SchedulerAdapterDeclaration | RateLimitDeclaration | IdempotencyPolicyDeclaration | ComponentDeclaration | ViewDeclaration | LayoutDeclaration | NavigationDeclaration | DesignTokenDeclaration | DesignAssetDeclaration | DesignSystemDeclaration | DesignStyleDeclaration | LocalStateDeclaration | DerivedStateDeclaration | SessionStateDeclaration | ServerStateDeclaration | IdentityDeclaration | RoleDeclaration | CapabilityDeclaration | PolicyDeclaration | AuthenticationDeclaration | AuthorizationRelationshipDeclaration | PermissionDeclaration | AuthorizationOperationDeclaration | PersistenceDeclaration | AgentDeclaration | HandoffDeclaration | ProcessDeclaration | ConsistencyDeclaration | SagaDeclaration | MigrationDeclaration | DeprecationDeclaration | SyncDeclaration | CollaborationDeclaration | SpecDeclaration | SemanticTestDeclaration | PropertyDeclaration | ObserveDeclaration | PerformanceBudgetDeclaration | ClassificationDeclaration | ConsentDeclaration;
+type Declaration = LocalizationDeclaration | TranslationDeclaration | McpServerDeclaration | FeatureFlagDeclaration | OutboxDeclaration | ConfigurationDeclaration | TypeDeclaration | TraitDeclaration | EntityDeclaration | RelationDeclaration | InvariantDeclaration | QueryDeclaration | QueryCacheDeclaration | MutationDeclaration | TransactionDeclaration | SubscriptionDeclaration | ActionDeclaration | EventDeclaration | EffectDeclaration | WorkflowDeclaration | ScheduleDeclaration | JobDeclaration | FunctionDeclaration | PredicateDeclaration | ExternFunctionDeclaration | ExternHandlerDeclaration | IntegrationDeclaration | WebhookDeclaration | AuditDeclaration | SearchIndexDeclaration | SearchAdapterDeclaration | VectorIndexDeclaration | EmbeddingProviderDeclaration | VectorAdapterDeclaration | DeploymentDeclaration | AssetDeclaration | BlobStoreDeclaration | BlobAdapterDeclaration | CacheAdapterDeclaration | KeyValueStoreDeclaration | KeyValueAdapterDeclaration | SchedulerAdapterDeclaration | RateLimitDeclaration | IdempotencyPolicyDeclaration | ComponentDeclaration | ViewDeclaration | LayoutDeclaration | NavigationDeclaration | DesignTokenDeclaration | DesignAssetDeclaration | DesignSystemDeclaration | DesignStyleDeclaration | LocalStateDeclaration | DerivedStateDeclaration | SessionStateDeclaration | ServerStateDeclaration | IdentityDeclaration | RoleDeclaration | CapabilityDeclaration | PolicyDeclaration | AuthenticationDeclaration | AuthorizationRelationshipDeclaration | PermissionDeclaration | AuthorizationOperationDeclaration | PersistenceDeclaration | AgentDeclaration | HandoffDeclaration | ProcessDeclaration | ConsistencyDeclaration | SagaDeclaration | MigrationDeclaration | DeprecationDeclaration | SyncDeclaration | CollaborationDeclaration | SpecDeclaration | SemanticTestDeclaration | PropertyDeclaration | ObserveDeclaration | PerformanceBudgetDeclaration | ClassificationDeclaration | ConsentDeclaration;
 
 interface ConfigurationDeclaration {
     name: string
@@ -180,6 +180,25 @@ interface QueryDeclaration {
     selections: QuerySelection[]
     fields: string[]
     capabilities: @CapabilityDeclaration[]
+    mcp?: McpExposure
+}
+
+// Marks a query or an action as a tool an AI client may call over MCP.
+interface McpExposure {
+    toolName?: string
+    title?: string
+    description?: string
+    readOnly?: string
+    destructive?: string
+    idempotent?: string
+    capabilities: @CapabilityDeclaration[]
+}
+
+interface McpServerDeclaration {
+    name: string
+    identity?: string
+    title?: string
+    instructions?: string
 }
 
 interface QueryParameter {
@@ -418,6 +437,7 @@ interface ActionDeclaration {
     name: string
     identity?: string
     mutation: @MutationDeclaration
+    mcp?: McpExposure
     optimisticState?: @ServerStateDeclaration
     optimisticItemField?: string
     optimisticInput?: string
@@ -857,7 +877,7 @@ interface ComponentProp {
     valueType: TypeExpression
 }
 
-type RenderNode = StackRenderNode | GridRenderNode | SplitRenderNode | OverlayRenderNode | ScrollRenderNode | SlotRenderNode | ComponentInstance | ConditionalRenderNode | RepeatRenderNode | GestureRenderNode | TextRenderNode | AssetRenderNode | ImageRenderNode | FormRenderNode | ButtonRenderNode;
+type RenderNode = StackRenderNode | GridRenderNode | SplitRenderNode | OverlayRenderNode | ScrollRenderNode | SlotRenderNode | ComponentInstance | ConditionalRenderNode | RepeatRenderNode | GestureRenderNode | TextRenderNode | AssetRenderNode | ImageRenderNode | FormRenderNode | ButtonRenderNode | InputRenderNode;
 interface GestureRenderNode {
     identity?: string
     gesture: string
@@ -1008,6 +1028,16 @@ interface FormField {
     asset?: @AssetDeclaration
 }
 
+/** Types into one field of the local state the component owns. */
+interface InputRenderNode {
+    state: @LocalStateDeclaration
+    field: string
+    identity?: string
+    label?: string
+    placeholder?: string
+    appearance?: RenderAppearance
+}
+
 interface ButtonRenderNode {
     identity?: string
     label: string
@@ -1024,7 +1054,7 @@ interface RenderAppearance {
     density?: string
 }
 
-type RenderHandler = DispatchHandler | NavigateHandler | SetStateHandler;
+type RenderHandler = DispatchHandler | NavigateHandler | SetStateHandler | LocaleHandler;
 
 interface DispatchHandler {
     action: @ActionDeclaration
@@ -1040,6 +1070,32 @@ interface SetStateHandler {
     state: @LocalStateDeclaration
     field: string
     value: Expression
+}
+
+// Switches the language the person reads the app in.
+interface LocaleHandler {
+    locale: string
+}
+
+// The languages an application is offered in. The text written in the
+// screens is the default language; every other one needs a translation.
+interface LocalizationDeclaration {
+    name: string
+    identity?: string
+    defaultLocale: string
+    locales: string[]
+}
+
+interface TranslationDeclaration {
+    name: string
+    identity?: string
+    locale: string
+    entries: TranslationEntry[]
+}
+
+interface TranslationEntry {
+    source: string
+    target: string
 }
 
 interface HandlerArgument {
@@ -1420,7 +1476,7 @@ RelationalDialect returns string:
     'postgres' | 'sqlite';
 
 Declaration returns Declaration:
-    FeatureFlagDeclaration | OutboxDeclaration | ConfigurationDeclaration | TypeDeclaration | TraitDeclaration | EntityDeclaration | RelationDeclaration | InvariantDeclaration | QueryDeclaration | QueryCacheDeclaration | MutationDeclaration | TransactionDeclaration | SubscriptionDeclaration | ActionDeclaration | EventDeclaration | EffectDeclaration | WorkflowDeclaration | ScheduleDeclaration | JobDeclaration | FunctionDeclaration | PredicateDeclaration | ExternFunctionDeclaration | ExternHandlerDeclaration | IntegrationDeclaration | WebhookDeclaration | AuditDeclaration | SearchIndexDeclaration | SearchAdapterDeclaration | VectorIndexDeclaration | EmbeddingProviderDeclaration | VectorAdapterDeclaration | DeploymentDeclaration | AssetDeclaration | BlobStoreDeclaration | BlobAdapterDeclaration | CacheAdapterDeclaration | KeyValueStoreDeclaration | KeyValueAdapterDeclaration | SchedulerAdapterDeclaration | RateLimitDeclaration | IdempotencyPolicyDeclaration | ComponentDeclaration | ViewDeclaration | LayoutDeclaration | NavigationDeclaration | DesignTokenDeclaration | DesignAssetDeclaration | DesignSystemDeclaration | DesignStyleDeclaration | LocalStateDeclaration | DerivedStateDeclaration | SessionStateDeclaration | ServerStateDeclaration | IdentityDeclaration | RoleDeclaration | CapabilityDeclaration | PolicyDeclaration | AuthenticationDeclaration | AuthorizationRelationshipDeclaration | PermissionDeclaration | AuthorizationOperationDeclaration | PersistenceDeclaration | AgentDeclaration | HandoffDeclaration | ProcessDeclaration | ConsistencyDeclaration | SagaDeclaration | MigrationDeclaration | DeprecationDeclaration | SyncDeclaration | CollaborationDeclaration | SpecDeclaration | SemanticTestDeclaration | PropertyDeclaration | ObserveDeclaration | PerformanceBudgetDeclaration | ClassificationDeclaration | ConsentDeclaration;
+    LocalizationDeclaration | TranslationDeclaration | McpServerDeclaration | FeatureFlagDeclaration | OutboxDeclaration | ConfigurationDeclaration | TypeDeclaration | TraitDeclaration | EntityDeclaration | RelationDeclaration | InvariantDeclaration | QueryDeclaration | QueryCacheDeclaration | MutationDeclaration | TransactionDeclaration | SubscriptionDeclaration | ActionDeclaration | EventDeclaration | EffectDeclaration | WorkflowDeclaration | ScheduleDeclaration | JobDeclaration | FunctionDeclaration | PredicateDeclaration | ExternFunctionDeclaration | ExternHandlerDeclaration | IntegrationDeclaration | WebhookDeclaration | AuditDeclaration | SearchIndexDeclaration | SearchAdapterDeclaration | VectorIndexDeclaration | EmbeddingProviderDeclaration | VectorAdapterDeclaration | DeploymentDeclaration | AssetDeclaration | BlobStoreDeclaration | BlobAdapterDeclaration | CacheAdapterDeclaration | KeyValueStoreDeclaration | KeyValueAdapterDeclaration | SchedulerAdapterDeclaration | RateLimitDeclaration | IdempotencyPolicyDeclaration | ComponentDeclaration | ViewDeclaration | LayoutDeclaration | NavigationDeclaration | DesignTokenDeclaration | DesignAssetDeclaration | DesignSystemDeclaration | DesignStyleDeclaration | LocalStateDeclaration | DerivedStateDeclaration | SessionStateDeclaration | ServerStateDeclaration | IdentityDeclaration | RoleDeclaration | CapabilityDeclaration | PolicyDeclaration | AuthenticationDeclaration | AuthorizationRelationshipDeclaration | PermissionDeclaration | AuthorizationOperationDeclaration | PersistenceDeclaration | AgentDeclaration | HandoffDeclaration | ProcessDeclaration | ConsistencyDeclaration | SagaDeclaration | MigrationDeclaration | DeprecationDeclaration | SyncDeclaration | CollaborationDeclaration | SpecDeclaration | SemanticTestDeclaration | PropertyDeclaration | ObserveDeclaration | PerformanceBudgetDeclaration | ClassificationDeclaration | ConsentDeclaration;
 
 AgentDeclaration returns AgentDeclaration:
     'agent' name=Identifier ('identity' identity=STRING)? '{'
@@ -1582,7 +1638,9 @@ PrimitiveType returns PrimitiveType:
     primitive=PrimitiveTypeName;
 
 PrimitiveTypeName returns string:
-    'string' | 'integer' | 'decimal' | 'boolean' | 'date' | 'timestamp';
+    'string' | 'integer' | 'decimal' | 'boolean' | 'date' | 'timestamp' |
+    // Words written for a person to read. Translated; never compared or stored.
+    'text';
 
 LiteralType returns LiteralType:
     StringLiteralType | DecimalLiteralType | IntegerLiteralType | BooleanLiteralType | NullLiteralType;
@@ -1653,6 +1711,7 @@ QueryDeclaration returns QueryDeclaration:
     'query' name=Identifier ('identity' identity=STRING)?
     ('(' (parameters+=QueryParameter (',' parameters+=QueryParameter)*)? ')')?
     (':' result=QueryResult)? '{'
+        (mcp=McpExposure)?
         ('requires' capabilities+=[CapabilityDeclaration:Identifier] (',' capabilities+=[CapabilityDeclaration:Identifier])*)?
         'from' entity=[EntityDeclaration:Identifier] ('as' sourceAlias=FieldName)?
         traversals+=QueryTraversal*
@@ -1890,6 +1949,43 @@ FeatureFlagDeclaration returns FeatureFlagDeclaration:
 
 FeatureEnvironmentOverride returns FeatureEnvironmentOverride:
     environment=Identifier '=' (stringValue=STRING | integerValue=SIGNED_INT | booleanValue=('true' | 'false' | 'enabled' | 'disabled'));
+
+LocalizationDeclaration returns LocalizationDeclaration:
+    'localization' name=Identifier ('identity' identity=STRING)? '{'
+        'default' defaultLocale=STRING
+        'locales' locales+=STRING (',' locales+=STRING)*
+    '}';
+
+// Keyed by the text as written in the default language, so the screens stay
+// readable and a string can never drift from its translation key.
+TranslationDeclaration returns TranslationDeclaration:
+    'translation' name=Identifier ('identity' identity=STRING)? 'for' locale=STRING '{'
+        entries+=TranslationEntry*
+    '}';
+
+TranslationEntry returns TranslationEntry:
+    source=STRING ':' target=STRING;
+
+// One per application: what an AI client is told about the app as a whole.
+// Which queries and actions it may call is decided on each of them, with `mcp`.
+McpServerDeclaration returns McpServerDeclaration:
+    'mcpServer' name=Identifier ('identity' identity=STRING)? '{'
+        ('title' title=STRING)?
+        ('instructions' instructions=STRING)?
+    '}';
+
+// Opt-in: a query or action without this block is never offered as a tool.
+McpExposure returns McpExposure:
+    {McpExposure} 'mcp' '{'
+        ( 'tool' toolName=STRING
+        | 'title' title=STRING
+        | 'description' description=STRING
+        | 'readOnly' readOnly=('true' | 'false')
+        | 'destructive' destructive=('true' | 'false')
+        | 'idempotent' idempotent=('true' | 'false')
+        | 'requires' capabilities+=[CapabilityDeclaration:Identifier] (',' capabilities+=[CapabilityDeclaration:Identifier])*
+        )*
+    '}';
 
 OutboxDeclaration returns OutboxDeclaration:
     'outbox' name=Identifier ('identity' identity=STRING)? '{'
@@ -2257,6 +2353,7 @@ PersistenceDeclaration returns PersistenceDeclaration:
 ActionDeclaration returns ActionDeclaration:
     'action' name=Identifier ('identity' identity=STRING)? '{'
         'invokes' mutation=[MutationDeclaration:Identifier]
+        (mcp=McpExposure)?
         // Drops the matching item from that list as soon as the action is
         // dispatched; the list reloads if the action fails.
         ('optimistic' 'hide' optimisticState=[ServerStateDeclaration:Identifier]
@@ -2290,7 +2387,7 @@ ComponentProp returns ComponentProp:
     name=FieldName ':' valueType=TypeExpression;
 
 RenderNode returns RenderNode:
-    StackRenderNode | GridRenderNode | SplitRenderNode | OverlayRenderNode | ScrollRenderNode | SlotRenderNode | ComponentInstance | ConditionalRenderNode | RepeatRenderNode | GestureRenderNode | TextRenderNode | AssetRenderNode | ImageRenderNode | FormRenderNode | ButtonRenderNode;
+    StackRenderNode | GridRenderNode | SplitRenderNode | OverlayRenderNode | ScrollRenderNode | SlotRenderNode | ComponentInstance | ConditionalRenderNode | RepeatRenderNode | GestureRenderNode | TextRenderNode | AssetRenderNode | ImageRenderNode | FormRenderNode | ButtonRenderNode | InputRenderNode;
 
 StackRenderNode returns StackRenderNode:
     'stack' direction=('vertical' | 'horizontal')
@@ -2398,6 +2495,13 @@ FormField returns FormField:
     'label' label=STRING ('placeholder' placeholder=STRING)?
     ('options' options+=STRING (',' options+=STRING)*)?;
 
+InputRenderNode returns InputRenderNode:
+    'input' state=[LocalStateDeclaration:Identifier] '.' field=FieldName
+    ('identity' identity=STRING)?
+    ('label' label=STRING)?
+    ('placeholder' placeholder=STRING)?
+    ('style' appearance=RenderAppearance)?;
+
 ButtonRenderNode returns ButtonRenderNode:
     'button' label=STRING
     ('identity' identity=STRING)?
@@ -2412,7 +2516,10 @@ RenderAppearance returns RenderAppearance:
     ('density' density=('compact' | 'comfortable'))?;
 
 RenderHandler returns RenderHandler:
-    DispatchHandler | NavigateHandler | SetStateHandler;
+    DispatchHandler | NavigateHandler | SetStateHandler | LocaleHandler;
+
+LocaleHandler returns LocaleHandler:
+    'locale' locale=STRING;
 
 DispatchHandler returns DispatchHandler:
     'dispatch' action=[ActionDeclaration:Identifier]
@@ -2438,7 +2545,9 @@ QueryPathRoot returns string:
     'offset' | 'select' | 'from' | 'as' | 'traverse' | 'optional' | 'ascending' |
     'descending' | 'one' | 'optionalOne' | 'many' | 'page' | 'owner' | 'status' |
     'total' | 'reference' | 'enabled' | 'disabled' | 'loading' | 'empty' | 'error' | 'retry' |
-    'url' | 'path' | 'budget' | 'event' | 'result' | 'format' | 'currency' | 'locale';
+    'url' | 'path' | 'budget' | 'event' | 'result' | 'format' | 'currency' | 'locale' |
+    'mcp' | 'tool' | 'description' | 'readOnly' | 'destructive' | 'idempotent' |
+    'localization' | 'translation' | 'locales';
 
 FieldName returns string:
     ID | ESCAPED_ID | 'compact' | 'comfortable' | 'where' | 'group' | 'order' | 'limit' | 'offset' | 'select' | 'from' |
@@ -2465,7 +2574,9 @@ FieldName returns string:
     // grammar. A field called `title` or `date` is far more common than a
     // collision here, and backticks remain the escape hatch for the rest.
     'title' | 'content' | 'date' | 'type' | 'image' | 'video' | 'color' |
-    'key' | 'password' | 'public' | 'height' | 'width' | 'step' | 'data' | 'part' | 'follow' | 'hide';
+    'key' | 'password' | 'public' | 'height' | 'width' | 'step' | 'data' | 'part' | 'follow' | 'hide' |
+    'mcp' | 'tool' | 'description' | 'readOnly' | 'destructive' | 'idempotent' |
+    'localization' | 'translation' | 'locales';
 
 Identifier returns string:
     ID | ESCAPED_ID;

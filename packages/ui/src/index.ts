@@ -9,6 +9,8 @@ import {
   designStyleStateSchema,
   designStyleTokenCategories,
   designStyleValueProblem,
+  applicationLocalization,
+  isTextType,
   expressionSchema,
   type ApplicationIr,
   type DesignStylePart,
@@ -246,6 +248,16 @@ export type UiNode =
       alt: string;
     } & UiSemantics)
   | ({
+      /** Types into one field of the component's local state. */
+      kind: "input";
+      stateId: string;
+      field: string;
+      inputType: "text" | "integer" | "decimal" | "boolean";
+      value: UiResolvedExpression;
+      label?: string | undefined;
+      placeholder?: string | undefined;
+    } & UiSemantics)
+  | ({
       kind: "form";
       formId: string;
       title?: string | undefined;
@@ -294,7 +306,8 @@ export type UiNode =
             stateId: string;
             field: string;
             value: UiResolvedExpression;
-          };
+          }
+        | { kind: "locale"; locale: string };
       /** While true, the control cannot be used. */
       disabled?: UiResolvedExpression | undefined;
     } & UiSemantics)
@@ -320,7 +333,8 @@ export type UiNode =
       instanceId: string;
       componentId: string;
       component: string;
-      props: Array<{ name: string; value: UiResolvedExpression }>;
+      /** `text: true` marks a `text` prop: a literal bound to it is translated. */
+      props: Array<{ name: string; value: UiResolvedExpression; text?: true | undefined }>;
       slots: Array<{ name: string; children: UiNode[] }>;
       children: UiNode[];
       variants: string[];
@@ -400,6 +414,16 @@ export const uiNodeSchema: z.ZodType<UiNode> = z.lazy(() =>
       assetKind: z.enum(["logo", "icon", "illustration", "font", "texture"]),
       source: z.string().min(1),
       alt: z.string(),
+      ...uiSemanticsSchema,
+    }).strict(),
+    z.object({
+      kind: z.literal("input"),
+      stateId: z.string().min(1),
+      field: z.string().min(1),
+      inputType: z.enum(["text", "integer", "decimal", "boolean"]),
+      value: uiResolvedExpressionSchema,
+      label: z.string().min(1).optional(),
+      placeholder: z.string().min(1).optional(),
       ...uiSemanticsSchema,
     }).strict(),
     z.object({
@@ -483,6 +507,7 @@ export const uiNodeSchema: z.ZodType<UiNode> = z.lazy(() =>
           field: z.string().min(1),
           value: uiResolvedExpressionSchema,
         }).strict(),
+        z.object({ kind: z.literal("locale"), locale: z.string().min(1) }).strict(),
       ]),
       disabled: uiResolvedExpressionSchema.optional(),
       ...uiSemanticsSchema,
@@ -514,7 +539,11 @@ export const uiNodeSchema: z.ZodType<UiNode> = z.lazy(() =>
       instanceId: z.string().min(1),
       componentId: z.string().min(1),
       component: z.string().min(1),
-      props: z.array(namedResolvedBindingSchema),
+      props: z.array(z.object({
+        name: z.string().min(1),
+        value: uiResolvedExpressionSchema,
+        text: z.literal(true).optional(),
+      }).strict()),
       slots: z.array(z.object({
         name: z.string().min(1),
         children: z.array(uiNodeSchema),
@@ -611,6 +640,15 @@ export interface UiIr {
   themes: UiTheme[];
   /** Present only when the application declares design styles. */
   styles?: UiStyle[] | undefined;
+  /** Present only when the application is offered in more than its default language. */
+  localization?: UiLocalization | undefined;
+}
+
+export interface UiLocalization {
+  defaultLocale: string;
+  locales: string[];
+  /** Per non-default locale: text in the default language -> text in that locale. */
+  messages: Record<string, Record<string, string>>;
 }
 
 const uiTokenCategorySchema = z.enum(["color", "spacing", "radius", "typography", "duration", "number"]);
@@ -725,6 +763,11 @@ export const uiIrSchema: z.ZodType<UiIr> = z.object({
   surfaces: z.array(uiSurfaceSchema),
   themes: z.array(uiThemeSchema),
   styles: z.array(uiStyleSchema).min(1).optional(),
+  localization: z.object({
+    defaultLocale: z.string().min(1),
+    locales: z.array(z.string().min(1)).min(1),
+    messages: z.record(z.string().min(1), z.record(z.string().min(1), z.string().min(1))),
+  }).strict().optional(),
 }).strict().superRefine((ui, context) => {
   const check = (values: readonly string[], path: "capabilities" | "surfaces" | "themes" | "styles", label: string) => {
     const seen = new Set<string>();
@@ -1065,6 +1108,22 @@ export function lowerToUi(applicationInput: ApplicationIr): UiIr {
             ),
           };
         }
+        if (node.handler.kind === "locale") {
+          return {
+            kind: "control",
+            label: node.label,
+            ...feedback,
+            handler: { kind: "locale", locale: node.handler.locale },
+            ...semanticIntent(
+              "control",
+              "secondary",
+              { role: "button", label: node.label, focus: "automatic" },
+              ["control.background", "control.foreground", "control.radius", "control.spacing"],
+              node.appearance,
+              node.identity,
+            ),
+          };
+        }
         capabilities.add("navigation");
         return {
           kind: "control",
@@ -1083,6 +1142,43 @@ export function lowerToUi(applicationInput: ApplicationIr): UiIr {
             "link",
             { role: "link", label: node.label, focus: "automatic" },
             ["link.foreground", "focus.ring"],
+            node.appearance,
+            node.identity,
+          ),
+        };
+      }
+      if (node.kind === "input") {
+        capabilities.add("forms");
+        const state = nodes.get(node.stateId);
+        const field = state?.kind === "localState"
+          ? state.fields.find((candidate) => candidate.name === node.field)
+          : undefined;
+        const primitive = field?.valueType.kind === "primitive" ? field.valueType.name : undefined;
+        if (!field || !["string", "integer", "decimal", "boolean"].includes(primitive ?? "")) {
+          diagnostics.push({
+            code: "UI_INPUT_FIELD_UNRESOLVED",
+            message: `${owner.kind} ${owner.name} cannot type into ${node.stateId}.${node.field}`,
+            targetId: owner.id,
+          });
+        }
+        return {
+          kind: "input",
+          stateId: node.stateId,
+          field: node.field,
+          inputType: primitive === "integer" || primitive === "decimal" || primitive === "boolean" ? primitive : "text",
+          value: resolveExpression({
+            kind: "path",
+            root: "state",
+            segments: [node.field],
+            target: { kind: "state", name: "state", stateId: node.stateId },
+          }, lexical),
+          ...(node.label === undefined ? {} : { label: node.label }),
+          ...(node.placeholder === undefined ? {} : { placeholder: node.placeholder }),
+          ...semanticIntent(
+            "control",
+            "input",
+            { role: "none", ...(node.label === undefined ? {} : { label: node.label }), focus: "automatic" },
+            ["control.radius", "control.spacing"],
             node.appearance,
             node.identity,
           ),
@@ -1277,6 +1373,9 @@ export function lowerToUi(applicationInput: ApplicationIr): UiIr {
           props: node.bindings.map((binding) => ({
             name: binding.prop,
             value: resolveExpression(binding.value, lexical),
+            ...(component?.kind === "component" && component.props.some((prop) => prop.name === binding.prop && isTextType(prop.valueType))
+              ? { text: true as const }
+              : {}),
           })),
           slots: node.slots.map((slot) => ({
             name: slot.slot,
@@ -1482,6 +1581,7 @@ export function lowerToUi(applicationInput: ApplicationIr): UiIr {
     visit(surfaces);
   }
   if (diagnostics.length > 0) throw new UiLoweringError(diagnostics);
+  const localization = applicationLocalization(application);
   return uiIrSchema.parse({
     schemaVersion: 1,
     applicationId: root.id,
@@ -1490,6 +1590,7 @@ export function lowerToUi(applicationInput: ApplicationIr): UiIr {
     surfaces,
     themes,
     ...(styles.length === 0 ? {} : { styles }),
+    ...(localization === undefined ? {} : { localization }),
   });
 }
 

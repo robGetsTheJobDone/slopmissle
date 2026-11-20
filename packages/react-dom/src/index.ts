@@ -29,6 +29,7 @@ import {
   type RendererComponentBinding,
   type RendererControlBinding,
   type RendererFormBinding,
+  type RendererInputBinding,
   type RendererHost,
   type RendererHostConformanceDriver,
   type RendererHostSemantics,
@@ -490,7 +491,9 @@ export function createReactDomRendererHost(
             ? { "data-slopmissle-route": binding.command.route }
             : binding.command.kind === "state"
               ? { "data-slopmissle-state-field": `${binding.command.stateId}.${binding.command.field}` }
-              : { "data-slopmissle-collection-id": binding.command.collectionId }),
+              : binding.command.kind === "locale"
+                ? { "data-slopmissle-locale": binding.command.locale }
+                : { "data-slopmissle-collection-id": binding.command.collectionId }),
         onClick: (event: ReactDomNavigationEvent) => {
           if (!operable) {
             event.preventDefault();
@@ -516,6 +519,29 @@ export function createReactDomRendererHost(
         props,
         binding.label,
       );
+    },
+    createInput: (binding: RendererInputBinding) => {
+      const boolean = binding.inputType === "boolean";
+      const input = reactElement("input", {
+        ...semanticProps(binding.semantics),
+        ...(binding.label === undefined ? {} : { "aria-label": binding.label }),
+        "data-slopmissle-state-field": `${binding.stateId}.${binding.field}`,
+        type: boolean ? "checkbox" : binding.inputType === "text" ? "text" : "number",
+        ...(binding.inputType === "integer" ? { step: 1 } : binding.inputType === "decimal" ? { step: "any" } : {}),
+        ...(binding.placeholder === undefined ? {} : { placeholder: binding.placeholder }),
+        ...(boolean
+          ? { checked: binding.value === true }
+          : { value: binding.value === null || typeof binding.value === "boolean" ? "" : String(binding.value) }),
+        disabled: !binding.semantics.interaction.operable,
+        onChange: (event: { currentTarget: { value: string; checked: boolean } }) => {
+          if (boolean) { void binding.change(event.currentTarget.checked); return; }
+          const value = parsedInputValue(binding.inputType, event.currentTarget.value);
+          if (value !== undefined) void binding.change(value);
+        },
+      });
+      return binding.label === undefined
+        ? input
+        : reactElement("label", { "data-slopmissle-input-label": "" }, reactElement("span", null, binding.label), input);
     },
     createForm: (binding: RendererFormBinding) => {
       const formKey = binding.semantics.style.component;
@@ -1176,4 +1202,19 @@ export function createReactDomRendererConformanceDriver(
       return handler();
     },
   };
+}
+
+/**
+ * Reads what a person typed as the field's type. A number field that does not
+ * hold a number yet (empty, a lone minus sign) leaves the state untouched.
+ */
+function parsedInputValue(
+  inputType: RendererInputBinding["inputType"],
+  raw: string,
+): string | number | undefined {
+  if (inputType === "text") return raw;
+  if (raw.trim() === "") return undefined;
+  const value = Number(raw);
+  if (!Number.isFinite(value)) return undefined;
+  return inputType === "integer" && !Number.isInteger(value) ? undefined : value;
 }

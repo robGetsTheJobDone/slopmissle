@@ -28,7 +28,11 @@ export const invariantNodeSchema = z.object({
 });
 
 export type TypeExpression =
-  | { kind: "primitive"; name: "string" | "integer" | "decimal" | "boolean" | "date" | "timestamp" }
+  /**
+   * `text` is words written for a person to read: it is translated, and so may
+   * only be shown. Everything else is data and is never translated.
+   */
+  | { kind: "primitive"; name: "string" | "integer" | "decimal" | "boolean" | "date" | "timestamp" | "text" }
   | { kind: "literal"; value: string | number | boolean | null }
   | { kind: "named"; typeId: string }
   | { kind: "optional"; value: TypeExpression }
@@ -44,7 +48,7 @@ export const typeExpressionSchema: z.ZodType<TypeExpression> = z.lazy(() =>
   z.discriminatedUnion("kind", [
     z.object({
       kind: z.literal("primitive"),
-      name: z.enum(["string", "integer", "decimal", "boolean", "date", "timestamp"]),
+      name: z.enum(["string", "integer", "decimal", "boolean", "date", "timestamp", "text"]),
     }),
     z.object({
       kind: z.literal("literal"),

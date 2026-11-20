@@ -306,6 +306,7 @@ function relationalType(
   if (resolved.kind !== "primitive") return "json";
   switch (resolved.name) {
     case "string":
+    case "text":
       return "text";
     case "integer":
       return "integer";
