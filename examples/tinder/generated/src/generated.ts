@@ -845,27 +845,29 @@ export const ui = {
               "threshold": 120,
               "springTokenId": "design-token.motion-swipe-spring",
               "durationTokenId": "design-token.motion-swipe-duration",
-              "release": {
-                "source": "offsetX",
-                "operator": ">",
-                "threshold": 120,
-                "actionId": "action.kindred.record-swipe",
-                "action": "RecordSwipe",
-                "arguments": [
-                  {
-                    "name": "swiperHandle",
-                    "value": "alex"
-                  },
-                  {
-                    "name": "candidateHandle",
-                    "value": "jordan"
-                  },
-                  {
-                    "name": "verdict",
-                    "value": "like"
-                  }
-                ]
-              }
+              "releases": [
+                {
+                  "source": "offsetX",
+                  "operator": ">",
+                  "threshold": 120,
+                  "actionId": "action.kindred.record-swipe",
+                  "action": "RecordSwipe",
+                  "arguments": [
+                    {
+                      "name": "swiperHandle",
+                      "value": "alex"
+                    },
+                    {
+                      "name": "candidateHandle",
+                      "value": "jordan"
+                    },
+                    {
+                      "name": "verdict",
+                      "value": "like"
+                    }
+                  ]
+                }
+              ]
             }
           }
         }

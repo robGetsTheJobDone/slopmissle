@@ -1247,16 +1247,18 @@ function realizePlan<TNode, TTarget>(
           }
         },
         release: (sample: { offsetX: number; offsetY: number; velocityX: number; velocityY: number }) => {
-          const release = node.interaction.gesture!.release;
+          // Rules are checked in authored order; only the first match dispatches,
+          // so overlapping thresholds resolve the way they read.
+          const release = node.interaction.gesture!.releases?.find((candidate) => {
+            const actual = sample[candidate.source];
+            return candidate.operator === "==" ? actual === candidate.threshold
+              : candidate.operator === "!=" ? actual !== candidate.threshold
+              : candidate.operator === "<" ? actual < candidate.threshold
+              : candidate.operator === "<=" ? actual <= candidate.threshold
+              : candidate.operator === ">" ? actual > candidate.threshold
+              : actual >= candidate.threshold;
+          });
           if (!release) return Promise.resolve(undefined);
-          const actual = sample[release.source];
-          const matches = release.operator === "==" ? actual === release.threshold
-            : release.operator === "!=" ? actual !== release.threshold
-            : release.operator === "<" ? actual < release.threshold
-            : release.operator === "<=" ? actual <= release.threshold
-            : release.operator === ">" ? actual > release.threshold
-            : actual >= release.threshold;
-          if (!matches) return Promise.resolve(undefined);
           const input = Object.fromEntries(release.arguments.map((argument) => [
             argument.name,
             argument.source === undefined ? argument.value : sample[argument.source],

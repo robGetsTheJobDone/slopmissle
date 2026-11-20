@@ -8908,13 +8908,13 @@ export function createRuntimeReactiveViewModel(
         const children = render(node.children, scope);
         // A gesture's release may carry values from the render scope (a prop or
         // the repeated item). Fix them now, so hosts only ever see literals.
-        const release = node.interaction.gesture?.release;
-        const interaction = release?.arguments.some((argument) => argument.expression !== undefined)
+        const releases = node.interaction.gesture?.releases;
+        const interaction = releases?.some((release) => release.arguments.some((argument) => argument.expression !== undefined))
           ? {
               ...node.interaction,
               gesture: {
                 ...node.interaction.gesture!,
-                release: {
+                releases: releases.map((release) => ({
                   ...release,
                   arguments: release.arguments.map((argument) => {
                     if (argument.expression === undefined) return argument;
@@ -8924,7 +8924,7 @@ export function createRuntimeReactiveViewModel(
                       value: typeof value === "string" || typeof value === "number" || typeof value === "boolean" ? value : null,
                     };
                   }),
-                },
+                })),
               },
             }
           : node.interaction;

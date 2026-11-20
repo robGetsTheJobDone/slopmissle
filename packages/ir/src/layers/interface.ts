@@ -432,13 +432,14 @@ export type RenderNode = (
       follow?: Array<"offsetX" | "offsetY"> | undefined;
       /** Degrees the content leans per 100 pixels of horizontal drag. */
       tilt?: number | undefined;
-      release?: {
+      /** Checked in order when the drag ends; the first matching rule dispatches. */
+      releases?: Array<{
         source: "offsetX" | "offsetY" | "velocityX" | "velocityY";
         operator: "==" | "!=" | "<" | "<=" | ">" | ">=";
         threshold: number;
         actionId: string;
         arguments: Array<{ name: string; value: Expression }>;
-      } | undefined;
+      }> | undefined;
       children: RenderNode[];
     }
   | { kind: "text"; value: RenderValue; format?: { kind: "date" | "datetime" | "money"; currency?: string | undefined; locale?: string | undefined } | undefined; appearance?: RenderAppearance | undefined }
@@ -606,13 +607,13 @@ export const renderNodeSchema: z.ZodType<RenderNode> = z.lazy(() =>
       durationTokenId: irIdSchema.optional(),
       follow: z.array(z.enum(["offsetX", "offsetY"])).min(1).optional(),
       tilt: z.number().int().min(-90).max(90).optional(),
-      release: z.object({
+      releases: z.array(z.object({
         source: z.enum(["offsetX", "offsetY", "velocityX", "velocityY"]),
         operator: z.enum(["==", "!=", "<", "<=", ">", ">="]),
         threshold: z.number(),
         actionId: irIdSchema,
         arguments: z.array(z.object({ name: z.string().min(1), value: expressionSchema }).strict()),
-      }).strict().optional(),
+      }).strict()).min(1).optional(),
       children: z.array(renderNodeSchema).min(1),
     }),
     z.object({

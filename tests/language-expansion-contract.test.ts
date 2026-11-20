@@ -189,7 +189,7 @@ derivedState Dragging {
     const deck = application.nodes.find((node) => node.kind === "component" && node.name === "Deck");
     expect(deck).toMatchObject({
       renderTree: [
-        { kind: "gesture", gesture: "drag", threshold: 120, assignments: [{ field: "offsetX", source: "offsetX" }, { field: "velocityX", source: "velocityX" }], release: { actionId: "action.submit-swipe" } },
+        { kind: "gesture", gesture: "drag", threshold: 120, assignments: [{ field: "offsetX", source: "offsetX" }, { field: "velocityX", source: "velocityX" }], releases: [{ actionId: "action.submit-swipe" }] },
         { kind: "button", handler: { kind: "set", field: "offsetX" } },
       ],
     });
@@ -201,7 +201,7 @@ derivedState Dragging {
     const surface = lowerToUi(application).surfaces.find((candidate) => candidate.name === "Deck");
     expect(surface?.nodes[0]).toMatchObject({
       kind: "container",
-      interaction: { gesture: { kind: "drag", threshold: 120, springTokenId: "design-token.motion-swipe", durationTokenId: "design-token.motion-swipe-duration", assignments: [{ field: "offsetX" }, { field: "velocityX" }], release: { action: "SubmitSwipe" } } },
+      interaction: { gesture: { kind: "drag", threshold: 120, springTokenId: "design-token.motion-swipe", durationTokenId: "design-token.motion-swipe-duration", assignments: [{ field: "offsetX" }, { field: "velocityX" }], releases: [{ action: "SubmitSwipe" }] } },
     });
 
     const plan = {
@@ -227,14 +227,14 @@ derivedState Dragging {
               { stateId: "local-state.deck-drag", field: "offsetX", source: "offsetX" },
               { stateId: "local-state.deck-drag", field: "velocityX", source: "velocityX" },
             ],
-            release: {
+            releases: [{
               source: "offsetX", operator: ">", threshold: 120,
               actionId: "action.submit-swipe", action: "SubmitSwipe",
               arguments: [
                 { name: "offsetX", source: "offsetX" },
                 { name: "velocityX", source: "velocityX" },
               ],
-            },
+            }],
           },
         },
       }],

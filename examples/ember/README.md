@@ -7,7 +7,7 @@ queries, mutations, events, three screens and navigation.
 pnpm ember:web        # generate + start on http://127.0.0.1:4173
 ```
 
-1. **Deck** — press *Invite the crowd* once, then drag a card right to like, or
+1. **Deck** — press *Invite the crowd* once, then drag a card right to like or left to pass, or
    use ↺ rewind · ✕ pass · ★ super like · ♥ like.
 2. **Sparks** — everyone who had already liked you back. Tap an icebreaker.
 3. **Chat** — the messages you sent, plus a composer.

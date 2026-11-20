@@ -2693,7 +2693,7 @@ export interface GestureRenderNode extends langium.AstNode {
     follow: Array<string>;
     gesture: string;
     identity?: string;
-    release?: GestureRelease;
+    releases: Array<GestureRelease>;
     spring?: langium.Reference<DesignTokenDeclaration>;
     threshold?: number;
     tilt?: number;
@@ -2707,7 +2707,7 @@ export const GestureRenderNode = {
     follow: 'follow',
     gesture: 'gesture',
     identity: 'identity',
-    release: 'release',
+    releases: 'releases',
     spring: 'spring',
     threshold: 'threshold',
     tilt: 'tilt'
@@ -7851,9 +7851,9 @@ export class SlopmissleAstReflection extends langium.AbstractAstReflection {
                     name: GestureRenderNode.identity,
                     optional: true
                 },
-                release: {
-                    name: GestureRenderNode.release,
-                    optional: true
+                releases: {
+                    name: GestureRenderNode.releases,
+                    defaultValue: []
                 },
                 spring: {
                     name: GestureRenderNode.spring,

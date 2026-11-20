@@ -540,6 +540,8 @@ gesture swipe {
 }
 ```
 
+A gesture may carry several `on release when …` rules. They are checked in the order written and only the first match dispatches, so a card can like on `offsetX > 110` and pass on `offsetX < -110`.
+
 The React DOM host implements `follow`; the Preact and Expo hosts still report the drag to state without moving the content.
 
 Two scaffolded defaults changed with this: text now takes the colour of what contains it and low emphasis is a muted colour rather than a see-through one, and component instances no longer receive padding or a background unless a design style gives them one. A number token with the role `layout.content-width` sets the page width. Existing projects keep their preserved `styles.css` and are unaffected until they regenerate it.

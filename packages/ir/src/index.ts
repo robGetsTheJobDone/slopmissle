@@ -2206,8 +2206,8 @@ function validateInterfaceRenderTree(
           message: `${owner.kind} ${owner.id} gesture duration must reference a duration design token`,
           targetId: owner.id,
         });
-        if (renderNode.release) {
-          const action = nodes.get(renderNode.release.actionId);
+        for (const release of renderNode.releases ?? []) {
+          const action = nodes.get(release.actionId);
           const invocation = action?.kind === "action"
             ? ir.edges.find((edge) => edge.kind === "invokes" && edge.from === action.id)
             : undefined;
@@ -2220,7 +2220,7 @@ function validateInterfaceRenderTree(
           else {
             const expected = new Map(mutation.inputs.map((input) => [input.name, input]));
             const supplied = new Set<string>();
-            for (const argument of renderNode.release.arguments) {
+            for (const argument of release.arguments) {
               const actual = infer(argument.value, gestureScope);
               if (supplied.has(argument.name)) diagnostics.push({ code: "DUPLICATE_ACTION_ARGUMENT", message: `Dispatch ${action.name} supplies ${argument.name} more than once`, targetId: owner.id });
               supplied.add(argument.name);

@@ -99,21 +99,24 @@ export interface UiInteraction {
       /** Role of the duration token that times the return to rest. */
       settleRole?: string | undefined;
     } | undefined;
-    release?: {
-      source: "offsetX" | "offsetY" | "velocityX" | "velocityY";
-      operator: "==" | "!=" | "<" | "<=" | ">" | ">=";
-      threshold: number;
-      actionId: string;
-      action: string;
-      arguments: Array<{
-        name: string;
-        source?: "offsetX" | "offsetY" | "velocityX" | "velocityY" | undefined;
-        value?: string | number | boolean | null | undefined;
-        /** Read from the surrounding render scope (props, repeat item, data) when the gesture is bound. */
-        expression?: UiResolvedExpression | undefined;
-      }>;
-    } | undefined;
+    /** Checked in order when the drag ends; the first matching rule dispatches. */
+    releases?: UiGestureRelease[] | undefined;
   } | undefined;
+}
+
+export interface UiGestureRelease {
+  source: "offsetX" | "offsetY" | "velocityX" | "velocityY";
+  operator: "==" | "!=" | "<" | "<=" | ">" | ">=";
+  threshold: number;
+  actionId: string;
+  action: string;
+  arguments: Array<{
+    name: string;
+    source?: "offsetX" | "offsetY" | "velocityX" | "velocityY" | undefined;
+    value?: string | number | boolean | null | undefined;
+    /** Read from the surrounding render scope (props, repeat item, data) when the gesture is bound. */
+    expression?: UiResolvedExpression | undefined;
+  }>;
 }
 
 export interface UiSemantics {
@@ -159,7 +162,7 @@ export const uiInteractionSchema: z.ZodType<UiInteraction> = z.object({
       tilt: z.number().int().min(-90).max(90).optional(),
       settleRole: z.string().min(1).optional(),
     }).strict().optional(),
-    release: z.object({
+    releases: z.array(z.object({
       source: z.enum(["offsetX", "offsetY", "velocityX", "velocityY"]),
       operator: z.enum(["==", "!=", "<", "<=", ">", ">="]),
       threshold: z.number(),
@@ -174,7 +177,7 @@ export const uiInteractionSchema: z.ZodType<UiInteraction> = z.object({
         const provided = [argument.source, argument.value, argument.expression].filter((candidate) => candidate !== undefined).length;
         if (provided !== 1) context.addIssue({ code: "custom", message: "Gesture release argument requires exactly one source, literal value, or expression" });
       })),
-    }).strict().optional(),
+    }).strict()).min(1).optional(),
   }).strict().optional(),
 }).strict();
 
@@ -1198,16 +1201,24 @@ export function lowerToUi(applicationInput: ApplicationIr): UiIr {
       }
       if (node.kind === "gesture") {
         const settleToken = node.durationTokenId === undefined ? undefined : nodes.get(node.durationTokenId);
-        const release = node.release;
-        const releaseAction = release ? nodes.get(release.actionId) : undefined;
-        const releaseArguments = release?.arguments.map((argument) => {
-          if (argument.value.kind === "path" && argument.value.segments.length === 0 && ["offsetX", "offsetY", "velocityX", "velocityY"].includes(argument.value.root)) {
-            return { name: argument.name, source: argument.value.root as "offsetX" | "offsetY" | "velocityX" | "velocityY" };
-          }
-          if (argument.value.kind === "literal") return { name: argument.name, value: argument.value.value };
-          // Anything else is read from the render scope, like a button's arguments.
-          return { name: argument.name, expression: resolveExpression(argument.value, lexical) };
-        }) ?? [];
+        const releases: UiGestureRelease[] = (node.releases ?? []).map((release) => {
+          const releaseAction = nodes.get(release.actionId);
+          return {
+            source: release.source,
+            operator: release.operator,
+            threshold: release.threshold,
+            actionId: release.actionId,
+            action: releaseAction?.kind === "action" ? releaseAction.name : "UnknownAction",
+            arguments: release.arguments.map((argument) => {
+              if (argument.value.kind === "path" && argument.value.segments.length === 0 && ["offsetX", "offsetY", "velocityX", "velocityY"].includes(argument.value.root)) {
+                return { name: argument.name, source: argument.value.root as "offsetX" | "offsetY" | "velocityX" | "velocityY" };
+              }
+              if (argument.value.kind === "literal") return { name: argument.name, value: argument.value.value };
+              // Anything else is read from the render scope, like a button's arguments.
+              return { name: argument.name, expression: resolveExpression(argument.value, lexical) };
+            }),
+          };
+        });
         const semantics = semanticIntent(
           "layout",
           node.gesture,
@@ -1238,16 +1249,7 @@ export function lowerToUi(applicationInput: ApplicationIr): UiIr {
                   ...(settleToken?.kind === "designToken" ? { settleRole: settleToken.role } : {}),
                 },
               }),
-              ...(release === undefined ? {} : {
-                release: {
-                  source: release.source,
-                  operator: release.operator,
-                  threshold: release.threshold,
-                  actionId: release.actionId,
-                  action: releaseAction?.kind === "action" ? releaseAction.name : "UnknownAction",
-                  arguments: releaseArguments,
-                },
-              }),
+              ...(releases.length === 0 ? {} : { releases }),
             },
           },
         };

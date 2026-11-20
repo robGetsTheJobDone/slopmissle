@@ -1016,42 +1016,80 @@ export const ui = {
                     "tilt": 5,
                     "settleRole": "motion.swipe.duration"
                   },
-                  "release": {
-                    "source": "offsetX",
-                    "operator": ">",
-                    "threshold": 110,
-                    "actionId": "action.ember.swipe",
-                    "action": "Swipe",
-                    "arguments": [
-                      {
-                        "name": "profileId",
-                        "expression": {
-                          "value": {
-                            "kind": "path",
-                            "root": "profileId",
-                            "segments": [],
-                            "target": {
-                              "kind": "prop",
-                              "name": "profileId",
-                              "componentId": "component.ember.swipe-card"
-                            }
-                          },
-                          "dependencies": [
-                            {
-                              "kind": "root",
-                              "source": "prop",
+                  "releases": [
+                    {
+                      "source": "offsetX",
+                      "operator": ">",
+                      "threshold": 110,
+                      "actionId": "action.ember.swipe",
+                      "action": "Swipe",
+                      "arguments": [
+                        {
+                          "name": "profileId",
+                          "expression": {
+                            "value": {
+                              "kind": "path",
                               "root": "profileId",
-                              "path": []
-                            }
-                          ]
+                              "segments": [],
+                              "target": {
+                                "kind": "prop",
+                                "name": "profileId",
+                                "componentId": "component.ember.swipe-card"
+                              }
+                            },
+                            "dependencies": [
+                              {
+                                "kind": "root",
+                                "source": "prop",
+                                "root": "profileId",
+                                "path": []
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "name": "verdict",
+                          "value": "like"
                         }
-                      },
-                      {
-                        "name": "verdict",
-                        "value": "like"
-                      }
-                    ]
-                  }
+                      ]
+                    },
+                    {
+                      "source": "offsetX",
+                      "operator": "<",
+                      "threshold": -110,
+                      "actionId": "action.ember.swipe",
+                      "action": "Swipe",
+                      "arguments": [
+                        {
+                          "name": "profileId",
+                          "expression": {
+                            "value": {
+                              "kind": "path",
+                              "root": "profileId",
+                              "segments": [],
+                              "target": {
+                                "kind": "prop",
+                                "name": "profileId",
+                                "componentId": "component.ember.swipe-card"
+                              }
+                            },
+                            "dependencies": [
+                              {
+                                "kind": "root",
+                                "source": "prop",
+                                "root": "profileId",
+                                "path": []
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "name": "verdict",
+                          "value": "pass"
+                        }
+                      ]
+                    }
+                  ]
                 }
               }
             },
@@ -2131,7 +2169,7 @@ export const ui = {
               "value": {
                 "value": {
                   "kind": "literal",
-                  "value": "Drag a card right to like · or use the buttons"
+                  "value": "Drag right to like, left to pass · or use the buttons"
                 },
                 "dependencies": []
               },

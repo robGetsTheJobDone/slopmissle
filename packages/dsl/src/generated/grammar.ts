@@ -6552,14 +6552,17 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
         },
         {
           "$type": "TypeAttribute",
-          "name": "release",
-          "isOptional": true,
+          "name": "releases",
           "type": {
-            "$type": "SimpleType",
-            "typeRef": {
-              "$ref": "#/interfaces@132"
+            "$type": "ArrayType",
+            "elementType": {
+              "$type": "SimpleType",
+              "typeRef": {
+                "$ref": "#/interfaces@132"
+              }
             }
-          }
+          },
+          "isOptional": false
         },
         {
           "$type": "TypeAttribute",
@@ -33614,8 +33617,8 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               },
               {
                 "$type": "Assignment",
-                "feature": "release",
-                "operator": "=",
+                "feature": "releases",
+                "operator": "+=",
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
@@ -33625,7 +33628,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 }
               }
             ],
-            "cardinality": "?"
+            "cardinality": "*"
           },
           {
             "$type": "Keyword",

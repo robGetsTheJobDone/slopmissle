@@ -78,7 +78,7 @@ describe("gesture release arguments", () => {
   it("keeps a component prop as a scope expression instead of rejecting it", () => {
     const component = ui.surfaces.find((surface) => surface.kind === "component")!;
     const release = JSON.parse(JSON.stringify(component.nodes)).find((node: { interaction: { gesture?: unknown } }) => node.interaction.gesture)
-      .interaction.gesture.release;
+      .interaction.gesture.releases[0];
     expect(release.arguments).toEqual([
       { name: "id", expression: expect.objectContaining({ value: expect.objectContaining({ kind: "path" }) }) },
       { name: "verdict", value: "like" },
@@ -95,7 +95,7 @@ describe("gesture release arguments", () => {
       components,
     });
     const gesture = findGesture(model.snapshot.tree);
-    expect(gesture?.interaction.gesture.release?.arguments).toEqual([
+    expect(gesture?.interaction.gesture.releases?.[0]?.arguments).toEqual([
       { name: "id", value: "card-7" },
       { name: "verdict", value: "like" },
     ]);

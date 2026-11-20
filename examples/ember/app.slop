@@ -571,7 +571,7 @@ component TabBar identity "component.ember.tab-bar" {
   }
 }
 
-# One person in the deck. Drag it right past the threshold to like.
+# One person in the deck. Drag it right past the threshold to like, left to pass.
 component SwipeCard identity "component.ember.swipe-card" (
   profileId: string,
   displayName: string,
@@ -592,6 +592,9 @@ component SwipeCard identity "component.ember.swipe-card" (
       tilt 5
       on release when offsetX > 110 {
         dispatch Swipe(profileId: profileId, verdict: "like")
+      }
+      on release when offsetX < -110 {
+        dispatch Swipe(profileId: profileId, verdict: "pass")
       }
       render overlay {
         image photoUrl alt displayName aspect 4:5 fit cover style "card-photo"
@@ -684,7 +687,7 @@ view DeckScreen identity "view.ember.deck" {
       }
     }
 
-    text "Drag a card right to like · or use the buttons" style "hint" emphasis low
+    text "Drag right to like, left to pass · or use the buttons" style "hint" emphasis low
     instance TabBar as deckTabs {}
   }
 }

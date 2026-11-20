@@ -44,7 +44,7 @@ describe("Kindred Tinder-style example", () => {
           threshold: 120,
           springTokenId: "design-token.motion-swipe-spring",
           durationTokenId: "design-token.motion-swipe-duration",
-          release: { action: "RecordSwipe", threshold: 120 },
+          releases: [{ action: "RecordSwipe", threshold: 120 }],
         },
       },
     });

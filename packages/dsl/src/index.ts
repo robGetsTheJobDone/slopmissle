@@ -1313,20 +1313,20 @@ function lower(model: Model): ApplicationIr {
         ...(node.duration === undefined ? {} : { durationTokenId: designTokenIdFor(node.duration.$refText) }),
         ...(node.follow.length === 0 ? {} : { follow: [...new Set(node.follow)] as Array<"offsetX" | "offsetY"> }),
         ...(node.tilt === undefined ? {} : { tilt: node.tilt }),
-        ...(node.release === undefined ? {} : {
-          release: {
-            source: node.release.source as "offsetX" | "offsetY" | "velocityX" | "velocityY",
-            operator: node.release.operator as "==" | "!=" | "<" | "<=" | ">" | ">=",
-            threshold: node.release.threshold,
-            actionId: actionIdFor(node.release.handler.action.$refText),
-            arguments: node.release.handler.arguments.map((argument) => ({
+        ...(node.releases.length === 0 ? {} : {
+          releases: node.releases.map((release) => ({
+            source: release.source as "offsetX" | "offsetY" | "velocityX" | "velocityY",
+            operator: release.operator as "==" | "!=" | "<" | "<=" | ">" | ">=",
+            threshold: release.threshold,
+            actionId: actionIdFor(release.handler.action.$refText),
+            arguments: release.handler.arguments.map((argument) => ({
               name: argument.name,
               value: lowerQueryExpression(argument.value, new Map([
                 ...scope,
                 ...(["offsetX", "offsetY", "velocityX", "velocityY"] as const).map((name) => [name, builtinReference(name)] as const),
               ])),
             })),
-          },
+          })),
         }),
         children: lowerChildren(node.children),
       };
@@ -3279,8 +3279,8 @@ function lower(model: Model): ApplicationIr {
           dispatchedActions.add(renderNode.handler.actionId);
         } else if (renderNode.kind === "form") {
           dispatchedActions.add(renderNode.actionId);
-        } else if (renderNode.kind === "gesture" && renderNode.release !== undefined) {
-          dispatchedActions.add(renderNode.release.actionId);
+        } else if (renderNode.kind === "gesture") {
+          for (const release of renderNode.releases ?? []) dispatchedActions.add(release.actionId);
         }
       });
       for (const target of renderedComponents) {

@@ -864,7 +864,7 @@ interface GestureRenderNode {
     duration?: @DesignTokenDeclaration
     follow: string[]
     tilt?: number
-    release?: GestureRelease
+    releases: GestureRelease[]
     children: RenderNode[]
 }
 interface GestureAssignment { state: @LocalStateDeclaration field: string source: string }
@@ -2345,7 +2345,8 @@ GestureRenderNode returns GestureRenderNode:
         ('duration' duration=[DesignTokenDeclaration:Identifier])?
         ('follow' follow+=GestureAxis (',' follow+=GestureAxis)*)?
         ('tilt' tilt=SIGNED_INT)?
-        ('on' 'release' 'when' release=GestureRelease)?
+        // Checked in order on release; the first rule that matches dispatches.
+        ('on' 'release' 'when' releases+=GestureRelease)*
         'render' children+=RenderNode+
     '}';
 

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { compile, CompileError } from "@slopmissle/dsl";
 import { analyze, type ApplicationIr, type Node } from "@slopmissle/ir";
 import { lowerToUi, parseUiIr, UiLoweringError, type UiIr } from "@slopmissle/ui";
@@ -878,5 +878,84 @@ derivedState Leaning { from Drag compute state.\`offsetX\` > 100.5 exposeTo Deck
 `));
     expect((ui.surfaces[0]!.nodes[0] as { interaction: { gesture?: { follow?: unknown } } }).interaction.gesture?.follow)
       .toEqual({ axes: ["offsetX", "offsetY"] });
+  });
+});
+
+describe("gesture release rules", () => {
+  const source = `app Swipes
+entity Card { title: string required }
+persistence Store { stores Card consistency transactional }
+outbox Events { using Store retries 4 backoff exponential }
+event Decided { id: string required }
+mutation Decide(id: string, verdict: string): string {
+  transaction {
+    emit Decided { id: id }
+    return id
+  }
+}
+action Choose { invokes Decide }
+subscription DecidedFeed { on Decided }
+query Cards: many<object { id: string }> {
+  from Card as card
+  select { id: card.id }
+}
+serverState CardList { query Cards refreshOn DecidedFeed }
+component Deck (cardId: string) {
+  gesture swipe {
+    set Drag.\`offsetX\` from offsetX
+    on release when offsetX > 100 { dispatch Choose(id: cardId, verdict: "like") }
+    on release when offsetX < -100 { dispatch Choose(id: cardId, verdict: "pass") }
+    on release when offsetX > 50 { dispatch Choose(id: cardId, verdict: "maybe") }
+    render stack vertical { text "Card" }
+  }
+}
+localState Drag { owner Deck field \`offsetX\`: decimal }
+derivedState Leaning { from Drag compute state.\`offsetX\` > 100.5 exposeTo Deck }
+`;
+
+  it("lowers every rule in authored order", () => {
+    const ir = compile(source);
+    const deck = ir.nodes.find((node) => node.kind === "component" && node.name === "Deck") as { renderTree: Array<{ releases?: Array<{ operator: string; threshold: number }> }> };
+    expect(deck.renderTree[0]!.releases!.map((release) => `${release.operator}${release.threshold}`)).toEqual([">100", "<-100", ">50"]);
+    const ui = lowerToUi(ir);
+    const gesture = (ui.surfaces.find((surface) => surface.name === "Deck")!.nodes[0] as { interaction: { gesture?: { releases?: Array<{ action: string }> } } }).interaction.gesture!;
+    expect(gesture.releases!.map((release) => release.action)).toEqual(["Choose", "Choose", "Choose"]);
+  });
+
+  it("dispatches only the first rule that matches, in either direction", async () => {
+    const { createInMemoryRendererTarget, inMemoryRendererHost, mountRenderer } = await import("@slopmissle/renderer");
+    const ui = lowerToUi(compile(source));
+    const container = ui.surfaces.find((surface) => surface.name === "Deck")!.nodes[0] as any;
+    // Literal arguments only: binding the prop is the runtime's job, covered elsewhere.
+    const releases = container.interaction.gesture.releases.map((release: any) => ({
+      ...release,
+      arguments: release.arguments.filter((argument: any) => argument.expression === undefined),
+    }));
+    const plan = {
+      schemaVersion: 1, surfaceId: "surface.deck", surfaceName: "Deck", revision: 1, capabilities: [],
+      nodes: [{
+        kind: "container", nodeId: "gesture.deck", layout: { kind: "overlay" }, children: [],
+        presentation: container.presentation, accessibility: container.accessibility,
+        interaction: { ...container.interaction, gesture: { ...container.interaction.gesture, releases } },
+      }],
+    };
+    const target = createInMemoryRendererTarget();
+    const dispatch = vi.fn();
+    mountRenderer(plan as never, target, inMemoryRendererHost, { dispatch, navigate: vi.fn(), setState: vi.fn() });
+    const gesture = (target.nodes[0] as any).semantics.gesture;
+    const release = async (offsetX: number) => {
+      dispatch.mockClear();
+      await gesture.release({ offsetX, offsetY: 0, velocityX: 0, velocityY: 0 });
+      return dispatch.mock.calls.map(([command]) => command.input.verdict);
+    };
+    expect(await release(150)).toEqual(["like"]);
+    expect(await release(-150)).toEqual(["pass"]);
+    expect(await release(75)).toEqual(["maybe"]);
+    expect(await release(10)).toEqual([]);
+  });
+
+  it("checks each rule's action and arguments", () => {
+    const broken = source.replace(`on release when offsetX < -100 { dispatch Choose(id: cardId, verdict: "pass") }`, `on release when offsetX < -100 { dispatch Choose(verdict: "pass") }`);
+    expect(compileCodes(broken)).toEqual(["MISSING_ACTION_ARGUMENT"]);
   });
 });
