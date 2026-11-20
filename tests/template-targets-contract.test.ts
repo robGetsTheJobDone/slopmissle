@@ -149,7 +149,9 @@ describe("application template target contracts", () => {
     };
     const defaulted = shadcnApplicationTemplateTarget().emit(darkByDefault);
     const defaultedCss = defaulted.files?.find((file) => file.path === "src/theme.generated.css")?.contents ?? "";
-    const [rootRule, alternateRule] = defaultedCss.split("\n");
+    // An application with sign-in pulls the authentication sheet in first.
+    const [importRule, rootRule, alternateRule] = defaultedCss.split("\n");
+    expect(importRule).toBe('@import "./authentication.generated.css";');
     expect(rootRule).toMatch(/^:root \{/);
     expect(rootRule).toContain(`--slopmissle-${radius.role.replaceAll(".", "-")}:10px`);
     expect(alternateRule).toMatch(/^:root\[data-slopmissle-mode="light"\] \{/);

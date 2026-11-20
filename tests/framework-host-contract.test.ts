@@ -486,6 +486,7 @@ describe("DOM framework host contracts", () => {
   });
 
   it("renders generated password authentication and mounts after sign-in", async () => {
+    let currentShell: any;
     let currentForm: any;
     const makeElement = (tag: string): any => ({
       tag, dataset: {}, style: {}, value: tag === "input" ? "member@example.test" : "",
@@ -493,7 +494,8 @@ describe("DOM framework host contracts", () => {
     });
     const root = {
       replaceChildren: vi.fn(),
-      append: vi.fn((child: any) => { currentForm = child; }),
+      // The host wraps the form in a shell and a card; the test follows it down.
+      append: vi.fn((child: any) => { currentShell = child; currentForm = child.children[0].children[0]; }),
     };
     const dataset: Record<string, string> = {};
     vi.stubGlobal("document", {
@@ -522,6 +524,11 @@ describe("DOM framework host contracts", () => {
     await Promise.resolve();
     await Promise.resolve();
     expect(currentForm.dataset.slopmissleAuthentication).toBe("sign-in");
+    expect(currentShell.className).toBe("slopmissle-auth-shell");
+    expect(currentShell.children[0].className).toBe("slopmissle-auth-card");
+    expect(currentForm.className).toBe("slopmissle-auth-form");
+    expect(currentForm.children.filter((child: any) => child.tag === "button").map((child: any) => child.className))
+      .toEqual(["slopmissle-auth-button", "slopmissle-auth-button secondary"]);
     const initialToggle = currentForm.children.find((child: any) => child.tag === "button" && child.type === "button");
     initialToggle.onclick();
     expect(currentForm.dataset.slopmissleAuthentication).toBe("sign-up");

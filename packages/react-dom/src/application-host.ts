@@ -262,9 +262,17 @@ export function startReactDomApplication(options: ReactDomApplicationHostOptions
     let signUp = false;
     const render = () => {
       target.replaceChildren();
+      // Class names match the template's authentication stylesheet; the inline
+      // layout keeps the form usable when a template ships no such sheet.
+      const shell = globalThis.document.createElement("div");
+      shell.className = "slopmissle-auth-shell";
+      const card = globalThis.document.createElement("section");
+      card.className = "slopmissle-auth-card";
+      card.style.cssText = "max-width:28rem;margin:10vh auto;padding:2rem";
       const form = globalThis.document.createElement("form");
+      form.className = "slopmissle-auth-form";
       form.dataset.slopmissleAuthentication = signUp ? "sign-up" : "sign-in";
-      form.style.cssText = "max-width:28rem;margin:10vh auto;padding:2rem;display:grid;gap:1rem";
+      form.style.cssText = "display:grid;gap:1rem";
       const heading = globalThis.document.createElement("h1");
       heading.textContent = signUp ? copy.signUpTitle : copy.signInTitle;
       const description = globalThis.document.createElement("p");
@@ -281,12 +289,16 @@ export function startReactDomApplication(options: ReactDomApplicationHostOptions
       password.placeholder = copy.passwordLabel;
       const submit = globalThis.document.createElement("button");
       submit.type = "submit";
+      submit.className = "slopmissle-auth-button";
       submit.textContent = signUp ? copy.signUpSubmit : copy.signInSubmit;
       const toggle = globalThis.document.createElement("button");
       toggle.type = "button";
+      toggle.className = "slopmissle-auth-button secondary";
       toggle.textContent = signUp ? copy.existingAccount : copy.createAccount;
       toggle.onclick = () => { signUp = !signUp; render(); };
       form.append(heading, description, identifier, password, submit, toggle);
+      card.append(form);
+      shell.append(card);
       form.onsubmit = (event) => {
         event.preventDefault();
         submit.disabled = true;
@@ -300,7 +312,7 @@ export function startReactDomApplication(options: ReactDomApplicationHostOptions
           mountInitialRoute();
         }).catch((error) => renderAuthentication(error instanceof Error ? error.message : String(error)));
       };
-      target.append(form);
+      target.append(shell);
     };
     render();
   };
