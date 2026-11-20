@@ -44,6 +44,301 @@ export const designSystemNodeSchema = z.object({
   defaultMode: z.string().min(1),
 }).strict();
 
+/**
+ * The closed style vocabulary. Every property has exactly one value kind, and
+ * every kind lowers to both CSS and React Native, so a declared style never
+ * looks different by target. Widen this table, not the hosts.
+ */
+export const designStylePropertyKinds = {
+  background: "color",
+  // With `background`, fades from that colour to this one. Targets that cannot
+  // draw a gradient keep the solid `background`.
+  gradientTo: "color",
+  foreground: "color",
+  // With `foreground`, fades the lettering itself; solid `foreground` elsewhere.
+  foregroundTo: "color",
+  gradientAngle: "angle",
+  borderColor: "color",
+  borderWidth: "length",
+  borderStyle: "borderStyle",
+  radius: "length",
+  radiusTopLeft: "length",
+  radiusTopRight: "length",
+  radiusBottomLeft: "length",
+  radiusBottomRight: "length",
+  padding: "length",
+  paddingX: "length",
+  paddingY: "length",
+  paddingTop: "length",
+  paddingBottom: "length",
+  paddingLeft: "length",
+  paddingRight: "length",
+  margin: "length",
+  marginX: "length",
+  marginY: "length",
+  marginTop: "length",
+  marginBottom: "length",
+  gap: "length",
+  width: "size",
+  height: "size",
+  minHeight: "length",
+  maxWidth: "length",
+  // How this element sits inside its parent stack or overlay.
+  alignSelf: "selfAlignment",
+  // Side-to-side placement inside an overlay, where `alignSelf` is top-to-bottom.
+  justifySelf: "selfAlignment",
+  grow: "factor",
+  // How a stack distributes and wraps its own children.
+  justify: "distribution",
+  wrap: "wrap",
+  overflow: "overflow",
+  fontFamily: "font",
+  fontSize: "length",
+  fontWeight: "weight",
+  lineHeight: "length",
+  letterSpacing: "tracking",
+  textAlign: "alignment",
+  // Where content sits top-to-bottom inside a text or control that is taller
+  // than its content. Stacks place their children with `align` instead.
+  contentAlign: "alignment",
+  opacity: "percent",
+  elevation: "level",
+  rotate: "angle",
+  scale: "scale",
+  translateX: "offset",
+  translateY: "offset",
+  // Eases changes between states. Targets without style transitions switch at once.
+  transition: "duration",
+  // Lifts the element out of the flow and fixes it, centred, to a screen edge,
+  // above the content. `maxWidth` narrows it; a margin lifts it off the edge.
+  pin: "edge",
+} as const;
+
+export type DesignStyleProperty = keyof typeof designStylePropertyKinds;
+export type DesignStyleValueKind = (typeof designStylePropertyKinds)[DesignStyleProperty];
+
+export const designStyleProperties = Object.keys(designStylePropertyKinds) as [
+  DesignStyleProperty,
+  ...DesignStyleProperty[],
+];
+export const designStylePropertySchema = z.enum(designStyleProperties);
+
+/** `current` marks a navigation control whose route is the one on screen. */
+export const designStyleStates = ["hover", "pressed", "focused", "disabled", "current"] as const;
+export const designStyleStateSchema = z.enum(designStyleStates);
+export type DesignStyleState = z.infer<typeof designStyleStateSchema>;
+
+/** Named pieces a host renders inside one styled node: the insides of a form. */
+export const designStyleParts = ["label", "input", "submit"] as const;
+export const designStylePartSchema = z.enum(designStyleParts);
+export type DesignStylePart = z.infer<typeof designStylePartSchema>;
+
+/** Token categories a value kind accepts; an empty list means literals only. */
+export const designStyleTokenCategories: Record<DesignStyleValueKind, readonly DesignTokenCategory[]> = {
+  color: ["color"],
+  length: ["spacing", "radius", "number"],
+  size: ["spacing", "number"],
+  font: ["typography"],
+  weight: ["number"],
+  percent: ["number"],
+  duration: ["duration"],
+  alignment: [],
+  selfAlignment: [],
+  distribution: [],
+  wrap: [],
+  overflow: [],
+  borderStyle: [],
+  edge: [],
+  level: [],
+  angle: [],
+  scale: [],
+  offset: [],
+  factor: [],
+  tracking: [],
+};
+
+export const designStyleTextAlignments = ["start", "center", "end"] as const;
+export const designStyleFontWeights = [100, 200, 300, 400, 500, 600, 700, 800, 900] as const;
+export const designStyleMaximumElevation = 5;
+
+/** Kinds whose only values are a fixed set of words. */
+export const designStyleKeywords = {
+  alignment: designStyleTextAlignments,
+  selfAlignment: ["start", "center", "end", "stretch"],
+  distribution: ["start", "center", "end", "between"],
+  wrap: ["wrap", "nowrap"],
+  overflow: ["hidden", "visible"],
+  borderStyle: ["solid", "dashed", "dotted"],
+  edge: ["top", "bottom"],
+} as const satisfies Partial<Record<DesignStyleValueKind, readonly string[]>>;
+
+const wholeNumberBetween = (value: string | number, minimum: number, maximum: number): boolean =>
+  typeof value === "number" && Number.isInteger(value) && value >= minimum && value <= maximum;
+
+/** Why a raw value is not valid for a value kind, or undefined when it is. */
+export function designStyleValueProblem(
+  kind: DesignStyleValueKind,
+  value: string | number,
+): string | undefined {
+  switch (kind) {
+    case "color":
+      return typeof value === "string" && (value === "transparent" || /^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(value))
+        ? undefined
+        : `expects a hex colour or "transparent"`;
+    case "length":
+      return typeof value === "number" && Number.isInteger(value) && value >= 0
+        ? undefined
+        : "expects a non-negative whole number of pixels";
+    case "size":
+      return value === "fill" || (typeof value === "number" && Number.isInteger(value) && value >= 0)
+        ? undefined
+        : `expects a non-negative whole number of pixels or "fill"`;
+    case "font":
+      return typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9 _-]*$/.test(value)
+        ? undefined
+        : "expects a font family name";
+    case "weight":
+      return (designStyleFontWeights as readonly (string | number)[]).includes(value)
+        ? undefined
+        : "expects a weight from 100 to 900 in steps of 100";
+    case "percent":
+      return wholeNumberBetween(value, 0, 100) ? undefined : "expects a whole percentage from 0 to 100";
+    case "level":
+      return wholeNumberBetween(value, 0, designStyleMaximumElevation)
+        ? undefined
+        : `expects a whole level from 0 to ${designStyleMaximumElevation}`;
+    case "angle":
+      return wholeNumberBetween(value, -360, 360) ? undefined : "expects whole degrees from -360 to 360";
+    case "scale":
+      return wholeNumberBetween(value, 0, 400) ? undefined : "expects a whole percentage from 0 to 400";
+    case "offset":
+      return wholeNumberBetween(value, -2000, 2000) ? undefined : "expects a whole number of pixels from -2000 to 2000";
+    case "factor":
+      return wholeNumberBetween(value, 0, 12) ? undefined : "expects a whole share from 0 to 12";
+    case "duration":
+      return wholeNumberBetween(value, 0, 10000) ? undefined : "expects whole milliseconds from 0 to 10000";
+    case "tracking":
+      return typeof value === "number" && Number.isFinite(value) && value >= -20 && value <= 20
+        ? undefined
+        : "expects pixels from -20 to 20";
+    case "alignment":
+    case "selfAlignment":
+    case "distribution":
+    case "wrap":
+    case "overflow":
+    case "edge":
+    case "borderStyle": {
+      const words: readonly string[] = designStyleKeywords[kind];
+      return typeof value === "string" && words.includes(value)
+        ? undefined
+        : `expects ${words.map((word) => `"${word}"`).join(", ").replace(/, ([^,]*)$/, " or $1")}`;
+    }
+  }
+}
+
+export const designStyleValueSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("token"), tokenId: irIdSchema }).strict(),
+  z.object({ kind: z.literal("literal"), value: z.union([z.string(), z.number()]) }).strict(),
+]);
+export type DesignStyleValue = z.infer<typeof designStyleValueSchema>;
+
+export const designStyleDeclarationSchema = z.object({
+  property: designStylePropertySchema,
+  value: designStyleValueSchema,
+}).strict();
+export type DesignStyleDeclaration = z.infer<typeof designStyleDeclarationSchema>;
+
+export const designStyleNodeSchema = z.object({
+  ...namedNodeShape,
+  kind: z.literal("designStyle"),
+  /** The authored `style "…"` name this look applies to; absent on a pure base. */
+  variant: z.string().min(1).optional(),
+  /** A design style whose look this one starts from and overrides. */
+  extendsId: irIdSchema.optional(),
+  declarations: z.array(designStyleDeclarationSchema),
+  states: z.array(z.object({
+    state: designStyleStateSchema,
+    declarations: z.array(designStyleDeclarationSchema).min(1),
+  }).strict()),
+  breakpoints: z.array(z.object({
+    tokenId: irIdSchema,
+    declarations: z.array(designStyleDeclarationSchema).min(1),
+  }).strict()),
+  parts: z.array(z.object({
+    part: designStylePartSchema,
+    declarations: z.array(designStyleDeclarationSchema).min(1),
+  }).strict()).default([]),
+}).strict();
+
+export type DesignStyleNode = z.infer<typeof designStyleNodeSchema>;
+
+/** One style with its whole `extends` chain folded in: later layers win per property. */
+export interface ResolvedDesignStyle {
+  declarations: DesignStyleDeclaration[];
+  states: Array<{ state: DesignStyleState; declarations: DesignStyleDeclaration[] }>;
+  breakpoints: Array<{ tokenId: string; declarations: DesignStyleDeclaration[] }>;
+  parts: Array<{ part: DesignStylePart; declarations: DesignStyleDeclaration[] }>;
+}
+
+function layerDeclarations(
+  base: readonly DesignStyleDeclaration[],
+  over: readonly DesignStyleDeclaration[],
+): DesignStyleDeclaration[] {
+  const overridden = new Set(over.map((declaration) => declaration.property));
+  return [...base.filter((declaration) => !overridden.has(declaration.property)), ...over];
+}
+
+function layerGroups<Group extends { declarations: DesignStyleDeclaration[] }>(
+  base: readonly Group[],
+  over: readonly Group[],
+  key: (group: Group) => string,
+): Group[] {
+  const merged = base.map((group) => ({ ...group, declarations: [...group.declarations] }));
+  for (const group of over) {
+    const existing = merged.find((candidate) => key(candidate) === key(group));
+    if (existing) existing.declarations = layerDeclarations(existing.declarations, group.declarations);
+    else merged.push({ ...group, declarations: [...group.declarations] });
+  }
+  return merged;
+}
+
+/**
+ * Folds a design style's `extends` chain, base first. Unknown bases and cycles
+ * simply end the chain here; the analyzer reports them.
+ */
+export function resolveDesignStyle(
+  style: DesignStyleNode,
+  lookup: (id: string) => { kind: string } | undefined,
+): ResolvedDesignStyle {
+  const chain: DesignStyleNode[] = [];
+  const seen = new Set<string>();
+  let current: DesignStyleNode | undefined = style;
+  while (current && !seen.has(current.id)) {
+    seen.add(current.id);
+    chain.unshift(current);
+    const base: { kind: string } | undefined = current.extendsId === undefined ? undefined : lookup(current.extendsId);
+    current = base?.kind === "designStyle" ? base as DesignStyleNode : undefined;
+  }
+  return chain.reduce<ResolvedDesignStyle>((resolved, layer) => ({
+    declarations: layerDeclarations(resolved.declarations, layer.declarations),
+    states: layerGroups(resolved.states, layer.states, (group) => group.state),
+    breakpoints: layerGroups(resolved.breakpoints, layer.breakpoints, (group) => group.tokenId),
+    parts: layerGroups(resolved.parts, layer.parts ?? [], (group) => group.part),
+  }), { declarations: [], states: [], breakpoints: [], parts: [] });
+}
+
+/** Why a set of declarations in force together is not a drawable gradient. */
+export function designStyleGradientProblem(
+  declarations: readonly DesignStyleDeclaration[],
+): string | undefined {
+  const has = (property: DesignStyleProperty) => declarations.some((declaration) => declaration.property === property);
+  if (has("gradientTo") && !has("background")) return "gradientTo needs a background to fade from";
+  if (has("foregroundTo") && !has("foreground")) return "foregroundTo needs a foreground to fade from";
+  if (has("gradientTo") && has("foregroundTo")) return "cannot fade both the background and the lettering";
+  if (has("gradientAngle") && !has("gradientTo") && !has("foregroundTo")) return "gradientAngle needs gradientTo or foregroundTo";
+  return undefined;
+}
+
 export type RenderPath = Extract<Expression, { kind: "path" }>;
 export type RenderValue = Expression;
 
@@ -133,6 +428,10 @@ export type RenderNode = (
       threshold?: number | undefined;
       springTokenId?: string | undefined;
       durationTokenId?: string | undefined;
+      /** Axes along which the rendered content tracks the pointer while dragged. */
+      follow?: Array<"offsetX" | "offsetY"> | undefined;
+      /** Degrees the content leans per 100 pixels of horizontal drag. */
+      tilt?: number | undefined;
       release?: {
         source: "offsetX" | "offsetY" | "velocityX" | "velocityY";
         operator: "==" | "!=" | "<" | "<=" | ">" | ">=";
@@ -305,6 +604,8 @@ export const renderNodeSchema: z.ZodType<RenderNode> = z.lazy(() =>
       threshold: z.number().nonnegative().optional(),
       springTokenId: irIdSchema.optional(),
       durationTokenId: irIdSchema.optional(),
+      follow: z.array(z.enum(["offsetX", "offsetY"])).min(1).optional(),
+      tilt: z.number().int().min(-90).max(90).optional(),
       release: z.object({
         source: z.enum(["offsetX", "offsetY", "velocityX", "velocityY"]),
         operator: z.enum(["==", "!=", "<", "<=", ">", ">="]),

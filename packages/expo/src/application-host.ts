@@ -260,6 +260,7 @@ export function startExpoApplication(options: ExpoApplicationHostOptions): () =>
         mode: options.templateMode,
         catalog: options.componentCatalog,
         styles: projectStyles,
+        currentRoute: route.name,
         resolveAssetSource: client.resolveAssetSource,
         resolveStaticAssetSource: client.assetUrl,
         assetPicker: {

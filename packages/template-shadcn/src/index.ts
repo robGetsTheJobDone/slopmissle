@@ -9,6 +9,9 @@ import {
 import {
   assertRendererTemplateUiTheme,
   createRendererTemplatePackage,
+  cssCustomPropertyName,
+  emitDesignStyleCss,
+  emitDomHostMechanicsCss,
   RendererTemplatePackageError,
 } from "@slopmissle/renderer-template";
 import { readFileSync } from "node:fs";
@@ -88,8 +91,16 @@ export const shadcnRendererTemplatePackage = createRendererTemplatePackage({
   styleTemplate,
 });
 
-function cssTokenName(role: string): string {
-  return `--slopmissle-${role.replaceAll(".", "-").replaceAll(/[^a-zA-Z0-9-]/g, "-")}`;
+const cssTokenName = cssCustomPropertyName;
+
+/**
+ * Declared design styles ride in the always-regenerated theme sheet, which the
+ * project-owned styles.css already imports. Existing projects therefore pick
+ * them up without touching their preserved stylesheet.
+ */
+function designStyleSheet(context: ApplicationPackageContext, mode: string): string {
+  const css = emitDesignStyleCss(context.ui, mode);
+  return css === "" ? "" : `\n${css}`;
 }
 
 function themeVariables(context: ApplicationPackageContext, mode: string): string {
@@ -120,18 +131,29 @@ function themeVariables(context: ApplicationPackageContext, mode: string): strin
   }).join(";");
 }
 
+/** Every non-default mode stays reachable: set `data-slopmissle-mode` on the root element. */
+function alternateModeRules(context: ApplicationPackageContext, defaultMode: string): string {
+  const modes = context.ui.themes[0]?.modes ?? [];
+  return modes
+    .filter((mode) => mode !== defaultMode)
+    .map((mode) => `:root[data-slopmissle-mode="${mode}"] { ${themeVariables(context, mode)} }\n`)
+    .join("");
+}
+
 function templateAsset(name: string): string {
   return readFileSync(new URL(`../assets/${name}`, import.meta.url), "utf8");
 }
 
 /** A DOM template package. It contributes assets; it does not alter Application IR. */
-export function shadcnApplicationTemplateTarget(mode = "light"): ApplicationTargetContributor {
+export function shadcnApplicationTemplateTarget(requestedMode?: string): ApplicationTargetContributor {
   return {
     id: "shadcn",
     role: "template",
     provides: ["template:dom", "template:react-dom", "template:shadcn"],
     requires: ["renderer:react"],
     emit: (context) => {
+      // An explicit mode wins; otherwise the design system's `default` decides.
+      const mode = requestedMode ?? context.manifest?.designSystem?.defaultMode ?? "light";
       const theme = context.ui.themes[0];
       if (!theme) throw new RendererTemplatePackageError([
         `Template ${shadcnRendererTemplatePackage.id} requires an application design-token theme`,
@@ -161,7 +183,7 @@ export function shadcnApplicationTemplateTarget(mode = "light"): ApplicationTarg
         },
         {
           path: "src/theme.generated.css",
-          contents: `:root { ${themeVariables(context, mode)} }\n`,
+          contents: `:root { ${themeVariables(context, mode)} }\n${alternateModeRules(context, mode)}\n${emitDomHostMechanicsCss()}${designStyleSheet(context, mode)}`,
         },
         ...(context.application.authentication ? [{
           path: "src/authentication.generated.css",

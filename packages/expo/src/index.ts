@@ -628,7 +628,17 @@ export interface ExpoRendererHostOptions {
       ids?: Readonly<Record<string, Record<string, unknown>>> | undefined;
       variants?: Readonly<Record<string, Record<string, unknown>>> | undefined;
     }>> | undefined;
+    /** Per interaction state (`pressed`, `disabled`, `current`), layered over the resting look. */
+    states?: Readonly<Record<string, {
+      variants?: Readonly<Record<string, Record<string, unknown>>> | undefined;
+    }>> | undefined;
+    /** Per part of a host-drawn node (`label`, `input`, `submit`), keyed by the node's variant. */
+    parts?: Readonly<Record<string, {
+      variants?: Readonly<Record<string, Record<string, unknown>>> | undefined;
+    }>> | undefined;
   } | undefined;
+  /** The route on screen, so navigation controls that lead to it can show as current. */
+  currentRoute?: string | undefined;
   resolveAssetSource?: RendererAssetSourceResolver | undefined;
   resolveStaticAssetSource?: ((source: string) => string) | undefined;
   environment?: ExpoEnvironmentSource | undefined;
@@ -665,6 +675,31 @@ function resolvedNativeStyle(
       : responsive?.variants?.[semantics.presentation.variant] ?? {}),
     ...(semantics.styleId === undefined ? {} : responsive?.ids?.[semantics.styleId] ?? {}),
   };
+}
+
+function nativeStateStyle(
+  options: ExpoRendererHostOptions,
+  semantics: RendererHostSemantics,
+  state: "pressed" | "disabled" | "current",
+): Record<string, unknown> | undefined {
+  return options.styles?.states?.[state]?.variants?.[semantics.presentation.variant];
+}
+
+function nativePartStyle(
+  options: ExpoRendererHostOptions,
+  semantics: RendererHostSemantics,
+  part: "label" | "input" | "submit",
+): Record<string, unknown> {
+  return options.styles?.parts?.[part]?.variants?.[semantics.presentation.variant] ?? {};
+}
+
+/** React Native text does not inherit from its container, so labels need these directly. */
+const nativeTextStyleKeys = ["color", "fontFamily", "fontSize", "fontWeight", "lineHeight", "textAlign"] as const;
+
+function nativeTextStyle(style: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(nativeTextStyleKeys.flatMap(
+    (key) => style[key] === undefined ? [] : [[key, style[key]] as const],
+  ));
 }
 
 export interface ExpoCollectionVirtualizationPolicy {
@@ -866,6 +901,9 @@ export function createExpoRendererHost(
     const token = tokenStyle(binding.semantics);
     const formStyle = resolvedNativeStyle(options, binding.semantics);
     const foreground = typeof formStyle.color === "string" ? formStyle.color : token.color;
+    const labelPart = nativePartStyle(options, binding.semantics, "label");
+    const inputPart = nativePartStyle(options, binding.semantics, "input");
+    const submitPart = nativePartStyle(options, binding.semantics, "submit");
     return element(
       options.primitives.View,
       {
@@ -880,7 +918,7 @@ export function createExpoRendererHost(
       ...binding.fields.map((field) => element(
         options.primitives.View,
         { key: field.name, style: { gap: 7 } },
-        element(options.primitives.Text, { style: { color: foreground, fontSize: 14, fontWeight: "700" } }, field.input === "money" ? `${field.label} · ${field.currency}` : field.label),
+        element(options.primitives.Text, { style: { color: foreground, fontSize: 14, fontWeight: "700", ...labelPart } }, field.input === "money" ? `${field.label} · ${field.currency}` : field.label),
         field.input === "upload"
           ? element(options.primitives.View, { style: { gap: 6 } },
               element(options.primitives.Pressable, {
@@ -1051,6 +1089,7 @@ export function createExpoRendererHost(
                   backgroundColor: "#f5f8f5",
                   color: foreground,
                   fontSize: 16,
+                  ...inputPart,
                 },
               }),
       )),
@@ -1067,9 +1106,9 @@ export function createExpoRendererHost(
           accessibilityRole: "button",
           accessibilityState: { disabled: pending },
           onPress: () => { void submit(); },
-          style: { alignItems: "center", paddingHorizontal: 16, paddingVertical: 13, borderRadius: 10, backgroundColor: "#176b45", opacity: pending ? 0.65 : 1 },
+          style: { alignItems: "center", paddingHorizontal: 16, paddingVertical: 13, borderRadius: 10, backgroundColor: "#176b45", ...submitPart, opacity: pending ? 0.65 : 1 },
         },
-        element(options.primitives.Text, { style: { color: "#ffffff", fontSize: 16, fontWeight: "800" } }, pending ? "Creating…" : binding.submitLabel),
+        element(options.primitives.Text, { style: { color: "#ffffff", fontSize: 16, fontWeight: "800", ...nativeTextStyle(submitPart) } }, pending ? "Creating…" : binding.submitLabel),
       ),
     );
   };
@@ -1162,9 +1201,19 @@ export function createExpoRendererHost(
     createControl: (binding: RendererControlBinding) => {
       const key = binding.semantics.style.component;
       const custom = options.catalog?.[key];
+      const inoperable = !binding.semantics.interaction.operable;
+      const current = binding.command.kind === "navigation" && binding.command.route === options.currentRoute
+        ? nativeStateStyle(options, binding.semantics, "current")
+        : undefined;
+      const base = current === undefined
+        ? resolvedNativeStyle(options, binding.semantics)
+        : { ...resolvedNativeStyle(options, binding.semantics), ...current };
+      const disabledStyle = inoperable ? nativeStateStyle(options, binding.semantics, "disabled") : undefined;
+      const resting = disabledStyle === undefined ? base : { ...base, ...disabledStyle };
+      const pressedStyle = inoperable ? undefined : nativeStateStyle(options, binding.semantics, "pressed");
       const label = custom === undefined
         ? element(options.primitives.Text, {
-            style: { color: tokenStyle(binding.semantics).color },
+            style: { color: tokenStyle(binding.semantics).color, ...nativeTextStyle(resting) },
           }, binding.label)
         : binding.label;
       return element(
@@ -1175,7 +1224,9 @@ export function createExpoRendererHost(
           accessibilityState: { disabled: !binding.semantics.interaction.operable },
           disabled: !binding.semantics.interaction.operable,
           onPress: () => { void binding.invoke(); },
-          style: resolvedNativeStyle(options, binding.semantics),
+          style: pressedStyle === undefined
+            ? resting
+            : ({ pressed }: { pressed: boolean }) => pressed ? { ...resting, ...pressedStyle } : resting,
         },
         label,
       );

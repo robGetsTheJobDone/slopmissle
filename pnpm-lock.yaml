@@ -290,12 +290,30 @@ importers:
       '@slopmissle/explain':
         specifier: workspace:*
         version: link:../../packages/explain
+      '@slopmissle/react-dom':
+        specifier: workspace:*
+        version: link:../../packages/react-dom
       '@slopmissle/relational':
         specifier: workspace:*
         version: link:../../packages/relational
+      '@slopmissle/renderer':
+        specifier: workspace:*
+        version: link:../../packages/renderer
+      '@slopmissle/renderer-template':
+        specifier: workspace:*
+        version: link:../../packages/renderer-template
+      '@slopmissle/runtime':
+        specifier: workspace:*
+        version: link:../../packages/runtime
       '@slopmissle/sqlite':
         specifier: workspace:*
         version: link:../../packages/sqlite
+      '@slopmissle/template-shadcn':
+        specifier: workspace:*
+        version: link:../../packages/template-shadcn
+      '@slopmissle/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       monaco-editor:
         specifier: ^0.56.0
         version: 0.56.0
@@ -656,6 +674,9 @@ importers:
 
   packages/renderer-template:
     dependencies:
+      '@slopmissle/ir':
+        specifier: workspace:*
+        version: link:../ir
       '@slopmissle/renderer':
         specifier: workspace:*
         version: link:../renderer

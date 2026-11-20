@@ -3,7 +3,10 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "exports": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./project-styles": "./src/project-styles.ts"
+  },
   "dependencies": {
     "@slopmissle/app-generator": "workspace:*",
     "@slopmissle/renderer": "workspace:*",

@@ -9,6 +9,9 @@ exports[`canonical IR diagnostic inventory > detects duplicate semantic members 
   "DUPLICATE_BLOB_ADAPTER_CONFIGURATION_KEY",
   "DUPLICATE_BUDGET_CONSTRAINT",
   "DUPLICATE_CONSENT_FIELD",
+  "DUPLICATE_DESIGN_STYLE_BREAKPOINT",
+  "DUPLICATE_DESIGN_STYLE_PROPERTY",
+  "DUPLICATE_DESIGN_STYLE_STATE",
   "DUPLICATE_DESIGN_SYSTEM_MODE",
   "DUPLICATE_DESIGN_TOKEN_MODE",
   "DUPLICATE_EVENT_FIELD",
@@ -1219,6 +1222,106 @@ exports[`canonical IR diagnostic inventory > maps duplicate deployment bindings 
     "code": "INVALID_SEARCH_ADAPTER_INDEX",
     "message": "Search adapter search-adapter.one must adapt exactly one search index",
     "targetId": "search-adapter.one",
+  },
+]
+`;
+
+exports[`canonical IR diagnostic inventory > maps every design-style vocabulary, token, state, and breakpoint boundary 1`] = `
+[
+  {
+    "code": "DUPLICATE_DESIGN_STYLE_VARIANT",
+    "message": "Style variant shared is declared by more than one design style",
+    "targetId": "design-style.invalid",
+  },
+  {
+    "code": "DUPLICATE_DESIGN_STYLE_PROPERTY",
+    "message": "Design style design-style.invalid sets padding more than once in its base look",
+    "targetId": "design-style.invalid",
+  },
+  {
+    "code": "INVALID_DESIGN_STYLE_VALUE",
+    "message": "Design style design-style.invalid opacity expects a whole percentage from 0 to 100",
+    "targetId": "design-style.invalid",
+  },
+  {
+    "code": "UNKNOWN_DESIGN_STYLE_PROPERTY",
+    "message": "Design style design-style.invalid sets unknown property glow",
+    "targetId": "design-style.invalid",
+  },
+  {
+    "code": "INVALID_DESIGN_STYLE_TOKEN",
+    "message": "Design style design-style.invalid background requires a color design token",
+    "targetId": "design-style.invalid",
+  },
+  {
+    "code": "INVALID_DESIGN_STYLE_TOKEN",
+    "message": "Design style design-style.invalid elevation takes a literal value, not a design token",
+    "targetId": "design-style.invalid",
+  },
+  {
+    "code": "INVALID_DESIGN_STYLE_VALUE",
+    "message": "Design style design-style.invalid fontWeight expects a weight from 100 to 900 in steps of 100, but token token.style-weight is 450 in light mode",
+    "targetId": "design-style.invalid",
+  },
+  {
+    "code": "INVALID_DESIGN_STYLE_TOKEN",
+    "message": "Design style design-style.invalid foreground requires a color design token",
+    "targetId": "design-style.invalid",
+  },
+  {
+    "code": "DUPLICATE_DESIGN_STYLE_STATE",
+    "message": "Design style design-style.invalid declares the hover state more than once",
+    "targetId": "design-style.invalid",
+  },
+  {
+    "code": "INVALID_DESIGN_STYLE_BREAKPOINT",
+    "message": "Design style design-style.invalid breakpoint token.style-color must be a number design token with a viewport.breakpoint.* role",
+    "targetId": "design-style.invalid",
+  },
+  {
+    "code": "INVALID_DESIGN_STYLE_BREAKPOINT",
+    "message": "Design style design-style.invalid breakpoint token.style-color must be a number design token with a viewport.breakpoint.* role",
+    "targetId": "design-style.invalid",
+  },
+  {
+    "code": "DUPLICATE_DESIGN_STYLE_BREAKPOINT",
+    "message": "Design style design-style.invalid declares breakpoint token.style-color more than once",
+    "targetId": "design-style.invalid",
+  },
+  {
+    "code": "DUPLICATE_DESIGN_STYLE_VARIANT",
+    "message": "Style variant shared is declared by more than one design style",
+    "targetId": "design-style.twin",
+  },
+  {
+    "code": "INVALID_DESIGN_STYLE_BASE",
+    "message": "Design style design-style.twin extends itself through design-style.loop",
+    "targetId": "design-style.twin",
+  },
+  {
+    "code": "DUPLICATE_DESIGN_STYLE_PART",
+    "message": "Design style design-style.twin styles the input part more than once",
+    "targetId": "design-style.twin",
+  },
+  {
+    "code": "INVALID_DESIGN_STYLE_GRADIENT",
+    "message": "Design style design-style.twin gradientTo needs a background to fade from in its base look",
+    "targetId": "design-style.twin",
+  },
+  {
+    "code": "INVALID_DESIGN_STYLE_BASE",
+    "message": "Design style design-style.loop extends itself through design-style.twin",
+    "targetId": "design-style.loop",
+  },
+  {
+    "code": "INVALID_DESIGN_STYLE_GRADIENT",
+    "message": "Design style design-style.loop gradientTo needs a background to fade from in its base look",
+    "targetId": "design-style.loop",
+  },
+  {
+    "code": "INVALID_DESIGN_STYLE_BASE",
+    "message": "Design style design-style.orphan extends unknown design style design-style.missing",
+    "targetId": "design-style.orphan",
   },
 ]
 `;
@@ -3322,6 +3425,8 @@ exports[`canonical IR diagnostic inventory > runs every semantic node payload th
   "INVALID_CONSENT_PRINCIPAL",
   "INVALID_CONSISTENCY_INVARIANT",
   "INVALID_DERIVED_STATE_SOURCE",
+  "INVALID_DESIGN_STYLE_BREAKPOINT",
+  "INVALID_DESIGN_STYLE_TOKEN",
   "INVALID_DESIGN_SYSTEM_ASSET",
   "INVALID_DESIGN_SYSTEM_TOKEN",
   "INVALID_EFFECT_EVENT",

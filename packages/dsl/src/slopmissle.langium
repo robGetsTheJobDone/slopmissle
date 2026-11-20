@@ -27,7 +27,7 @@ interface BuildTarget {
     designSystem?: @DesignSystemDeclaration
 }
 
-type Declaration = FeatureFlagDeclaration | OutboxDeclaration | ConfigurationDeclaration | TypeDeclaration | TraitDeclaration | EntityDeclaration | RelationDeclaration | InvariantDeclaration | QueryDeclaration | QueryCacheDeclaration | MutationDeclaration | TransactionDeclaration | SubscriptionDeclaration | ActionDeclaration | EventDeclaration | EffectDeclaration | WorkflowDeclaration | ScheduleDeclaration | JobDeclaration | FunctionDeclaration | PredicateDeclaration | ExternFunctionDeclaration | ExternHandlerDeclaration | IntegrationDeclaration | WebhookDeclaration | AuditDeclaration | SearchIndexDeclaration | SearchAdapterDeclaration | VectorIndexDeclaration | EmbeddingProviderDeclaration | VectorAdapterDeclaration | DeploymentDeclaration | AssetDeclaration | BlobStoreDeclaration | BlobAdapterDeclaration | CacheAdapterDeclaration | KeyValueStoreDeclaration | KeyValueAdapterDeclaration | SchedulerAdapterDeclaration | RateLimitDeclaration | IdempotencyPolicyDeclaration | ComponentDeclaration | ViewDeclaration | LayoutDeclaration | NavigationDeclaration | DesignTokenDeclaration | DesignAssetDeclaration | DesignSystemDeclaration | LocalStateDeclaration | DerivedStateDeclaration | SessionStateDeclaration | ServerStateDeclaration | IdentityDeclaration | RoleDeclaration | CapabilityDeclaration | PolicyDeclaration | AuthenticationDeclaration | AuthorizationRelationshipDeclaration | PermissionDeclaration | AuthorizationOperationDeclaration | PersistenceDeclaration | AgentDeclaration | HandoffDeclaration | ProcessDeclaration | ConsistencyDeclaration | SagaDeclaration | MigrationDeclaration | DeprecationDeclaration | SyncDeclaration | CollaborationDeclaration | SpecDeclaration | SemanticTestDeclaration | PropertyDeclaration | ObserveDeclaration | PerformanceBudgetDeclaration | ClassificationDeclaration | ConsentDeclaration;
+type Declaration = FeatureFlagDeclaration | OutboxDeclaration | ConfigurationDeclaration | TypeDeclaration | TraitDeclaration | EntityDeclaration | RelationDeclaration | InvariantDeclaration | QueryDeclaration | QueryCacheDeclaration | MutationDeclaration | TransactionDeclaration | SubscriptionDeclaration | ActionDeclaration | EventDeclaration | EffectDeclaration | WorkflowDeclaration | ScheduleDeclaration | JobDeclaration | FunctionDeclaration | PredicateDeclaration | ExternFunctionDeclaration | ExternHandlerDeclaration | IntegrationDeclaration | WebhookDeclaration | AuditDeclaration | SearchIndexDeclaration | SearchAdapterDeclaration | VectorIndexDeclaration | EmbeddingProviderDeclaration | VectorAdapterDeclaration | DeploymentDeclaration | AssetDeclaration | BlobStoreDeclaration | BlobAdapterDeclaration | CacheAdapterDeclaration | KeyValueStoreDeclaration | KeyValueAdapterDeclaration | SchedulerAdapterDeclaration | RateLimitDeclaration | IdempotencyPolicyDeclaration | ComponentDeclaration | ViewDeclaration | LayoutDeclaration | NavigationDeclaration | DesignTokenDeclaration | DesignAssetDeclaration | DesignSystemDeclaration | DesignStyleDeclaration | LocalStateDeclaration | DerivedStateDeclaration | SessionStateDeclaration | ServerStateDeclaration | IdentityDeclaration | RoleDeclaration | CapabilityDeclaration | PolicyDeclaration | AuthenticationDeclaration | AuthorizationRelationshipDeclaration | PermissionDeclaration | AuthorizationOperationDeclaration | PersistenceDeclaration | AgentDeclaration | HandoffDeclaration | ProcessDeclaration | ConsistencyDeclaration | SagaDeclaration | MigrationDeclaration | DeprecationDeclaration | SyncDeclaration | CollaborationDeclaration | SpecDeclaration | SemanticTestDeclaration | PropertyDeclaration | ObserveDeclaration | PerformanceBudgetDeclaration | ClassificationDeclaration | ConsentDeclaration;
 
 interface ConfigurationDeclaration {
     name: string
@@ -806,6 +806,39 @@ interface DesignSystemDeclaration {
     defaultMode: string
 }
 
+interface DesignStyleDeclaration {
+    name: string
+    identity?: string
+    base?: @DesignStyleDeclaration
+    variant?: string
+    declarations: DesignStyleProperty[]
+    states: DesignStyleState[]
+    breakpoints: DesignStyleBreakpoint[]
+    parts: DesignStylePart[]
+}
+
+interface DesignStylePart {
+    part: string
+    declarations: DesignStyleProperty[]
+}
+
+interface DesignStyleProperty {
+    property: string
+    token?: @DesignTokenDeclaration
+    stringValue?: string
+    numberValue?: number
+}
+
+interface DesignStyleState {
+    state: string
+    declarations: DesignStyleProperty[]
+}
+
+interface DesignStyleBreakpoint {
+    token: @DesignTokenDeclaration
+    declarations: DesignStyleProperty[]
+}
+
 interface ComponentDeclaration {
     name: string
     identity?: string
@@ -829,6 +862,8 @@ interface GestureRenderNode {
     threshold?: number
     spring?: @DesignTokenDeclaration
     duration?: @DesignTokenDeclaration
+    follow: string[]
+    tilt?: number
     release?: GestureRelease
     children: RenderNode[]
 }
@@ -1382,7 +1417,7 @@ RelationalDialect returns string:
     'postgres' | 'sqlite';
 
 Declaration returns Declaration:
-    FeatureFlagDeclaration | OutboxDeclaration | ConfigurationDeclaration | TypeDeclaration | TraitDeclaration | EntityDeclaration | RelationDeclaration | InvariantDeclaration | QueryDeclaration | QueryCacheDeclaration | MutationDeclaration | TransactionDeclaration | SubscriptionDeclaration | ActionDeclaration | EventDeclaration | EffectDeclaration | WorkflowDeclaration | ScheduleDeclaration | JobDeclaration | FunctionDeclaration | PredicateDeclaration | ExternFunctionDeclaration | ExternHandlerDeclaration | IntegrationDeclaration | WebhookDeclaration | AuditDeclaration | SearchIndexDeclaration | SearchAdapterDeclaration | VectorIndexDeclaration | EmbeddingProviderDeclaration | VectorAdapterDeclaration | DeploymentDeclaration | AssetDeclaration | BlobStoreDeclaration | BlobAdapterDeclaration | CacheAdapterDeclaration | KeyValueStoreDeclaration | KeyValueAdapterDeclaration | SchedulerAdapterDeclaration | RateLimitDeclaration | IdempotencyPolicyDeclaration | ComponentDeclaration | ViewDeclaration | LayoutDeclaration | NavigationDeclaration | DesignTokenDeclaration | DesignAssetDeclaration | DesignSystemDeclaration | LocalStateDeclaration | DerivedStateDeclaration | SessionStateDeclaration | ServerStateDeclaration | IdentityDeclaration | RoleDeclaration | CapabilityDeclaration | PolicyDeclaration | AuthenticationDeclaration | AuthorizationRelationshipDeclaration | PermissionDeclaration | AuthorizationOperationDeclaration | PersistenceDeclaration | AgentDeclaration | HandoffDeclaration | ProcessDeclaration | ConsistencyDeclaration | SagaDeclaration | MigrationDeclaration | DeprecationDeclaration | SyncDeclaration | CollaborationDeclaration | SpecDeclaration | SemanticTestDeclaration | PropertyDeclaration | ObserveDeclaration | PerformanceBudgetDeclaration | ClassificationDeclaration | ConsentDeclaration;
+    FeatureFlagDeclaration | OutboxDeclaration | ConfigurationDeclaration | TypeDeclaration | TraitDeclaration | EntityDeclaration | RelationDeclaration | InvariantDeclaration | QueryDeclaration | QueryCacheDeclaration | MutationDeclaration | TransactionDeclaration | SubscriptionDeclaration | ActionDeclaration | EventDeclaration | EffectDeclaration | WorkflowDeclaration | ScheduleDeclaration | JobDeclaration | FunctionDeclaration | PredicateDeclaration | ExternFunctionDeclaration | ExternHandlerDeclaration | IntegrationDeclaration | WebhookDeclaration | AuditDeclaration | SearchIndexDeclaration | SearchAdapterDeclaration | VectorIndexDeclaration | EmbeddingProviderDeclaration | VectorAdapterDeclaration | DeploymentDeclaration | AssetDeclaration | BlobStoreDeclaration | BlobAdapterDeclaration | CacheAdapterDeclaration | KeyValueStoreDeclaration | KeyValueAdapterDeclaration | SchedulerAdapterDeclaration | RateLimitDeclaration | IdempotencyPolicyDeclaration | ComponentDeclaration | ViewDeclaration | LayoutDeclaration | NavigationDeclaration | DesignTokenDeclaration | DesignAssetDeclaration | DesignSystemDeclaration | DesignStyleDeclaration | LocalStateDeclaration | DerivedStateDeclaration | SessionStateDeclaration | ServerStateDeclaration | IdentityDeclaration | RoleDeclaration | CapabilityDeclaration | PolicyDeclaration | AuthenticationDeclaration | AuthorizationRelationshipDeclaration | PermissionDeclaration | AuthorizationOperationDeclaration | PersistenceDeclaration | AgentDeclaration | HandoffDeclaration | ProcessDeclaration | ConsistencyDeclaration | SagaDeclaration | MigrationDeclaration | DeprecationDeclaration | SyncDeclaration | CollaborationDeclaration | SpecDeclaration | SemanticTestDeclaration | PropertyDeclaration | ObserveDeclaration | PerformanceBudgetDeclaration | ClassificationDeclaration | ConsentDeclaration;
 
 AgentDeclaration returns AgentDeclaration:
     'agent' name=Identifier ('identity' identity=STRING)? '{'
@@ -2176,6 +2211,37 @@ DesignSystemDeclaration returns DesignSystemDeclaration:
         'default' defaultMode=Identifier
     '}';
 
+// A named look for one authored `style "…"` variant. Property and state names
+// are ordinary words here (checked after parsing) so that adding style
+// vocabulary never reserves a word authors already use for fields.
+DesignStyleDeclaration returns DesignStyleDeclaration:
+    'designStyle' name=Identifier ('extends' base=[DesignStyleDeclaration:Identifier])? ('identity' identity=STRING)? '{'
+        ('variant' variant=STRING)?
+        declarations+=DesignStyleProperty*
+        (states+=DesignStyleState | breakpoints+=DesignStyleBreakpoint | parts+=DesignStylePart)*
+    '}';
+
+// The insides of a node the host draws itself, such as the inputs of a form.
+DesignStylePart returns DesignStylePart:
+    'part' part=DesignStylePartName '{' declarations+=DesignStyleProperty+ '}';
+
+DesignStylePartName returns string:
+    FieldName | 'input';
+
+DesignStyleProperty returns DesignStyleProperty:
+    property=DesignStylePropertyName (token=[DesignTokenDeclaration:Identifier] | stringValue=STRING | numberValue=(DECIMAL | SIGNED_INT));
+
+// Style property names that are already keywords elsewhere must be listed here;
+// every other property name arrives through FieldName as a plain word.
+DesignStylePropertyName returns string:
+    FieldName | 'gap' | 'padding' | 'radius' | 'transition';
+
+DesignStyleState returns DesignStyleState:
+    'on' state=FieldName '{' declarations+=DesignStyleProperty+ '}';
+
+DesignStyleBreakpoint returns DesignStyleBreakpoint:
+    'at' token=[DesignTokenDeclaration:Identifier] '{' declarations+=DesignStyleProperty+ '}';
+
 RetryBackoff returns string:
     'fixed' | 'exponential';
 
@@ -2277,9 +2343,14 @@ GestureRenderNode returns GestureRenderNode:
         ('threshold' threshold=NumberValue)?
         ('spring' spring=[DesignTokenDeclaration:Identifier])?
         ('duration' duration=[DesignTokenDeclaration:Identifier])?
+        ('follow' follow+=GestureAxis (',' follow+=GestureAxis)*)?
+        ('tilt' tilt=SIGNED_INT)?
         ('on' 'release' 'when' release=GestureRelease)?
         'render' children+=RenderNode+
     '}';
+
+GestureAxis returns string:
+    'offsetX' | 'offsetY';
 
 GestureAssignment returns GestureAssignment:
     'set' state=[LocalStateDeclaration:Identifier] '.' field=FieldName
@@ -2386,7 +2457,7 @@ FieldName returns string:
     // grammar. A field called `title` or `date` is far more common than a
     // collision here, and backticks remain the escape hatch for the rest.
     'title' | 'content' | 'date' | 'type' | 'image' | 'video' | 'color' |
-    'key' | 'password' | 'public' | 'height' | 'width' | 'step' | 'data';
+    'key' | 'password' | 'public' | 'height' | 'width' | 'step' | 'data' | 'part' | 'follow' | 'tilt';
 
 Identifier returns string:
     ID | ESCAPED_ID;

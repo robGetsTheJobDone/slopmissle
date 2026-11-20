@@ -13,7 +13,7 @@ import {
   type LeafCstNode,
   type Reference,
 } from "langium";
-import { isDeploymentDeclaration, isIdentityDeclaration, isRenderNode, isRoleDeclaration, type Model } from "./generated/ast.js";
+import { isDeploymentDeclaration, isIdentityDeclaration, isNavigationDeclaration, isRenderNode, isRoleDeclaration, type Model } from "./generated/ast.js";
 import { createSlopmissleServices } from "./slopmissle-module.js";
 import { renderSlopmissleType } from "./slopmissle-lsp.js";
 import { buildTargetProfiles, slug } from "./build-targets.js";
@@ -25,6 +25,7 @@ import type {
   WorkspaceModel,
   WorkspacePrincipal,
   WorkspaceReference,
+  WorkspaceRoute,
   WorkspaceRole,
   WorkspaceSpan,
   WorkspaceTarget,
@@ -81,7 +82,7 @@ export function spanOf(cst: CstNode): WorkspaceSpan {
 
 const dataKinds = new Set(["type", "trait", "entity", "relation", "persistence", "searchIndex", "vectorIndex", "asset", "blobStore", "keyValueStore"]);
 const behaviorKinds = new Set(["query", "mutation", "action", "subscription", "transaction", "event", "effect", "workflow", "schedule", "job", "function", "predicate", "handler", "invariant", "process", "saga"]);
-const interfaceKinds = new Set(["component", "view", "shellLayout", "layout", "navigation", "designToken", "designAsset", "designSystem", "localState", "derivedState", "sessionState", "serverState"]);
+const interfaceKinds = new Set(["component", "view", "shellLayout", "layout", "navigation", "designToken", "designAsset", "designSystem", "designStyle", "localState", "derivedState", "sessionState", "serverState"]);
 const securityKinds = new Set(["identity", "role", "capability", "policy", "authentication", "relationship", "permission", "operation", "authorization", "audit", "classification", "consent"]);
 
 export function categoryFor(kind: string): WorkspaceCategory {
@@ -427,6 +428,24 @@ export function analyzeWorkspace(source: string): WorkspaceAnalysis {
     byName.set(declaration.node.name, [...(byName.get(declaration.node.name) ?? []), declaration]);
   }
   const references = declarations.flatMap((declaration) => collectReferences(declaration, byName));
+  const routes: WorkspaceRoute[] = declarations.flatMap((declaration) => {
+    if (!isNavigationDeclaration(declaration.ast)) return [];
+    const navigation = declaration.ast;
+    return navigation.routes.map((route) => {
+      const view = (byName.get(route.view.$refText) ?? []).find((candidate) => candidate.node.kind === "view");
+      return {
+        name: route.name,
+        path: route.path,
+        viewName: route.view.$refText,
+        ...(view ? { viewId: view.node.stableId } : {}),
+        navigationId: declaration.node.stableId,
+        start: route.name === navigation.startRoute,
+        ...(route.label ? { label: route.label } : {}),
+        ...(route.requiredCapability ? { requiredCapability: route.requiredCapability.$refText } : {}),
+        tab: route.tab,
+      };
+    });
+  });
 
   const profiles = buildTargetProfiles({
     declarations: Array.isArray(ast.declarations) ? ast.declarations : [],
@@ -478,6 +497,7 @@ export function analyzeWorkspace(source: string): WorkspaceAnalysis {
       : undefined,
     declarations: declarations.map((declaration) => declaration.node),
     references,
+    routes,
     targets,
     roles,
     principals,

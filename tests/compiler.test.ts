@@ -274,8 +274,8 @@ describe("the first compiler slice", () => {
   it("tracks every concept in the seven-layer vocabulary", () => {
     const concepts = Object.values(applicationIrVocabulary).flat();
 
-    expect(concepts).toHaveLength(31);
-    expect(Object.keys(conceptImplementationStatus)).toHaveLength(31);
+    expect(concepts).toHaveLength(32);
+    expect(Object.keys(conceptImplementationStatus)).toHaveLength(32);
     expect(conceptImplementationStatus.entity).toBe("implemented");
     expect(conceptImplementationStatus.type).toBe("implemented");
     expect(conceptImplementationStatus.policy).toBe("implemented");
@@ -2335,6 +2335,7 @@ persistence PrimaryStore {
   stores Restaurant
   consistency transactional
 }
+outbox Events { using PrimaryStore retries 4 backoff exponential }
 event RestaurantActiveChanged {
   id: string required
   active: boolean required
@@ -2612,6 +2613,7 @@ persistence PrimaryStore {
   stores Restaurant
   consistency transactional
 }
+outbox Events { using PrimaryStore retries 4 backoff exponential }
 event RestaurantActiveChanged {
   id: string required
 }
@@ -2691,6 +2693,7 @@ persistence PrimaryStore {
   stores Restaurant
   consistency transactional
 }
+outbox Events { using PrimaryStore retries 4 backoff exponential }
 event RestaurantActiveChanged { id: string required }
 mutation SetRestaurantActive {
   update Restaurant by id
@@ -2727,6 +2730,21 @@ target Production {
 
     expect(manifest).toEqual({
       schemaVersion: 1,
+      outbox: {
+        id: "outbox.events",
+        name: "Events",
+        persistenceId: "persistence.primary-store",
+        retries: 4,
+        backoff: "exponential",
+        events: [{
+          id: "event.restaurant-active-changed",
+          name: "RestaurantActiveChanged",
+          workflows: ["RestaurantStatusPropagation"],
+          subscriptions: [],
+          webhooks: [],
+          searchIndexes: [],
+        }],
+      },
       target: { name: "Production" },
       blobAdapters: [],
       cacheAdapters: [],
@@ -2804,7 +2822,8 @@ target Production {
       "Runtime target Production does not require persistence operation query",
     );
     expect(composition).toContain("services.authorize(principal, capability)");
-    expect(composition).toContain("services.emit(event, payload)");
+    expect(composition).toContain("runtime.adapters.persistence.enqueueOutbox(event, payload, { maxAttempts: 5 })");
+    expect(composition).not.toContain("services.emit(event, payload)");
     expect(composition).toContain("handler.call(adapter, input)");
     expect(composition).not.toContain("process.env");
     expect(composition).not.toContain("credential");
@@ -2896,6 +2915,7 @@ persistence PrimaryStore {
   stores Restaurant
   consistency transactional
 }
+outbox Events { using PrimaryStore retries 4 backoff exponential }
 event Changed { id: string required }
 mutation Change {
   update Restaurant by id
@@ -3168,6 +3188,10 @@ target Production {
       {
         adapters: {
           persistence: {
+            enqueueOutbox: async () => {
+              calls.push("emit");
+              return "outbox-event";
+            },
             query: async <TResult>() => {
               calls.push("query");
               return [] as TResult;
@@ -3272,6 +3296,10 @@ target Production {
       {
         adapters: {
           persistence: {
+            enqueueOutbox: async () => {
+              calls.push("emit");
+              return "outbox-event";
+            },
             query: async <TResult>() => {
               calls.push("query");
               return {

@@ -170,6 +170,7 @@ const placementByKind: Readonly<Record<string, Readonly<{ category: Category; re
   designToken: { category: "appearance", reach: "catalogue" },
   designAsset: { category: "appearance", reach: "catalogue" },
   designSystem: { category: "appearance", reach: "catalogue" },
+  designStyle: { category: "appearance", reach: "catalogue" },
 
   // -- infrastructure: where the app runs and what it runs against. --------
   persistence: { category: "infrastructure", reach: "catalogue" },

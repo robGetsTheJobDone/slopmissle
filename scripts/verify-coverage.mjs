@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { relative, resolve, sep } from "node:path";
 import ts from "typescript";
 
@@ -12,6 +12,8 @@ const approvedExclusions = new Set([
 
 function handWrittenSources(directory) {
   const sources = [];
+  // Not every workspace keeps its code under src/ (the Next.js studio uses app/).
+  if (!existsSync(resolve(root, directory))) return sources;
   for (const entry of readdirSync(resolve(root, directory), { withFileTypes: true })) {
     const path = `${directory}/${entry.name}`;
     if (entry.isDirectory()) {

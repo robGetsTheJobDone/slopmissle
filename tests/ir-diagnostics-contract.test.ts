@@ -51,7 +51,7 @@ function duplicateEveryPopulatedArray(value: unknown, depth = 0): void {
 
 describe("canonical IR diagnostic inventory", () => {
   it("keeps diagnostic codes explicit, stable, and uniquely inventoried", () => {
-    expect(diagnosticInventory).toHaveLength(435);
+    expect(diagnosticInventory).toHaveLength(447);
     expect(diagnosticInventory).toContain("INVALID_ROOT");
     expect(diagnosticInventory).toContain("INVALID_EDGE");
     expect(diagnosticInventory).toContain("UNKNOWN_CALLABLE_TARGET");
@@ -96,7 +96,7 @@ describe("canonical IR diagnostic inventory", () => {
     const first = collectDiagnostics(catalogStressIr);
     const second = collectDiagnostics(structuredClone(catalogStressIr));
     expect(second).toEqual(first);
-    expect(first).toHaveLength(106);
+    expect(first).toHaveLength(110);
 
     const triggerIndex = new Map<string, typeof first>();
     for (const diagnostic of first) {
@@ -106,7 +106,7 @@ describe("canonical IR diagnostic inventory", () => {
       expect(diagnostic.message.length).toBeGreaterThan(0);
       expect(diagnostic.targetId).toMatch(/^[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)*$/);
     }
-    expect(triggerIndex.size).toBe(100);
+    expect(triggerIndex.size).toBe(102);
     expect([...triggerIndex.keys()].sort()).toMatchSnapshot();
   });
 
@@ -115,8 +115,8 @@ describe("canonical IR diagnostic inventory", () => {
     duplicateEveryPopulatedArray(duplicateStressIr.nodes);
     const diagnostics = collectDiagnostics(duplicateStressIr);
     const duplicateCodes = [...new Set(diagnostics.map(({ code }) => code).filter((code) => code.startsWith("DUPLICATE_")))].sort();
-    expect(diagnostics).toHaveLength(142);
-    expect(duplicateCodes).toHaveLength(27);
+    expect(diagnostics).toHaveLength(161);
+    expect(duplicateCodes).toHaveLength(30);
     expect(duplicateCodes).toMatchSnapshot();
   });
 
@@ -1873,12 +1873,61 @@ describe("canonical IR diagnostic inventory", () => {
     expect(executions).toBe(600);
   });
 
+  it("maps every design-style vocabulary, token, state, and breakpoint boundary", () => {
+    const color = { ...parsedNodeFixtures.designToken, id: "token.style-color", role: "style.color", category: "color" as const };
+    const weight = { ...parsedNodeFixtures.designToken, id: "token.style-weight", role: "style.weight", category: "number" as const, values: [{ mode: "light", value: 450 }, { mode: "dark", value: 400 }] };
+    const literal = (property: string, value: string | number) => ({ property, value: { kind: "literal" as const, value } });
+    const token = (property: string, tokenId: string) => ({ property, value: { kind: "token" as const, tokenId } });
+    const style = {
+      ...parsedNodeFixtures.designStyle,
+      id: "design-style.invalid",
+      variant: "shared",
+      declarations: [
+        literal("padding", 4), literal("padding", 8), literal("opacity", 101), literal("glow", 1),
+        token("background", weight.id), token("elevation", color.id), token("fontWeight", weight.id), token("foreground", "token.missing"),
+      ],
+      states: [
+        { state: "hover" as const, declarations: [literal("gap", 1)] },
+        { state: "hover" as const, declarations: [literal("gap", 2)] },
+      ],
+      breakpoints: [
+        { tokenId: color.id, declarations: [literal("gap", 1)] },
+        { tokenId: color.id, declarations: [literal("gap", 2)] },
+      ],
+    };
+    const twin = {
+      ...parsedNodeFixtures.designStyle, id: "design-style.twin", variant: "shared", extendsId: "design-style.loop",
+      declarations: [token("gradientTo", color.id)], states: [], breakpoints: [],
+      parts: [
+        { part: "input" as const, declarations: [literal("gap", 1)] },
+        { part: "input" as const, declarations: [literal("gap", 2)] },
+      ],
+    };
+    const loop = { ...parsedNodeFixtures.designStyle, id: "design-style.loop", variant: "loop", extendsId: twin.id, declarations: [], states: [], breakpoints: [], parts: [] };
+    const orphan = { ...parsedNodeFixtures.designStyle, id: "design-style.orphan", variant: "orphan", extendsId: "design-style.missing", declarations: [], states: [], breakpoints: [], parts: [] };
+    const diagnostics = collectDiagnostics(minimalIr([color, weight, style, twin, loop, orphan]));
+    expect([...new Set(diagnostics.filter(({ code }) => code.includes("DESIGN_STYLE")).map(({ code }) => code))].sort()).toEqual([
+      "DUPLICATE_DESIGN_STYLE_BREAKPOINT",
+      "DUPLICATE_DESIGN_STYLE_PART",
+      "DUPLICATE_DESIGN_STYLE_PROPERTY",
+      "DUPLICATE_DESIGN_STYLE_STATE",
+      "DUPLICATE_DESIGN_STYLE_VARIANT",
+      "INVALID_DESIGN_STYLE_BASE",
+      "INVALID_DESIGN_STYLE_BREAKPOINT",
+      "INVALID_DESIGN_STYLE_GRADIENT",
+      "INVALID_DESIGN_STYLE_TOKEN",
+      "INVALID_DESIGN_STYLE_VALUE",
+      "UNKNOWN_DESIGN_STYLE_PROPERTY",
+    ]);
+    expect(diagnostics.filter(({ code }) => code.includes("DESIGN_STYLE"))).toMatchSnapshot();
+  });
+
   it("machine-checks the exact remaining diagnostic trigger inventory", () => {
     const remaining = diagnosticInventory.filter((code) => !emittedDiagnosticCodes.has(code));
-    expect(emittedDiagnosticCodes.size).toBe(435);
+    expect(emittedDiagnosticCodes.size).toBe(447);
     expect(remaining).toHaveLength(0);
     expect(remaining).toMatchSnapshot();
-    expect(diagnosticTriggerFixtures.size).toBe(435);
+    expect(diagnosticTriggerFixtures.size).toBe(447);
     for (const code of diagnosticInventory) {
       const fixture = diagnosticTriggerFixtures.get(code);
       expect(fixture, `missing independent trigger fixture for ${code}`).toBeDefined();

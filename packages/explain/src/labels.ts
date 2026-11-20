@@ -469,6 +469,13 @@ const entries: readonly Label[] = [
     astType: "DesignSystemDeclaration",
   },
   {
+    keyword: "designStyle",
+    human: "named look",
+    gloss: "The look of one authored style name: colours, spacing, type and shape drawn from design tokens, with pressed, hover, focused, disabled and breakpoint variations.",
+    aliases: ["designstyle", "design style", "named look", "look", "appearance", "css", "class", "styling", "variant style"],
+    astType: "DesignStyleDeclaration",
+  },
+  {
     keyword: "localState",
     human: "component state",
     gloss: "Fields owned by one component and held only while it is on screen.",

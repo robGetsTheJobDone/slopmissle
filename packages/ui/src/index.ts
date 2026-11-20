@@ -2,8 +2,18 @@ import { z } from "zod";
 import {
   applicationIrSchema,
   callableName,
+  designStylePartSchema,
+  designStylePropertyKinds,
+  designStylePropertySchema,
+  resolveDesignStyle,
+  designStyleStateSchema,
+  designStyleTokenCategories,
+  designStyleValueProblem,
   expressionSchema,
   type ApplicationIr,
+  type DesignStylePart,
+  type DesignStyleProperty,
+  type DesignStyleState,
   type Expression,
   type Node,
   type RenderNode,
@@ -81,6 +91,14 @@ export interface UiInteraction {
     threshold?: number | undefined;
     springTokenId?: string | undefined;
     durationTokenId?: string | undefined;
+    /** Present when the rendered content itself tracks the pointer. */
+    follow?: {
+      axes: Array<"offsetX" | "offsetY">;
+      /** Degrees of lean per 100 pixels of horizontal drag. */
+      tilt?: number | undefined;
+      /** Role of the duration token that times the return to rest. */
+      settleRole?: string | undefined;
+    } | undefined;
     release?: {
       source: "offsetX" | "offsetY" | "velocityX" | "velocityY";
       operator: "==" | "!=" | "<" | "<=" | ">" | ">=";
@@ -91,6 +109,8 @@ export interface UiInteraction {
         name: string;
         source?: "offsetX" | "offsetY" | "velocityX" | "velocityY" | undefined;
         value?: string | number | boolean | null | undefined;
+        /** Read from the surrounding render scope (props, repeat item, data) when the gesture is bound. */
+        expression?: UiResolvedExpression | undefined;
       }>;
     } | undefined;
   } | undefined;
@@ -134,6 +154,11 @@ export const uiInteractionSchema: z.ZodType<UiInteraction> = z.object({
     threshold: z.number().nonnegative().optional(),
     springTokenId: z.string().min(1).optional(),
     durationTokenId: z.string().min(1).optional(),
+    follow: z.object({
+      axes: z.array(z.enum(["offsetX", "offsetY"])).min(1),
+      tilt: z.number().int().min(-90).max(90).optional(),
+      settleRole: z.string().min(1).optional(),
+    }).strict().optional(),
     release: z.object({
       source: z.enum(["offsetX", "offsetY", "velocityX", "velocityY"]),
       operator: z.enum(["==", "!=", "<", "<=", ">", ">="]),
@@ -144,8 +169,10 @@ export const uiInteractionSchema: z.ZodType<UiInteraction> = z.object({
         name: z.string().min(1),
         source: z.enum(["offsetX", "offsetY", "velocityX", "velocityY"]).optional(),
         value: z.union([z.string(), z.number(), z.boolean(), z.null()]).optional(),
+        expression: z.lazy(() => uiResolvedExpressionSchema).optional(),
       }).strict().superRefine((argument, context) => {
-        if ((argument.source === undefined) === (argument.value === undefined)) context.addIssue({ code: "custom", message: "Gesture release argument requires exactly one source or literal value" });
+        const provided = [argument.source, argument.value, argument.expression].filter((candidate) => candidate !== undefined).length;
+        if (provided !== 1) context.addIssue({ code: "custom", message: "Gesture release argument requires exactly one source, literal value, or expression" });
       })),
     }).strict().optional(),
   }).strict().optional(),
@@ -539,6 +566,39 @@ export interface UiTheme {
   tokens: UiThemeToken[];
 }
 
+/** A style value with its token already resolved, so hosts need no graph. */
+export type UiStyleValue =
+  | {
+      kind: "token";
+      tokenId: string;
+      role: string;
+      category: UiThemeToken["category"];
+    }
+  | { kind: "literal"; value: string | number };
+
+export interface UiStyleDeclaration {
+  property: DesignStyleProperty;
+  value: UiStyleValue;
+}
+
+/** The declared look of one authored variant, identical for every target. */
+export interface UiStyle {
+  id: string;
+  name: string;
+  variant: string;
+  declarations: UiStyleDeclaration[];
+  states: Array<{ state: DesignStyleState; declarations: UiStyleDeclaration[] }>;
+  breakpoints: Array<{
+    tokenId: string;
+    role: string;
+    /** The role's last segment, e.g. `tablet` for `viewport.breakpoint.tablet`. */
+    breakpoint: string;
+    declarations: UiStyleDeclaration[];
+  }>;
+  /** Looks for the pieces a host draws inside the node; present only when declared. */
+  parts?: Array<{ part: DesignStylePart; declarations: UiStyleDeclaration[] }> | undefined;
+}
+
 export interface UiIr {
   schemaVersion: 1;
   applicationId: string;
@@ -546,7 +606,55 @@ export interface UiIr {
   capabilities: UiCapability[];
   surfaces: UiSurface[];
   themes: UiTheme[];
+  /** Present only when the application declares design styles. */
+  styles?: UiStyle[] | undefined;
 }
+
+const uiTokenCategorySchema = z.enum(["color", "spacing", "radius", "typography", "duration", "number"]);
+
+const uiStyleDeclarationSchema: z.ZodType<UiStyleDeclaration> = z.object({
+  property: designStylePropertySchema,
+  value: z.discriminatedUnion("kind", [
+    z.object({
+      kind: z.literal("token"),
+      tokenId: z.string().min(1),
+      role: z.string().min(1),
+      category: uiTokenCategorySchema,
+    }).strict(),
+    z.object({ kind: z.literal("literal"), value: z.union([z.string(), z.number()]) }).strict(),
+  ]),
+}).strict().superRefine((declaration, context) => {
+  // Hosts splice these values into CSS and native styles, so a UI IR document
+  // is only valid if every value already fits the property's closed kind.
+  const valueKind = designStylePropertyKinds[declaration.property];
+  if (declaration.value.kind === "literal") {
+    const problem = designStyleValueProblem(valueKind, declaration.value.value);
+    if (problem !== undefined) context.addIssue({ code: z.ZodIssueCode.custom, path: ["value", "value"], message: `Style property ${declaration.property} ${problem}` });
+  } else if (!designStyleTokenCategories[valueKind].includes(declaration.value.category)) {
+    context.addIssue({ code: z.ZodIssueCode.custom, path: ["value", "category"], message: `Style property ${declaration.property} cannot take a ${declaration.value.category} design token` });
+  }
+});
+
+export const uiStyleSchema: z.ZodType<UiStyle> = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  variant: z.string().min(1),
+  declarations: z.array(uiStyleDeclarationSchema),
+  states: z.array(z.object({
+    state: designStyleStateSchema,
+    declarations: z.array(uiStyleDeclarationSchema).min(1),
+  }).strict()),
+  breakpoints: z.array(z.object({
+    tokenId: z.string().min(1),
+    role: z.string().min(1),
+    breakpoint: z.string().min(1),
+    declarations: z.array(uiStyleDeclarationSchema).min(1),
+  }).strict()),
+  parts: z.array(z.object({
+    part: designStylePartSchema,
+    declarations: z.array(uiStyleDeclarationSchema).min(1),
+  }).strict()).min(1).optional(),
+}).strict();
 
 export const uiThemeSchema: z.ZodType<UiTheme> = z.object({
   id: z.string().min(1),
@@ -613,8 +721,9 @@ export const uiIrSchema: z.ZodType<UiIr> = z.object({
   capabilities: z.array(uiCapabilitySchema),
   surfaces: z.array(uiSurfaceSchema),
   themes: z.array(uiThemeSchema),
+  styles: z.array(uiStyleSchema).min(1).optional(),
 }).strict().superRefine((ui, context) => {
-  const check = (values: readonly string[], path: "capabilities" | "surfaces" | "themes", label: string) => {
+  const check = (values: readonly string[], path: "capabilities" | "surfaces" | "themes" | "styles", label: string) => {
     const seen = new Set<string>();
     values.forEach((value, index) => {
       if (seen.has(value)) context.addIssue({ code: z.ZodIssueCode.custom, path: [path, index], message: `Duplicate ${label} ${value}` });
@@ -626,6 +735,8 @@ export const uiIrSchema: z.ZodType<UiIr> = z.object({
   check(ui.surfaces.map((surface) => surface.name), "surfaces", "UI surface name");
   check(ui.themes.map((theme) => theme.id), "themes", "UI theme id");
   check(ui.themes.map((theme) => theme.name), "themes", "UI theme name");
+  check((ui.styles ?? []).map((style) => style.id), "styles", "UI style id");
+  check((ui.styles ?? []).map((style) => style.variant), "styles", "UI style variant");
 });
 
 export interface UiDiagnostic {
@@ -1086,6 +1197,7 @@ export function lowerToUi(applicationInput: ApplicationIr): UiIr {
         };
       }
       if (node.kind === "gesture") {
+        const settleToken = node.durationTokenId === undefined ? undefined : nodes.get(node.durationTokenId);
         const release = node.release;
         const releaseAction = release ? nodes.get(release.actionId) : undefined;
         const releaseArguments = release?.arguments.map((argument) => {
@@ -1093,12 +1205,8 @@ export function lowerToUi(applicationInput: ApplicationIr): UiIr {
             return { name: argument.name, source: argument.value.root as "offsetX" | "offsetY" | "velocityX" | "velocityY" };
           }
           if (argument.value.kind === "literal") return { name: argument.name, value: argument.value.value };
-          diagnostics.push({
-            code: "UI_UNRESOLVED_ACTION",
-            message: `${owner.kind} ${owner.name} gesture release argument ${argument.name} must use a gesture sample or literal`,
-            targetId: owner.id,
-          });
-          return { name: argument.name, value: null };
+          // Anything else is read from the render scope, like a button's arguments.
+          return { name: argument.name, expression: resolveExpression(argument.value, lexical) };
         }) ?? [];
         const semantics = semanticIntent(
           "layout",
@@ -1122,6 +1230,14 @@ export function lowerToUi(applicationInput: ApplicationIr): UiIr {
               ...(node.threshold === undefined ? {} : { threshold: node.threshold }),
               ...(node.springTokenId === undefined ? {} : { springTokenId: node.springTokenId }),
               ...(node.durationTokenId === undefined ? {} : { durationTokenId: node.durationTokenId }),
+              ...(node.follow === undefined && node.tilt === undefined ? {} : {
+                follow: {
+                  // A lean with no stated axis still has to track the drag it leans with.
+                  axes: node.follow ?? ["offsetX"],
+                  ...(node.tilt === undefined ? {} : { tilt: node.tilt }),
+                  ...(settleToken?.kind === "designToken" ? { settleRole: settleToken.role } : {}),
+                },
+              }),
               ...(release === undefined ? {} : {
                 release: {
                   source: release.source,
@@ -1272,6 +1388,93 @@ export function lowerToUi(applicationInput: ApplicationIr): UiIr {
           ),
         })),
       }];
+  const lowerStyleDeclarations = (
+    styleId: string,
+    declarations: Extract<Node, { kind: "designStyle" }>["declarations"],
+  ): UiStyleDeclaration[] => declarations.flatMap((declaration): UiStyleDeclaration[] => {
+    if (declaration.value.kind === "literal") return [{ property: declaration.property, value: declaration.value }];
+    const token = nodes.get(declaration.value.tokenId);
+    if (token?.kind !== "designToken") {
+      diagnostics.push({
+        code: "UI_STYLE_TOKEN_MISSING",
+        message: `Design style ${styleId} references unknown design token ${declaration.value.tokenId}`,
+        targetId: styleId,
+      });
+      return [];
+    }
+    return [{
+      property: declaration.property,
+      value: { kind: "token", tokenId: token.id, role: token.role, category: token.category },
+    }];
+  });
+  // A style without a variant is only a base for others to extend. The rest
+  // arrive with their extends chain already folded in, so hosts see one look.
+  const styles: UiStyle[] = application.nodes
+    .filter((node): node is Extract<Node, { kind: "designStyle" }> & { variant: string } =>
+      node.kind === "designStyle" && node.variant !== undefined)
+    .sort((left, right) => left.variant.localeCompare(right.variant))
+    .map((node) => ({ node, style: resolveDesignStyle(node, (id) => nodes.get(id)) }))
+    .map(({ node, style }) => ({
+      id: node.id,
+      name: node.name,
+      variant: node.variant,
+      declarations: lowerStyleDeclarations(node.id, style.declarations),
+      states: style.states.map((state) => ({
+        state: state.state,
+        declarations: lowerStyleDeclarations(node.id, state.declarations),
+      })),
+      ...(style.parts.length === 0 ? {} : {
+        parts: style.parts.map((part) => ({
+          part: part.part,
+          declarations: lowerStyleDeclarations(node.id, part.declarations),
+        })),
+      }),
+      breakpoints: style.breakpoints.flatMap((breakpoint) => {
+        const token = nodes.get(breakpoint.tokenId);
+        if (token?.kind !== "designToken" || !token.role.startsWith("viewport.breakpoint.")) {
+          diagnostics.push({
+            code: "UI_STYLE_BREAKPOINT_MISSING",
+            message: `Design style ${node.id} references unknown breakpoint token ${breakpoint.tokenId}`,
+            targetId: node.id,
+          });
+          return [];
+        }
+        return [{
+          tokenId: token.id,
+          role: token.role,
+          breakpoint: token.role.slice("viewport.breakpoint.".length),
+          declarations: lowerStyleDeclarations(node.id, breakpoint.declarations),
+        }];
+      }),
+    }));
+  // `contentAlign` places content inside a text or a control. A stack already
+  // owns the placement of its children, and would silently ignore it.
+  const contentAligned = new Map(styles.filter((style) =>
+    [style.declarations, ...style.states.map((state) => state.declarations), ...style.breakpoints.map((entry) => entry.declarations)]
+      .some((declarations) => declarations.some((declaration) => declaration.property === "contentAlign"))
+  ).map((style) => [style.variant, style]));
+  if (contentAligned.size > 0) {
+    const reported = new Set<string>();
+    const visit = (value: unknown): void => {
+      if (Array.isArray(value)) { value.forEach(visit); return; }
+      if (value === null || typeof value !== "object") return;
+      const node = value as { kind?: unknown; presentation?: { variant?: unknown } };
+      const variant = node.presentation?.variant;
+      if (node.kind === "container" && typeof variant === "string" && !reported.has(variant)) {
+        const style = contentAligned.get(variant);
+        if (style) {
+          reported.add(variant);
+          diagnostics.push({
+            code: "UI_STYLE_CONTENT_ALIGN_ON_CONTAINER",
+            message: `Design style ${style.name} sets contentAlign, but "${variant}" styles a stack or grid; place its children with the stack's own align instead`,
+            targetId: style.id,
+          });
+        }
+      }
+      Object.values(value).forEach(visit);
+    };
+    visit(surfaces);
+  }
   if (diagnostics.length > 0) throw new UiLoweringError(diagnostics);
   return uiIrSchema.parse({
     schemaVersion: 1,
@@ -1280,6 +1483,7 @@ export function lowerToUi(applicationInput: ApplicationIr): UiIr {
     capabilities: [...capabilities].sort(),
     surfaces,
     themes,
+    ...(styles.length === 0 ? {} : { styles }),
   });
 }
 

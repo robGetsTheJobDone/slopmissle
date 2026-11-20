@@ -19,8 +19,8 @@ const root = { id: "app.contract", kind: "application" as const, name: "Contract
 describe("canonical IR schema contracts", () => {
   it("keeps every catalog node kind represented exactly once in the canonical union", () => {
     const schemaKinds = nodeSchema.options.map((option) => option.shape.kind.value);
-    expect(schemaKinds).toHaveLength(73);
-    expect(new Set(schemaKinds).size).toBe(73);
+    expect(schemaKinds).toHaveLength(74);
+    expect(new Set(schemaKinds).size).toBe(74);
     expect([...schemaKinds].sort()).toEqual(Object.keys(canonicalNodeCatalog).sort());
     for (const option of nodeSchema.options) {
       const kind = option.shape.kind.value;

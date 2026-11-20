@@ -21,6 +21,12 @@ import {
   durationMilliseconds,
   parseIr,
   validateScheduleTiming,
+  designStyleParts,
+  designStyleProperties,
+  designStyleStates,
+  type DesignStylePart,
+  type DesignStyleProperty,
+  type DesignStyleState,
   type DurationUnit,
 } from "@slopmissle/ir";
 import {
@@ -56,6 +62,7 @@ import {
   isDesignTokenDeclaration,
   isDesignAssetDeclaration,
   isDesignSystemDeclaration,
+  isDesignStyleDeclaration,
   isDispatchHandler,
   isEffectDeclaration,
   isEmitStatement,
@@ -723,6 +730,12 @@ function lower(model: Model): ApplicationIr {
       .find((candidate) => candidate.name === name);
     return stableId(declaration?.identity, `design-token.${slug(name)}`);
   };
+  const designStyleIdFor = (name: string): string => {
+    const declaration = model.declarations
+      .filter(isDesignStyleDeclaration)
+      .find((candidate) => candidate.name === name);
+    return stableId(declaration?.identity, `design-style.${slug(name)}`);
+  };
   const designSystemIdFor = (name: string): string =>
     stableId(designSystems.get(name)?.identity, `design-system.${slug(name)}`);
   const blobStoreIdFor = (name: string): string =>
@@ -1298,6 +1311,8 @@ function lower(model: Model): ApplicationIr {
         ...(node.threshold === undefined ? {} : { threshold: node.threshold }),
         ...(node.spring === undefined ? {} : { springTokenId: designTokenIdFor(node.spring.$refText) }),
         ...(node.duration === undefined ? {} : { durationTokenId: designTokenIdFor(node.duration.$refText) }),
+        ...(node.follow.length === 0 ? {} : { follow: [...new Set(node.follow)] as Array<"offsetX" | "offsetY"> }),
+        ...(node.tilt === undefined ? {} : { tilt: node.tilt }),
         ...(node.release === undefined ? {} : {
           release: {
             source: node.release.source as "offsetX" | "offsetY" | "velocityX" | "velocityY",
@@ -1477,8 +1492,14 @@ function lower(model: Model): ApplicationIr {
         case "split":
         case "overlay":
         case "scroll":
+        case "gesture":
+          walkRenderTree(node.children, visit);
+          break;
         case "repeat":
           walkRenderTree(node.children, visit);
+          walkRenderTree(node.loading, visit);
+          walkRenderTree(node.empty, visit);
+          walkRenderTree(node.error, visit);
           break;
         case "slot":
           walkRenderTree(node.fallback, visit);
@@ -3176,6 +3197,37 @@ function lower(model: Model): ApplicationIr {
         defaultMode: declaration.defaultMode,
       });
       graph.addEdge({ kind: "contains", from: root, to: id });
+    } else if (isDesignStyleDeclaration(declaration)) {
+      const id = designStyleIdFor(declaration.name);
+      const lowerDeclarations = (properties: typeof declaration.declarations) =>
+        properties.map((property) => ({
+          // Names are validated against the closed vocabulary before lowering.
+          property: property.property as DesignStyleProperty,
+          value: property.token !== undefined
+            ? { kind: "token" as const, tokenId: designTokenIdFor(property.token.$refText) }
+            : { kind: "literal" as const, value: property.stringValue ?? property.numberValue! },
+        }));
+      graph.addNode({
+        id,
+        kind: "designStyle",
+        name: declaration.name,
+        ...(declaration.variant === undefined ? {} : { variant: declaration.variant }),
+        ...(declaration.base === undefined ? {} : { extendsId: designStyleIdFor(declaration.base.$refText) }),
+        declarations: lowerDeclarations(declaration.declarations),
+        states: declaration.states.map((state) => ({
+          state: state.state as DesignStyleState,
+          declarations: lowerDeclarations(state.declarations),
+        })),
+        breakpoints: declaration.breakpoints.map((breakpoint) => ({
+          tokenId: designTokenIdFor(breakpoint.token.$refText),
+          declarations: lowerDeclarations(breakpoint.declarations),
+        })),
+        parts: declaration.parts.map((part) => ({
+          part: part.part as DesignStylePart,
+          declarations: lowerDeclarations(part.declarations),
+        })),
+      });
+      graph.addEdge({ kind: "contains", from: root, to: id });
     } else if (isComponentDeclaration(declaration)) {
       const componentId = componentIdFor(declaration.name);
       const componentScope = new Map(baseReferenceScope);
@@ -4072,6 +4124,46 @@ export function compileProject(source: string): CompiledProject {
       }
     }
   }
+
+  const styleDiagnostics: CompileDiagnostic[] = [];
+  const styleProblem = (code: string, message: string, node: { $cstNode?: { range: { start: { line: number; character: number } } } | undefined }) => {
+    const start = node.$cstNode?.range.start;
+    styleDiagnostics.push({
+      code,
+      message,
+      ...(start === undefined ? {} : { line: start.line + 1, column: start.character + 1 }),
+    });
+  };
+  for (const declaration of parsed.model.declarations.filter(isDesignStyleDeclaration)) {
+    const checkProperties = (properties: typeof declaration.declarations) => {
+      for (const property of properties) {
+        if (!(designStyleProperties as readonly string[]).includes(property.property)) styleProblem(
+          "UNKNOWN_DESIGN_STYLE_PROPERTY",
+          `Design style ${declaration.name} sets unknown property ${property.property}; expected one of ${designStyleProperties.join(", ")}`,
+          property,
+        );
+      }
+    };
+    checkProperties(declaration.declarations);
+    for (const state of declaration.states) {
+      if (!(designStyleStates as readonly string[]).includes(state.state)) styleProblem(
+        "UNKNOWN_DESIGN_STYLE_STATE",
+        `Design style ${declaration.name} uses unknown state ${state.state}; expected one of ${designStyleStates.join(", ")}`,
+        state,
+      );
+      checkProperties(state.declarations);
+    }
+    for (const breakpoint of declaration.breakpoints) checkProperties(breakpoint.declarations);
+    for (const part of declaration.parts) {
+      if (!(designStyleParts as readonly string[]).includes(part.part)) styleProblem(
+        "UNKNOWN_DESIGN_STYLE_PART",
+        `Design style ${declaration.name} styles unknown part ${part.part}; expected one of ${designStyleParts.join(", ")}`,
+        part,
+      );
+      checkProperties(part.declarations);
+    }
+  }
+  if (styleDiagnostics.length > 0) throw new CompileError(styleDiagnostics);
 
   const lowered = lower(parsed.model);
   const restoreModuleNames = (value: unknown, seen = new WeakSet<object>()): void => {

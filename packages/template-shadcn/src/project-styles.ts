@@ -34,15 +34,14 @@ const foundationRules: CssRule[] = [
     appearance: "none",
     border: "0",
     cursor: "pointer",
-    transition: "transform .16s ease, box-shadow .16s ease, background .16s ease",
   }),
-  rule("button:hover", { transform: "translateY(-1px)" }),
   rule("button:focus-visible, input:focus-visible", {
     outline: "3px solid color-mix(in srgb, var(--slopmissle-accent-background, #176b45) 25%, transparent)",
     "outline-offset": "2px",
   }),
   rule("#root", {
-    width: "min(1120px, calc(100% - 32px))",
+    // Set a number design token with role `layout.content-width` to change the page width.
+    width: "min(calc(var(--slopmissle-layout-content-width, 1120) * 1px), calc(100% - 32px))",
     margin: "0 auto",
     padding: "56px 0 80px",
   }),
@@ -93,14 +92,14 @@ const foundationRules: CssRule[] = [
 ];
 
 const semanticRules: CssRule[] = [
-  rule('[data-slopmissle-recipe="text"]', { color: "var(--slopmissle-content-foreground)" }),
+  // Text takes the colour of what contains it, so a panel sets its lettering
+  // once. Quiet text is a quieter colour, never a see-through one.
+  rule('[data-slopmissle-recipe="text"][data-slopmissle-emphasis="low"]', { color: "var(--slopmissle-content-muted, inherit)" }),
   rule('[data-slopmissle-recipe="text"][data-slopmissle-tone="accent"]', { color: "var(--slopmissle-accent-background)" }),
   rule('[data-slopmissle-recipe="text"][data-slopmissle-tone="positive"]', { color: "var(--slopmissle-positive-background, var(--slopmissle-accent-background))" }),
   rule('[data-slopmissle-recipe="text"][data-slopmissle-tone="warning"]', { color: "var(--slopmissle-warning-background, var(--slopmissle-accent-background))" }),
   rule('[data-slopmissle-recipe="text"][data-slopmissle-tone="critical"]', { color: "var(--slopmissle-critical-background, var(--slopmissle-accent-background))" }),
   rule('[data-slopmissle-emphasis="high"]', { "font-weight": "800" }),
-  rule('[data-slopmissle-emphasis="low"]', { opacity: ".72" }),
-  rule('[data-slopmissle-recipe="component"]', { padding: "var(--slopmissle-layout-spacing)", "border-radius": "var(--slopmissle-component-radius)", background: "var(--slopmissle-component-background, var(--slopmissle-surface-card))" }),
   rule('[data-slopmissle-recipe="control"]', { "border-radius": "var(--slopmissle-control-radius)" }),
   rule('[data-slopmissle-recipe="control"][data-slopmissle-density="compact"]', { "min-height": "40px" }),
   rule('[data-slopmissle-recipe="control"][data-slopmissle-density="comfortable"]', { "min-height": "48px" }),
@@ -122,18 +121,21 @@ function collectVariants(value: unknown, variants: Set<string>): void {
   Object.values(record).forEach((item) => collectVariants(item, variants));
 }
 
-export function emitShadcnProjectStyles(context: ApplicationPackageContext): string {
+export function emitShadcnPreviewStyles(ui: ApplicationPackageContext["ui"], applicationName: string): string {
   const variants = new Set<string>();
-  collectVariants(context.ui.surfaces, variants);
+  collectVariants(ui.surfaces, variants);
   const selected = [...variants]
     .sort();
   return [
-    `/* Project-owned styles for ${context.applicationName}. Generated once; safe to edit. */`,
+    `/* Project-owned styles for ${applicationName}. */`,
     "/* Target one node with [data-slopmissle-id=\"<canonical-surface-id>.<render-path>\"]. */",
     "/* Actions, forms, components, collections, and routes expose their canonical IDs too. */",
     `/* Authored variants (project vocabulary, intentionally unstyled by the framework): ${selected.join(", ")} */`,
-    '@import "./theme.generated.css";',
     "",
     ...[...foundationRules, ...semanticRules].map(serializeRule).flatMap((value) => [value, ""]),
   ].join("\n");
+}
+
+export function emitShadcnProjectStyles(context: ApplicationPackageContext): string {
+  return `@import "./theme.generated.css";\n${emitShadcnPreviewStyles(context.ui, context.applicationName)}`;
 }

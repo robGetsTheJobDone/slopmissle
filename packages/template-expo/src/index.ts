@@ -6,6 +6,7 @@ import { semanticRendererStyleTemplate } from "@slopmissle/renderer";
 import {
   assertRendererTemplateUiTheme,
   createRendererTemplatePackage,
+  emitDesignStyleNative,
   RendererTemplatePackageError,
 } from "@slopmissle/renderer-template";
 
@@ -141,14 +142,58 @@ function breakpointValues(context: ApplicationPackageContext, mode: string): Rec
   return breakpoints;
 }
 
+/**
+ * Layers the project-owned styles.ts over the generated design styles, so the
+ * hand-edited file stays the escape hatch and the declarations stay the default.
+ */
+function emitDesignStyleModule(context: ApplicationPackageContext, mode: string): string {
+  if ((context.ui.styles ?? []).length === 0) return `export { projectStyles } from "./styles.js";\n`;
+  const tokens = tokenValues(context, mode);
+  const presentations = new Map<string, AuthoredPresentation>();
+  collectPresentations(context.ui.surfaces, presentations);
+  const design = emitDesignStyleNative(context.ui, mode);
+  // Recipe defaults (control height, text weight) sit under the declared look.
+  const variants = Object.fromEntries(Object.entries(design.variants).map(([variant, style]) => {
+    const presentation = presentations.get(variant);
+    return [variant, { ...(presentation ? presentationStyle(presentation, tokens) : {}), ...style }];
+  }));
+  return `import { projectStyles as authoredStyles } from "./styles.js";\n` +
+    `type StyleMap = Readonly<Record<string, Readonly<Record<string, unknown>>>>;\n` +
+    `type StyleLayer = { ids?: StyleMap; variants?: StyleMap };\n` +
+    `type StyleSheet = StyleLayer & { responsive?: Readonly<Record<string, StyleLayer>>; states?: Readonly<Record<string, StyleLayer>>; parts?: Readonly<Record<string, StyleLayer>> };\n` +
+    `function layerMaps(base: StyleMap = {}, over: StyleMap = {}): StyleMap {\n` +
+    `  const merged: Record<string, Readonly<Record<string, unknown>>> = { ...base };\n` +
+    `  for (const [key, style] of Object.entries(over)) merged[key] = { ...merged[key], ...style };\n` +
+    `  return merged;\n` +
+    `}\n` +
+    `function layer(base: StyleLayer = {}, over: StyleLayer = {}): StyleLayer {\n` +
+    `  return { ids: layerMaps(base.ids, over.ids), variants: layerMaps(base.variants, over.variants) };\n` +
+    `}\n` +
+    `function layerGroups(base: Readonly<Record<string, StyleLayer>> = {}, over: Readonly<Record<string, StyleLayer>> = {}) {\n` +
+    `  return Object.fromEntries([...new Set([...Object.keys(base), ...Object.keys(over)])].map((key) => [key, layer(base[key], over[key])]));\n` +
+    `}\n` +
+    `/** Generated from designStyle declarations. Do not edit: change the .slop source. */\n` +
+    `export const designStyles: StyleSheet = ${JSON.stringify({ variants, states: design.states, responsive: design.responsive, parts: design.parts }, null, 2)};\n` +
+    `const authored: StyleSheet = authoredStyles;\n` +
+    `export const projectStyles: StyleSheet = {\n` +
+    `  ...layer(designStyles, authored),\n` +
+    `  responsive: layerGroups(designStyles.responsive, authored.responsive),\n` +
+    `  states: layerGroups(designStyles.states, authored.states),\n` +
+    `  parts: layerGroups(designStyles.parts, authored.parts),\n` +
+    `};\n`;
+}
+
 function emitProjectStyles(context: ApplicationPackageContext, mode: string): string {
   const ids = new Set<string>();
   collectStyleIds(context.ui.surfaces, ids);
   const tokens = tokenValues(context, mode);
   const presentations = new Map<string, AuthoredPresentation>();
   collectPresentations(context.ui.surfaces, presentations);
+  // A variant with a declared design style is owned by that declaration; the
+  // scaffold leaves it empty so a stale default cannot shadow the declared look.
+  const declared = new Set((context.ui.styles ?? []).map((style) => style.variant));
   const variants = Object.fromEntries([...presentations].sort(([left], [right]) => left.localeCompare(right)).map(
-    ([variant, presentation]) => [variant, presentationStyle(presentation, tokens)],
+    ([variant, presentation]) => [variant, declared.has(variant) ? {} : presentationStyle(presentation, tokens)],
   ));
   const responsive = {};
   const idStyles = Object.fromEntries([...ids].sort().map((id) => [id, {}]));
@@ -158,13 +203,15 @@ function emitProjectStyles(context: ApplicationPackageContext, mode: string): st
 }
 
 /** Native semantic template assets; Application IR remains framework-neutral. */
-export function expoApplicationTemplateTarget(mode = "light"): ApplicationTargetContributor {
+export function expoApplicationTemplateTarget(requestedMode?: string): ApplicationTargetContributor {
   return {
     id: "expo-native",
     role: "template",
     provides: ["template:native", "template:expo-native"],
     requires: ["renderer:native"],
     emit: (context) => {
+      // An explicit mode wins; otherwise the design system's `default` decides.
+      const mode = requestedMode ?? context.manifest?.designSystem?.defaultMode ?? "light";
       const theme = context.ui.themes[0];
       if (!theme) throw new RendererTemplatePackageError([
         "Expo native template requires an application design-token theme",
@@ -190,7 +237,7 @@ export function expoApplicationTemplateTarget(mode = "light"): ApplicationTarget
           {
             path: "src/shell-styles.generated.ts",
             contents: `// Generated from canonical design tokens and renderer shell semantics. Do not edit.\n` +
-              `export { projectStyles } from "./styles.js";\n` +
+              emitDesignStyleModule(context, mode) +
               `export const shellStyles = ${JSON.stringify(shellStyles(tokenValues(context, mode)), null, 2)} as const;\n` +
               `export const breakpoints = ${JSON.stringify(breakpointValues(context, mode), null, 2)} as const;\n`,
           },

@@ -504,3 +504,5 @@ export async function assertRendererTemplateConformance(
   }
   return report;
 }
+export * from "./design-styles.js";
+export * from "./dom-mechanics.js";

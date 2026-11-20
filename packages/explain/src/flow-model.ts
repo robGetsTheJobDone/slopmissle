@@ -174,6 +174,7 @@ const familyByKind: Readonly<Record<string, Family>> = {
   designToken: "look",
   designAsset: "look",
   designSystem: "look",
+  designStyle: "look",
 
   // plumbing - runtime wiring nobody reads for meaning.
   persistence: "plumbing",

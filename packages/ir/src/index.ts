@@ -33,6 +33,14 @@ import {
   designTokenNodeSchema,
   designAssetNodeSchema,
   designSystemNodeSchema,
+  designStyleNodeSchema,
+  designStylePropertyKinds,
+  designStyleTokenCategories,
+  designStyleValueProblem,
+  designStyleGradientProblem,
+  resolveDesignStyle,
+  type DesignStyleDeclaration,
+  type DesignStyleValueKind,
   deploymentNodeSchema,
   effectNodeSchema,
   eventNodeSchema,
@@ -139,6 +147,7 @@ const nodeSchemaOptions = [
   designTokenNodeSchema,
   designAssetNodeSchema,
   designSystemNodeSchema,
+  designStyleNodeSchema,
   mutationNodeSchema,
   actionNodeSchema,
   assetNodeSchema,
@@ -439,6 +448,7 @@ export const applicationIrEdgeRules: Record<Edge["kind"], ReadonlyArray<readonly
     ["application", "designToken"],
     ["application", "designAsset"],
     ["application", "designSystem"],
+    ["application", "designStyle"],
     ["application", "asset"],
     ["application", "blobStore"],
     ["application", "blobAdapter"],
@@ -3958,7 +3968,149 @@ export function analyze(ir: ApplicationIr, options: AnalysisOptions = {}): Diagn
     ? [...new Set(designTokens[0].values.map((value) => value.mode))].sort()
     : [];
 
+  const designStyleVariants = new Map<string, number>();
   for (const node of ir.nodes) {
+    if (node.kind === "designStyle" && node.variant !== undefined) designStyleVariants.set(node.variant, (designStyleVariants.get(node.variant) ?? 0) + 1);
+  }
+
+  for (const node of ir.nodes) {
+    if (node.kind === "designStyle") {
+      if (node.variant !== undefined && designStyleVariants.get(node.variant)! > 1) diagnostics.push({
+        code: "DUPLICATE_DESIGN_STYLE_VARIANT",
+        message: `Style variant ${node.variant} is declared by more than one design style`,
+        targetId: node.id,
+      });
+      if (node.extendsId !== undefined) {
+        const visited = new Set<string>([node.id]);
+        let base = nodes.get(node.extendsId);
+        while (base?.kind === "designStyle" && !visited.has(base.id) && base.extendsId !== undefined) {
+          visited.add(base.id);
+          base = nodes.get(base.extendsId);
+        }
+        if (base?.kind !== "designStyle" || visited.has(base.id)) diagnostics.push({
+          code: "INVALID_DESIGN_STYLE_BASE",
+          message: base?.kind === "designStyle"
+            ? `Design style ${node.id} extends itself through ${node.extendsId}`
+            : `Design style ${node.id} extends unknown design style ${node.extendsId}`,
+          targetId: node.id,
+        });
+      }
+      const checkDeclarations = (declarations: readonly DesignStyleDeclaration[], scope: string) => {
+        const seen = new Set<string>();
+        for (const declaration of declarations) {
+          if (seen.has(declaration.property)) diagnostics.push({
+            code: "DUPLICATE_DESIGN_STYLE_PROPERTY",
+            message: `Design style ${node.id} sets ${declaration.property} more than once ${scope}`,
+            targetId: node.id,
+          });
+          seen.add(declaration.property);
+          // Hand-built graphs bypass the schema, so the vocabulary is rechecked here.
+          const valueKind = (designStylePropertyKinds as Partial<Record<string, DesignStyleValueKind>>)[declaration.property];
+          if (valueKind === undefined) {
+            diagnostics.push({
+              code: "UNKNOWN_DESIGN_STYLE_PROPERTY",
+              message: `Design style ${node.id} sets unknown property ${String(declaration.property)}`,
+              targetId: node.id,
+            });
+            continue;
+          }
+          if (declaration.value.kind === "literal") {
+            const problem = designStyleValueProblem(valueKind, declaration.value.value);
+            if (problem !== undefined) diagnostics.push({
+              code: "INVALID_DESIGN_STYLE_VALUE",
+              message: `Design style ${node.id} ${declaration.property} ${problem}`,
+              targetId: node.id,
+            });
+            continue;
+          }
+          const token = nodes.get(declaration.value.tokenId);
+          const accepted = designStyleTokenCategories[valueKind];
+          if (token?.kind !== "designToken" || !accepted.includes(token.category)) {
+            diagnostics.push({
+              code: "INVALID_DESIGN_STYLE_TOKEN",
+              message: accepted.length === 0
+                ? `Design style ${node.id} ${declaration.property} takes a literal value, not a design token`
+                : `Design style ${node.id} ${declaration.property} requires a ${accepted.join(" or ")} design token`,
+              targetId: node.id,
+            });
+            continue;
+          }
+          // Spacing and radius tokens are already pixel lengths; a bare number
+          // token is only meaningful if every mode holds a value of this kind.
+          if (token.category === "number") {
+            for (const themed of token.values) {
+              const problem = designStyleValueProblem(valueKind, themed.value);
+              if (problem !== undefined) diagnostics.push({
+                code: "INVALID_DESIGN_STYLE_VALUE",
+                message: `Design style ${node.id} ${declaration.property} ${problem}, but token ${token.id} is ${String(themed.value)} in ${themed.mode} mode`,
+                targetId: node.id,
+              });
+            }
+          }
+        }
+      };
+      checkDeclarations(node.declarations, "in its base look");
+      const states = new Set<string>();
+      for (const state of node.states) {
+        if (states.has(state.state)) diagnostics.push({
+          code: "DUPLICATE_DESIGN_STYLE_STATE",
+          message: `Design style ${node.id} declares the ${state.state} state more than once`,
+          targetId: node.id,
+        });
+        states.add(state.state);
+        checkDeclarations(state.declarations, `in the ${state.state} state`);
+      }
+      const breakpoints = new Set<string>();
+      for (const breakpoint of node.breakpoints) {
+        const token = nodes.get(breakpoint.tokenId);
+        if (
+          token?.kind !== "designToken" ||
+          token.category !== "number" ||
+          !token.role.startsWith("viewport.breakpoint.")
+        ) diagnostics.push({
+          code: "INVALID_DESIGN_STYLE_BREAKPOINT",
+          message: `Design style ${node.id} breakpoint ${breakpoint.tokenId} must be a number design token with a viewport.breakpoint.* role`,
+          targetId: node.id,
+        });
+        if (breakpoints.has(breakpoint.tokenId)) diagnostics.push({
+          code: "DUPLICATE_DESIGN_STYLE_BREAKPOINT",
+          message: `Design style ${node.id} declares breakpoint ${breakpoint.tokenId} more than once`,
+          targetId: node.id,
+        });
+        breakpoints.add(breakpoint.tokenId);
+        checkDeclarations(breakpoint.declarations, `at breakpoint ${breakpoint.tokenId}`);
+      }
+      const parts = new Set<string>();
+      for (const part of node.parts ?? []) {
+        if (parts.has(part.part)) diagnostics.push({
+          code: "DUPLICATE_DESIGN_STYLE_PART",
+          message: `Design style ${node.id} styles the ${part.part} part more than once`,
+          targetId: node.id,
+        });
+        parts.add(part.part);
+        checkDeclarations(part.declarations, `in the ${part.part} part`);
+      }
+      // A gradient is judged on the look in force: the whole extends chain,
+      // with each state or breakpoint layered over the resting declarations.
+      const resolved = resolveDesignStyle(node, (id) => nodes.get(id));
+      const inForce = (over: readonly DesignStyleDeclaration[]) => [
+        ...resolved.declarations.filter((declaration) => !over.some((candidate) => candidate.property === declaration.property)),
+        ...over,
+      ];
+      for (const [scope, declarations] of [
+        ["in its base look", resolved.declarations] as const,
+        ...resolved.states.map((state) => [`in the ${state.state} state`, inForce(state.declarations)] as const),
+        ...resolved.breakpoints.map((breakpoint) => [`at breakpoint ${breakpoint.tokenId}`, inForce(breakpoint.declarations)] as const),
+        ...resolved.parts.map((part) => [`in the ${part.part} part`, part.declarations] as const),
+      ]) {
+        const problem = designStyleGradientProblem(declarations);
+        if (problem !== undefined) diagnostics.push({
+          code: "INVALID_DESIGN_STYLE_GRADIENT",
+          message: `Design style ${node.id} ${problem} ${scope}`,
+          targetId: node.id,
+        });
+      }
+    }
     if (node.kind === "designSystem") {
       if (!node.modes.includes(node.defaultMode)) diagnostics.push({
         code: "UNKNOWN_DESIGN_SYSTEM_DEFAULT_MODE",
@@ -4006,6 +4158,28 @@ export function analyze(ir: ApplicationIr, options: AnalysisOptions = {}): Diagn
         message: `Secret configuration ${node.id} cannot have a default`,
         targetId: node.id,
       });
+    }
+    if (node.kind === "mutation") {
+      // An emitted event leaves through the transactional outbox of the
+      // persistence boundary the mutation writes to. Without one the event has
+      // nowhere durable to go, and a database-backed target fails on the first
+      // emit instead of at compile time.
+      const emitted = ir.edges.find((edge) => edge.kind === "emits" && edge.from === node.id);
+      if (emitted) {
+        const written = new Set(ir.edges.filter((edge) => edge.kind === "writes" && edge.from === node.id).map((edge) => edge.to));
+        const persistences = ir.nodes.filter((candidate) => candidate.kind === "persistence");
+        const owning = persistences.filter((persistence) =>
+          ir.edges.some((edge) => edge.kind === "stores" && edge.from === persistence.id && written.has(edge.to)));
+        for (const persistence of owning.length > 0 ? owning : persistences) {
+          const hasOutbox = ir.nodes.some((candidate) => candidate.kind === "outbox" && candidate.persistenceId === persistence.id);
+          if (!hasOutbox) diagnostics.push({
+            code: "MISSING_OUTBOX",
+            message: `Mutation ${node.name} emits ${nodes.get(emitted.to)?.name ?? emitted.to}, but persistence ${persistence.name} has no outbox. `
+              + `Declare one: outbox <Name> { using ${persistence.name} retries 4 backoff exponential }`,
+            targetId: node.id,
+          });
+        }
+      }
     }
     if (node.kind === "outbox") {
       const persistence = nodes.get(node.persistenceId);

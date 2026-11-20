@@ -455,6 +455,95 @@ mountReactiveRenderer(
 
 Resolution accepts a canonical token ID, declaration name, or semantic role. Unknown tokens, unsupported modes, and tokens missing the selected mode fail template preflight before the host mounts. The resolved host binding retains both token references and concrete values, allowing one host to emit CSS variables, another to pass component-library theme values, and Expo to build native style objects without changing the Renderer Plan.
 
+### Design styles
+
+A `designStyle` gives one authored `style "…"` name its look. It is the default way to style an application; the project-owned `styles.css` / `styles.ts` files remain as an escape hatch layered on top.
+
+```slopmissle
+designStyle Chip identity "design-style.bistro.chip" {
+  variant "chip"
+  background PrimaryColor
+  foreground "#ffffff"
+  paddingX 12
+  paddingY 4
+  radius ControlRadius
+  fontWeight 700
+  elevation 1
+  on hover { opacity 90 }
+  on pressed { opacity 70 }
+  on disabled { opacity 40 }
+  at Tablet { paddingX 16 }
+}
+```
+
+The property vocabulary is closed. Every property lowers to both CSS and React Native unless the last column says otherwise:
+
+| Kind | Properties | Token categories | Literal | Native |
+| --- | --- | --- | --- | --- |
+| colour | `background`, `foreground`, `borderColor` | `color` | hex string or `"transparent"` | same |
+| fade | `gradientTo`, `foregroundTo` | `color` | hex string or `"transparent"` | solid `background` / `foreground` |
+| angle | `gradientAngle`, `rotate` | none | whole degrees, −360 to 360 | `rotate` only |
+| length | `borderWidth`, `radius`, `radiusTopLeft` … `radiusBottomRight`, `padding`, `paddingX`, `paddingY`, `paddingTop` … `paddingRight`, `margin`, `marginX`, `marginY`, `marginTop`, `marginBottom`, `gap`, `minHeight`, `maxWidth`, `fontSize`, `lineHeight` | `spacing`, `radius`, `number` | whole pixels | same |
+| size | `width`, `height` | `spacing`, `number` | whole pixels or `"fill"` | same |
+| font | `fontFamily` | `typography` | family name | same |
+| weight | `fontWeight` | `number` | 100–900 in hundreds | same |
+| tracking | `letterSpacing` | none | pixels, −20 to 20, decimals allowed | same |
+| percent | `opacity` | `number` | 0–100 | same |
+| scale | `scale` | none | percentage, 0–400 | same |
+| offset | `translateX`, `translateY` | none | whole pixels, −2000 to 2000 | same |
+| duration | `transition` | `duration` | whole milliseconds | instant |
+| share | `grow` | none | 0–12 | same |
+| level | `elevation` | none | 0–5 on a shared shadow scale | same |
+| word | `textAlign`, `contentAlign` (`"start"`, `"center"`, `"end"`); `alignSelf`, `justifySelf` (also `"stretch"`); `justify` (`"start"`, `"center"`, `"end"`, `"between"`); `wrap` (`"wrap"`, `"nowrap"`); `overflow` (`"hidden"`, `"visible"`); `borderStyle` (`"solid"`, `"dashed"`, `"dotted"`); `pin` (`"top"`, `"bottom"`) | none | the listed words | `justifySelf` has no native effect |
+
+`gradientTo` fades a `background` to a second colour and `foregroundTo` fades the lettering itself, both along `gradientAngle`; a style may fade one or the other. `rotate`, `scale`, `translateX`, and `translateY` compose, and a state that changes one of them keeps the others. `pin` fixes an element, centred, to the top or bottom edge of the screen above the content: narrow it with `maxWidth` and lift it off the edge with a margin.
+
+States are `hover`, `pressed`, `focused`, `disabled`, and `current`. `current` applies to a navigation control whose route is the one on screen, which is how a tab bar lights the active tab. An `at` block names a number token with a `viewport.breakpoint.*` role and applies from that width upward. A `part` block styles a piece the host draws inside the node; forms expose `label`, `input`, and `submit`:
+
+```slopmissle
+designStyle Composer {
+  variant "composer"
+  padding 20  radius PanelRound
+  part input  { paddingX 16  radius 16 }
+  part submit { justifySelf "end"  background PrimaryColor  gradientTo AccentGlow }
+}
+```
+
+A style may `extends` another and override it property by property; states, breakpoints, and parts merge the same way. A style with no `variant` is a base that only exists to be extended:
+
+```slopmissle
+designStyle RoundAction { padding 0  radius ControlRadius  on pressed { scale 94 } }
+designStyle RoundLike extends RoundAction { variant "round-like"  foreground Positive }
+```
+
+Compilation rejects unknown properties, states, and parts (with source positions), values or tokens of the wrong kind, number tokens that are out of range in any mode, fades with nothing to fade from, unknown or circular bases, and duplicate variants, properties, states, breakpoints, or parts.
+
+UI lowering folds each `extends` chain, resolves each token reference, and adds an optional `styles` table to the UI IR, omitted when nothing is declared. DOM templates emit the table into the regenerated `theme.generated.css` as `[data-slopmissle-variant="…"]` rules that reference theme custom properties, so they follow the active mode. The Expo template resolves the table for the selected mode into `designStyles` in `shell-styles.generated.ts` and layers the project-owned `styles.ts` over it; native breakpoints are cumulative to match `min-width` media queries, and the Expo host applies `pressed`, `disabled`, and `current` looks to controls and part looks to forms. `hover` and `focused` are pointer and keyboard states and have no effect on touch-only native targets.
+
+#### Host mechanics
+
+The same regenerated sheet carries the behaviour every DOM host needs before any look applies, so no project restates it:
+
+- An `overlay` stacks its children in one cell, later children on top. Place a child with `alignSelf` and `justifySelf`.
+- A `repeat` adds no box of its own. Its items are laid out by the enclosing `stack` or `grid`, so `grid columns 2 { repeat … }` is a two-up wall and a `stack vertical gap 10 { repeat … }` spaces its items. A loading, empty, or error state takes the whole row.
+- Navigation controls are links without underlines; images are block-level and never wider than their container.
+
+A gesture can move what it renders. `follow` names the axes along which the content tracks the pointer, `tilt` leans it by that many degrees per 100 pixels of horizontal drag, and the gesture's `duration` token times the return to rest:
+
+```slopmissle
+gesture swipe {
+  set CardDrag.offsetX from offsetX
+  duration SwipeTime
+  follow offsetX
+  tilt 5
+  render overlay { … }
+}
+```
+
+The React DOM host implements `follow`; the Preact and Expo hosts still report the drag to state without moving the content.
+
+Two scaffolded defaults changed with this: text now takes the colour of what contains it and low emphasis is a muted colour rather than a see-through one, and component instances no longer receive padding or a background unless a design style gives them one. A number token with the role `layout.content-width` sets the page width. Existing projects keep their preserved `styles.css` and are unaffected until they regenerate it.
+
 ### Design assets and design systems
 
 Brand assets are separate from runtime-uploaded `asset` declarations. A `designAsset` describes a stable logo, icon, illustration, font, or texture; a `designSystem` binds those assets, an explicit token set, supported modes, and a renderer-template family into one canonical contract.

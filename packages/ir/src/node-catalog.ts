@@ -156,6 +156,7 @@ export const canonicalNodeCatalog = {
   designToken: { family: "interface", role: "portable-intent", portability: "portable", support: declarativeIntentSupport },
   designAsset: { family: "interface", role: "portable-intent", portability: "portable", support: declarativeIntentSupport },
   designSystem: { family: "interface", role: "portable-intent", portability: "portable", support: declarativeIntentSupport },
+  designStyle: { family: "interface", role: "portable-intent", portability: "portable", support: declarativeIntentSupport },
 
   localState: { family: "state", role: "portable-intent", portability: "portable", support: executableIntentSupport },
   sessionState: { family: "state", role: "portable-intent", portability: "portable", support: executableIntentSupport },

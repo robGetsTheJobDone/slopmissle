@@ -153,10 +153,14 @@ function cssVariableName(role: string): `--slopmissle-${string}` {
 }
 
 function semanticStyle(semantics: RendererHostSemantics): Record<string, string | number> {
+  const categories = semantics.style.tokenCategories ?? {};
   return Object.fromEntries(
     Object.entries(semantics.style.tokenValues).map(([role, value]) => [
       cssVariableName(role),
-      value,
+      // Spacing and radius are pixel lengths, as in the theme stylesheet.
+      typeof value === "number" && (categories[role] === "spacing" || categories[role] === "radius")
+        ? `${value}px`
+        : value,
     ]),
   );
 }
@@ -319,6 +323,7 @@ export function createPreactDomRendererHost(
       {
         ...semanticProps(semantics),
         ...styleProperties(semantics, semantics.style.component),
+        "data-slopmissle-layout": layout.kind,
         style: { ...semanticStyle(semantics), ...layoutStyle(layout) },
       },
       ...children,
@@ -502,6 +507,7 @@ export function createPreactDomRendererHost(
         ...styleProperties(binding.semantics, key),
         key: binding.identity,
         "data-slopmissle-collection-id": binding.continuation?.collectionId ?? binding.identity,
+        ...(binding.boundary === undefined ? {} : { "data-slopmissle-collection-boundary": binding.boundary.kind }),
         ...(binding.continuation === undefined
           ? {}
           : {
