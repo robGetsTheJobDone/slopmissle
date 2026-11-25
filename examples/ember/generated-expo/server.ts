@@ -101,13 +101,21 @@ async function runAction(request: IncomingMessage, name: string, input: Record<s
   if (!mutation) throw Object.assign(new Error(`Unknown action ${name}`), { status: 404, code: "not_found" });
   const required = (manifest.security.actionCapabilities as Record<string, readonly string[]>)[name] ?? [];
   const allowedRoles = (manifest.security.actionRoles as Record<string, readonly string[]>)[name] ?? [];
-  const authorization = (manifest.security.actionAuthorization as Record<string, { permission: string; resource: { kind: "existing" | "parent" | "collection"; entity: string; keyInput?: string } }>)[name];
+  const authorization = (manifest.security.actionAuthorization as Record<string, { permission: string; resource: { kind: "existing" | "parent" | "collection" | "create"; entity: string; keyInput?: string }; assignedFields?: string[] }>)[name];
   const principal = required.length || manifest.security.policyEnforced || authorization
     ? await requirePrincipal(request)
     : undefined;
   if (required.length) requireCapabilities(principal!, required);
   if (manifest.security.policyEnforced) requireOperationRole(principal!, allowedRoles);
-  if (authorization) {
+  if (authorization?.resource.kind === "create") {
+    // Nothing exists yet: check the record as it will be made, with the
+    // caller in every field the operation assigns from them.
+    const owner = applicationPrincipal(principal!);
+    authorizationEngine.assert(authorization.permission, {
+      principal: owner,
+      resource: { ...input, ...Object.fromEntries((authorization.assignedFields ?? []).map((field) => [field, owner.id])) },
+    });
+  } else if (authorization) {
     if (authorization.resource.kind === "collection" || !authorization.resource.keyInput) {
       throw Object.assign(new Error("Unsupported action authorization resource selector"), { status: 500, code: "authorization_configuration" });
     }
@@ -119,7 +127,7 @@ async function runAction(request: IncomingMessage, name: string, input: Record<s
       resource,
     });
   }
-  return persistence.executeMutation(mutation, input);
+  return persistence.executeMutation(mutation, input, principal ? { principal: applicationPrincipal(principal) } : {});
 }
 const mcpHandler = createHttpJsonMcpRequestHandler({
   server: manifest.mcp!,
