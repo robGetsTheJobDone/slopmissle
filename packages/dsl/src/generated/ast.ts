@@ -2087,10 +2087,10 @@ export function isDesignStyleProperty(item: unknown): item is DesignStylePropert
     return reflection.isInstance(item, DesignStyleProperty.$type);
 }
 
-export type DesignStylePropertyName = 'gap' | 'padding' | 'radius' | 'transition' | FieldName;
+export type DesignStylePropertyName = 'direction' | 'gap' | 'padding' | 'radius' | 'transition' | FieldName;
 
 export function isDesignStylePropertyName(item: unknown): item is DesignStylePropertyName {
-    return isFieldName(item) || item === 'gap' || item === 'padding' || item === 'radius' || item === 'transition';
+    return isFieldName(item) || item === 'direction' || item === 'gap' || item === 'padding' || item === 'radius' || item === 'transition';
 }
 
 export interface DesignStyleState extends langium.AstNode {

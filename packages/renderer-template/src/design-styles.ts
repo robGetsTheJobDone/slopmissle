@@ -144,6 +144,8 @@ const cssProperties: Record<DesignStyleProperty, string> = {
   grow: "flex",
   justify: "justify-content",
   wrap: "flex-wrap",
+  direction: "flex-direction",
+  display: "display",
   overflow: "overflow",
   fontFamily: "font-family",
   fontSize: "font-size",
@@ -243,7 +245,7 @@ function cssGradient(effective: Declarations, from: DesignStyleProperty, to: Des
  * that changes one end of a gradient or one axis of a translation still has to
  * restate the whole value, which is why the resting look is needed here.
  */
-function cssDeclarations(block: Declarations, resting: Declarations): string[] {
+function cssDeclarations(block: Declarations, resting: Declarations, rangedDisplay = false): string[] {
   const effective = inForce(resting, block);
   const lines = ordered(block).filter((declaration) => !composed.has(declaration.property)).flatMap((declaration) => {
     const value = cssValue(declaration);
@@ -259,6 +261,13 @@ function cssDeclarations(block: Declarations, resting: Declarations): string[] {
       // Centred on the edge with a gutter either side. `transform` is used so
       // the authored `translateX` / `translateY` remain free to compose with it.
       case "pin": return ["position: fixed;", "left: 50%;", "transform: translateX(-50%);", "width: calc(100% - 32px);", `${value}: 0;`, "z-index: 30;"];
+      // Hosts lay stacks out with inline styles, which only an important rule outranks.
+      case "direction": return [`flex-direction: ${declaration.value.kind === "literal" && declaration.value.value === "horizontal" ? "row" : "column"} !important;`];
+      // In a state, `hidden` holds while the state does; `shown` is the default.
+      // At rest and per breakpoint `styleCss` turns it into width ranges instead.
+      case "display": return !rangedDisplay && declaration.value.kind === "literal" && declaration.value.value === "hidden"
+        ? ["display: none !important;"]
+        : [];
       default: return [`${cssProperties[declaration.property]}: ${value};`];
     }
   });
@@ -334,16 +343,46 @@ const cssPartSelectors: Record<DesignStylePart, string> = {
   submit: ' button[type="submit"]',
 };
 
-function cssRule(selectors: readonly string[], block: Declarations, resting: Declarations, indent = ""): string {
-  const body = cssDeclarations(block, resting).map((line) => `${indent}  ${line}`).join("\n");
+function cssRule(selectors: readonly string[], block: Declarations, resting: Declarations, indent = "", rangedDisplay = false): string {
+  const lines = cssDeclarations(block, resting, rangedDisplay);
+  if (lines.length === 0) return "";
+  const body = lines.map((line) => `${indent}  ${line}`).join("\n");
   return `${indent}${selectors.join(`,\n${indent}`)} {\n${body}\n${indent}}`;
+}
+
+/**
+ * Hosts give elements their display inline, so `hidden` must be an important
+ * rule, and an important rule cannot be undone by a wider `shown`. The resting
+ * value and each breakpoint's are therefore folded into the width ranges where
+ * the element is hidden, each one rule.
+ */
+function displayRangeCss(selector: string, resting: Declarations, breakpoints: ReadonlyArray<{ declarations: Declarations; width: number }>): string[] {
+  const steps = [{ width: 0, declarations: resting }, ...breakpoints]
+    .map((step) => ({ width: step.width, value: find(step.declarations, "display")?.value }))
+    .filter((step, index) => index === 0 || step.value !== undefined)
+    .map((step) => ({ width: step.width, hidden: step.value?.kind === "literal" && step.value.value === "hidden" }));
+  const blocks: string[] = [];
+  steps.forEach((step, index) => {
+    if (!step.hidden) return;
+    const until = steps.slice(index + 1).find((next) => !next.hidden)?.width;
+    if (index > 0 && steps[index - 1]!.hidden) return;
+    const conditions = [
+      ...(step.width > 0 ? [`(min-width: ${step.width}px)`] : []),
+      ...(until === undefined ? [] : [`(max-width: ${until - 0.02}px)`]),
+    ];
+    const rule = `${selector} {\n  display: none !important;\n}`;
+    blocks.push(conditions.length === 0
+      ? rule
+      : `@media ${conditions.join(" and ")} {\n${rule.split("\n").map((line) => `  ${line}`).join("\n")}\n}`);
+  });
+  return blocks;
 }
 
 function styleCss(style: UiStyle, theme: UiTheme, mode: string, routes: readonly string[]): string[] {
   const selector = variantSelector(style.variant);
   const resting = style.declarations;
   const blocks: string[] = [];
-  if (resting.length > 0) blocks.push(cssRule([selector], resting, resting));
+  if (resting.length > 0) blocks.push(cssRule([selector], resting, resting, "", true));
   for (const part of style.parts ?? []) {
     blocks.push(cssRule([`${selector}${cssPartSelectors[part.part]}`], part.declarations, part.declarations));
   }
@@ -357,19 +396,26 @@ function styleCss(style: UiStyle, theme: UiTheme, mode: string, routes: readonly
       : cssStateSelectors[state.state].map((suffix) => `${selector}${suffix}`);
     // No control navigates anywhere, so nothing can ever be current.
     if (selectors.length === 0) continue;
+    const rule = cssRule(selectors, state.declarations, resting, state.state === "hover" ? "  " : "");
+    if (rule === "") continue;
     blocks.push(state.state === "hover"
       // Touch screens report a sticky hover after a tap; only real pointers hover.
-      ? `@media (hover: hover) {\n${cssRule(selectors, state.declarations, resting, "  ")}\n}`
-      : cssRule(selectors, state.declarations, resting));
+      ? `@media (hover: hover) {\n${rule}\n}`
+      : rule);
   }
-  for (const breakpoint of [...style.breakpoints]
+  const breakpoints = [...style.breakpoints]
     .map((entry) => ({ entry, width: breakpointWidth(theme, entry.tokenId, mode) }))
-    .sort((left, right) => left.width - right.width)) {
-    blocks.push(
-      `@media (min-width: ${breakpoint.width}px) {\n${cssRule([selector], breakpoint.entry.declarations, resting, "  ")}\n}`,
-    );
+    .sort((left, right) => left.width - right.width);
+  for (const breakpoint of breakpoints) {
+    const rule = cssRule([selector], breakpoint.entry.declarations, resting, "  ", true);
+    if (rule !== "") blocks.push(`@media (min-width: ${breakpoint.width}px) {\n${rule}\n}`);
   }
-  return blocks;
+  blocks.push(...displayRangeCss(
+    selector,
+    resting,
+    breakpoints.map((breakpoint) => ({ declarations: breakpoint.entry.declarations, width: breakpoint.width })),
+  ));
+  return blocks.filter((block) => block !== "");
 }
 
 /** CSS for every declared design style, or an empty string when there are none. */
@@ -452,6 +498,8 @@ function nativeDeclaration(
         };
     case "justify": return { justifyContent: flexPlacement[String(raw)] };
     case "wrap": return { flexWrap: raw };
+    case "direction": return { flexDirection: raw === "horizontal" ? "row" : "column" };
+    case "display": return { display: raw === "hidden" ? "none" : "flex" };
     case "overflow": return { overflow: raw };
     // React Native has no viewport-fixed position, and absolute is relative to
     // a parent that is only as tall as its content. A pinned element therefore

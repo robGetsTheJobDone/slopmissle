@@ -2335,7 +2335,7 @@ DesignStyleProperty returns DesignStyleProperty:
 // Style property names that are already keywords elsewhere must be listed here;
 // every other property name arrives through FieldName as a plain word.
 DesignStylePropertyName returns string:
-    FieldName | 'gap' | 'padding' | 'radius' | 'transition';
+    FieldName | 'direction' | 'gap' | 'padding' | 'radius' | 'transition';
 
 DesignStyleState returns DesignStyleState:
     'on' state=FieldName '{' declarations+=DesignStyleProperty+ '}';

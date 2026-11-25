@@ -516,6 +516,34 @@ describe("designStyle wider vocabulary", () => {
     expect(still.native.variants.look).toMatchObject({ flexGrow: 0, flexBasis: "auto", alignSelf: "center", justifyContent: "center" });
   });
 
+  it("changes a stack's direction and hides elements at a screen width", () => {
+    const flip = emit(`direction "vertical" at Tablet { direction "horizontal" }`);
+    // Hosts lay stacks out inline, so the rule has to be important to win.
+    expect(flip.css).toContain("  flex-direction: column !important;\n");
+    expect(flip.css).toContain("@media (min-width: 768px) {\n  [data-slopmissle-variant=\"look\"]");
+    expect(flip.css).toContain("    flex-direction: row !important;\n");
+    expect(flip.native.variants.look).toEqual({ flexDirection: "column" });
+    expect(flip.native.responsive.tablet!.variants.look).toEqual({ flexDirection: "row" });
+
+    // Hidden on phones, shown from tablet: one ranged rule, nothing to undo.
+    const phoneOnly = emit(`display "hidden" at Tablet { display "shown" } at Desktop { display "hidden" }`);
+    expect(phoneOnly.css).toContain("@media (max-width: 767.98px) {\n  [data-slopmissle-variant=\"look\"][data-slopmissle-recipe][data-slopmissle-tone] {\n    display: none !important;\n  }\n}");
+    expect(phoneOnly.css).toContain("@media (min-width: 1200px) {\n  [data-slopmissle-variant=\"look\"][data-slopmissle-recipe][data-slopmissle-tone] {\n    display: none !important;\n  }\n}");
+    expect(phoneOnly.css).not.toContain("display: none !important;\n}\n@media (min-width: 768px)");
+    expect(phoneOnly.native.variants.look).toEqual({ display: "none" });
+    expect(phoneOnly.native.responsive.tablet!.variants.look).toEqual({ display: "flex" });
+    expect(phoneOnly.native.responsive.desktop!.variants.look).toEqual({ display: "none" });
+
+    const wideOnly = emit(`at Tablet { display "hidden" } at Desktop { display "hidden" }`);
+    // Consecutive hidden ranges are one rule with no upper bound.
+    expect(wideOnly.css.match(/display: none !important;/g)).toHaveLength(1);
+    expect(wideOnly.css).toContain("@media (min-width: 768px) {\n  [data-slopmissle-variant");
+    expect(emit(`display "hidden"`).css).toContain("[data-slopmissle-variant=\"look\"][data-slopmissle-recipe][data-slopmissle-tone] {\n  display: none !important;\n}");
+    // In a state, hidden lasts while the state does.
+    expect(emit(`on pressed { display "hidden" }`).css).toContain(":active {\n  display: none !important;\n}");
+    expect(emit(`on pressed { display "shown" }`).css).not.toContain(":active");
+  });
+
   it("composes transforms per state and restates the resting ones", () => {
     const { css, native } = emit(`rotate -14 scale 100 translateY 4 transition Quick
       on hover { scale 106 translateY -3 }
@@ -573,7 +601,7 @@ describe("designStyle wider vocabulary", () => {
       [...new Set(compileCodes(app(`designStyle Bad { variant "bad" ${declarations} }`)))];
     for (const declarations of [
       `rotate 361`, `scale 401`, `translateX 2001`, `grow 13`, `transition 10001`, `letterSpacing 21`,
-      `alignSelf "middle"`, `justify "around"`, `wrap "yes"`, `overflow "scroll"`, `borderStyle "wavy"`, `pin "left"`,
+      `alignSelf "middle"`, `justify "around"`, `wrap "yes"`, `direction "row"`, `display "none"`, `overflow "scroll"`, `borderStyle "wavy"`, `pin "left"`,
       `padding 1.5`,
     ]) expect(invalid(declarations), declarations).toEqual(["INVALID_DESIGN_STYLE_VALUE"]);
     for (const declarations of [`transition Small`, `rotate Small`, `pin Small`, `letterSpacing Small`]) {

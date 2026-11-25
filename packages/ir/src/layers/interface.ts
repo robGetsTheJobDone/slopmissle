@@ -91,6 +91,11 @@ export const designStylePropertyKinds = {
   // How a stack distributes and wraps its own children.
   justify: "distribution",
   wrap: "wrap",
+  // Lays a stack's children out top-to-bottom or side by side, overriding the
+  // stack's own direction; with `at` a layout can change at a screen width.
+  direction: "direction",
+  // `hidden` takes the element off the screen; `shown` brings it back at a wider `at`.
+  display: "display",
   overflow: "overflow",
   fontFamily: "font",
   fontSize: "length",
@@ -146,6 +151,8 @@ export const designStyleTokenCategories: Record<DesignStyleValueKind, readonly D
   selfAlignment: [],
   distribution: [],
   wrap: [],
+  direction: [],
+  display: [],
   overflow: [],
   borderStyle: [],
   edge: [],
@@ -167,6 +174,8 @@ export const designStyleKeywords = {
   selfAlignment: ["start", "center", "end", "stretch"],
   distribution: ["start", "center", "end", "between"],
   wrap: ["wrap", "nowrap"],
+  direction: ["vertical", "horizontal"],
+  display: ["shown", "hidden"],
   overflow: ["hidden", "visible"],
   borderStyle: ["solid", "dashed", "dotted"],
   edge: ["top", "bottom"],
@@ -225,6 +234,8 @@ export function designStyleValueProblem(
     case "selfAlignment":
     case "distribution":
     case "wrap":
+    case "direction":
+    case "display":
     case "overflow":
     case "edge":
     case "borderStyle": {
