@@ -35890,7 +35890,8 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "Keyword",
               "value": "required"
-            }
+            },
+            "cardinality": "?"
           },
           {
             "$type": "Keyword",

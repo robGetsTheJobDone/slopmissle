@@ -612,6 +612,19 @@ localState Search {
 
 The field's type picks the control: `string` is a text field, `integer` and `decimal` are number fields (a value that is not yet a number, such as an empty field, leaves the state unchanged), and `boolean` is a checkbox on the web and a switch on Expo. Expressions read what was typed as `state.query`, so queries, `when` branches and derived state can react to it. Compilation requires the component to own the state and the field to be one of those four types.
 
+### Optional form fields
+
+A form field without `required` may be left empty. An empty field sends `null`, so its action input must be `optional<…>`; otherwise compilation reports `FORM_OPTIONAL_FIELD_REQUIRED_INPUT`. A `null` input can be stored in an entity field that is `optional<…>` or not `required`, both of which the database stores as nullable columns.
+
+```slopmissle
+mutation AddNote(body: string, pages: optional<integer>): string { ... }
+form NewNote dispatch Add {
+  field body: string required label "Text"
+  field pages: integer label "Pages"
+  submit "Save"
+}
+```
+
 ### Form initial values
 
 `initial <expression>` sets what a form field shows before the person edits it. It is how an edit form starts from the record it changes:

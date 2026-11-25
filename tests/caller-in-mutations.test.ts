@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { compile, CompileError } from "@slopmissle/dsl";
 import { lowerToRelational } from "@slopmissle/relational";
 import { createSqliteDatabaseAdapter, createSqliteDatabasePlan, emitSqlite } from "@slopmissle/sqlite";
+import { postgresIt, withPostgresApplication } from "./support-postgres.js";
 
 // A generic owned-record shape: any app where a signed-in person makes
 // records that belong to them.
@@ -162,5 +163,24 @@ mutation WhoAmI: string {
     ]);
     await expect(adapter.executeMutation("CountMine", {}, { principal: ada })).resolves.toBe(2);
     await expect(adapter.executeMutation("Jot", { body: "nobody" })).rejects.toThrow(/needs a signed-in caller/);
+  });
+
+  postgresIt("does the same on PostgreSQL", async () => {
+    const application = compile(app());
+    const relational = lowerToRelational(application);
+    await withPostgresApplication(application, relational, "persistence.store", async ({ adapter, rows }) => {
+      const ada = { id: "user-ada", email: "ada@example.com", roles: ["Writer"] };
+      const grace = { id: "user-grace", email: "grace@example.com", roles: ["Writer"] };
+      await adapter.executeMutation("Jot", { body: "first" }, { principal: ada });
+      await adapter.executeMutation("Jot", { body: "second" }, { principal: ada });
+      await adapter.executeMutation("Jot", { body: "hers" }, { principal: grace });
+      expect((await rows("select body, owner_id, signed_by from note order by body")).map((row) => [row.body, row.owner_id, row.signed_by])).toEqual([
+        ["first", "user-ada", "ada@example.com"],
+        ["hers", "user-grace", "grace@example.com"],
+        ["second", "user-ada", "ada@example.com"],
+      ]);
+      await expect(adapter.executeMutation("CountMine", {}, { principal: ada })).resolves.toBe(2);
+      await expect(adapter.executeMutation("Jot", { body: "nobody" })).rejects.toThrow(/needs a signed-in caller/);
+    });
   });
 });

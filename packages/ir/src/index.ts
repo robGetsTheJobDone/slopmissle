@@ -2333,6 +2333,12 @@ function validateInterfaceRenderTree(
               continue;
             }
             supplied.add(field.name);
+            // An empty optional field sends null, which only an optional input accepts.
+            if (!field.required && input.required && field.input !== "boolean") diagnostics.push({
+              code: "FORM_OPTIONAL_FIELD_REQUIRED_INPUT",
+              message: `Form ${renderNode.id} field ${field.name} may be left empty, but action ${action.name} input ${field.name} is required; mark the field required or make the input optional<…>`,
+              targetId: owner.id,
+            });
             const primitive = primitiveName(input.valueType, nodes, true);
             const compatibleInput = primitive === "string"
               ? ["text", "enum", "lookup", "upload"].includes(field.input)
@@ -5274,17 +5280,22 @@ export function analyze(ir: ApplicationIr, options: AnalysisOptions = {}): Diagn
           message: `Mutation ${node.id} reads principal but does not require a signed-in caller; give it a capability, policy or authorization`,
           targetId: node.id,
         });
+        // `nullable` is set for an entity field that is not required: it holds
+        // null like an optional<…> does.
         const compatible = (
           actual: MutationValueType,
           expected: TypeExpression,
+          nullable = false,
         ): boolean => {
           if (actual === "unknown") return true;
           const resolvedExpected = resolveNamedType(expected, nodes);
-          if (actual === null) return resolvedExpected?.kind === "optional";
+          const acceptsNull = nullable || resolvedExpected?.kind === "optional";
+          if (actual === null) return acceptsNull;
           if (!actual) return false;
-          return resolvedExpected?.kind === "optional"
-            ? typesEqual(actual, resolvedExpected.value, nodes)
-            : typesEqual(actual, expected, nodes);
+          const inner = resolvedExpected?.kind === "optional" ? resolvedExpected.value : expected;
+          const resolvedActual = resolveNamedType(actual, nodes);
+          if (resolvedActual?.kind === "optional") return acceptsNull && typesEqual(resolvedActual.value, inner, nodes);
+          return typesEqual(actual, inner, nodes);
         };
         const fieldsForEntity = (entityId: string) =>
           ir.edges
@@ -5393,7 +5404,7 @@ export function analyze(ir: ApplicationIr, options: AnalysisOptions = {}): Diagn
               ir,
               diagnostics,
             );
-            if (!compatible(actual, target.valueType)) {
+            if (!compatible(actual, target.valueType, !target.required)) {
               diagnostics.push({
                 code: "MUTATION_FIELD_TYPE_MISMATCH",
                 message: `Mutation ${node.id} value for ${entity.name}.${field.name} has the wrong type`,

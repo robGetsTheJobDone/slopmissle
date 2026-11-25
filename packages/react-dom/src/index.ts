@@ -614,7 +614,7 @@ export function createReactDomRendererHost(
                 if (field.input === "upload") {
                   if (!(value instanceof Blob) || typeof (value as File).name !== "string" || value.size === 0) {
                     if (field.required) throw new Error(`${field.label} is required`);
-                    entries.push([field.name, ""]);
+                    entries.push([field.name, null]);
                     continue;
                   }
                   if (!field.upload) throw new Error(`${field.label} has no asset policy`);
@@ -630,6 +630,11 @@ export function createReactDomRendererHost(
                   continue;
                 }
                 const text = String(value ?? "");
+                // A field left empty on purpose sends null.
+                if (!field.required && text.trim() === "") {
+                  entries.push([field.name, null]);
+                  continue;
+                }
                 entries.push([field.name, field.input === "integer"
                   ? Number(value)
                   : field.input === "money" && text

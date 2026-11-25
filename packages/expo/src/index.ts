@@ -955,15 +955,18 @@ export function createExpoRendererHost(
         setError(`${missing.label} is required`);
         return;
       }
+      // A field left empty on purpose sends null and skips the format checks.
+      const leftEmpty = (field: (typeof binding.fields)[number]) =>
+        !field.required && field.input !== "boolean" && String(values[field.name] ?? "").trim() === "";
       const invalidInteger = binding.fields.find((field) =>
-        field.input === "integer" && !/^-?\d+$/.test(String(values[field.name] ?? "").trim())
+        field.input === "integer" && !leftEmpty(field) && !/^-?\d+$/.test(String(values[field.name] ?? "").trim())
       );
       if (invalidInteger) {
         setError(`${invalidInteger.label} must be a whole number`);
         return;
       }
       const invalidMoney = binding.fields.find((field) => {
-        if (field.input !== "money") return false;
+        if (field.input !== "money" || leftEmpty(field)) return false;
         try { parseMoneyInputToMinorUnits(String(values[field.name] ?? ""), field.currency!); return false; }
         catch { return true; }
       });
@@ -973,6 +976,7 @@ export function createExpoRendererHost(
       }
       const input = Object.fromEntries(binding.fields.map((field) => {
         const value = values[field.name];
+        if (leftEmpty(field)) return [field.name, null];
         return [field.name, field.input === "integer" ? Number(value) : field.input === "money" ? parseMoneyInputToMinorUnits(String(value), field.currency!) : field.input === "boolean" ? Boolean(value) : String(value ?? "")];
       }));
       setPending(true);
@@ -983,7 +987,7 @@ export function createExpoRendererHost(
           if (selection && typeof selection === "object" && "bytes" in selection) {
             const uploaded = await binding.upload(field.name, selection as RendererUploadSelection);
             input[field.name] = uploaded.id;
-          } else input[field.name] = "";
+          } else input[field.name] = field.required ? "" : null;
         }
         await binding.submit(input);
         setValues(initialValues());

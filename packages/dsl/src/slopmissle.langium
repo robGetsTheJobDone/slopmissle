@@ -2499,7 +2499,9 @@ FormField returns FormField:
       input='upload' asset=[AssetDeclaration:Identifier] |
       input='lookup' 'from' source=Expression 'select' valueField=FieldName
       'fields' displayFields+=FieldName (',' displayFields+=FieldName)*
-      'where' searchFields+=FieldName (',' searchFields+=FieldName)*))? required?='required'
+      'where' searchFields+=FieldName (',' searchFields+=FieldName)*))?
+    // Without `required` the field may be left empty; it then sends null.
+    (required?='required')?
     'label' label=STRING ('placeholder' placeholder=STRING)?
     ('initial' initial=Expression)?
     ('options' options+=STRING (',' options+=STRING)*)?;

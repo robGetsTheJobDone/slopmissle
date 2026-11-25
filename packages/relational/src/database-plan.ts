@@ -519,6 +519,11 @@ function resolveType(type: TypeExpression, nodes: ReadonlyMap<string, Node>, see
 
 export type DatabaseCodecContext = "parameter" | "storage" | "result";
 
+/** A field that is not `required` stores null whatever its declared type. */
+function nullableUnlessRequired(codec: DatabaseValueCodec, required: boolean): DatabaseValueCodec {
+  return required || codec.kind === "nullable" ? codec : { kind: "nullable", value: codec };
+}
+
 export function databaseCodecForType(
   type: TypeExpression,
   application: ApplicationIr,
@@ -541,7 +546,7 @@ export function databaseCodecForType(
       .filter((edge) => edge.kind === "contains" && edge.from === entity.id)
       .map((edge) => nodes.get(edge.to))
       .filter((node): node is Extract<Node, { kind: "field" }> => node?.kind === "field")
-      .map((field) => ({ name: field.name, codec: codec(field.valueType) }));
+      .map((field) => ({ name: field.name, codec: nullableUnlessRequired(codec(field.valueType), field.required) }));
     return { kind: "object", fields: [{ name: "id", codec: { kind: "scalar", type: "string" } }, ...fields] };
   };
   return codec(type, context === "result");
@@ -724,7 +729,7 @@ export function createDatabasePlanManifest(
         .map((field) => {
           const column = table.columns.find((candidate) => candidate.sourceNodeId === field.id);
           if (!column) throw new Error(`Entity ${entity.name} field ${field.name} has no relational column`);
-          return { name: field.name, column: column.name, codec: databaseCodecForType(field.valueType, application, "storage"), required: field.required };
+          return { name: field.name, column: column.name, codec: nullableUnlessRequired(databaseCodecForType(field.valueType, application, "storage"), field.required), required: field.required };
         });
       return [{ id: `database-entity:${entity.id}`, sourceEntityId: entity.id, name: entity.name, table: table.name, codec: databaseCodecForType({ kind: "reference", entityId: entity.id }, application), fields }];
     });

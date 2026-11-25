@@ -505,7 +505,7 @@ export function createPreactDomRendererHost(
               if (field.input === "upload") {
                 if (!(value instanceof Blob) || typeof (value as File).name !== "string" || value.size === 0) {
                   if (field.required) throw new Error(`${field.label} is required`);
-                  entries.push([field.name, ""]);
+                  entries.push([field.name, null]);
                   continue;
                 }
                 if (!field.upload) throw new Error(`${field.label} has no asset policy`);
@@ -513,6 +513,11 @@ export function createPreactDomRendererHost(
                 if (!field.upload.mediaTypes.includes(value.type.toLowerCase())) throw new Error(`${field.label} has an unsupported file type`);
                 const uploaded = await binding.upload(field.name, { filename: (value as File).name, contentType: value.type, size: value.size, bytes: value });
                 entries.push([field.name, uploaded.id]);
+                continue;
+              }
+              // A field left empty on purpose sends null.
+              if (!field.required && field.input !== "boolean" && String(value ?? "").trim() === "") {
+                entries.push([field.name, null]);
                 continue;
               }
               entries.push([field.name,

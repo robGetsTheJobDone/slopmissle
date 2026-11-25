@@ -52,7 +52,7 @@ function duplicateEveryPopulatedArray(value: unknown, depth = 0): void {
 
 describe("canonical IR diagnostic inventory", () => {
   it("keeps diagnostic codes explicit, stable, and uniquely inventoried", () => {
-    expect(diagnosticInventory).toHaveLength(455);
+    expect(diagnosticInventory).toHaveLength(456);
     expect(diagnosticInventory).toContain("INVALID_ROOT");
     expect(diagnosticInventory).toContain("INVALID_EDGE");
     expect(diagnosticInventory).toContain("UNKNOWN_CALLABLE_TARGET");
@@ -2020,12 +2020,32 @@ policy Readers { principal Person  role Reader  authorizes Hidden }
     expect(collectDiagnostics(ir).map(({ code }) => code)).toContain("FORM_INITIAL_TYPE_MISMATCH");
   });
 
+  it("rejects a form field that may be left empty for a required input", () => {
+    const mutation = {
+      ...parsedNodeFixtures.mutation, id: "mutation.optional-field", name: "OptionalFieldMutation",
+      inputs: [{ name: "body", valueType: { kind: "primitive" as const, name: "string" as const }, required: true }],
+    };
+    const action = { ...parsedNodeFixtures.action, id: "action.optional-field", name: "OptionalFieldAction" };
+    const view = {
+      ...parsedNodeFixtures.view, id: "view.optional-field", name: "OptionalField", title: "Optional",
+      renderTree: [{
+        kind: "form" as const, id: "form.optional-field", actionId: action.id, submitLabel: "Save",
+        fields: [{ name: "body", label: "Body", input: "text" as const, required: false, options: [] }],
+      }],
+    };
+    const ir = applicationIrSchema.parse({
+      ...minimalIr([mutation, action, view]),
+      edges: [{ kind: "invokes", from: action.id, to: mutation.id }],
+    });
+    expect(collectDiagnostics(ir).map(({ code }) => code)).toContain("FORM_OPTIONAL_FIELD_REQUIRED_INPUT");
+  });
+
   it("machine-checks the exact remaining diagnostic trigger inventory", () => {
     const remaining = diagnosticInventory.filter((code) => !emittedDiagnosticCodes.has(code));
-    expect(emittedDiagnosticCodes.size).toBe(455);
+    expect(emittedDiagnosticCodes.size).toBe(456);
     expect(remaining).toHaveLength(0);
     expect(remaining).toMatchSnapshot();
-    expect(diagnosticTriggerFixtures.size).toBe(455);
+    expect(diagnosticTriggerFixtures.size).toBe(456);
     for (const code of diagnosticInventory) {
       const fixture = diagnosticTriggerFixtures.get(code);
       expect(fixture, `missing independent trigger fixture for ${code}`).toBeDefined();

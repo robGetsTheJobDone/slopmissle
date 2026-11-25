@@ -817,7 +817,7 @@ describe("DOM framework host contracts", () => {
     optionalForm.props.onSubmit({ preventDefault: vi.fn(), currentTarget: { reset: vi.fn() } });
     await Promise.resolve();
     await Promise.resolve();
-    expect(optionalSubmit).toHaveBeenCalledWith({ attachment: "" });
+    expect(optionalSubmit).toHaveBeenCalledWith({ attachment: null });
     vi.stubGlobal("FormData", OriginalFormData);
 
     const continuation = {
