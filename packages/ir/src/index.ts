@@ -137,6 +137,8 @@ const viewNodeSchema = z.object({
   kind: z.literal("view"),
   name: z.string().min(1),
   title: z.string().min(1),
+  /** Further lists the view reads, each readable under its own name. */
+  additionalData: z.array(z.object({ name: z.string().min(1), sourceId: id })).optional(),
   renderTree: z.array(renderNodeSchema).default([]),
 });
 
@@ -1607,6 +1609,20 @@ function sessionType(
   };
 }
 
+/** The query behind a view's data source, through a server state if need be. */
+function viewDataQuery(
+  sourceId: string,
+  nodes: ReadonlyMap<string, Node>,
+  ir: ApplicationIr,
+): Extract<Node, { kind: "query" }> | undefined {
+  let source = nodes.get(sourceId);
+  if (source?.kind === "serverState") {
+    const binding = ir.edges.find((edge) => edge.kind === "binds" && edge.from === source!.id);
+    source = binding ? nodes.get(binding.to) : undefined;
+  }
+  return source?.kind === "query" ? source : undefined;
+}
+
 function interfaceScopeForOwner(
   owner: Extract<Node, { kind: "component" | "view" }>,
   nodes: ReadonlyMap<string, Node>,
@@ -1659,6 +1675,27 @@ function interfaceScopeForOwner(
     if (source?.kind === "query") {
       const result = queryResultType(source, nodes, ir);
       if (result) scope.set("data", result);
+    }
+    const reserved = new Set(["data", "state", "session", "route", "principal", "resource", "actionState"]);
+    const seen = new Set<string>();
+    for (const more of owner.additionalData ?? []) {
+      const query = viewDataQuery(more.sourceId, nodes, ir);
+      if (!query) diagnostics.push({
+        code: "INVALID_VIEW_DATA_SOURCE",
+        message: `View ${owner.id} data ${more.name} must name a query or server state`,
+        targetId: owner.id,
+      });
+      if (reserved.has(more.name) || seen.has(more.name)) {
+        diagnostics.push({
+          code: "INVALID_VIEW_DATA_NAME",
+          message: `View ${owner.id} data name ${more.name} is ${seen.has(more.name) ? "used twice" : "reserved"}`,
+          targetId: owner.id,
+        });
+        continue;
+      }
+      seen.add(more.name);
+      const result = query ? queryResultType(query, nodes, ir) : undefined;
+      if (result) scope.set(more.name, result);
     }
     const parameters = viewRouteParameters(owner.id, ir);
     if (parameters.length > 0) scope.set("route", {
@@ -3994,9 +4031,17 @@ function validatePublicAccess(ir: ApplicationIr, nodes: ReadonlyMap<string, Node
     if (source?.kind === "serverState") {
       source = nodes.get(ir.edges.find((candidate) => candidate.kind === "binds" && candidate.from === source!.id)?.to ?? "");
     }
-    if (source?.kind === "query" && !source.public) diagnostics.push({
+    const view = nodes.get(edge.to);
+    const queries = [
+      ...(source?.kind === "query" ? [source] : []),
+      ...(view?.kind === "view" ? (view.additionalData ?? []).flatMap((more) => {
+        const query = viewDataQuery(more.sourceId, nodes, ir);
+        return query ? [query] : [];
+      }) : []),
+    ];
+    for (const query of queries) if (!query.public) diagnostics.push({
       code: "PUBLIC_ROUTE_DATA_PROTECTED",
-      message: `Route ${edge.name} is public but its view reads query ${source.name}, which is not; mark the query public`,
+      message: `Route ${edge.name} is public but its view reads query ${query.name}, which is not; mark the query public`,
       targetId: edge.from,
     });
   }

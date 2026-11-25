@@ -339,6 +339,22 @@ describe("application generator trust-boundary contracts", () => {
     expect(captured?.manifest.routes.find((candidate) => candidate.name === (route.kind === "routes" ? route.name : ""))).toMatchObject({ public: true });
   });
 
+  it("loads a view's further lists beside its own data", () => {
+    const app = application();
+    const view = app.nodes.find((node) => node.kind === "view")!;
+    const query = app.nodes.find((node) => node.kind === "query")!;
+    if (view.kind === "view") view.additionalData = [{ name: "others", sourceId: query.id }];
+    let captured: ApplicationPackageContext | undefined;
+    const targetSet = targets(app).map((target) => target.role === "host" ? {
+      ...target,
+      emit(context: ApplicationPackageContext) { captured = context; return {}; },
+    } : target);
+    generateApplicationPackage({ application: app, targetName: "Lists", targets: targetSet });
+    expect(captured?.manifest.surfaceQueries[view.name]?.additional).toEqual({
+      others: expect.objectContaining({ query: query.name }),
+    });
+  });
+
   it("omits unresolved view bindings and rejects applications with no runnable view", () => {
     const app = application();
     const view = app.nodes.find((node) => node.kind === "view")!;

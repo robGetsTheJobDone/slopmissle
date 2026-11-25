@@ -3449,6 +3449,14 @@ function lower(model: Model): ApplicationIr {
         kind: "view",
         name: declaration.name,
         title: declaration.title,
+        ...(declaration.moreData.length === 0 ? {} : {
+          additionalData: declaration.moreData.map((more) => ({
+            name: more.name,
+            sourceId: serverStates.has(more.source.$refText)
+              ? serverStateIdFor(more.source.$refText)
+              : queryIdFor(more.source.$refText),
+          })),
+        }),
         renderTree,
       });
       const renderedComponents = new Set<string>();

@@ -485,6 +485,57 @@ describe("DOM framework host contracts", () => {
     vi.unstubAllGlobals();
   });
 
+  it("loads every list a screen reads and offers each under its name", async () => {
+    vi.stubGlobal("document", { title: "", documentElement: { dataset: {} }, getElementById: () => ({ replaceChildren: vi.fn(), append: vi.fn() }) });
+    vi.stubGlobal("location", { pathname: "/" });
+    vi.stubGlobal("history", { replaceState: vi.fn(), pushState: vi.fn() });
+    vi.stubGlobal("addEventListener", vi.fn());
+    vi.stubGlobal("removeEventListener", vi.fn());
+    const route = generatedManifest.routes[0]!;
+    const manifest = {
+      ...generatedManifest,
+      authentication: null,
+      startRoute: route.name,
+      routes: [{ ...route, path: "/" }],
+      surfaceQueries: {
+        [route.surface]: {
+          query: "Primary", defaults: {}, pageSize: 10,
+          additional: { picks: { query: "Choices", defaults: { kind: "all" }, pageSize: 5 } },
+        },
+      },
+      designSystem: { id: "design", defaultMode: "light" },
+    } as never;
+    const query = vi.fn(async (_name: string, input: { limit: number; offset: number }) => ({
+      items: [], pageInfo: { limit: input.limit, offset: input.offset, hasMore: false },
+    }));
+    const action = vi.fn(async () => ({}));
+    let roots: Record<string, unknown> | undefined;
+    const mountRenderer = vi.fn((model: any, ..._rest: any[]) => {
+      roots = model;
+      return { plan: {}, update: vi.fn(), updateTheme: vi.fn(), unmount: vi.fn(), dispose: vi.fn() };
+    });
+    const dispose = startReactDomApplication({
+      manifest, ui: generatedUi, componentCatalog: {}, rendererTemplatePackage: {} as never,
+      templateMode: "light", mountRenderer: mountRenderer as never,
+      createApplicationClient: () => ({
+        query, action, assetUrl: (source: string) => source,
+        resolveAssetSource: async (source: string) => ({ uri: source }), uploadAsset: vi.fn(),
+        subscribe: () => vi.fn(),
+        authentication: { password: { signUp: vi.fn(), signIn: vi.fn() }, session: vi.fn(), signOut: vi.fn() },
+      }) as never,
+    });
+    await vi.waitFor(() => expect(query).toHaveBeenCalledTimes(2));
+    expect(roots).toBeDefined();
+    expect(query).toHaveBeenCalledWith("Primary", { limit: 10, offset: 0 });
+    expect(query).toHaveBeenCalledWith("Choices", { kind: "all", limit: 5, offset: 0 });
+    // An action refreshes every list on the screen.
+    query.mockClear();
+    await (mountRenderer.mock.calls[0]![3] as any).dispatch({ kind: "action", actionId: "a", action: "Save", input: {} });
+    await vi.waitFor(() => expect(query.mock.calls.map((call) => call[0]).sort()).toEqual(["Choices", "Primary"]));
+    dispose();
+    vi.unstubAllGlobals();
+  });
+
   it("opens public routes signed out and asks for sign-in only on a protected one", async () => {
     let currentForm: any;
     const makeElement = (tag: string): any => ({

@@ -36,6 +36,15 @@ import {
   type ExpoComponentCatalog,
 } from "./index.js";
 
+interface ExpoSurfaceQuery {
+  query: string;
+  defaults: Record<string, string | number | boolean | null>;
+  pageSize: number;
+  routeArguments?: Readonly<Record<string, "string" | "integer" | "decimal" | "boolean">> | undefined;
+  /** Further lists the screen reads, by the name expressions use. */
+  additional?: Readonly<Record<string, ExpoSurfaceQuery>> | undefined;
+}
+
 export interface ExpoApplicationClient {
   query<TResult>(name: string, input: Readonly<Record<string, unknown>>): Promise<TResult>;
   action<TResult>(name: string, input: Readonly<Record<string, unknown>>): Promise<TResult>;
@@ -58,12 +67,7 @@ export interface ExpoApplicationHostOptions {
     navigation: { presentation: "embedded" | "tabs"; placement: "top" | "bottom" };
     routes: ReadonlyArray<{ name: string; surface: string; label: string; tab: boolean; requiredCapability: string | null; public?: boolean | undefined; tabRoles: readonly string[] }>;
     optimisticActions?: Readonly<Record<string, { query: string; itemField: string; inputName: string }>> | undefined;
-    surfaceQueries: Readonly<Record<string, {
-      query: string;
-      defaults: Record<string, string | number | boolean | null>;
-      pageSize: number;
-      routeArguments?: Readonly<Record<string, "string" | "integer" | "decimal" | "boolean">> | undefined;
-    }>>;
+    surfaceQueries: Readonly<Record<string, ExpoSurfaceQuery>>;
     authentication?: {
       providers: ReadonlyArray<{ kind: "password" | "oidc"; name: string }>;
       presentation?: {
@@ -207,19 +211,19 @@ export function startExpoApplication(options: ExpoApplicationHostOptions): () =>
     return !route.requiredCapability || capabilitiesFor(activePrincipal).has(route.requiredCapability);
   };
 
-  // The route arguments each cached collection was loaded with.
+  // Each list a screen reads is one collection, keyed by screen and list
+  // name; the binding and route arguments it was loaded with travel with it.
+  const collectionBindings = new Map<string, ExpoSurfaceQuery>();
   const collectionArguments = new Map<string, string>();
-  const collectionFor = (surfaceName: string, parameters: Readonly<Record<string, string>>) => {
-    const binding = options.manifest.surfaceQueries[surfaceName];
-    if (!binding) return undefined;
+  const loadCollection = (key: string, binding: ExpoSurfaceQuery, parameters: Readonly<Record<string, string>>) => {
     const fromRoute = runtimeRouteQueryArguments(parameters, binding.routeArguments);
-    const key = JSON.stringify(fromRoute);
-    const existing = collections.get(surfaceName);
-    if (existing && collectionArguments.get(surfaceName) === key) return existing;
+    const argumentsKey = JSON.stringify(fromRoute);
+    const existing = collections.get(key);
+    if (existing && collectionArguments.get(key) === argumentsKey) return existing;
     // Another record opened on the same screen: load its data afresh.
     existing?.dispose();
     const collection = createRuntimePaginatedCollection<Record<string, unknown>>({
-      id: surfaceName,
+      id: key,
       pageSize: binding.pageSize,
       load: ({ limit, offset }) => client.query(binding.query, {
         ...binding.defaults,
@@ -228,10 +232,20 @@ export function startExpoApplication(options: ExpoApplicationHostOptions): () =>
         offset,
       }),
     });
-    collections.set(surfaceName, collection);
-    collectionArguments.set(surfaceName, key);
+    collections.set(key, collection);
+    collectionBindings.set(key, binding);
+    collectionArguments.set(key, argumentsKey);
     void collection.loadInitial();
     return collection;
+  };
+  const collectionsFor = (surfaceName: string, parameters: Readonly<Record<string, string>>) => {
+    const binding = options.manifest.surfaceQueries[surfaceName];
+    if (!binding) return { data: undefined, named: {} as Record<string, RuntimePaginatedCollection<Record<string, unknown>>> };
+    return {
+      data: loadCollection(surfaceName, binding, parameters),
+      named: Object.fromEntries(Object.entries(binding.additional ?? {}).map(([name, more]) =>
+        [name, loadCollection(`${surfaceName}:${name}`, more, parameters)])),
+    };
   };
 
   const mountRoute = (route: (typeof routes)[number], parameters: Readonly<Record<string, string>> = {}) => {
@@ -241,14 +255,14 @@ export function startExpoApplication(options: ExpoApplicationHostOptions): () =>
     if (!surface) throw new Error(`Generated route ${route.name} cannot resolve surface ${route.surface}`);
     const cleanupFailure = cleanupActiveView();
     if (cleanupFailure !== undefined) throw cleanupFailure;
-    const data = collectionFor(surface.name, parameters);
+    const { data, named } = collectionsFor(surface.name, parameters);
     // Local state lives for as long as the screen is mounted.
     const localState = createRuntimeMutableReactiveValue<Record<string, unknown>>({});
     const session = activePrincipal
       ? { principal: { ...activePrincipal.claims, id: activePrincipal.id, roles: activePrincipal.roles } }
       : undefined;
     const model = createRuntimeReactiveViewModel(surface.nodes, {
-      roots: { ...(data ? { data } : {}), ...(session ? { session } : {}), state: localState, route: parameters },
+      roots: { ...named, ...(data ? { data } : {}), ...(session ? { session } : {}), state: localState, route: parameters },
       components,
       actionState,
     });
@@ -262,7 +276,7 @@ export function startExpoApplication(options: ExpoApplicationHostOptions): () =>
           const invocation = actionState.begin(command.action, command.input);
           const optimistic = beginRuntimeOptimisticHide(
             [...collections].flatMap(([name, collection]) => {
-              const binding = options.manifest.surfaceQueries[name];
+              const binding = collectionBindings.get(name);
               return binding ? [{ query: binding.query, collection }] : [];
             }),
             options.manifest.optimisticActions?.[command.action],
@@ -271,7 +285,7 @@ export function startExpoApplication(options: ExpoApplicationHostOptions): () =>
           try {
             const result = await client.action(command.action, command.input);
             invocation.succeed(result);
-            await data?.refresh();
+            await Promise.all([data, ...Object.values(named)].map((collection) => collection?.refresh()));
           } catch (error) {
             invocation.fail(error);
             await optimistic.rollback();

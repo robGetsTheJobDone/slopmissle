@@ -193,6 +193,13 @@ export interface ApplicationPackageContext {
       pageSize: number;
       /** Query parameters filled from the path parameter of the same name, with the type to read it as. */
       routeArguments?: Record<string, "string" | "integer" | "decimal" | "boolean">;
+      /** Further lists the view reads, by the name expressions use. */
+      additional?: Record<string, {
+        query: string;
+        defaults: Record<string, string | number | boolean | null>;
+        pageSize: number;
+        routeArguments?: Record<string, "string" | "integer" | "decimal" | "boolean">;
+      }>;
     }>;
     actions: Record<string, string>;
     /** Actions that hide an item from a list before the server answers. */
@@ -458,41 +465,50 @@ function createContext(
         ? [[action.name, { query: query.name, itemField: action.optimistic.itemField, inputName: action.optimistic.inputName }] as const]
         : [];
     }));
+  const queryBehind = (sourceId: string | undefined) => {
+    const state = sourceId ? nodes.get(sourceId) : undefined;
+    if (state?.kind === "query") return state;
+    if (state?.kind !== "serverState") return undefined;
+    const edge = application.edges.find((candidate) => candidate.kind === "binds" && candidate.from === state.id);
+    const value = edge ? nodes.get(edge.to) : undefined;
+    return value?.kind === "query" ? value : undefined;
+  };
+  const surfaceQueryFor = (query: Extract<Node, { kind: "query" }>, surfaceId: string) => ({
+    query: query.name,
+    defaults: Object.fromEntries(query.parameters
+      .filter((parameter) => parameter.defaultValue !== undefined)
+      .map((parameter) => [parameter.name, parameter.defaultValue!])),
+    pageSize: Number(query.parameters.find((parameter) => parameter.name === "limit")?.defaultValue ?? 50),
+    ...(() => {
+      const fromRoute = new Set(viewRouteParameters(surfaceId, application));
+      const routeArguments = Object.fromEntries(query.parameters
+        .filter((parameter) => fromRoute.has(parameter.name))
+        .map((parameter) => {
+          let valueType = parameter.valueType;
+          while (valueType.kind === "optional") valueType = valueType.value;
+          const primitive = valueType.kind === "primitive" ? valueType.name : "string";
+          return [parameter.name, primitive === "integer" || primitive === "decimal" || primitive === "boolean" ? primitive : "string"] as const;
+        }));
+      return Object.keys(routeArguments).length === 0 ? {} : { routeArguments };
+    })(),
+  });
   const surfaceQueries = Object.fromEntries(ui.surfaces
     .filter((surface) => surface.kind === "view")
     .flatMap((surface) => {
       const binding = application.edges.find((edge) =>
         edge.kind === "binds" && edge.from === surface.id
       );
-      const state = binding ? nodes.get(binding.to) : undefined;
-      const query = state?.kind === "query" ? state : state?.kind === "serverState"
-        ? (() => {
-            const edge = application.edges.find((candidate) =>
-              candidate.kind === "binds" && candidate.from === state.id
-            );
-            const value = edge ? nodes.get(edge.to) : undefined;
-            return value?.kind === "query" ? value : undefined;
-          })()
-        : undefined;
+      const query = queryBehind(binding?.to);
       if (!query) return [];
+      const view = nodes.get(surface.id);
+      // Further lists the view reads, loaded beside its own data.
+      const additional = Object.fromEntries((view?.kind === "view" ? view.additionalData ?? [] : []).flatMap((more) => {
+        const extra = queryBehind(more.sourceId);
+        return extra ? [[more.name, surfaceQueryFor(extra, surface.id)]] : [];
+      }));
       return [[surface.name, {
-        query: query.name,
-        defaults: Object.fromEntries(query.parameters
-          .filter((parameter) => parameter.defaultValue !== undefined)
-          .map((parameter) => [parameter.name, parameter.defaultValue!])),
-        pageSize: Number(query.parameters.find((parameter) => parameter.name === "limit")?.defaultValue ?? 50),
-        ...(() => {
-          const fromRoute = new Set(viewRouteParameters(surface.id, application));
-          const routeArguments = Object.fromEntries(query.parameters
-            .filter((parameter) => fromRoute.has(parameter.name))
-            .map((parameter) => {
-              let valueType = parameter.valueType;
-              while (valueType.kind === "optional") valueType = valueType.value;
-              const primitive = valueType.kind === "primitive" ? valueType.name : "string";
-              return [parameter.name, primitive === "integer" || primitive === "decimal" || primitive === "boolean" ? primitive : "string"] as const;
-            }));
-          return Object.keys(routeArguments).length === 0 ? {} : { routeArguments };
-        })(),
+        ...surfaceQueryFor(query, surface.id),
+        ...(Object.keys(additional).length === 0 ? {} : { additional }),
       }]];
     }));
   const eventRoutes = Object.fromEntries(application.nodes

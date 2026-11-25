@@ -923,6 +923,9 @@ export function lowerToUi(applicationInput: ApplicationIr): UiIr {
     if (owner.kind === "view" && viewRouteParameters(owner.id, application).length > 0) {
       roots.push({ name: "route", source: "route" });
     }
+    // Further lists the view reads are data roots under their own names.
+    const namedData = new Set(owner.kind === "view" ? (owner.additionalData ?? []).map((more) => more.name) : []);
+    for (const name of namedData) roots.push({ name, source: "data" });
 
     const resolveExpression = (
       value: Expression,
@@ -939,7 +942,7 @@ export function lowerToUi(applicationInput: ApplicationIr): UiIr {
                 ? "state"
                 : expression.target.kind === "session"
                   ? "session"
-                  : expression.target.kind === "builtin" && expression.target.name === "data"
+                  : expression.target.kind === "builtin" && (expression.target.name === "data" || namedData.has(expression.target.name))
                     ? "data"
                     : expression.target.kind === "builtin" && expression.target.name === "route" && owner.kind === "view"
                       ? "route"

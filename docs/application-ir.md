@@ -612,6 +612,27 @@ localState Search {
 
 The field's type picks the control: `string` is a text field, `integer` and `decimal` are number fields (a value that is not yet a number, such as an empty field, leaves the state unchanged), and `boolean` is a checkbox on the web and a switch on Expo. Expressions read what was typed as `state.query`, so queries, `when` branches and derived state can react to it. Compilation requires the component to own the state and the field to be one of those four types.
 
+### A view reading more than one list
+
+A view's first `data` is read as `data`. Further lists follow, each named:
+
+```slopmissle
+view FamilyScreen {
+  title "My family"
+  data Family
+  data ClassList as classes
+  stack vertical {
+    repeat child in data.items { ... }
+    form Enroll dispatch SignUp {
+      field classId: lookup from classes.items select id fields title where title required label "Class"
+      submit "Sign up"
+    }
+  }
+}
+```
+
+Each further list is loaded and paginated like the first, filled from route parameters the same way, and refreshed after an action. Names cannot repeat or reuse a built-in root (`data`, `state`, `session`, `route`, `principal`, `resource`, `actionState`), reported as `INVALID_VIEW_DATA_NAME`; a source that is not a query or server state is `INVALID_VIEW_DATA_SOURCE`. On a public route every list must be a public query. The manifest carries them as `additional` on the view's surface query.
+
 ### Optional form fields
 
 A form field without `required` may be left empty. An empty field sends `null`, so its action input must be `optional<…>`; otherwise compilation reports `FORM_OPTIONAL_FIELD_REQUIRED_INPUT`. A `null` input can be stored in an entity field that is `optional<…>` or not `required`, both of which the database stores as nullable columns.

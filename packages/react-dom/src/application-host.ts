@@ -54,6 +54,7 @@ interface ReactDomSurfaceQuery {
   defaults: Record<string, string | number | boolean | null>;
   pageSize: number;
   routeArguments?: Readonly<Record<string, "string" | "integer" | "decimal" | "boolean">> | undefined;
+  additional?: Readonly<Record<string, ReactDomSurfaceQuery>> | undefined;
 }
 
 export interface ReactDomApplicationHostOptions {
@@ -176,18 +177,19 @@ export function startReactDomApplication(options: ReactDomApplicationHostOptions
   }
 
   // The path parameters each cached collection was loaded with.
+  // Each list a screen reads is one collection, keyed by screen and list
+  // name; the binding and path parameters it was loaded with travel with it.
+  const collectionBindings = new Map<string, ReactDomSurfaceQuery>();
   const collectionArguments = new Map<string, string>();
-  const collectionFor = (surfaceName: string, parameters: Readonly<Record<string, string>>) => {
-    const binding = options.manifest.surfaceQueries[surfaceName];
-    if (!binding) return undefined;
+  const loadCollection = (key: string, binding: ReactDomSurfaceQuery, parameters: Readonly<Record<string, string>>) => {
     const fromRoute = runtimeRouteQueryArguments(parameters, binding.routeArguments);
-    const key = JSON.stringify(fromRoute);
-    const existing = collections.get(surfaceName);
-    if (existing && collectionArguments.get(surfaceName) === key) return existing;
+    const argumentsKey = JSON.stringify(fromRoute);
+    const existing = collections.get(key);
+    if (existing && collectionArguments.get(key) === argumentsKey) return existing;
     // Another record opened on the same screen: load its data afresh.
     existing?.dispose();
     const collection = createRuntimePaginatedCollection<Record<string, unknown>>({
-      id: surfaceName,
+      id: key,
       pageSize: binding.pageSize,
       load: ({ limit, offset }) => client.query(binding.query, {
         ...binding.defaults,
@@ -196,10 +198,20 @@ export function startReactDomApplication(options: ReactDomApplicationHostOptions
         offset,
       }),
     });
-    collections.set(surfaceName, collection);
-    collectionArguments.set(surfaceName, key);
+    collections.set(key, collection);
+    collectionBindings.set(key, binding);
+    collectionArguments.set(key, argumentsKey);
     void collection.loadInitial();
     return collection;
+  };
+  const collectionsFor = (surfaceName: string, parameters: Readonly<Record<string, string>>) => {
+    const binding = options.manifest.surfaceQueries[surfaceName];
+    if (!binding) return { data: undefined, named: {} as Record<string, RuntimePaginatedCollection<Record<string, unknown>>> };
+    return {
+      data: loadCollection(surfaceName, binding, parameters),
+      named: Object.fromEntries(Object.entries(binding.additional ?? {}).map(([name, more]) =>
+        [name, loadCollection(`${surfaceName}:${name}`, more, parameters)])),
+    };
   };
 
   const capabilitiesFor = (value: typeof principal): Set<string> => new Set(
@@ -220,7 +232,7 @@ export function startReactDomApplication(options: ReactDomApplicationHostOptions
     activeRenderer?.dispose();
     activeModel?.dispose();
     const parameters = readRuntimeRouteParameters(route.path, globalThis.location.pathname) ?? {};
-    const data = collectionFor(surface.name, parameters);
+    const { data, named } = collectionsFor(surface.name, parameters);
     const session = principal
       ? { principal: { ...principal.claims, id: principal.id, roles: principal.roles } }
       : undefined;
@@ -228,7 +240,7 @@ export function startReactDomApplication(options: ReactDomApplicationHostOptions
     // back in expressions as `state.<field>`.
     const localState = createRuntimeMutableReactiveValue<Record<string, unknown>>({});
     const model = createRuntimeReactiveViewModel(surface.nodes, {
-      roots: { ...(data ? { data } : {}), ...(session ? { session } : {}), state: localState, route: parameters },
+      roots: { ...named, ...(data ? { data } : {}), ...(session ? { session } : {}), state: localState, route: parameters },
       components,
       actionState,
       ...(activeLocale === undefined ? {} : {
@@ -266,7 +278,7 @@ export function startReactDomApplication(options: ReactDomApplicationHostOptions
           const invocation = actionState.begin(command.action, command.input);
           const optimistic = beginRuntimeOptimisticHide(
             [...collections].flatMap(([name, collection]) => {
-              const binding = options.manifest.surfaceQueries[name];
+              const binding = collectionBindings.get(name);
               return binding ? [{ query: binding.query, collection }] : [];
             }),
             options.manifest.optimisticActions?.[command.action],
@@ -275,7 +287,7 @@ export function startReactDomApplication(options: ReactDomApplicationHostOptions
           try {
             const result = await client.action(command.action, command.input);
             invocation.succeed(result);
-            await data?.refresh();
+            await Promise.all([data, ...Object.values(named)].map((collection) => collection?.refresh()));
           } catch (error) {
             invocation.fail(error);
             await optimistic.rollback();
@@ -420,7 +432,7 @@ export function startReactDomApplication(options: ReactDomApplicationHostOptions
   const unsubscribe = client.subscribe?.((event) => {
     if (disposed) return;
     for (const [surfaceName, collection] of collections) {
-      const binding = options.manifest.surfaceQueries[surfaceName];
+      const binding = collectionBindings.get(surfaceName);
       if (binding && event.invalidates.includes(binding.query)) void collection.refresh();
     }
   });

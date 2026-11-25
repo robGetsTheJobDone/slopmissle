@@ -5672,12 +5672,31 @@ export function isViewDataDeclaration(item: unknown): item is ViewDataDeclaratio
     return reflection.isInstance(item, ViewDataDeclaration.$type);
 }
 
+export interface ViewDataSource extends langium.AstNode {
+    readonly $container: ViewDeclaration;
+    readonly $type: 'ViewDataSource';
+    name: string;
+    source: langium.Reference<ViewDataDeclaration>;
+}
+
+export const ViewDataSource = {
+    $type: 'ViewDataSource',
+    name: 'name',
+    source: 'source'
+} as const;
+
+export function isViewDataSource(item: unknown): item is ViewDataSource {
+    return reflection.isInstance(item, ViewDataSource.$type);
+}
+
 export interface ViewDeclaration extends langium.AstNode {
     readonly $container: Model | ModuleDeclaration;
     readonly $type: 'ViewDeclaration';
     components: Array<langium.Reference<ComponentDeclaration>>;
     data: langium.Reference<ViewDataDeclaration>;
     identity?: string;
+    /** Further lists the screen reads, each under its own name. */
+    moreData: Array<ViewDataSource>;
     name: string;
     renderTree: Array<RenderNode>;
     title: string;
@@ -5688,6 +5707,7 @@ export const ViewDeclaration = {
     components: 'components',
     data: 'data',
     identity: 'identity',
+    moreData: 'moreData',
     name: 'name',
     renderTree: 'renderTree',
     title: 'title'
@@ -6014,6 +6034,7 @@ export type SlopmissleAstType = {
     VectorAdapterDeclaration: VectorAdapterDeclaration
     VectorIndexDeclaration: VectorIndexDeclaration
     ViewDataDeclaration: ViewDataDeclaration
+    ViewDataSource: ViewDataSource
     ViewDeclaration: ViewDeclaration
     WebhookDeclaration: WebhookDeclaration
     WorkflowDeclaration: WorkflowDeclaration
@@ -10831,6 +10852,19 @@ export class SlopmissleAstReflection extends langium.AbstractAstReflection {
             },
             superTypes: []
         },
+        ViewDataSource: {
+            name: ViewDataSource.$type,
+            properties: {
+                name: {
+                    name: ViewDataSource.name
+                },
+                source: {
+                    name: ViewDataSource.source,
+                    referenceType: ViewDataDeclaration.$type
+                }
+            },
+            superTypes: []
+        },
         ViewDeclaration: {
             name: ViewDeclaration.$type,
             properties: {
@@ -10846,6 +10880,10 @@ export class SlopmissleAstReflection extends langium.AbstractAstReflection {
                 identity: {
                     name: ViewDeclaration.identity,
                     optional: true
+                },
+                moreData: {
+                    name: ViewDeclaration.moreData,
+                    defaultValue: []
                 },
                 name: {
                     name: ViewDeclaration.name

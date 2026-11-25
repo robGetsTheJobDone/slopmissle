@@ -52,7 +52,7 @@ function duplicateEveryPopulatedArray(value: unknown, depth = 0): void {
 
 describe("canonical IR diagnostic inventory", () => {
   it("keeps diagnostic codes explicit, stable, and uniquely inventoried", () => {
-    expect(diagnosticInventory).toHaveLength(456);
+    expect(diagnosticInventory).toHaveLength(458);
     expect(diagnosticInventory).toContain("INVALID_ROOT");
     expect(diagnosticInventory).toContain("INVALID_EDGE");
     expect(diagnosticInventory).toContain("UNKNOWN_CALLABLE_TARGET");
@@ -2020,6 +2020,16 @@ policy Readers { principal Person  role Reader  authorizes Hidden }
     expect(collectDiagnostics(ir).map(({ code }) => code)).toContain("FORM_INITIAL_TYPE_MISMATCH");
   });
 
+  it("rejects a view's further list with an unknown source or a reserved name", () => {
+    const view = {
+      ...parsedNodeFixtures.view, id: "view.lists", name: "Lists", title: "Lists",
+      additionalData: [{ name: "data", sourceId: "query.missing" }],
+    };
+    const found = collectDiagnostics(minimalIr([view])).map(({ code }) => code);
+    expect(found).toContain("INVALID_VIEW_DATA_SOURCE");
+    expect(found).toContain("INVALID_VIEW_DATA_NAME");
+  });
+
   it("rejects a form field that may be left empty for a required input", () => {
     const mutation = {
       ...parsedNodeFixtures.mutation, id: "mutation.optional-field", name: "OptionalFieldMutation",
@@ -2042,10 +2052,10 @@ policy Readers { principal Person  role Reader  authorizes Hidden }
 
   it("machine-checks the exact remaining diagnostic trigger inventory", () => {
     const remaining = diagnosticInventory.filter((code) => !emittedDiagnosticCodes.has(code));
-    expect(emittedDiagnosticCodes.size).toBe(456);
+    expect(emittedDiagnosticCodes.size).toBe(458);
     expect(remaining).toHaveLength(0);
     expect(remaining).toMatchSnapshot();
-    expect(diagnosticTriggerFixtures.size).toBe(456);
+    expect(diagnosticTriggerFixtures.size).toBe(458);
     for (const code of diagnosticInventory) {
       const fixture = diagnosticTriggerFixtures.get(code);
       expect(fixture, `missing independent trigger fixture for ${code}`).toBeDefined();

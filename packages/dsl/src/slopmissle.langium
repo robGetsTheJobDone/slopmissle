@@ -1260,8 +1260,15 @@ interface ViewDeclaration {
     identity?: string
     title: string
     data: @ViewDataDeclaration
+    /** Further lists the screen reads, each under its own name. */
+    moreData: ViewDataSource[]
     components: @ComponentDeclaration[]
     renderTree: RenderNode[]
+}
+
+interface ViewDataSource {
+    source: @ViewDataDeclaration
+    name: string
 }
 
 interface LayoutDeclaration {
@@ -2752,8 +2759,12 @@ ViewDeclaration returns ViewDeclaration:
     'view' name=Identifier ('identity' identity=STRING)? '{'
         'title' title=STRING
         'data' data=[ViewDataDeclaration:Identifier]
+        ('data' moreData+=ViewDataSource)*
         (('renders' components+=[ComponentDeclaration:Identifier] (',' components+=[ComponentDeclaration:Identifier])*) | renderTree+=RenderNode+)?
     '}';
+
+ViewDataSource returns ViewDataSource:
+    source=[ViewDataDeclaration:Identifier] 'as' name=FieldName;
 
 LayoutDeclaration returns LayoutDeclaration:
     ('shellLayout' | 'layout') name=Identifier ('identity' identity=STRING)? '{'
