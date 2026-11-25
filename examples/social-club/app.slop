@@ -994,8 +994,7 @@ view FamilyScreen identity "view.commons.family" {
       stack vertical gap 8 style "tile" {
         text child.name style "strong" emphasis high
         text child.birthDate format date style "muted"
-        form Enroll dispatch SignUp {
-          field childId: string required label "Child" initial child.id
+        form Enroll dispatch SignUp(childId: child.id) {
           field classId: lookup from classes.items select id fields title, timeslot where title required label "Class"
           submit "Sign up"
         }
@@ -1010,10 +1009,6 @@ view FamilyScreen identity "view.commons.family" {
     }
   }
 }
-# GAP: the child is fixed for each form, but a form can only send what its
-#      fields hold, so it shows as a text box. Buttons already take arguments;
-#      forms want the same: `form Enroll dispatch SignUp(childId: child.id) { … }`
-
 view SignupsScreen identity "view.commons.signups" {
   title "Sign-ups"
   data Signups
@@ -1091,8 +1086,7 @@ view QuestionsScreen identity "view.commons.questions" {
     repeat question in data.items {
       stack vertical gap 8 style "tile" {
         text question.question style "strong" emphasis high
-        form Reply dispatch Answer {
-          field questionId: string required label "Question" initial question.id
+        form Reply dispatch Answer(questionId: question.id) {
           field answer: string required label "Answer" placeholder "It's a case of 24"
           submit "Answer"
         }
