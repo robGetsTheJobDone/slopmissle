@@ -2324,6 +2324,17 @@ function validateInterfaceRenderTree(
                     : primitive === "timestamp"
                       ? field.input === "datetime"
                       : false;
+            if (field.initial !== undefined) {
+              const initial = infer(field.initial, scope);
+              const initialPrimitive = initial === "unknown" || initial === null || initial === undefined
+                ? undefined
+                : primitiveName(initial, nodes, true);
+              if (initialPrimitive !== undefined && primitive !== undefined && initialPrimitive !== primitive) diagnostics.push({
+                code: "FORM_INITIAL_TYPE_MISMATCH",
+                message: `Form ${renderNode.id} field ${field.name} starts with a ${initialPrimitive}, but action ${action.name} input ${field.name} is ${primitive}`,
+                targetId: owner.id,
+              });
+            }
             if (!compatibleInput) diagnostics.push({
               code: "FORM_INPUT_TYPE_MISMATCH",
               message: `Form ${renderNode.id} field ${field.name} uses ${field.input}, incompatible with action ${action.name} input ${primitive ?? describeType(input.valueType)}`,

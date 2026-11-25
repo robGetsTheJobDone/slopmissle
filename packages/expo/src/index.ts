@@ -14,6 +14,7 @@ import {
 import {
   mountReactiveRenderer,
   currencyMinorUnitDigits,
+  formFieldInitialText,
   parseMoneyInputToMinorUnits,
   type ReactiveRendererInstance,
   type RendererCommand,
@@ -928,9 +929,12 @@ export function createExpoRendererHost(
   const NativeForm: ComponentType<{ binding: RendererFormBinding }> = ({ binding }) => {
     const initialValues = () => Object.fromEntries(binding.fields.map((field) => [
       field.name,
-      field.input === "boolean" ? false : "",
+      field.input === "boolean" ? field.initial === true : formFieldInitialText(field),
     ]));
     const [values, setValues] = useState<Record<string, unknown>>(initialValues);
+    // Data behind an initial value can arrive after the form first draws.
+    const initialSignature = JSON.stringify(binding.fields.map((field) => field.initial ?? null));
+    useEffect(() => { setValues(initialValues()); }, [initialSignature]);
     const [pending, setPending] = useState(false);
     const [error, setError] = useState<string>();
     const [expandedEnum, setExpandedEnum] = useState<string>();

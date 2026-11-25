@@ -96,6 +96,37 @@ export function parseMoneyInputToMinorUnits(value: string, currency: string): nu
   return result === 0 ? 0 : result;
 }
 
+/** Writes whole minor units back as the decimal text a person would type. */
+export function formatMinorUnitsAsMoneyInput(minorUnits: number, currency: string): string {
+  const digits = currencyMinorUnitDigits(currency);
+  const negative = minorUnits < 0;
+  const unsigned = String(Math.abs(Math.trunc(minorUnits))).padStart(digits + 1, "0");
+  const text = digits === 0 ? unsigned : `${unsigned.slice(0, -digits)}.${unsigned.slice(-digits)}`;
+  return negative ? `-${text}` : text;
+}
+
+/**
+ * The text a form field shows for its declared initial value. Money becomes
+ * decimal text in its currency; a timestamp becomes the local date and time
+ * an HTML datetime-local input accepts when `temporal` is "local".
+ */
+export function formFieldInitialText(
+  field: { input: string; currency?: string | undefined; initial?: string | number | boolean | undefined },
+  temporal: "local" | "iso" = "iso",
+): string {
+  const initial = field.initial;
+  if (initial === undefined || typeof initial === "boolean") return "";
+  if (field.input === "money" && typeof initial === "number" && field.currency) {
+    return formatMinorUnitsAsMoneyInput(initial, field.currency);
+  }
+  if (field.input === "datetime" && temporal === "local" && typeof initial === "string" && !Number.isNaN(Date.parse(initial))) {
+    const date = new Date(initial);
+    const part = (value: number) => String(value).padStart(2, "0");
+    return `${date.getFullYear()}-${part(date.getMonth() + 1)}-${part(date.getDate())}T${part(date.getHours())}:${part(date.getMinutes())}`;
+  }
+  return String(initial);
+}
+
 export interface RendererCollectionContinuation {
   collectionId: string;
   loaded: boolean;
@@ -211,6 +242,7 @@ export type RendererPlanNode =
         } | undefined;
         required: boolean;
         placeholder?: string | undefined;
+        initial?: string | number | boolean | undefined;
         options: string[];
         choices?: Array<{ value: string; label: string; searchText: string }> | undefined;
       }>;
@@ -368,6 +400,7 @@ export const rendererPlanNodeSchema: z.ZodType<RendererPlanNode> = z.lazy(() =>
           mediaTypes: z.array(z.string().min(1)).min(1), maximumBytes: z.number().int().positive(),
         }).strict().optional(),
         placeholder: z.string().min(1).optional(), options: z.array(z.string().min(1)).default([]),
+        initial: z.union([z.string(), z.number(), z.boolean()]).optional(),
         choices: z.array(z.object({ value: z.string(), label: z.string(), searchText: z.string() }).strict()).optional(),
       }).strict()).min(1),
       submitLabel: z.string().min(1),
@@ -1119,6 +1152,8 @@ export interface RendererFormBinding {
     } | undefined;
     required: boolean;
     placeholder?: string | undefined;
+    /** What the field shows before the person edits it, in the action input's own units. */
+    initial?: string | number | boolean | undefined;
     options: string[];
     choices?: Array<{ value: string; label: string; searchText: string }> | undefined;
   }>;

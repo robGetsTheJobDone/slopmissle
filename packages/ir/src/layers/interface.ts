@@ -476,6 +476,8 @@ export type RenderNode = (
         assetId?: string | undefined;
         required: boolean;
         placeholder?: string | undefined;
+        /** What the field shows before the person edits it. */
+        initial?: Expression | undefined;
         options: string[];
         lookup?: {
           source: Expression;
@@ -683,6 +685,7 @@ export const renderNodeSchema: z.ZodType<RenderNode> = z.lazy(() =>
         assetId: irIdSchema.optional(),
         required: z.boolean(),
         placeholder: z.string().min(1).optional(),
+        initial: expressionSchema.optional(),
         options: z.array(z.string().min(1)).default([]),
         lookup: z.object({
           source: expressionSchema,

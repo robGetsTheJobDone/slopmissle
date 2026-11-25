@@ -8295,6 +8295,7 @@ export type RuntimeViewModelNode =
         } | undefined;
         required: boolean;
         placeholder?: string | undefined;
+        initial?: string | number | boolean | undefined;
         options: string[];
         choices?: Array<{ value: string; label: string; searchText: string }> | undefined;
       }>;
@@ -8806,6 +8807,13 @@ export function createRuntimeReactiveViewModel(
                 ...(field.currency === undefined ? {} : { currency: field.currency }),
                 ...(field.upload === undefined ? {} : { upload: { ...field.upload, mediaTypes: [...field.upload.mediaTypes] } }),
                 ...(field.placeholder === undefined ? {} : { placeholder: translate(field.placeholder) }),
+                ...(() => {
+                  if (field.initial === undefined) return {};
+                  const initial = evaluate(field.initial, scope);
+                  return typeof initial === "string" || typeof initial === "boolean" || (typeof initial === "number" && Number.isFinite(initial))
+                    ? { initial }
+                    : {};
+                })(),
                 options: [...field.options],
                 ...(field.lookup === undefined ? {} : {
                   choices: records.map((record) => ({

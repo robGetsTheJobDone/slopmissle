@@ -16,6 +16,7 @@ import {
   mountReactiveRenderer,
   mountRenderer,
   currencyMinorUnitDigits,
+  formFieldInitialText,
   parseMoneyInputToMinorUnits,
   type ReactiveRendererInstance,
   type RendererCommand,
@@ -531,12 +532,13 @@ export function createPreactDomRendererHost(
       binding.title === undefined ? null : h("h2", null, binding.title),
       ...binding.fields.map((field) => h(
         "label",
-        { key: field.name, "data-slopmissle-form-field": field.name },
+        // A new initial value remounts the field so its default shows.
+        { key: `${field.name}:${String(field.initial ?? "")}`, "data-slopmissle-form-field": field.name },
         h("span", null, field.input === "money" ? `${field.label} · ${field.currency}` : field.label),
         field.input === "upload"
           ? h("input", { name: field.name, type: "file", required: field.required, accept: field.upload?.mediaTypes.join(",") })
           : field.input === "enum" || field.input === "lookup"
-          ? h("select", { name: field.name, required: field.required, defaultValue: "" },
+          ? h("select", { name: field.name, required: field.required, defaultValue: formFieldInitialText(field) },
               field.placeholder === undefined ? null : h("option", { value: "", disabled: field.required }, field.placeholder),
               ...(field.input === "lookup"
                 ? (field.choices ?? []).map((choice) => h("option", { key: choice.value, value: choice.value }, choice.label))
@@ -557,6 +559,11 @@ export function createPreactDomRendererHost(
               step: field.input === "money" ? 1 / 10 ** currencyMinorUnitDigits(field.currency!) : undefined,
               inputMode: field.input === "money" ? "decimal" : undefined,
               placeholder: field.placeholder,
+              ...(field.initial === undefined
+                ? {}
+                : field.input === "boolean"
+                  ? { defaultChecked: field.initial === true }
+                  : { defaultValue: formFieldInitialText(field, "local") }),
             }),
       )),
       h("button", { type: "submit" }, binding.submitLabel),

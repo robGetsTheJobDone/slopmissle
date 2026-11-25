@@ -7787,6 +7787,18 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
         },
         {
           "$type": "TypeAttribute",
+          "name": "initial",
+          "isOptional": true,
+          "type": {
+            "$type": "SimpleType",
+            "typeRef": {
+              "$ref": "#/types@8"
+            }
+          },
+          "$comment": "/** What the field shows before the person edits it. */"
+        },
+        {
+          "$type": "TypeAttribute",
           "name": "options",
           "type": {
             "$type": "ArrayType",
@@ -35872,6 +35884,28 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "elements": [
               {
                 "$type": "Keyword",
+                "value": "initial"
+              },
+              {
+                "$type": "Assignment",
+                "feature": "initial",
+                "operator": "=",
+                "terminal": {
+                  "$type": "RuleCall",
+                  "rule": {
+                    "$ref": "#/rules@71"
+                  },
+                  "arguments": []
+                }
+              }
+            ],
+            "cardinality": "?"
+          },
+          {
+            "$type": "Group",
+            "elements": [
+              {
+                "$type": "Keyword",
                 "value": "options"
               },
               {
@@ -37037,6 +37071,10 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "$ref": "#/rules@266"
             },
             "arguments": []
+          },
+          {
+            "$type": "Keyword",
+            "value": "initial"
           },
           {
             "$type": "Keyword",

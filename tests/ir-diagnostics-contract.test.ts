@@ -51,7 +51,7 @@ function duplicateEveryPopulatedArray(value: unknown, depth = 0): void {
 
 describe("canonical IR diagnostic inventory", () => {
   it("keeps diagnostic codes explicit, stable, and uniquely inventoried", () => {
-    expect(diagnosticInventory).toHaveLength(449);
+    expect(diagnosticInventory).toHaveLength(450);
     expect(diagnosticInventory).toContain("INVALID_ROOT");
     expect(diagnosticInventory).toContain("INVALID_EDGE");
     expect(diagnosticInventory).toContain("UNKNOWN_CALLABLE_TARGET");
@@ -1937,12 +1937,32 @@ describe("canonical IR diagnostic inventory", () => {
     expect(collectDiagnostics(ir).map(({ code }) => code)).toContain("INPUT_FIELD_NOT_TYPEABLE");
   });
 
+  it("rejects a form field that starts with a value of the wrong type", () => {
+    const mutation = {
+      ...parsedNodeFixtures.mutation, id: "mutation.initial", name: "InitialMutation",
+      inputs: [{ name: "body", valueType: { kind: "primitive" as const, name: "string" as const }, required: true }],
+    };
+    const action = { ...parsedNodeFixtures.action, id: "action.initial", name: "InitialAction" };
+    const view = {
+      ...parsedNodeFixtures.view, id: "view.initial", name: "Initial", title: "Initial",
+      renderTree: [{
+        kind: "form" as const, id: "form.initial", actionId: action.id, submitLabel: "Save",
+        fields: [{ name: "body", label: "Body", input: "text" as const, required: true, options: [], initial: { kind: "literal" as const, value: 3 } }],
+      }],
+    };
+    const ir = applicationIrSchema.parse({
+      ...minimalIr([mutation, action, view]),
+      edges: [{ kind: "invokes", from: action.id, to: mutation.id }],
+    });
+    expect(collectDiagnostics(ir).map(({ code }) => code)).toContain("FORM_INITIAL_TYPE_MISMATCH");
+  });
+
   it("machine-checks the exact remaining diagnostic trigger inventory", () => {
     const remaining = diagnosticInventory.filter((code) => !emittedDiagnosticCodes.has(code));
-    expect(emittedDiagnosticCodes.size).toBe(449);
+    expect(emittedDiagnosticCodes.size).toBe(450);
     expect(remaining).toHaveLength(0);
     expect(remaining).toMatchSnapshot();
-    expect(diagnosticTriggerFixtures.size).toBe(449);
+    expect(diagnosticTriggerFixtures.size).toBe(450);
     for (const code of diagnosticInventory) {
       const fixture = diagnosticTriggerFixtures.get(code);
       expect(fixture, `missing independent trigger fixture for ${code}`).toBeDefined();

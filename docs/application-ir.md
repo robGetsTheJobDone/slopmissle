@@ -576,6 +576,23 @@ localState Search {
 
 The field's type picks the control: `string` is a text field, `integer` and `decimal` are number fields (a value that is not yet a number, such as an empty field, leaves the state unchanged), and `boolean` is a checkbox on the web and a switch on Expo. Expressions read what was typed as `state.query`, so queries, `when` branches and derived state can react to it. Compilation requires the component to own the state and the field to be one of those four types.
 
+### Form initial values
+
+`initial <expression>` sets what a form field shows before the person edits it. It is how an edit form starts from the record it changes:
+
+```slopmissle
+repeat note in data.items {
+  form EditNote dispatch SaveNote {
+    field id: string required label "Id" initial note.id
+    field body: string required label "Text" initial note.body
+    field cents: money currency "USD" required label "Price" initial note.cents
+    submit "Save"
+  }
+}
+```
+
+The expression is in the action input's own units: money is whole minor units and a timestamp is an ISO string. Hosts write it back as editable text (`1250` in USD shows as `12.50`). Compilation reports `FORM_INITIAL_TYPE_MISMATCH` when the value's type is not the input's type. Resetting the form after a submit returns each field to its initial value, and when the data behind it changes the field shows the new value.
+
 ### Optimistic actions
 
 An action can promise its effect on a list before the server answers:

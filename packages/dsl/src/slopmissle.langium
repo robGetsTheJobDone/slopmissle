@@ -1019,6 +1019,8 @@ interface FormField {
     required: boolean
     label: string
     placeholder?: string
+    /** What the field shows before the person edits it. */
+    initial?: Expression
     options: string[]
     source?: Expression
     valueField?: string
@@ -2493,6 +2495,7 @@ FormField returns FormField:
       'fields' displayFields+=FieldName (',' displayFields+=FieldName)*
       'where' searchFields+=FieldName (',' searchFields+=FieldName)*))? required?='required'
     'label' label=STRING ('placeholder' placeholder=STRING)?
+    ('initial' initial=Expression)?
     ('options' options+=STRING (',' options+=STRING)*)?;
 
 InputRenderNode returns InputRenderNode:
@@ -2550,7 +2553,7 @@ QueryPathRoot returns string:
     'localization' | 'translation' | 'locales';
 
 FieldName returns string:
-    ID | ESCAPED_ID | 'compact' | 'comfortable' | 'where' | 'group' | 'order' | 'limit' | 'offset' | 'select' | 'from' |
+    ID | ESCAPED_ID | 'initial' | 'compact' | 'comfortable' | 'where' | 'group' | 'order' | 'limit' | 'offset' | 'select' | 'from' |
     'as' | 'traverse' | 'optional' | 'ascending' | 'descending' | 'one' |
     'optionalOne' | 'many' | 'page' | 'or' | 'and' | 'contains' | 'not' |
     'count' | 'sum' | 'average' | 'minimum' | 'maximum' | 'true' | 'false' |

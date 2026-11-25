@@ -1471,6 +1471,7 @@ function lower(model: Model): ApplicationIr {
           ...(field.currency === undefined ? {} : { currency: field.currency.toUpperCase() }),
           ...(field.asset?.$refText === undefined ? {} : { assetId: assetIdFor(field.asset.$refText) }),
           ...(field.placeholder === undefined ? {} : { placeholder: field.placeholder }),
+          ...(field.initial === undefined ? {} : { initial: lowerQueryExpression(field.initial, scope) }),
           options: [...field.options],
           ...(field.input === "lookup" && field.source && field.valueField
             ? {

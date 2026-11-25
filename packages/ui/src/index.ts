@@ -276,6 +276,7 @@ export type UiNode =
         } | undefined;
         required: boolean;
         placeholder?: string | undefined;
+        initial?: UiResolvedExpression | undefined;
         options: string[];
         lookup?: {
           source: UiResolvedExpression;
@@ -445,6 +446,7 @@ export const uiNodeSchema: z.ZodType<UiNode> = z.lazy(() =>
         }).strict().optional(),
         required: z.boolean(),
         placeholder: z.string().min(1).optional(),
+        initial: uiResolvedExpressionSchema.optional(),
         options: z.array(z.string().min(1)).default([]),
         lookup: z.object({
           source: uiResolvedExpressionSchema,
@@ -1214,6 +1216,7 @@ export function lowerToUi(applicationInput: ApplicationIr): UiIr {
               required: field.required,
               ...(field.currency === undefined ? {} : { currency: field.currency }),
               ...(field.placeholder === undefined ? {} : { placeholder: field.placeholder }),
+              ...(field.initial === undefined ? {} : { initial: resolveExpression(field.initial, lexical) }),
               options: [...field.options],
               ...(asset?.kind === "asset" ? {
                 upload: {

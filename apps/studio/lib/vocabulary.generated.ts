@@ -269,6 +269,7 @@ export const slopKeywords = [
   "handler",
   "handoff",
   "history",
+  "initial",
   "inverse",
   "invokes",
   "loading",

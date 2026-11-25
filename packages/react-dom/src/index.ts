@@ -21,6 +21,7 @@ import {
   mountRenderer,
   mountReactiveRenderer,
   currencyMinorUnitDigits,
+  formFieldInitialText,
   parseMoneyInputToMinorUnits,
   type ReactiveRendererInstance,
   type RendererCommandHandler,
@@ -553,7 +554,8 @@ export function createReactDomRendererHost(
       const TitleComponent = component("CardTitle", "h2");
       const fields = binding.fields.map((field) => reactElement(
         LabelComponent,
-        { key: field.name, "data-slopmissle-form-field": field.name },
+        // A new initial value remounts the field so its default shows.
+        { key: `${field.name}:${String(field.initial ?? "")}`, "data-slopmissle-form-field": field.name },
         reactElement("span", null, field.input === "money" ? `${field.label} · ${field.currency}` : field.label),
         field.input === "upload"
           ? reactElement(InputComponent, {
@@ -563,7 +565,7 @@ export function createReactDomRendererHost(
               accept: field.upload?.mediaTypes.join(","),
             })
           : field.input === "enum" || field.input === "lookup"
-          ? reactElement(SelectComponent, { name: field.name, required: field.required, defaultValue: "" },
+          ? reactElement(SelectComponent, { name: field.name, required: field.required, defaultValue: formFieldInitialText(field) },
               ...(field.placeholder === undefined ? [] : [reactElement("option", { key: "", value: "", disabled: field.required }, field.placeholder)]),
               ...(field.input === "lookup"
                 ? (field.choices ?? []).map((choice) => reactElement("option", { key: choice.value, value: choice.value }, choice.label))
@@ -583,6 +585,11 @@ export function createReactDomRendererHost(
               required: field.required,
               ...(field.input === "money" ? { step: 1 / 10 ** currencyMinorUnitDigits(field.currency!), inputMode: "decimal" } : {}),
               ...(field.placeholder === undefined ? {} : { placeholder: field.placeholder }),
+              ...(field.initial === undefined
+                ? {}
+                : field.input === "boolean"
+                  ? { defaultChecked: field.initial === true }
+                  : { defaultValue: formFieldInitialText(field, "local") }),
             }),
       ));
       return reactElement(
