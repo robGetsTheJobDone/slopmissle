@@ -3848,6 +3848,72 @@ function validateAdvancedSemantics(
         message: `Agent ${node.name} guard ${guard.policy} condition must be boolean`,
         targetId: node.id,
       });
+      // An agent with triggers runs; everything it needs at run time must resolve.
+      if ((node.triggerEventIds ?? []).length > 0) {
+        if (!/^[a-z][a-z0-9-]*:[^\s]+$/.test(node.model)) diagnostics.push({
+          code: "AGENT_MODEL_PROVIDER_REQUIRED",
+          message: `Agent ${node.name} model must name its provider, as provider:model (for example anthropic:claude-opus-5-5)`,
+          targetId: node.id,
+        });
+        for (const eventId of node.triggerEventIds ?? []) {
+          const event = nodes.get(eventId);
+          if (event?.kind !== "event") {
+            diagnostics.push({ code: "INVALID_AGENT_TRIGGER", message: `Agent ${node.name} is triggered by an unknown event`, targetId: node.id });
+            continue;
+          }
+          // Every trigger names the conversation it belongs to.
+          if (!event.fields.some((field) => field.name === node.memory.scope)) diagnostics.push({
+            code: "AGENT_TRIGGER_FIELD_MISSING",
+            message: `Agent ${node.name} needs field ${node.memory.scope} on trigger event ${event.name}`,
+            targetId: node.id,
+          });
+        }
+        // An attachment is shown when the triggering event carries it, so at least one must.
+        for (const attachment of node.attachments ?? []) {
+          const carried = (node.triggerEventIds ?? []).some((id) => {
+            const event = nodes.get(id);
+            return event?.kind === "event" && event.fields.some((field) => field.name === attachment.field);
+          });
+          if (!carried) diagnostics.push({
+            code: "AGENT_TRIGGER_FIELD_MISSING",
+            message: `Agent ${node.name} attaches ${attachment.field}, which no trigger event carries`,
+            targetId: node.id,
+          });
+        }
+        if (node.result) {
+          // The answer's fields are the action's inputs: same names, same types, all required ones present.
+          const action = nodes.get(node.result.actionId);
+          const invoked = action?.kind === "action" ? ir.edges.find((edge) => edge.kind === "invokes" && edge.from === action.id) : undefined;
+          const mutation = invoked ? nodes.get(invoked.to) : undefined;
+          const shape = resolveNamedType(node.result.valueType, nodes);
+          const fields = shape?.kind === "object" ? shape.fields : undefined;
+          const inputs = mutation?.kind === "mutation" ? mutation.inputs : undefined;
+          const fits = fields !== undefined && inputs !== undefined &&
+            fields.every((field) => {
+              const input = inputs.find((candidate) => candidate.name === field.name);
+              return input !== undefined && typesEqual(field.valueType, input.valueType, nodes);
+            }) &&
+            inputs.every((input) => !input.required || fields.some((field) => field.name === input.name));
+          if (!fits) diagnostics.push({
+            code: "AGENT_RESULT_ACTION_MISMATCH",
+            message: `Agent ${node.name} returns an object whose fields must be exactly the inputs of the action it goes into`,
+            targetId: node.id,
+          });
+        }
+        for (const attachment of node.attachments ?? []) if (nodes.get(attachment.assetId)?.kind !== "asset") diagnostics.push({
+          code: "INVALID_AGENT_ATTACHMENT", message: `Agent ${node.name} attaches ${attachment.field} as an unknown asset`, targetId: node.id,
+        });
+        for (const id of node.toolIds) {
+          const tool = nodes.get(id);
+          const runnable = tool?.kind === "query" || tool?.kind === "action" || (tool?.kind === "mutation" &&
+            ir.edges.some((edge) => edge.kind === "invokes" && edge.to === tool.id && nodes.get(edge.from)?.kind === "action"));
+          if (!runnable) diagnostics.push({
+            code: "AGENT_TOOL_NOT_RUNNABLE",
+            message: `Agent ${node.name} tool ${tool?.name ?? id} must be a query, an action, or a mutation an action invokes`,
+            targetId: node.id,
+          });
+        }
+      }
     } else if (node.kind === "handoff") {
       if (node.fromAgentId === node.toAgentId) diagnostics.push({ code: "SELF_AGENT_HANDOFF", message: `Handoff ${node.name} must target another agent`, targetId: node.id });
       if (nodes.get(node.fromAgentId)?.kind !== "agent" || nodes.get(node.toAgentId)?.kind !== "agent") diagnostics.push({ code: "INVALID_AGENT_HANDOFF", message: `Handoff ${node.name} must connect two agents`, targetId: node.id });
@@ -6017,10 +6083,12 @@ export function analyze(ir: ApplicationIr, options: AnalysisOptions = {}): Diagn
           edge.to === node.id,
       );
       const processConsumer = ir.nodes.some((candidate) => candidate.kind === "process" && candidate.transitions.some((transition) => transition.eventId === node.id));
-      if (consumers.length === 0 && !processConsumer) {
+      // An agent that runs on the event consumes it too.
+      const agentConsumer = ir.nodes.some((candidate) => candidate.kind === "agent" && (candidate.triggerEventIds ?? []).includes(node.id));
+      if (consumers.length === 0 && !processConsumer && !agentConsumer) {
         diagnostics.push({
           code: "UNHANDLED_EVENT",
-          message: `Event ${node.id} must be consumed by an effect, subscription, workflow, or outbound webhook`,
+          message: `Event ${node.id} must be consumed by an effect, subscription, workflow, outbound webhook, process, or agent`,
           targetId: node.id,
         });
       }

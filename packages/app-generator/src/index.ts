@@ -1,4 +1,4 @@
-import { viewRouteParameters, type ApplicationIr, type Node } from "@slopmissle/ir";
+import { viewRouteParameters, type ApplicationIr, type Node, type TypeExpression } from "@slopmissle/ir";
 import { lowerToUi, type UiCapability } from "@slopmissle/ui";
 import { createHash } from "node:crypto";
 import { extname, posix } from "node:path";
@@ -121,7 +121,7 @@ function sortedRecord(values: Readonly<Record<string, string>>): Record<string, 
   return Object.fromEntries(Object.entries(values).sort(([left], [right]) => left.localeCompare(right)));
 }
 
-export type ApplicationTargetRole = "renderer" | "persistence" | "host" | "template" | "asset" | "verification";
+export type ApplicationTargetRole = "renderer" | "persistence" | "host" | "template" | "asset" | "agents" | "verification";
 
 export interface ApplicationPackageContribution {
   files?: GeneratedApplicationFile[];
@@ -207,6 +207,8 @@ export interface ApplicationPackageContext {
     eventRoutes: Record<string, { queries: string[] }>;
     /** The MCP tools this application offers, or null when nothing opted in. */
     mcp: ApplicationMcpManifest | null;
+    /** Agents that run on events; absent when none declares a trigger. */
+    agents?: ApplicationAgentManifest[];
     authentication: ApplicationIr["authentication"];
     security: {
       roleCapabilities: Record<string, string[]>;
@@ -332,6 +334,112 @@ function mcpJsonSchemaForType(
 }
 
 /** The MCP tools an application offers: its queries and actions marked `mcp`. */
+export interface ApplicationAgentManifest {
+  name: string;
+  model: string;
+  instructions: string;
+  triggers: string[];
+  scopeField: string;
+  attachments: Array<{ field: string; asset: string }>;
+  budget: { amount: number; currency: string; per: string };
+  roles: string[];
+  /** The structured answer the agent ends with and the action it goes into. */
+  result?: { schema: Record<string, unknown>; action: string };
+  tools: Array<{
+    name: string;
+    kind: "query" | "action";
+    target: string;
+    description: string;
+    input: { type: "object"; properties: Record<string, unknown>; required: string[] };
+  }>;
+}
+
+/** JSON Schema a model is shown for a value of this type. */
+function jsonSchemaForType(type: TypeExpression, nodes: ReadonlyMap<string, Node>, depth = 0): Record<string, unknown> {
+  if (depth > 8) return {};
+  switch (type.kind) {
+    case "primitive":
+      return type.name === "integer" ? { type: "integer" }
+        : type.name === "decimal" ? { type: "number" }
+        : type.name === "boolean" ? { type: "boolean" }
+        : type.name === "date" ? { type: "string", format: "date" }
+        : type.name === "timestamp" ? { type: "string", format: "date-time" }
+        : { type: "string" };
+    case "optional": return jsonSchemaForType(type.value, nodes, depth + 1);
+    case "list": return { type: "array", items: jsonSchemaForType(type.item, nodes, depth + 1) };
+    case "object": return {
+      type: "object",
+      properties: Object.fromEntries(type.fields.map((field) => [field.name, jsonSchemaForType(field.valueType, nodes, depth + 1)])),
+      required: type.fields.filter((field) => field.valueType.kind !== "optional").map((field) => field.name),
+    };
+    case "reference": return { type: "string" };
+    case "named": {
+      const named = nodes.get(type.typeId);
+      return named?.kind === "type" ? jsonSchemaForType(named.value, nodes, depth + 1) : {};
+    }
+    default: return {};
+  }
+}
+
+/** The agents that run on events, with their tools resolved to queries and actions. */
+export function createApplicationAgentManifest(application: ApplicationIr): ApplicationAgentManifest[] {
+  const nodes = new Map(application.nodes.map((node) => [node.id, node]));
+  const actionFor = (mutationId: string) => {
+    const edge = application.edges.find((candidate) => candidate.kind === "invokes" && candidate.to === mutationId && nodes.get(candidate.from)?.kind === "action");
+    const action = edge ? nodes.get(edge.from) : undefined;
+    return action?.kind === "action" ? action : undefined;
+  };
+  return application.nodes
+    .filter((node): node is Extract<Node, { kind: "agent" }> => node.kind === "agent" && (node.triggerEventIds ?? []).length > 0)
+    .map((agent) => ({
+      name: agent.name,
+      model: agent.model,
+      instructions: agent.instructions,
+      triggers: (agent.triggerEventIds ?? []).flatMap((id) => {
+        const event = nodes.get(id);
+        return event?.kind === "event" ? [event.name] : [];
+      }),
+      scopeField: agent.memory.scope,
+      attachments: (agent.attachments ?? []).flatMap((attachment) => {
+        const asset = nodes.get(attachment.assetId);
+        return asset?.kind === "asset" ? [{ field: attachment.field, asset: asset.name }] : [];
+      }),
+      budget: { ...agent.budget },
+      ...(() => {
+        const action = agent.result ? nodes.get(agent.result.actionId) : undefined;
+        return agent.result && action?.kind === "action"
+          ? { result: { schema: { ...jsonSchemaForType(agent.result.valueType, nodes), title: `${agent.name}Result` }, action: action.name } }
+          : {};
+      })(),
+      roles: application.nodes
+        .filter((node) => node.kind === "role" && application.edges.some((edge) => edge.kind === "grants" && edge.from === node.id && edge.to === agent.capabilityId))
+        .map((role) => role.name)
+        .sort(),
+      tools: agent.toolIds.flatMap((id): ApplicationAgentManifest["tools"] => {
+        const tool = nodes.get(id);
+        const object = (fields: Array<{ name: string; valueType: TypeExpression }>, optional: (name: string) => boolean) => ({
+          type: "object" as const,
+          properties: Object.fromEntries(fields.map((field) => [field.name, jsonSchemaForType(field.valueType, nodes)])),
+          required: fields.filter((field) => !optional(field.name)).map((field) => field.name),
+        });
+        if (tool?.kind === "query") return [{
+          name: tool.name, kind: "query" as const, target: tool.name,
+          description: tool.mcp?.description ?? `Query ${tool.name}`,
+          input: object(tool.parameters, (name) => tool.parameters.some((parameter) => parameter.name === name && (parameter.defaultValue !== undefined || parameter.valueType.kind === "optional"))),
+        }];
+        const action = tool?.kind === "action" ? tool : tool?.kind === "mutation" ? actionFor(tool.id) : undefined;
+        const invoked = action ? application.edges.find((edge) => edge.kind === "invokes" && edge.from === action.id) : undefined;
+        const mutation = invoked ? nodes.get(invoked.to) : undefined;
+        if (!action || mutation?.kind !== "mutation") return [];
+        return [{
+          name: tool!.name, kind: "action" as const, target: action.name,
+          description: action.mcp?.description ?? `Run ${mutation.name}`,
+          input: object(mutation.inputs, (name) => mutation.inputs.some((input) => input.name === name && !input.required)),
+        }];
+      }),
+    }));
+}
+
 export function createApplicationMcpManifest(application: ApplicationIr): ApplicationMcpManifest | null {
   const names = new Map(application.nodes.map((node) => [node.id, node]));
   const root = names.get(application.root);
@@ -492,6 +600,7 @@ function createContext(
       return Object.keys(routeArguments).length === 0 ? {} : { routeArguments };
     })(),
   });
+  const agents = createApplicationAgentManifest(application);
   const surfaceQueries = Object.fromEntries(ui.surfaces
     .filter((surface) => surface.kind === "view")
     .flatMap((surface) => {
@@ -705,6 +814,7 @@ function createContext(
       optimisticActions,
       eventRoutes,
       mcp,
+      ...(agents.length === 0 ? {} : { agents }),
       authentication: resolvedApplication.authentication,
       security: {
         roleCapabilities,
@@ -765,6 +875,10 @@ export function generateApplicationPackage(
     options.application.nodes.some((node) => node.kind === "asset") &&
     !capabilities.has("assets:runtime")
   ) issues.push("Application declares assets but the selected target has no asset runtime adapter");
+  if (
+    createApplicationAgentManifest(options.application).length > 0 &&
+    !capabilities.has("agents:runtime")
+  ) issues.push("Application declares triggered agents but the selected targets have no agent runtime");
   for (const target of options.targets) for (const requirement of target.requires ?? []) {
     if (!capabilities.has(requirement)) issues.push(
       `Target ${target.id} requires unavailable capability ${requirement}`,

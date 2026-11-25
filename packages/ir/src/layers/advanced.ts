@@ -9,8 +9,15 @@ const referenceSchema = irIdSchema;
 export const agentNodeSchema = z.object({
   ...namedNodeShape,
   kind: z.literal("agent"),
+  /** `provider:model`, resolved by the agent runtime, such as `anthropic:claude-opus-5-5`. */
   model: z.string().min(1),
   instructions: z.string().min(1),
+  /** Events that start or continue the agent; without any, it never runs. */
+  triggerEventIds: z.array(referenceSchema).optional(),
+  /** Event payload fields holding asset ids the model is shown. */
+  attachments: z.array(z.object({ field: z.string().min(1), assetId: referenceSchema }).strict()).optional(),
+  /** A structured final answer, validated against the type and given to the action as its input. */
+  result: z.object({ valueType: typeExpressionSchema, actionId: referenceSchema }).strict().optional(),
   reads: z.array(referenceSchema),
   tools: z.array(z.string().min(1)),
   toolIds: z.array(referenceSchema),

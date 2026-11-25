@@ -12,6 +12,8 @@ import { reactDomApplicationTarget } from "@slopmissle/react-dom";
 import { expoApplicationTarget } from "@slopmissle/expo";
 import { s3BlobApplicationTarget } from "@slopmissle/blob-s3";
 import { localBlobApplicationTarget } from "@slopmissle/blob-local";
+import { langGraphAgentsApplicationTarget } from "@slopmissle/agents-langgraph";
+import { createApplicationAgentManifest } from "@slopmissle/app-generator";
 import { shadcnApplicationTemplateTarget } from "@slopmissle/template-shadcn";
 import { expoApplicationTemplateTarget } from "@slopmissle/template-expo";
 import { serializeIr } from "@slopmissle/ir";
@@ -316,6 +318,9 @@ if (argumentError) {
               }),
           host(),
           template(),
+          ...(createApplicationAgentManifest(ir).length > 0
+            ? [langGraphAgentsApplicationTarget({ dialect: target.dialect })]
+            : []),
           ...(ir.nodes.some((node) => node.kind === "asset")
             ? (() => {
                 const adapterIds = ir.edges.flatMap((edge) =>

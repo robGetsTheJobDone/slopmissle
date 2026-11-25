@@ -71,6 +71,7 @@ export type SlopmissleKeywordNames =
     | "assets"
     | "assign"
     | "at"
+    | "attach"
     | "audio"
     | "audit"
     | "authenticated"
@@ -291,6 +292,7 @@ export type SlopmissleKeywordNames =
     | "integer"
     | "integration"
     | "interval"
+    | "into"
     | "invalidateOn"
     | "invariant"
     | "inverse"
@@ -487,6 +489,7 @@ export type SlopmissleKeywordNames =
     | "retries"
     | "retry"
     | "return"
+    | "returns"
     | "revocable"
     | "role"
     | "roles"
@@ -661,9 +664,28 @@ export function isActionDeclaration(item: unknown): item is ActionDeclaration {
     return reflection.isInstance(item, ActionDeclaration.$type);
 }
 
+export interface AgentAttachment extends langium.AstNode {
+    readonly $container: AgentDeclaration;
+    readonly $type: 'AgentAttachment';
+    asset: langium.Reference<AssetDeclaration>;
+    field: string;
+}
+
+export const AgentAttachment = {
+    $type: 'AgentAttachment',
+    asset: 'asset',
+    field: 'field'
+} as const;
+
+export function isAgentAttachment(item: unknown): item is AgentAttachment {
+    return reflection.isInstance(item, AgentAttachment.$type);
+}
+
 export interface AgentDeclaration extends langium.AstNode {
     readonly $container: Model | ModuleDeclaration;
     readonly $type: 'AgentDeclaration';
+    /** Files from the triggering event the agent sees, such as photos. */
+    attachments: Array<AgentAttachment>;
     budgetAmount: number;
     budgetCurrency: string;
     budgetScope: string;
@@ -671,17 +693,25 @@ export interface AgentDeclaration extends langium.AstNode {
     events: Array<langium.Reference<EventDeclaration>>;
     guards: Array<AgentGuard>;
     identity?: string;
-    instructions: string;
+    instructions?: string;
+    /** The instructions themselves, written in place. */
+    instructionsText?: string;
     memoryKind: string;
     memoryScope: string;
     model: string;
     name: string;
     reads: Array<langium.Reference<EntityDeclaration>>;
+    resultAction?: langium.Reference<ActionDeclaration>;
+    /** The typed answer the agent ends with, handed to an action as its input. */
+    resultType?: TypeExpression;
     tools: Array<langium.Reference<AgentToolDeclaration>>;
+    /** Events that start or continue the agent. */
+    triggers: Array<langium.Reference<EventDeclaration>>;
 }
 
 export const AgentDeclaration = {
     $type: 'AgentDeclaration',
+    attachments: 'attachments',
     budgetAmount: 'budgetAmount',
     budgetCurrency: 'budgetCurrency',
     budgetScope: 'budgetScope',
@@ -690,12 +720,16 @@ export const AgentDeclaration = {
     guards: 'guards',
     identity: 'identity',
     instructions: 'instructions',
+    instructionsText: 'instructionsText',
     memoryKind: 'memoryKind',
     memoryScope: 'memoryScope',
     model: 'model',
     name: 'name',
     reads: 'reads',
-    tools: 'tools'
+    resultAction: 'resultAction',
+    resultType: 'resultType',
+    tools: 'tools',
+    triggers: 'triggers'
 } as const;
 
 export function isAgentDeclaration(item: unknown): item is AgentDeclaration {
@@ -1182,7 +1216,7 @@ export function isBlobStoreDeclaration(item: unknown): item is BlobStoreDeclarat
 }
 
 export interface BooleanLiteralType extends langium.AstNode {
-    readonly $container: ComponentProp | EventField | ExternFunctionDeclaration | ExternHandlerDeclaration | ExternParameter | FieldDeclaration | FunctionDeclaration | IdentityClaim | IntegrationOperation | ListType | LocalStateField | MigrationAdd | MutationDeclaration | MutationInput | MutationParameter | ObjectTypeField | OptionalType | QueryParameter | QueryResult | TypeDeclaration | UnionType;
+    readonly $container: AgentDeclaration | ComponentProp | EventField | ExternFunctionDeclaration | ExternHandlerDeclaration | ExternParameter | FieldDeclaration | FunctionDeclaration | IdentityClaim | IntegrationOperation | ListType | LocalStateField | MigrationAdd | MutationDeclaration | MutationInput | MutationParameter | ObjectTypeField | OptionalType | QueryParameter | QueryResult | TypeDeclaration | UnionType;
     readonly $type: 'BooleanLiteralType';
     value: boolean;
 }
@@ -1723,7 +1757,7 @@ export function isCreateStatement(item: unknown): item is CreateStatement {
 }
 
 export interface DecimalLiteralType extends langium.AstNode {
-    readonly $container: ComponentProp | EventField | ExternFunctionDeclaration | ExternHandlerDeclaration | ExternParameter | FieldDeclaration | FunctionDeclaration | IdentityClaim | IntegrationOperation | ListType | LocalStateField | MigrationAdd | MutationDeclaration | MutationInput | MutationParameter | ObjectTypeField | OptionalType | QueryParameter | QueryResult | TypeDeclaration | UnionType;
+    readonly $container: AgentDeclaration | ComponentProp | EventField | ExternFunctionDeclaration | ExternHandlerDeclaration | ExternParameter | FieldDeclaration | FunctionDeclaration | IdentityClaim | IntegrationOperation | ListType | LocalStateField | MigrationAdd | MutationDeclaration | MutationInput | MutationParameter | ObjectTypeField | OptionalType | QueryParameter | QueryResult | TypeDeclaration | UnionType;
     readonly $type: 'DecimalLiteralType';
     value: number;
 }
@@ -3004,7 +3038,7 @@ export function isInputRenderNode(item: unknown): item is InputRenderNode {
 }
 
 export interface IntegerLiteralType extends langium.AstNode {
-    readonly $container: ComponentProp | EventField | ExternFunctionDeclaration | ExternHandlerDeclaration | ExternParameter | FieldDeclaration | FunctionDeclaration | IdentityClaim | IntegrationOperation | ListType | LocalStateField | MigrationAdd | MutationDeclaration | MutationInput | MutationParameter | ObjectTypeField | OptionalType | QueryParameter | QueryResult | TypeDeclaration | UnionType;
+    readonly $container: AgentDeclaration | ComponentProp | EventField | ExternFunctionDeclaration | ExternHandlerDeclaration | ExternParameter | FieldDeclaration | FunctionDeclaration | IdentityClaim | IntegrationOperation | ListType | LocalStateField | MigrationAdd | MutationDeclaration | MutationInput | MutationParameter | ObjectTypeField | OptionalType | QueryParameter | QueryResult | TypeDeclaration | UnionType;
     readonly $type: 'IntegerLiteralType';
     value: number;
 }
@@ -3298,7 +3332,7 @@ export function isListExpression(item: unknown): item is ListExpression {
 }
 
 export interface ListType extends langium.AstNode {
-    readonly $container: ComponentProp | EventField | ExternFunctionDeclaration | ExternHandlerDeclaration | ExternParameter | FieldDeclaration | FunctionDeclaration | IdentityClaim | IntegrationOperation | ListType | LocalStateField | MigrationAdd | MutationDeclaration | MutationInput | MutationParameter | ObjectTypeField | OptionalType | QueryParameter | QueryResult | TypeDeclaration | UnionType;
+    readonly $container: AgentDeclaration | ComponentProp | EventField | ExternFunctionDeclaration | ExternHandlerDeclaration | ExternParameter | FieldDeclaration | FunctionDeclaration | IdentityClaim | IntegrationOperation | ListType | LocalStateField | MigrationAdd | MutationDeclaration | MutationInput | MutationParameter | ObjectTypeField | OptionalType | QueryParameter | QueryResult | TypeDeclaration | UnionType;
     readonly $type: 'ListType';
     item: TypeExpression;
 }
@@ -3676,7 +3710,7 @@ export function isMutationStatement(item: unknown): item is MutationStatement {
 }
 
 export interface NamedType extends langium.AstNode {
-    readonly $container: ComponentProp | EventField | ExternFunctionDeclaration | ExternHandlerDeclaration | ExternParameter | FieldDeclaration | FunctionDeclaration | IdentityClaim | IntegrationOperation | ListType | LocalStateField | MigrationAdd | MutationDeclaration | MutationInput | MutationParameter | ObjectTypeField | OptionalType | QueryParameter | QueryResult | TypeDeclaration | UnionType;
+    readonly $container: AgentDeclaration | ComponentProp | EventField | ExternFunctionDeclaration | ExternHandlerDeclaration | ExternParameter | FieldDeclaration | FunctionDeclaration | IdentityClaim | IntegrationOperation | ListType | LocalStateField | MigrationAdd | MutationDeclaration | MutationInput | MutationParameter | ObjectTypeField | OptionalType | QueryParameter | QueryResult | TypeDeclaration | UnionType;
     readonly $type: 'NamedType';
     target: langium.Reference<TypeDeclaration>;
 }
@@ -3750,7 +3784,7 @@ export function isNullLiteral(item: unknown): item is NullLiteral {
 }
 
 export interface NullLiteralType extends langium.AstNode {
-    readonly $container: ComponentProp | EventField | ExternFunctionDeclaration | ExternHandlerDeclaration | ExternParameter | FieldDeclaration | FunctionDeclaration | IdentityClaim | IntegrationOperation | ListType | LocalStateField | MigrationAdd | MutationDeclaration | MutationInput | MutationParameter | ObjectTypeField | OptionalType | QueryParameter | QueryResult | TypeDeclaration | UnionType;
+    readonly $container: AgentDeclaration | ComponentProp | EventField | ExternFunctionDeclaration | ExternHandlerDeclaration | ExternParameter | FieldDeclaration | FunctionDeclaration | IdentityClaim | IntegrationOperation | ListType | LocalStateField | MigrationAdd | MutationDeclaration | MutationInput | MutationParameter | ObjectTypeField | OptionalType | QueryParameter | QueryResult | TypeDeclaration | UnionType;
     readonly $type: 'NullLiteralType';
     kind: string;
 }
@@ -3786,7 +3820,7 @@ export function isObjectExpression(item: unknown): item is ObjectExpression {
 }
 
 export interface ObjectType extends langium.AstNode {
-    readonly $container: ComponentProp | EventField | ExternFunctionDeclaration | ExternHandlerDeclaration | ExternParameter | FieldDeclaration | FunctionDeclaration | IdentityClaim | IntegrationOperation | ListType | LocalStateField | MigrationAdd | MutationDeclaration | MutationInput | MutationParameter | ObjectTypeField | OptionalType | QueryParameter | QueryResult | TypeDeclaration | UnionType;
+    readonly $container: AgentDeclaration | ComponentProp | EventField | ExternFunctionDeclaration | ExternHandlerDeclaration | ExternParameter | FieldDeclaration | FunctionDeclaration | IdentityClaim | IntegrationOperation | ListType | LocalStateField | MigrationAdd | MutationDeclaration | MutationInput | MutationParameter | ObjectTypeField | OptionalType | QueryParameter | QueryResult | TypeDeclaration | UnionType;
     readonly $type: 'ObjectType';
     fields: Array<ObjectTypeField>;
 }
@@ -3899,7 +3933,7 @@ export function isOidcAuthenticationProviderDeclaration(item: unknown): item is 
 }
 
 export interface OptionalType extends langium.AstNode {
-    readonly $container: ComponentProp | EventField | ExternFunctionDeclaration | ExternHandlerDeclaration | ExternParameter | FieldDeclaration | FunctionDeclaration | IdentityClaim | IntegrationOperation | ListType | LocalStateField | MigrationAdd | MutationDeclaration | MutationInput | MutationParameter | ObjectTypeField | OptionalType | QueryParameter | QueryResult | TypeDeclaration | UnionType;
+    readonly $container: AgentDeclaration | ComponentProp | EventField | ExternFunctionDeclaration | ExternHandlerDeclaration | ExternParameter | FieldDeclaration | FunctionDeclaration | IdentityClaim | IntegrationOperation | ListType | LocalStateField | MigrationAdd | MutationDeclaration | MutationInput | MutationParameter | ObjectTypeField | OptionalType | QueryParameter | QueryResult | TypeDeclaration | UnionType;
     readonly $type: 'OptionalType';
     value: TypeExpression;
 }
@@ -4111,7 +4145,7 @@ export function isPredicateDeclaration(item: unknown): item is PredicateDeclarat
 }
 
 export interface PrimitiveType extends langium.AstNode {
-    readonly $container: ComponentProp | EventField | ExternFunctionDeclaration | ExternHandlerDeclaration | ExternParameter | FieldDeclaration | FunctionDeclaration | IdentityClaim | IntegrationOperation | ListType | LocalStateField | MigrationAdd | MutationDeclaration | MutationInput | MutationParameter | ObjectTypeField | OptionalType | QueryParameter | QueryResult | TypeDeclaration | UnionType;
+    readonly $container: AgentDeclaration | ComponentProp | EventField | ExternFunctionDeclaration | ExternHandlerDeclaration | ExternParameter | FieldDeclaration | FunctionDeclaration | IdentityClaim | IntegrationOperation | ListType | LocalStateField | MigrationAdd | MutationDeclaration | MutationInput | MutationParameter | ObjectTypeField | OptionalType | QueryParameter | QueryResult | TypeDeclaration | UnionType;
     readonly $type: 'PrimitiveType';
     primitive: string;
 }
@@ -4486,7 +4520,7 @@ export function isRateLimitDeclaration(item: unknown): item is RateLimitDeclarat
 }
 
 export interface ReferenceType extends langium.AstNode {
-    readonly $container: ComponentProp | EventField | ExternFunctionDeclaration | ExternHandlerDeclaration | ExternParameter | FieldDeclaration | FunctionDeclaration | IdentityClaim | IntegrationOperation | ListType | LocalStateField | MigrationAdd | MutationDeclaration | MutationInput | MutationParameter | ObjectTypeField | OptionalType | QueryParameter | QueryResult | TypeDeclaration | UnionType;
+    readonly $container: AgentDeclaration | ComponentProp | EventField | ExternFunctionDeclaration | ExternHandlerDeclaration | ExternParameter | FieldDeclaration | FunctionDeclaration | IdentityClaim | IntegrationOperation | ListType | LocalStateField | MigrationAdd | MutationDeclaration | MutationInput | MutationParameter | ObjectTypeField | OptionalType | QueryParameter | QueryResult | TypeDeclaration | UnionType;
     readonly $type: 'ReferenceType';
     entity: langium.Reference<EntityDeclaration>;
 }
@@ -5261,7 +5295,7 @@ export function isStackRenderNode(item: unknown): item is StackRenderNode {
 }
 
 export interface StringLiteralType extends langium.AstNode {
-    readonly $container: ComponentProp | EventField | ExternFunctionDeclaration | ExternHandlerDeclaration | ExternParameter | FieldDeclaration | FunctionDeclaration | IdentityClaim | IntegrationOperation | ListType | LocalStateField | MigrationAdd | MutationDeclaration | MutationInput | MutationParameter | ObjectTypeField | OptionalType | QueryParameter | QueryResult | TypeDeclaration | UnionType;
+    readonly $container: AgentDeclaration | ComponentProp | EventField | ExternFunctionDeclaration | ExternHandlerDeclaration | ExternParameter | FieldDeclaration | FunctionDeclaration | IdentityClaim | IntegrationOperation | ListType | LocalStateField | MigrationAdd | MutationDeclaration | MutationInput | MutationParameter | ObjectTypeField | OptionalType | QueryParameter | QueryResult | TypeDeclaration | UnionType;
     readonly $type: 'StringLiteralType';
     value: string;
 }
@@ -5585,7 +5619,7 @@ export function isUnaryExpression(item: unknown): item is UnaryExpression {
 }
 
 export interface UnionType extends langium.AstNode {
-    readonly $container: ComponentProp | EventField | ExternFunctionDeclaration | ExternHandlerDeclaration | ExternParameter | FieldDeclaration | FunctionDeclaration | IdentityClaim | IntegrationOperation | ListType | LocalStateField | MigrationAdd | MutationDeclaration | MutationInput | MutationParameter | ObjectTypeField | OptionalType | QueryParameter | QueryResult | TypeDeclaration | UnionType;
+    readonly $container: AgentDeclaration | ComponentProp | EventField | ExternFunctionDeclaration | ExternHandlerDeclaration | ExternParameter | FieldDeclaration | FunctionDeclaration | IdentityClaim | IntegrationOperation | ListType | LocalStateField | MigrationAdd | MutationDeclaration | MutationInput | MutationParameter | ObjectTypeField | OptionalType | QueryParameter | QueryResult | TypeDeclaration | UnionType;
     readonly $type: 'UnionType';
     members: Array<TypeExpression>;
 }
@@ -5811,6 +5845,7 @@ export function isWorkflowFailurePolicy(item: unknown): item is WorkflowFailureP
 
 export type SlopmissleAstType = {
     ActionDeclaration: ActionDeclaration
+    AgentAttachment: AgentAttachment
     AgentDeclaration: AgentDeclaration
     AgentGuard: AgentGuard
     AgentToolDeclaration: AgentToolDeclaration
@@ -6094,9 +6129,26 @@ export class SlopmissleAstReflection extends langium.AbstractAstReflection {
             },
             superTypes: [AgentToolDeclaration.$type, Declaration.$type, DurableOperationDeclaration.$type, RuntimeInvocationTarget.$type]
         },
+        AgentAttachment: {
+            name: AgentAttachment.$type,
+            properties: {
+                asset: {
+                    name: AgentAttachment.asset,
+                    referenceType: AssetDeclaration.$type
+                },
+                field: {
+                    name: AgentAttachment.field
+                }
+            },
+            superTypes: []
+        },
         AgentDeclaration: {
             name: AgentDeclaration.$type,
             properties: {
+                attachments: {
+                    name: AgentDeclaration.attachments,
+                    defaultValue: []
+                },
                 budgetAmount: {
                     name: AgentDeclaration.budgetAmount
                 },
@@ -6124,7 +6176,12 @@ export class SlopmissleAstReflection extends langium.AbstractAstReflection {
                     optional: true
                 },
                 instructions: {
-                    name: AgentDeclaration.instructions
+                    name: AgentDeclaration.instructions,
+                    optional: true
+                },
+                instructionsText: {
+                    name: AgentDeclaration.instructionsText,
+                    optional: true
                 },
                 memoryKind: {
                     name: AgentDeclaration.memoryKind
@@ -6143,10 +6200,24 @@ export class SlopmissleAstReflection extends langium.AbstractAstReflection {
                     defaultValue: [],
                     referenceType: EntityDeclaration.$type
                 },
+                resultAction: {
+                    name: AgentDeclaration.resultAction,
+                    referenceType: ActionDeclaration.$type,
+                    optional: true
+                },
+                resultType: {
+                    name: AgentDeclaration.resultType,
+                    optional: true
+                },
                 tools: {
                     name: AgentDeclaration.tools,
                     defaultValue: [],
                     referenceType: AgentToolDeclaration.$type
+                },
+                triggers: {
+                    name: AgentDeclaration.triggers,
+                    defaultValue: [],
+                    referenceType: EventDeclaration.$type
                 }
             },
             superTypes: [Declaration.$type]

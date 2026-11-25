@@ -3554,7 +3554,14 @@ function lower(model: Model): ApplicationIr {
       const id = advancedIdFor("agent", declaration.name);
       graph.addNode({
         id, kind: "agent", name: declaration.name, model: declaration.model,
-        instructions: declaration.instructions,
+        instructions: declaration.instructionsText ?? declaration.instructions!,
+        ...(declaration.triggers.length === 0 ? {} : { triggerEventIds: declaration.triggers.map((event) => eventIdFor(event.$refText)) }),
+        ...(declaration.attachments.length === 0 ? {} : {
+          attachments: declaration.attachments.map((attachment) => ({ field: attachment.field, assetId: assetIdFor(attachment.asset.$refText) })),
+        }),
+        ...(declaration.resultType && declaration.resultAction ? {
+          result: { valueType: lowerTypeExpression(declaration.resultType), actionId: actionIdFor(declaration.resultAction.$refText) },
+        } : {}),
         reads: declaration.reads.map((entity) => entityIdFor(entity.$refText)),
         tools: declaration.tools.map((tool) => tool.$refText),
         toolIds: declaration.tools.map((tool) => agentToolIdFor(tool.$refText)),

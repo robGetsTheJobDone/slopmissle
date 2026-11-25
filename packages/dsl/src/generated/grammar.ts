@@ -10091,11 +10091,82 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
         {
           "$type": "TypeAttribute",
           "name": "instructions",
+          "isOptional": true,
+          "type": {
+            "$type": "SimpleType",
+            "primitiveType": "string"
+          }
+        },
+        {
+          "$type": "TypeAttribute",
+          "name": "instructionsText",
+          "isOptional": true,
           "type": {
             "$type": "SimpleType",
             "primitiveType": "string"
           },
-          "isOptional": false
+          "$comment": "/** The instructions themselves, written in place. */"
+        },
+        {
+          "$type": "TypeAttribute",
+          "name": "triggers",
+          "type": {
+            "$type": "ArrayType",
+            "elementType": {
+              "$type": "ReferenceType",
+              "referenceType": {
+                "$type": "SimpleType",
+                "typeRef": {
+                  "$ref": "#/interfaces@73"
+                }
+              },
+              "isMulti": false
+            }
+          },
+          "isOptional": false,
+          "$comment": "/** Events that start or continue the agent. */"
+        },
+        {
+          "$type": "TypeAttribute",
+          "name": "attachments",
+          "type": {
+            "$type": "ArrayType",
+            "elementType": {
+              "$type": "SimpleType",
+              "typeRef": {
+                "$ref": "#/interfaces@196"
+              }
+            }
+          },
+          "isOptional": false,
+          "$comment": "/** Files from the triggering event the agent sees, such as photos. */"
+        },
+        {
+          "$type": "TypeAttribute",
+          "name": "resultType",
+          "isOptional": true,
+          "type": {
+            "$type": "SimpleType",
+            "typeRef": {
+              "$ref": "#/types@4"
+            }
+          },
+          "$comment": "/** The typed answer the agent ends with, handed to an action as its input. */"
+        },
+        {
+          "$type": "TypeAttribute",
+          "name": "resultAction",
+          "isOptional": true,
+          "type": {
+            "$type": "ReferenceType",
+            "referenceType": {
+              "$type": "SimpleType",
+              "typeRef": {
+                "$ref": "#/interfaces@72"
+              }
+            },
+            "isMulti": false
+          }
         },
         {
           "$type": "TypeAttribute",
@@ -10257,6 +10328,37 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
     },
     {
       "$type": "Interface",
+      "name": "AgentAttachment",
+      "attributes": [
+        {
+          "$type": "TypeAttribute",
+          "name": "field",
+          "type": {
+            "$type": "SimpleType",
+            "primitiveType": "string"
+          },
+          "isOptional": false
+        },
+        {
+          "$type": "TypeAttribute",
+          "name": "asset",
+          "type": {
+            "$type": "ReferenceType",
+            "referenceType": {
+              "$type": "SimpleType",
+              "typeRef": {
+                "$ref": "#/interfaces@108"
+              }
+            },
+            "isMulti": false
+          },
+          "isOptional": false
+        }
+      ],
+      "superTypes": []
+    },
+    {
+      "$type": "Interface",
       "name": "HandoffDeclaration",
       "attributes": [
         {
@@ -10398,7 +10500,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "elementType": {
               "$type": "SimpleType",
               "typeRef": {
-                "$ref": "#/interfaces@198"
+                "$ref": "#/interfaces@199"
               }
             }
           },
@@ -10412,7 +10514,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "elementType": {
               "$type": "SimpleType",
               "typeRef": {
-                "$ref": "#/interfaces@199"
+                "$ref": "#/interfaces@200"
               }
             }
           },
@@ -10426,7 +10528,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "elementType": {
               "$type": "SimpleType",
               "typeRef": {
-                "$ref": "#/interfaces@200"
+                "$ref": "#/interfaces@201"
               }
             }
           },
@@ -10706,7 +10808,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "elementType": {
               "$type": "SimpleType",
               "typeRef": {
-                "$ref": "#/interfaces@203"
+                "$ref": "#/interfaces@204"
               }
             }
           },
@@ -10800,7 +10902,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "elementType": {
               "$type": "SimpleType",
               "typeRef": {
-                "$ref": "#/interfaces@205"
+                "$ref": "#/interfaces@206"
               }
             }
           },
@@ -10814,7 +10916,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "elementType": {
               "$type": "SimpleType",
               "typeRef": {
-                "$ref": "#/interfaces@206"
+                "$ref": "#/interfaces@207"
               }
             }
           },
@@ -11117,7 +11219,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "elementType": {
               "$type": "SimpleType",
               "typeRef": {
-                "$ref": "#/interfaces@209"
+                "$ref": "#/interfaces@210"
               }
             }
           },
@@ -11623,7 +11725,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "elementType": {
               "$type": "SimpleType",
               "typeRef": {
-                "$ref": "#/interfaces@219"
+                "$ref": "#/interfaces@220"
               }
             }
           },
@@ -11776,7 +11878,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "elementType": {
               "$type": "SimpleType",
               "typeRef": {
-                "$ref": "#/interfaces@221"
+                "$ref": "#/interfaces@222"
               }
             }
           },
@@ -12005,7 +12107,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "elementType": {
               "$type": "SimpleType",
               "typeRef": {
-                "$ref": "#/interfaces@224"
+                "$ref": "#/interfaces@225"
               }
             }
           },
@@ -12461,19 +12563,13 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "SimpleType",
             "typeRef": {
-              "$ref": "#/interfaces@196"
-            }
-          },
-          {
-            "$type": "SimpleType",
-            "typeRef": {
               "$ref": "#/interfaces@197"
             }
           },
           {
             "$type": "SimpleType",
             "typeRef": {
-              "$ref": "#/interfaces@201"
+              "$ref": "#/interfaces@198"
             }
           },
           {
@@ -12485,13 +12581,13 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "SimpleType",
             "typeRef": {
-              "$ref": "#/interfaces@204"
+              "$ref": "#/interfaces@203"
             }
           },
           {
             "$type": "SimpleType",
             "typeRef": {
-              "$ref": "#/interfaces@207"
+              "$ref": "#/interfaces@205"
             }
           },
           {
@@ -12503,7 +12599,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "SimpleType",
             "typeRef": {
-              "$ref": "#/interfaces@210"
+              "$ref": "#/interfaces@209"
             }
           },
           {
@@ -12521,7 +12617,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "SimpleType",
             "typeRef": {
-              "$ref": "#/interfaces@217"
+              "$ref": "#/interfaces@213"
             }
           },
           {
@@ -12533,19 +12629,25 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "SimpleType",
             "typeRef": {
-              "$ref": "#/interfaces@220"
+              "$ref": "#/interfaces@219"
             }
           },
           {
             "$type": "SimpleType",
             "typeRef": {
-              "$ref": "#/interfaces@222"
+              "$ref": "#/interfaces@221"
             }
           },
           {
             "$type": "SimpleType",
             "typeRef": {
               "$ref": "#/interfaces@223"
+            }
+          },
+          {
+            "$type": "SimpleType",
+            "typeRef": {
+              "$ref": "#/interfaces@224"
             }
           }
         ]
@@ -13337,12 +13439,6 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "SimpleType",
             "typeRef": {
-              "$ref": "#/interfaces@213"
-            }
-          },
-          {
-            "$type": "SimpleType",
-            "typeRef": {
               "$ref": "#/interfaces@214"
             }
           },
@@ -13356,6 +13452,12 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "$type": "SimpleType",
             "typeRef": {
               "$ref": "#/interfaces@216"
+            }
+          },
+          {
+            "$type": "SimpleType",
+            "typeRef": {
+              "$ref": "#/interfaces@217"
             }
           }
         ]
@@ -13384,7 +13486,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -13403,7 +13505,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -13492,7 +13594,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -13523,7 +13625,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -13588,7 +13690,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -13613,7 +13715,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -13656,7 +13758,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   "terminal": {
                     "$type": "RuleCall",
                     "rule": {
-                      "$ref": "#/rules@230"
+                      "$ref": "#/rules@231"
                     },
                     "arguments": []
                   },
@@ -13681,7 +13783,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -13703,7 +13805,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -13725,7 +13827,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -13752,7 +13854,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   "terminal": {
                     "$type": "RuleCall",
                     "rule": {
-                      "$ref": "#/rules@230"
+                      "$ref": "#/rules@231"
                     },
                     "arguments": []
                   },
@@ -13806,13 +13908,6 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@123"
-            },
-            "arguments": []
-          },
-          {
-            "$type": "RuleCall",
-            "rule": {
               "$ref": "#/rules@124"
             },
             "arguments": []
@@ -13820,7 +13915,28 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@126"
+              "$ref": "#/rules@125"
+            },
+            "arguments": []
+          },
+          {
+            "$type": "RuleCall",
+            "rule": {
+              "$ref": "#/rules@127"
+            },
+            "arguments": []
+          },
+          {
+            "$type": "RuleCall",
+            "rule": {
+              "$ref": "#/rules@122"
+            },
+            "arguments": []
+          },
+          {
+            "$type": "RuleCall",
+            "rule": {
+              "$ref": "#/rules@129"
             },
             "arguments": []
           },
@@ -13834,28 +13950,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@128"
-            },
-            "arguments": []
-          },
-          {
-            "$type": "RuleCall",
-            "rule": {
-              "$ref": "#/rules@120"
-            },
-            "arguments": []
-          },
-          {
-            "$type": "RuleCall",
-            "rule": {
-              "$ref": "#/rules@42"
-            },
-            "arguments": []
-          },
-          {
-            "$type": "RuleCall",
-            "rule": {
-              "$ref": "#/rules@59"
+              "$ref": "#/rules@43"
             },
             "arguments": []
           },
@@ -13869,7 +13964,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@62"
+              "$ref": "#/rules@61"
             },
             "arguments": []
           },
@@ -13883,28 +13978,28 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@65"
+              "$ref": "#/rules@64"
             },
             "arguments": []
           },
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@164"
+              "$ref": "#/rules@66"
             },
             "arguments": []
           },
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@93"
+              "$ref": "#/rules@165"
             },
             "arguments": []
           },
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@111"
+              "$ref": "#/rules@94"
             },
             "arguments": []
           },
@@ -13918,7 +14013,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@189"
+              "$ref": "#/rules@113"
             },
             "arguments": []
           },
@@ -13932,14 +14027,14 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@192"
+              "$ref": "#/rules@191"
             },
             "arguments": []
           },
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@118"
+              "$ref": "#/rules@193"
             },
             "arguments": []
           },
@@ -13953,14 +14048,14 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@135"
+              "$ref": "#/rules@120"
             },
             "arguments": []
           },
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@147"
+              "$ref": "#/rules@136"
             },
             "arguments": []
           },
@@ -13988,14 +14083,14 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@137"
+              "$ref": "#/rules@151"
             },
             "arguments": []
           },
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@139"
+              "$ref": "#/rules@138"
             },
             "arguments": []
           },
@@ -14016,7 +14111,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@143"
+              "$ref": "#/rules@142"
             },
             "arguments": []
           },
@@ -14044,14 +14139,14 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@152"
+              "$ref": "#/rules@147"
             },
             "arguments": []
           },
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@161"
+              "$ref": "#/rules@153"
             },
             "arguments": []
           },
@@ -14072,7 +14167,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@165"
+              "$ref": "#/rules@164"
             },
             "arguments": []
           },
@@ -14100,7 +14195,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@174"
+              "$ref": "#/rules@169"
             },
             "arguments": []
           },
@@ -14114,34 +14209,6 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@193"
-            },
-            "arguments": []
-          },
-          {
-            "$type": "RuleCall",
-            "rule": {
-              "$ref": "#/rules@259"
-            },
-            "arguments": []
-          },
-          {
-            "$type": "RuleCall",
-            "rule": {
-              "$ref": "#/rules@261"
-            },
-            "arguments": []
-          },
-          {
-            "$type": "RuleCall",
-            "rule": {
-              "$ref": "#/rules@263"
-            },
-            "arguments": []
-          },
-          {
-            "$type": "RuleCall",
-            "rule": {
               "$ref": "#/rules@176"
             },
             "arguments": []
@@ -14149,7 +14216,35 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@178"
+              "$ref": "#/rules@194"
+            },
+            "arguments": []
+          },
+          {
+            "$type": "RuleCall",
+            "rule": {
+              "$ref": "#/rules@260"
+            },
+            "arguments": []
+          },
+          {
+            "$type": "RuleCall",
+            "rule": {
+              "$ref": "#/rules@262"
+            },
+            "arguments": []
+          },
+          {
+            "$type": "RuleCall",
+            "rule": {
+              "$ref": "#/rules@264"
+            },
+            "arguments": []
+          },
+          {
+            "$type": "RuleCall",
+            "rule": {
+              "$ref": "#/rules@177"
             },
             "arguments": []
           },
@@ -14170,14 +14265,14 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@114"
+              "$ref": "#/rules@181"
             },
             "arguments": []
           },
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@116"
+              "$ref": "#/rules@115"
             },
             "arguments": []
           },
@@ -14191,21 +14286,21 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@113"
+              "$ref": "#/rules@118"
             },
             "arguments": []
           },
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@232"
+              "$ref": "#/rules@114"
             },
             "arguments": []
           },
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@235"
+              "$ref": "#/rules@233"
             },
             "arguments": []
           },
@@ -14233,28 +14328,35 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@244"
+              "$ref": "#/rules@239"
             },
             "arguments": []
           },
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@255"
+              "$ref": "#/rules@245"
             },
             "arguments": []
           },
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@258"
+              "$ref": "#/rules@256"
             },
             "arguments": []
           },
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@188"
+              "$ref": "#/rules@259"
+            },
+            "arguments": []
+          },
+          {
+            "$type": "RuleCall",
+            "rule": {
+              "$ref": "#/rules@189"
             },
             "arguments": []
           },
@@ -14268,13 +14370,6 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@8"
-            },
-            "arguments": []
-          },
-          {
-            "$type": "RuleCall",
-            "rule": {
               "$ref": "#/rules@9"
             },
             "arguments": []
@@ -14282,7 +14377,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@13"
+              "$ref": "#/rules@10"
             },
             "arguments": []
           },
@@ -14296,14 +14391,14 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@16"
+              "$ref": "#/rules@15"
             },
             "arguments": []
           },
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@19"
+              "$ref": "#/rules@17"
             },
             "arguments": []
           },
@@ -14317,14 +14412,14 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@22"
+              "$ref": "#/rules@21"
             },
             "arguments": []
           },
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@24"
+              "$ref": "#/rules@23"
             },
             "arguments": []
           },
@@ -14338,7 +14433,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@31"
+              "$ref": "#/rules@26"
             },
             "arguments": []
           },
@@ -14352,14 +14447,14 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@34"
+              "$ref": "#/rules@33"
             },
             "arguments": []
           },
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@39"
+              "$ref": "#/rules@35"
             },
             "arguments": []
           },
@@ -14367,6 +14462,13 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "$type": "RuleCall",
             "rule": {
               "$ref": "#/rules@40"
+            },
+            "arguments": []
+          },
+          {
+            "$type": "RuleCall",
+            "rule": {
+              "$ref": "#/rules@41"
             },
             "arguments": []
           }
@@ -14396,7 +14498,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -14415,7 +14517,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -14438,7 +14540,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -14448,16 +14550,183 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "value": "instructions"
           },
           {
-            "$type": "Assignment",
-            "feature": "instructions",
-            "operator": "=",
-            "terminal": {
-              "$type": "RuleCall",
-              "rule": {
-                "$ref": "#/rules@230"
+            "$type": "Alternatives",
+            "elements": [
+              {
+                "$type": "Assignment",
+                "feature": "instructions",
+                "operator": "=",
+                "terminal": {
+                  "$type": "RuleCall",
+                  "rule": {
+                    "$ref": "#/rules@231"
+                  },
+                  "arguments": []
+                }
               },
-              "arguments": []
-            }
+              {
+                "$type": "Assignment",
+                "feature": "instructionsText",
+                "operator": "=",
+                "terminal": {
+                  "$type": "RuleCall",
+                  "rule": {
+                    "$ref": "#/rules@271"
+                  },
+                  "arguments": []
+                }
+              }
+            ]
+          },
+          {
+            "$type": "Group",
+            "elements": [
+              {
+                "$type": "Keyword",
+                "value": "on"
+              },
+              {
+                "$type": "Assignment",
+                "feature": "triggers",
+                "operator": "+=",
+                "terminal": {
+                  "$type": "CrossReference",
+                  "type": {
+                    "$ref": "#/interfaces@73"
+                  },
+                  "terminal": {
+                    "$type": "RuleCall",
+                    "rule": {
+                      "$ref": "#/rules@231"
+                    },
+                    "arguments": []
+                  },
+                  "deprecatedSyntax": false,
+                  "isMulti": false
+                }
+              },
+              {
+                "$type": "Group",
+                "elements": [
+                  {
+                    "$type": "Keyword",
+                    "value": ","
+                  },
+                  {
+                    "$type": "Assignment",
+                    "feature": "triggers",
+                    "operator": "+=",
+                    "terminal": {
+                      "$type": "CrossReference",
+                      "type": {
+                        "$ref": "#/interfaces@73"
+                      },
+                      "terminal": {
+                        "$type": "RuleCall",
+                        "rule": {
+                          "$ref": "#/rules@231"
+                        },
+                        "arguments": []
+                      },
+                      "deprecatedSyntax": false,
+                      "isMulti": false
+                    }
+                  }
+                ],
+                "cardinality": "*"
+              }
+            ],
+            "cardinality": "?"
+          },
+          {
+            "$type": "Group",
+            "elements": [
+              {
+                "$type": "Keyword",
+                "value": "attach"
+              },
+              {
+                "$type": "Assignment",
+                "feature": "attachments",
+                "operator": "+=",
+                "terminal": {
+                  "$type": "RuleCall",
+                  "rule": {
+                    "$ref": "#/rules@8"
+                  },
+                  "arguments": []
+                }
+              },
+              {
+                "$type": "Group",
+                "elements": [
+                  {
+                    "$type": "Keyword",
+                    "value": ","
+                  },
+                  {
+                    "$type": "Assignment",
+                    "feature": "attachments",
+                    "operator": "+=",
+                    "terminal": {
+                      "$type": "RuleCall",
+                      "rule": {
+                        "$ref": "#/rules@8"
+                      },
+                      "arguments": []
+                    }
+                  }
+                ],
+                "cardinality": "*"
+              }
+            ],
+            "cardinality": "?"
+          },
+          {
+            "$type": "Group",
+            "elements": [
+              {
+                "$type": "Keyword",
+                "value": "returns"
+              },
+              {
+                "$type": "Assignment",
+                "feature": "resultType",
+                "operator": "=",
+                "terminal": {
+                  "$type": "RuleCall",
+                  "rule": {
+                    "$ref": "#/rules@44"
+                  },
+                  "arguments": []
+                }
+              },
+              {
+                "$type": "Keyword",
+                "value": "into"
+              },
+              {
+                "$type": "Assignment",
+                "feature": "resultAction",
+                "operator": "=",
+                "terminal": {
+                  "$type": "CrossReference",
+                  "type": {
+                    "$ref": "#/interfaces@72"
+                  },
+                  "terminal": {
+                    "$type": "RuleCall",
+                    "rule": {
+                      "$ref": "#/rules@231"
+                    },
+                    "arguments": []
+                  },
+                  "deprecatedSyntax": false,
+                  "isMulti": false
+                }
+              }
+            ],
+            "cardinality": "?"
           },
           {
             "$type": "Keyword",
@@ -14475,7 +14744,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -14502,7 +14771,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   "terminal": {
                     "$type": "RuleCall",
                     "rule": {
-                      "$ref": "#/rules@230"
+                      "$ref": "#/rules@231"
                     },
                     "arguments": []
                   },
@@ -14529,7 +14798,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -14556,7 +14825,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   "terminal": {
                     "$type": "RuleCall",
                     "rule": {
-                      "$ref": "#/rules@230"
+                      "$ref": "#/rules@231"
                     },
                     "arguments": []
                   },
@@ -14578,7 +14847,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -14594,7 +14863,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -14610,7 +14879,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@37"
+                "$ref": "#/rules@38"
               },
               "arguments": []
             }
@@ -14622,7 +14891,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -14638,7 +14907,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -14659,7 +14928,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -14683,7 +14952,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -14710,7 +14979,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   "terminal": {
                     "$type": "RuleCall",
                     "rule": {
-                      "$ref": "#/rules@230"
+                      "$ref": "#/rules@231"
                     },
                     "arguments": []
                   },
@@ -14764,7 +15033,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -14780,7 +15049,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@71"
+                "$ref": "#/rules@72"
               },
               "arguments": []
             }
@@ -14793,9 +15062,60 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
     },
     {
       "$type": "ParserRule",
-      "name": "HandoffDeclaration",
+      "name": "AgentAttachment",
       "returnType": {
         "$ref": "#/interfaces@196"
+      },
+      "definition": {
+        "$type": "Group",
+        "elements": [
+          {
+            "$type": "Assignment",
+            "feature": "field",
+            "operator": "=",
+            "terminal": {
+              "$type": "RuleCall",
+              "rule": {
+                "$ref": "#/rules@230"
+              },
+              "arguments": []
+            }
+          },
+          {
+            "$type": "Keyword",
+            "value": "as"
+          },
+          {
+            "$type": "Assignment",
+            "feature": "asset",
+            "operator": "=",
+            "terminal": {
+              "$type": "CrossReference",
+              "type": {
+                "$ref": "#/interfaces@108"
+              },
+              "terminal": {
+                "$type": "RuleCall",
+                "rule": {
+                  "$ref": "#/rules@231"
+                },
+                "arguments": []
+              },
+              "deprecatedSyntax": false,
+              "isMulti": false
+            }
+          }
+        ]
+      },
+      "entry": false,
+      "fragment": false,
+      "parameters": []
+    },
+    {
+      "$type": "ParserRule",
+      "name": "HandoffDeclaration",
+      "returnType": {
+        "$ref": "#/interfaces@197"
       },
       "definition": {
         "$type": "Group",
@@ -14811,7 +15131,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -14830,7 +15150,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -14858,7 +15178,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -14882,7 +15202,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -14901,7 +15221,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@71"
+                "$ref": "#/rules@72"
               },
               "arguments": []
             }
@@ -14917,7 +15237,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -14936,7 +15256,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@229"
+                    "$ref": "#/rules@230"
                   },
                   "arguments": []
                 }
@@ -14958,7 +15278,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
       "$type": "ParserRule",
       "name": "ProcessDeclaration",
       "returnType": {
-        "$ref": "#/interfaces@197"
+        "$ref": "#/interfaces@198"
       },
       "definition": {
         "$type": "Group",
@@ -14974,7 +15294,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -14993,7 +15313,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -15015,7 +15335,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@151"
+                    "$ref": "#/rules@152"
                   },
                   "arguments": []
                 }
@@ -15034,7 +15354,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@151"
+                        "$ref": "#/rules@152"
                       },
                       "arguments": []
                     }
@@ -15067,7 +15387,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@230"
+                    "$ref": "#/rules@231"
                   },
                   "arguments": []
                 }
@@ -15086,7 +15406,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -15101,7 +15421,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@10"
+                    "$ref": "#/rules@11"
                   },
                   "arguments": []
                 }
@@ -15113,7 +15433,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@11"
+                    "$ref": "#/rules@12"
                   },
                   "arguments": []
                 }
@@ -15125,7 +15445,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@12"
+                    "$ref": "#/rules@13"
                   },
                   "arguments": []
                 }
@@ -15147,7 +15467,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
       "$type": "ParserRule",
       "name": "ProcessTransition",
       "returnType": {
-        "$ref": "#/interfaces@198"
+        "$ref": "#/interfaces@199"
       },
       "definition": {
         "$type": "Group",
@@ -15163,7 +15483,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -15179,7 +15499,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -15203,7 +15523,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   "terminal": {
                     "$type": "RuleCall",
                     "rule": {
-                      "$ref": "#/rules@230"
+                      "$ref": "#/rules@231"
                     },
                     "arguments": []
                   },
@@ -15228,7 +15548,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@71"
+                    "$ref": "#/rules@72"
                   },
                   "arguments": []
                 }
@@ -15255,7 +15575,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   "terminal": {
                     "$type": "RuleCall",
                     "rule": {
-                      "$ref": "#/rules@230"
+                      "$ref": "#/rules@231"
                     },
                     "arguments": []
                   },
@@ -15276,7 +15596,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
       "$type": "ParserRule",
       "name": "ProcessTimeout",
       "returnType": {
-        "$ref": "#/interfaces@199"
+        "$ref": "#/interfaces@200"
       },
       "definition": {
         "$type": "Group",
@@ -15292,7 +15612,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -15308,7 +15628,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@173"
+                "$ref": "#/rules@174"
               },
               "arguments": []
             }
@@ -15333,7 +15653,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -15352,7 +15672,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -15371,7 +15691,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
       "$type": "ParserRule",
       "name": "ProcessCompensation",
       "returnType": {
-        "$ref": "#/interfaces@200"
+        "$ref": "#/interfaces@201"
       },
       "definition": {
         "$type": "Group",
@@ -15392,7 +15712,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -15416,7 +15736,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -15434,7 +15754,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
       "$type": "ParserRule",
       "name": "ConsistencyDeclaration",
       "returnType": {
-        "$ref": "#/interfaces@201"
+        "$ref": "#/interfaces@202"
       },
       "definition": {
         "$type": "Group",
@@ -15450,7 +15770,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -15469,7 +15789,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -15497,7 +15817,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -15516,7 +15836,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@71"
+                "$ref": "#/rules@72"
               },
               "arguments": []
             }
@@ -15558,7 +15878,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@269"
+                "$ref": "#/rules@270"
               },
               "arguments": []
             }
@@ -15604,7 +15924,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -15623,7 +15943,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
       "$type": "ParserRule",
       "name": "SagaDeclaration",
       "returnType": {
-        "$ref": "#/interfaces@202"
+        "$ref": "#/interfaces@203"
       },
       "definition": {
         "$type": "Group",
@@ -15639,7 +15959,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -15658,7 +15978,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -15677,7 +15997,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@15"
+                "$ref": "#/rules@16"
               },
               "arguments": []
             },
@@ -15697,7 +16017,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
       "$type": "ParserRule",
       "name": "SagaStep",
       "returnType": {
-        "$ref": "#/interfaces@203"
+        "$ref": "#/interfaces@204"
       },
       "definition": {
         "$type": "Group",
@@ -15718,7 +16038,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -15742,7 +16062,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -15760,7 +16080,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
       "$type": "ParserRule",
       "name": "MigrationDeclaration",
       "returnType": {
-        "$ref": "#/interfaces@204"
+        "$ref": "#/interfaces@205"
       },
       "definition": {
         "$type": "Group",
@@ -15776,7 +16096,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -15795,7 +16115,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -15814,7 +16134,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -15830,7 +16150,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -15849,7 +16169,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@17"
+                    "$ref": "#/rules@18"
                   },
                   "arguments": []
                 }
@@ -15861,7 +16181,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@18"
+                    "$ref": "#/rules@19"
                   },
                   "arguments": []
                 }
@@ -15880,7 +16200,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@71"
+                        "$ref": "#/rules@72"
                       },
                       "arguments": []
                     }
@@ -15901,7 +16221,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -15920,7 +16240,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
       "$type": "ParserRule",
       "name": "MigrationAdd",
       "returnType": {
-        "$ref": "#/interfaces@205"
+        "$ref": "#/interfaces@206"
       },
       "definition": {
         "$type": "Group",
@@ -15941,7 +16261,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -15960,7 +16280,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -15976,7 +16296,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@43"
+                "$ref": "#/rules@44"
               },
               "arguments": []
             }
@@ -16001,7 +16321,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
       "$type": "ParserRule",
       "name": "MigrationBackfill",
       "returnType": {
-        "$ref": "#/interfaces@206"
+        "$ref": "#/interfaces@207"
       },
       "definition": {
         "$type": "Group",
@@ -16022,7 +16342,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -16041,7 +16361,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -16057,7 +16377,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@71"
+                "$ref": "#/rules@72"
               },
               "arguments": []
             }
@@ -16072,7 +16392,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
       "$type": "ParserRule",
       "name": "DeprecationDeclaration",
       "returnType": {
-        "$ref": "#/interfaces@207"
+        "$ref": "#/interfaces@208"
       },
       "definition": {
         "$type": "Group",
@@ -16088,7 +16408,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -16107,7 +16427,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -16135,7 +16455,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -16154,7 +16474,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -16175,7 +16495,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -16194,7 +16514,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -16210,7 +16530,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -16229,7 +16549,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
       "$type": "ParserRule",
       "name": "SyncDeclaration",
       "returnType": {
-        "$ref": "#/interfaces@208"
+        "$ref": "#/interfaces@209"
       },
       "definition": {
         "$type": "Group",
@@ -16245,7 +16565,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -16264,7 +16584,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -16292,7 +16612,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -16337,7 +16657,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -16358,7 +16678,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -16377,7 +16697,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -16399,7 +16719,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@229"
+                        "$ref": "#/rules@230"
                       },
                       "arguments": []
                     }
@@ -16420,7 +16740,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@21"
+                        "$ref": "#/rules@22"
                       },
                       "arguments": []
                     },
@@ -16450,7 +16770,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@269"
+                "$ref": "#/rules@270"
               },
               "arguments": []
             }
@@ -16470,7 +16790,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@71"
+                "$ref": "#/rules@72"
               },
               "arguments": []
             }
@@ -16489,7 +16809,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
       "$type": "ParserRule",
       "name": "SyncMergeField",
       "returnType": {
-        "$ref": "#/interfaces@209"
+        "$ref": "#/interfaces@210"
       },
       "definition": {
         "$type": "Group",
@@ -16505,7 +16825,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -16517,7 +16837,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -16532,7 +16852,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
       "$type": "ParserRule",
       "name": "CollaborationDeclaration",
       "returnType": {
-        "$ref": "#/interfaces@210"
+        "$ref": "#/interfaces@211"
       },
       "definition": {
         "$type": "Group",
@@ -16548,7 +16868,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -16567,7 +16887,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -16595,7 +16915,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -16614,7 +16934,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@23"
+                "$ref": "#/rules@24"
               },
               "arguments": []
             }
@@ -16630,7 +16950,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@23"
+                "$ref": "#/rules@24"
               },
               "arguments": []
             }
@@ -16650,7 +16970,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@269"
+                "$ref": "#/rules@270"
               },
               "arguments": []
             }
@@ -16670,7 +16990,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -16682,7 +17002,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -16703,7 +17023,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -16746,7 +17066,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
       "$type": "ParserRule",
       "name": "SpecDeclaration",
       "returnType": {
-        "$ref": "#/interfaces@211"
+        "$ref": "#/interfaces@212"
       },
       "definition": {
         "$type": "Group",
@@ -16762,7 +17082,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -16781,7 +17101,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -16804,7 +17124,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -16825,7 +17145,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -16848,7 +17168,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@71"
+                "$ref": "#/rules@72"
               },
               "arguments": []
             }
@@ -16871,7 +17191,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
       "$type": "ParserRule",
       "name": "SemanticTestDeclaration",
       "returnType": {
-        "$ref": "#/interfaces@212"
+        "$ref": "#/interfaces@213"
       },
       "definition": {
         "$type": "Group",
@@ -16887,7 +17207,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -16906,7 +17226,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -16925,7 +17245,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@26"
+                "$ref": "#/rules@27"
               },
               "arguments": []
             },
@@ -16953,13 +17273,6 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@27"
-            },
-            "arguments": []
-          },
-          {
-            "$type": "RuleCall",
-            "rule": {
               "$ref": "#/rules@28"
             },
             "arguments": []
@@ -16977,6 +17290,13 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "$ref": "#/rules@30"
             },
             "arguments": []
+          },
+          {
+            "$type": "RuleCall",
+            "rule": {
+              "$ref": "#/rules@31"
+            },
+            "arguments": []
           }
         ]
       },
@@ -16988,7 +17308,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
       "$type": "ParserRule",
       "name": "TestGivenStatement",
       "returnType": {
-        "$ref": "#/interfaces@213"
+        "$ref": "#/interfaces@214"
       },
       "definition": {
         "$type": "Group",
@@ -17004,7 +17324,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -17020,7 +17340,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -17039,7 +17359,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@84"
+                    "$ref": "#/rules@85"
                   },
                   "arguments": []
                 }
@@ -17058,7 +17378,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@84"
+                        "$ref": "#/rules@85"
                       },
                       "arguments": []
                     }
@@ -17083,7 +17403,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
       "$type": "ParserRule",
       "name": "TestWhenStatement",
       "returnType": {
-        "$ref": "#/interfaces@214"
+        "$ref": "#/interfaces@215"
       },
       "definition": {
         "$type": "Group",
@@ -17099,7 +17419,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -17115,7 +17435,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -17134,7 +17454,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@71"
+                    "$ref": "#/rules@72"
                   },
                   "arguments": []
                 }
@@ -17153,7 +17473,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@71"
+                        "$ref": "#/rules@72"
                       },
                       "arguments": []
                     }
@@ -17178,7 +17498,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
       "$type": "ParserRule",
       "name": "TestExpectStatement",
       "returnType": {
-        "$ref": "#/interfaces@215"
+        "$ref": "#/interfaces@216"
       },
       "definition": {
         "$type": "Group",
@@ -17194,7 +17514,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@71"
+                "$ref": "#/rules@72"
               },
               "arguments": []
             }
@@ -17209,7 +17529,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
       "$type": "ParserRule",
       "name": "TestEventExpectStatement",
       "returnType": {
-        "$ref": "#/interfaces@216"
+        "$ref": "#/interfaces@217"
       },
       "definition": {
         "$type": "Group",
@@ -17234,7 +17554,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -17253,7 +17573,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -17268,7 +17588,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
       "$type": "ParserRule",
       "name": "PropertyDeclaration",
       "returnType": {
-        "$ref": "#/interfaces@217"
+        "$ref": "#/interfaces@218"
       },
       "definition": {
         "$type": "Group",
@@ -17284,7 +17604,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -17303,7 +17623,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -17326,7 +17646,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -17338,7 +17658,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@269"
+                "$ref": "#/rules@270"
               },
               "arguments": []
             }
@@ -17354,7 +17674,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@269"
+                "$ref": "#/rules@270"
               },
               "arguments": []
             }
@@ -17375,7 +17695,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@71"
+                "$ref": "#/rules@72"
               },
               "arguments": []
             }
@@ -17394,7 +17714,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
       "$type": "ParserRule",
       "name": "ObserveDeclaration",
       "returnType": {
-        "$ref": "#/interfaces@218"
+        "$ref": "#/interfaces@219"
       },
       "definition": {
         "$type": "Group",
@@ -17410,7 +17730,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -17429,7 +17749,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -17452,7 +17772,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -17464,7 +17784,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@33"
+                "$ref": "#/rules@34"
               },
               "arguments": []
             },
@@ -17497,7 +17817,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@229"
+                    "$ref": "#/rules@230"
                   },
                   "arguments": []
                 }
@@ -17516,7 +17836,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@229"
+                        "$ref": "#/rules@230"
                       },
                       "arguments": []
                     }
@@ -17545,7 +17865,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@229"
+                    "$ref": "#/rules@230"
                   },
                   "arguments": []
                 }
@@ -17557,7 +17877,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@36"
+                    "$ref": "#/rules@37"
                   },
                   "arguments": []
                 }
@@ -17569,7 +17889,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@37"
+                    "$ref": "#/rules@38"
                   },
                   "arguments": []
                 }
@@ -17581,7 +17901,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@229"
+                    "$ref": "#/rules@230"
                   },
                   "arguments": []
                 },
@@ -17598,7 +17918,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@173"
+                    "$ref": "#/rules@174"
                   },
                   "arguments": []
                 }
@@ -17620,7 +17940,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
       "$type": "ParserRule",
       "name": "ObserveMetric",
       "returnType": {
-        "$ref": "#/interfaces@219"
+        "$ref": "#/interfaces@220"
       },
       "definition": {
         "$type": "Group",
@@ -17636,7 +17956,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -17655,7 +17975,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@229"
+                    "$ref": "#/rules@230"
                   },
                   "arguments": []
                 }
@@ -17699,7 +18019,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@229"
+                    "$ref": "#/rules@230"
                   },
                   "arguments": []
                 }
@@ -17718,7 +18038,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@229"
+                        "$ref": "#/rules@230"
                       },
                       "arguments": []
                     }
@@ -17739,7 +18059,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
       "$type": "ParserRule",
       "name": "PerformanceBudgetDeclaration",
       "returnType": {
-        "$ref": "#/interfaces@220"
+        "$ref": "#/interfaces@221"
       },
       "definition": {
         "$type": "Group",
@@ -17755,7 +18075,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -17774,7 +18094,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -17793,7 +18113,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@35"
+                "$ref": "#/rules@36"
               },
               "arguments": []
             },
@@ -17813,7 +18133,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
       "$type": "ParserRule",
       "name": "BudgetConstraint",
       "returnType": {
-        "$ref": "#/interfaces@221"
+        "$ref": "#/interfaces@222"
       },
       "definition": {
         "$type": "Group",
@@ -17825,7 +18145,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -17864,7 +18184,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@36"
+                "$ref": "#/rules@37"
               },
               "arguments": []
             }
@@ -17876,7 +18196,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@37"
+                "$ref": "#/rules@38"
               },
               "arguments": []
             }
@@ -17993,14 +18313,14 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@231"
+              "$ref": "#/rules@232"
             },
             "arguments": []
           },
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@269"
+              "$ref": "#/rules@270"
             },
             "arguments": []
           }
@@ -18026,7 +18346,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@269"
+                "$ref": "#/rules@270"
               },
               "arguments": []
             }
@@ -18075,7 +18395,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
       "$type": "ParserRule",
       "name": "ClassificationDeclaration",
       "returnType": {
-        "$ref": "#/interfaces@222"
+        "$ref": "#/interfaces@223"
       },
       "definition": {
         "$type": "Group",
@@ -18091,7 +18411,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -18110,7 +18430,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -18138,7 +18458,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -18157,7 +18477,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -18173,7 +18493,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -18189,7 +18509,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -18205,7 +18525,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@38"
+                "$ref": "#/rules@39"
               },
               "arguments": []
             }
@@ -18234,7 +18554,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@92"
+                "$ref": "#/rules@93"
               },
               "arguments": []
             }
@@ -18250,7 +18570,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@92"
+                "$ref": "#/rules@93"
               },
               "arguments": []
             }
@@ -18269,7 +18589,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
       "$type": "ParserRule",
       "name": "ConsentDeclaration",
       "returnType": {
-        "$ref": "#/interfaces@223"
+        "$ref": "#/interfaces@224"
       },
       "definition": {
         "$type": "Group",
@@ -18285,7 +18605,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -18304,7 +18624,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -18332,7 +18652,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -18351,7 +18671,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -18367,7 +18687,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@41"
+                "$ref": "#/rules@42"
               },
               "arguments": []
             }
@@ -18386,7 +18706,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@41"
+                    "$ref": "#/rules@42"
                   },
                   "arguments": []
                 }
@@ -18417,7 +18737,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
       "$type": "ParserRule",
       "name": "ConsentField",
       "returnType": {
-        "$ref": "#/interfaces@224"
+        "$ref": "#/interfaces@225"
       },
       "definition": {
         "$type": "Group",
@@ -18434,7 +18754,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -18453,7 +18773,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -18484,7 +18804,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -18503,7 +18823,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -18522,7 +18842,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@43"
+                "$ref": "#/rules@44"
               },
               "arguments": []
             }
@@ -18542,13 +18862,6 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
       "definition": {
         "$type": "Alternatives",
         "elements": [
-          {
-            "$type": "RuleCall",
-            "rule": {
-              "$ref": "#/rules@53"
-            },
-            "arguments": []
-          },
           {
             "$type": "RuleCall",
             "rule": {
@@ -18573,28 +18886,35 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@58"
+              "$ref": "#/rules@57"
             },
             "arguments": []
           },
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@44"
+              "$ref": "#/rules@59"
             },
             "arguments": []
           },
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@46"
+              "$ref": "#/rules@45"
             },
             "arguments": []
           },
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@52"
+              "$ref": "#/rules@47"
+            },
+            "arguments": []
+          },
+          {
+            "$type": "RuleCall",
+            "rule": {
+              "$ref": "#/rules@53"
             },
             "arguments": []
           }
@@ -18617,7 +18937,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
         "terminal": {
           "$type": "RuleCall",
           "rule": {
-            "$ref": "#/rules@45"
+            "$ref": "#/rules@46"
           },
           "arguments": []
         }
@@ -18679,20 +18999,6 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@47"
-            },
-            "arguments": []
-          },
-          {
-            "$type": "RuleCall",
-            "rule": {
-              "$ref": "#/rules@49"
-            },
-            "arguments": []
-          },
-          {
-            "$type": "RuleCall",
-            "rule": {
               "$ref": "#/rules@48"
             },
             "arguments": []
@@ -18707,7 +19013,21 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
+              "$ref": "#/rules@49"
+            },
+            "arguments": []
+          },
+          {
+            "$type": "RuleCall",
+            "rule": {
               "$ref": "#/rules@51"
+            },
+            "arguments": []
+          },
+          {
+            "$type": "RuleCall",
+            "rule": {
+              "$ref": "#/rules@52"
             },
             "arguments": []
           }
@@ -18730,7 +19050,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
         "terminal": {
           "$type": "RuleCall",
           "rule": {
-            "$ref": "#/rules@270"
+            "$ref": "#/rules@271"
           },
           "arguments": []
         }
@@ -18752,7 +19072,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
         "terminal": {
           "$type": "RuleCall",
           "rule": {
-            "$ref": "#/rules@269"
+            "$ref": "#/rules@270"
           },
           "arguments": []
         }
@@ -18774,7 +19094,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
         "terminal": {
           "$type": "RuleCall",
           "rule": {
-            "$ref": "#/rules@231"
+            "$ref": "#/rules@232"
           },
           "arguments": []
         }
@@ -18805,7 +19125,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@92"
+                "$ref": "#/rules@93"
               },
               "arguments": []
             }
@@ -18864,7 +19184,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           "terminal": {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@230"
+              "$ref": "#/rules@231"
             },
             "arguments": []
           },
@@ -18900,7 +19220,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@43"
+                "$ref": "#/rules@44"
               },
               "arguments": []
             }
@@ -18939,7 +19259,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@43"
+                "$ref": "#/rules@44"
               },
               "arguments": []
             }
@@ -18983,7 +19303,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -19025,7 +19345,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@57"
+                "$ref": "#/rules@58"
               },
               "arguments": []
             },
@@ -19057,7 +19377,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -19073,7 +19393,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@43"
+                "$ref": "#/rules@44"
               },
               "arguments": []
             }
@@ -19108,7 +19428,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@43"
+                "$ref": "#/rules@44"
               },
               "arguments": []
             }
@@ -19124,7 +19444,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@43"
+                "$ref": "#/rules@44"
               },
               "arguments": []
             }
@@ -19143,7 +19463,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@43"
+                    "$ref": "#/rules@44"
                   },
                   "arguments": []
                 }
@@ -19181,7 +19501,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -19200,7 +19520,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -19219,7 +19539,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@61"
+                "$ref": "#/rules@62"
               },
               "arguments": []
             },
@@ -19255,7 +19575,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -19274,7 +19594,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -19301,7 +19621,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   "terminal": {
                     "$type": "RuleCall",
                     "rule": {
-                      "$ref": "#/rules@230"
+                      "$ref": "#/rules@231"
                     },
                     "arguments": []
                   },
@@ -19328,7 +19648,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                       "terminal": {
                         "$type": "RuleCall",
                         "rule": {
-                          "$ref": "#/rules@230"
+                          "$ref": "#/rules@231"
                         },
                         "arguments": []
                       },
@@ -19353,7 +19673,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@61"
+                "$ref": "#/rules@62"
               },
               "arguments": []
             },
@@ -19385,7 +19705,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -19401,7 +19721,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@43"
+                "$ref": "#/rules@44"
               },
               "arguments": []
             }
@@ -19430,7 +19750,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -19464,7 +19784,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -19483,7 +19803,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -19511,7 +19831,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -19535,7 +19855,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -19554,7 +19874,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -19573,7 +19893,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@229"
+                    "$ref": "#/rules@230"
                   },
                   "arguments": []
                 }
@@ -19630,7 +19950,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   "terminal": {
                     "$type": "RuleCall",
                     "rule": {
-                      "$ref": "#/rules@230"
+                      "$ref": "#/rules@231"
                     },
                     "arguments": []
                   },
@@ -19681,7 +20001,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -19700,7 +20020,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -19728,7 +20048,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -19750,7 +20070,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@229"
+                    "$ref": "#/rules@230"
                   },
                   "arguments": []
                 }
@@ -19775,7 +20095,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@64"
+                        "$ref": "#/rules@65"
                       },
                       "arguments": []
                     }
@@ -19787,7 +20107,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@269"
+                        "$ref": "#/rules@270"
                       },
                       "arguments": []
                     }
@@ -19808,7 +20128,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@71"
+                        "$ref": "#/rules@72"
                       },
                       "arguments": []
                     }
@@ -19828,7 +20148,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -19892,7 +20212,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -19911,7 +20231,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -19936,7 +20256,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@66"
+                        "$ref": "#/rules@67"
                       },
                       "arguments": []
                     }
@@ -19955,7 +20275,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                         "terminal": {
                           "$type": "RuleCall",
                           "rule": {
-                            "$ref": "#/rules@66"
+                            "$ref": "#/rules@67"
                           },
                           "arguments": []
                         }
@@ -19987,7 +20307,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@67"
+                    "$ref": "#/rules@68"
                   },
                   "arguments": []
                 }
@@ -20006,7 +20326,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@127"
+                "$ref": "#/rules@128"
               },
               "arguments": []
             },
@@ -20041,7 +20361,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   "terminal": {
                     "$type": "RuleCall",
                     "rule": {
-                      "$ref": "#/rules@230"
+                      "$ref": "#/rules@231"
                     },
                     "arguments": []
                   },
@@ -20068,7 +20388,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                       "terminal": {
                         "$type": "RuleCall",
                         "rule": {
-                          "$ref": "#/rules@230"
+                          "$ref": "#/rules@231"
                         },
                         "arguments": []
                       },
@@ -20098,7 +20418,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -20120,7 +20440,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@229"
+                    "$ref": "#/rules@230"
                   },
                   "arguments": []
                 }
@@ -20135,7 +20455,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@68"
+                "$ref": "#/rules@69"
               },
               "arguments": []
             },
@@ -20155,7 +20475,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@71"
+                    "$ref": "#/rules@72"
                   },
                   "arguments": []
                 }
@@ -20181,7 +20501,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@71"
+                    "$ref": "#/rules@72"
                   },
                   "arguments": []
                 }
@@ -20200,7 +20520,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@71"
+                        "$ref": "#/rules@72"
                       },
                       "arguments": []
                     }
@@ -20229,7 +20549,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@69"
+                    "$ref": "#/rules@70"
                   },
                   "arguments": []
                 }
@@ -20248,7 +20568,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@69"
+                        "$ref": "#/rules@70"
                       },
                       "arguments": []
                     }
@@ -20273,7 +20593,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@71"
+                    "$ref": "#/rules@72"
                   },
                   "arguments": []
                 }
@@ -20295,7 +20615,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@71"
+                    "$ref": "#/rules@72"
                   },
                   "arguments": []
                 }
@@ -20320,7 +20640,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@229"
+                        "$ref": "#/rules@230"
                       },
                       "arguments": []
                     }
@@ -20339,7 +20659,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                         "terminal": {
                           "$type": "RuleCall",
                           "rule": {
-                            "$ref": "#/rules@229"
+                            "$ref": "#/rules@230"
                           },
                           "arguments": []
                         }
@@ -20367,7 +20687,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@70"
+                        "$ref": "#/rules@71"
                       },
                       "arguments": []
                     },
@@ -20407,7 +20727,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -20423,7 +20743,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@43"
+                "$ref": "#/rules@44"
               },
               "arguments": []
             }
@@ -20442,7 +20762,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@86"
+                    "$ref": "#/rules@87"
                   },
                   "arguments": []
                 }
@@ -20502,7 +20822,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@43"
+                "$ref": "#/rules@44"
               },
               "arguments": []
             }
@@ -20537,7 +20857,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@226"
+                "$ref": "#/rules@227"
               },
               "arguments": []
             }
@@ -20553,7 +20873,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -20590,7 +20910,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@71"
+                "$ref": "#/rules@72"
               },
               "arguments": []
             }
@@ -20635,7 +20955,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -20651,7 +20971,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@71"
+                "$ref": "#/rules@72"
               },
               "arguments": []
             }
@@ -20671,7 +20991,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
       "definition": {
         "$type": "RuleCall",
         "rule": {
-          "$ref": "#/rules@72"
+          "$ref": "#/rules@73"
         },
         "arguments": []
       },
@@ -20682,63 +21002,6 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
     {
       "$type": "ParserRule",
       "name": "OrExpression",
-      "returnType": {
-        "$ref": "#/types@8"
-      },
-      "definition": {
-        "$type": "Group",
-        "elements": [
-          {
-            "$type": "RuleCall",
-            "rule": {
-              "$ref": "#/rules@73"
-            },
-            "arguments": []
-          },
-          {
-            "$type": "Group",
-            "elements": [
-              {
-                "$type": "Action",
-                "type": {
-                  "$ref": "#/interfaces@35"
-                },
-                "feature": "left",
-                "operator": "="
-              },
-              {
-                "$type": "Assignment",
-                "feature": "operator",
-                "operator": "=",
-                "terminal": {
-                  "$type": "Keyword",
-                  "value": "or"
-                }
-              },
-              {
-                "$type": "Assignment",
-                "feature": "right",
-                "operator": "=",
-                "terminal": {
-                  "$type": "RuleCall",
-                  "rule": {
-                    "$ref": "#/rules@73"
-                  },
-                  "arguments": []
-                }
-              }
-            ],
-            "cardinality": "*"
-          }
-        ]
-      },
-      "entry": false,
-      "fragment": false,
-      "parameters": []
-    },
-    {
-      "$type": "ParserRule",
-      "name": "AndExpression",
       "returnType": {
         "$ref": "#/types@8"
       },
@@ -20769,7 +21032,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "operator": "=",
                 "terminal": {
                   "$type": "Keyword",
-                  "value": "and"
+                  "value": "or"
                 }
               },
               {
@@ -20795,7 +21058,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
     },
     {
       "$type": "ParserRule",
-      "name": "ComparisonExpression",
+      "name": "AndExpression",
       "returnType": {
         "$ref": "#/types@8"
       },
@@ -20806,6 +21069,63 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "$type": "RuleCall",
             "rule": {
               "$ref": "#/rules@75"
+            },
+            "arguments": []
+          },
+          {
+            "$type": "Group",
+            "elements": [
+              {
+                "$type": "Action",
+                "type": {
+                  "$ref": "#/interfaces@35"
+                },
+                "feature": "left",
+                "operator": "="
+              },
+              {
+                "$type": "Assignment",
+                "feature": "operator",
+                "operator": "=",
+                "terminal": {
+                  "$type": "Keyword",
+                  "value": "and"
+                }
+              },
+              {
+                "$type": "Assignment",
+                "feature": "right",
+                "operator": "=",
+                "terminal": {
+                  "$type": "RuleCall",
+                  "rule": {
+                    "$ref": "#/rules@75"
+                  },
+                  "arguments": []
+                }
+              }
+            ],
+            "cardinality": "*"
+          }
+        ]
+      },
+      "entry": false,
+      "fragment": false,
+      "parameters": []
+    },
+    {
+      "$type": "ParserRule",
+      "name": "ComparisonExpression",
+      "returnType": {
+        "$ref": "#/types@8"
+      },
+      "definition": {
+        "$type": "Group",
+        "elements": [
+          {
+            "$type": "RuleCall",
+            "rule": {
+              "$ref": "#/rules@76"
             },
             "arguments": []
           },
@@ -20873,7 +21193,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@75"
+                    "$ref": "#/rules@76"
                   },
                   "arguments": []
                 }
@@ -20899,7 +21219,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@76"
+              "$ref": "#/rules@77"
             },
             "arguments": []
           },
@@ -20939,7 +21259,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@76"
+                    "$ref": "#/rules@77"
                   },
                   "arguments": []
                 }
@@ -20965,7 +21285,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@77"
+              "$ref": "#/rules@78"
             },
             "arguments": []
           },
@@ -21005,7 +21325,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@77"
+                    "$ref": "#/rules@78"
                   },
                   "arguments": []
                 }
@@ -21062,7 +21382,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@77"
+                    "$ref": "#/rules@78"
                   },
                   "arguments": []
                 }
@@ -21072,7 +21392,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@78"
+              "$ref": "#/rules@79"
             },
             "arguments": []
           }
@@ -21094,14 +21414,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@79"
-            },
-            "arguments": []
-          },
-          {
-            "$type": "RuleCall",
-            "rule": {
-              "$ref": "#/rules@81"
+              "$ref": "#/rules@80"
             },
             "arguments": []
           },
@@ -21122,7 +21435,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@85"
+              "$ref": "#/rules@84"
             },
             "arguments": []
           },
@@ -21136,7 +21449,14 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@226"
+              "$ref": "#/rules@87"
+            },
+            "arguments": []
+          },
+          {
+            "$type": "RuleCall",
+            "rule": {
+              "$ref": "#/rules@227"
             },
             "arguments": []
           },
@@ -21150,7 +21470,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@71"
+                  "$ref": "#/rules@72"
                 },
                 "arguments": []
               },
@@ -21222,7 +21542,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@71"
+                        "$ref": "#/rules@72"
                       },
                       "arguments": []
                     }
@@ -21240,7 +21560,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@226"
+                    "$ref": "#/rules@227"
                   },
                   "arguments": []
                 }
@@ -21314,7 +21634,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   "terminal": {
                     "$type": "RuleCall",
                     "rule": {
-                      "$ref": "#/rules@230"
+                      "$ref": "#/rules@231"
                     },
                     "arguments": []
                   },
@@ -21329,7 +21649,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@80"
+                    "$ref": "#/rules@81"
                   },
                   "arguments": []
                 }
@@ -21357,7 +21677,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                       "terminal": {
                         "$type": "RuleCall",
                         "rule": {
-                          "$ref": "#/rules@230"
+                          "$ref": "#/rules@231"
                         },
                         "arguments": []
                       },
@@ -21376,7 +21696,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@229"
+                        "$ref": "#/rules@230"
                       },
                       "arguments": []
                     }
@@ -21399,7 +21719,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@71"
+                    "$ref": "#/rules@72"
                   },
                   "arguments": []
                 }
@@ -21418,7 +21738,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@71"
+                        "$ref": "#/rules@72"
                       },
                       "arguments": []
                     }
@@ -21459,7 +21779,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@71"
+                "$ref": "#/rules@72"
               },
               "arguments": []
             }
@@ -21475,7 +21795,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@71"
+                "$ref": "#/rules@72"
               },
               "arguments": []
             }
@@ -21491,7 +21811,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@71"
+                "$ref": "#/rules@72"
               },
               "arguments": []
             }
@@ -21526,7 +21846,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@84"
+                "$ref": "#/rules@85"
               },
               "arguments": []
             },
@@ -21558,7 +21878,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -21574,7 +21894,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@71"
+                "$ref": "#/rules@72"
               },
               "arguments": []
             }
@@ -21608,7 +21928,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@71"
+                    "$ref": "#/rules@72"
                   },
                   "arguments": []
                 }
@@ -21627,7 +21947,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@71"
+                        "$ref": "#/rules@72"
                       },
                       "arguments": []
                     }
@@ -21660,20 +21980,6 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@87"
-            },
-            "arguments": []
-          },
-          {
-            "$type": "RuleCall",
-            "rule": {
-              "$ref": "#/rules@89"
-            },
-            "arguments": []
-          },
-          {
-            "$type": "RuleCall",
-            "rule": {
               "$ref": "#/rules@88"
             },
             "arguments": []
@@ -21688,7 +21994,21 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
+              "$ref": "#/rules@89"
+            },
+            "arguments": []
+          },
+          {
+            "$type": "RuleCall",
+            "rule": {
               "$ref": "#/rules@91"
+            },
+            "arguments": []
+          },
+          {
+            "$type": "RuleCall",
+            "rule": {
+              "$ref": "#/rules@92"
             },
             "arguments": []
           }
@@ -21711,7 +22031,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
         "terminal": {
           "$type": "RuleCall",
           "rule": {
-            "$ref": "#/rules@270"
+            "$ref": "#/rules@271"
           },
           "arguments": []
         }
@@ -21733,7 +22053,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
         "terminal": {
           "$type": "RuleCall",
           "rule": {
-            "$ref": "#/rules@269"
+            "$ref": "#/rules@270"
           },
           "arguments": []
         }
@@ -21755,7 +22075,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
         "terminal": {
           "$type": "RuleCall",
           "rule": {
-            "$ref": "#/rules@231"
+            "$ref": "#/rules@232"
           },
           "arguments": []
         }
@@ -21786,7 +22106,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@92"
+                "$ref": "#/rules@93"
               },
               "arguments": []
             }
@@ -21868,7 +22188,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -21887,7 +22207,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -21912,7 +22232,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@94"
+                        "$ref": "#/rules@95"
                       },
                       "arguments": []
                     }
@@ -21931,7 +22251,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                         "terminal": {
                           "$type": "RuleCall",
                           "rule": {
-                            "$ref": "#/rules@94"
+                            "$ref": "#/rules@95"
                           },
                           "arguments": []
                         }
@@ -21963,7 +22283,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@43"
+                    "$ref": "#/rules@44"
                   },
                   "arguments": []
                 }
@@ -22004,7 +22324,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   "terminal": {
                     "$type": "RuleCall",
                     "rule": {
-                      "$ref": "#/rules@230"
+                      "$ref": "#/rules@231"
                     },
                     "arguments": []
                   },
@@ -22031,7 +22351,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                       "terminal": {
                         "$type": "RuleCall",
                         "rule": {
-                          "$ref": "#/rules@230"
+                          "$ref": "#/rules@231"
                         },
                         "arguments": []
                       },
@@ -22071,7 +22391,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@95"
+                        "$ref": "#/rules@96"
                       },
                       "arguments": []
                     },
@@ -22102,7 +22422,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                       "terminal": {
                         "$type": "RuleCall",
                         "rule": {
-                          "$ref": "#/rules@230"
+                          "$ref": "#/rules@231"
                         },
                         "arguments": []
                       },
@@ -22121,7 +22441,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@230"
+                        "$ref": "#/rules@231"
                       },
                       "arguments": []
                     }
@@ -22129,19 +22449,6 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   {
                     "$type": "Assignment",
                     "feature": "inputs",
-                    "operator": "+=",
-                    "terminal": {
-                      "$type": "RuleCall",
-                      "rule": {
-                        "$ref": "#/rules@107"
-                      },
-                      "arguments": []
-                    },
-                    "cardinality": "+"
-                  },
-                  {
-                    "$type": "Assignment",
-                    "feature": "assignments",
                     "operator": "+=",
                     "terminal": {
                       "$type": "RuleCall",
@@ -22154,12 +22461,25 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   },
                   {
                     "$type": "Assignment",
-                    "feature": "emissions",
+                    "feature": "assignments",
                     "operator": "+=",
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
                         "$ref": "#/rules@109"
+                      },
+                      "arguments": []
+                    },
+                    "cardinality": "+"
+                  },
+                  {
+                    "$type": "Assignment",
+                    "feature": "emissions",
+                    "operator": "+=",
+                    "terminal": {
+                      "$type": "RuleCall",
+                      "rule": {
+                        "$ref": "#/rules@110"
                       },
                       "arguments": []
                     },
@@ -22195,7 +22515,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -22211,7 +22531,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@43"
+                "$ref": "#/rules@44"
               },
               "arguments": []
             }
@@ -22234,13 +22554,6 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@96"
-            },
-            "arguments": []
-          },
-          {
-            "$type": "RuleCall",
-            "rule": {
               "$ref": "#/rules@97"
             },
             "arguments": []
@@ -22248,7 +22561,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@99"
+              "$ref": "#/rules@98"
             },
             "arguments": []
           },
@@ -22300,6 +22613,13 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "$ref": "#/rules@106"
             },
             "arguments": []
+          },
+          {
+            "$type": "RuleCall",
+            "rule": {
+              "$ref": "#/rules@107"
+            },
+            "arguments": []
           }
         ]
       },
@@ -22327,7 +22647,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -22343,7 +22663,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@98"
+                "$ref": "#/rules@99"
               },
               "arguments": []
             }
@@ -22374,7 +22694,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@71"
+                "$ref": "#/rules@72"
               },
               "arguments": []
             }
@@ -22390,7 +22710,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@95"
+                "$ref": "#/rules@96"
               },
               "arguments": []
             },
@@ -22418,7 +22738,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@95"
+                    "$ref": "#/rules@96"
                   },
                   "arguments": []
                 },
@@ -22449,13 +22769,6 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@99"
-            },
-            "arguments": []
-          },
-          {
-            "$type": "RuleCall",
-            "rule": {
               "$ref": "#/rules@100"
             },
             "arguments": []
@@ -22463,14 +22776,21 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@104"
+              "$ref": "#/rules@101"
             },
             "arguments": []
           },
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@71"
+              "$ref": "#/rules@105"
+            },
+            "arguments": []
+          },
+          {
+            "$type": "RuleCall",
+            "rule": {
+              "$ref": "#/rules@72"
             },
             "arguments": []
           }
@@ -22505,7 +22825,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -22527,7 +22847,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@71"
+                    "$ref": "#/rules@72"
                   },
                   "arguments": []
                 }
@@ -22546,7 +22866,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@71"
+                        "$ref": "#/rules@72"
                       },
                       "arguments": []
                     }
@@ -22592,7 +22912,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -22611,7 +22931,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@84"
+                "$ref": "#/rules@85"
               },
               "arguments": []
             },
@@ -22652,7 +22972,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -22671,7 +22991,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@71"
+                "$ref": "#/rules@72"
               },
               "arguments": []
             }
@@ -22687,7 +23007,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@84"
+                "$ref": "#/rules@85"
               },
               "arguments": []
             },
@@ -22728,7 +23048,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -22747,7 +23067,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@71"
+                "$ref": "#/rules@72"
               },
               "arguments": []
             }
@@ -22778,7 +23098,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@71"
+                "$ref": "#/rules@72"
               },
               "arguments": []
             }
@@ -22794,7 +23114,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -22830,7 +23150,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -22849,7 +23169,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -22865,7 +23185,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@84"
+                "$ref": "#/rules@85"
               },
               "arguments": []
             },
@@ -22906,7 +23226,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -22925,7 +23245,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@84"
+                "$ref": "#/rules@85"
               },
               "arguments": []
             },
@@ -22961,7 +23281,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@71"
+                "$ref": "#/rules@72"
               },
               "arguments": []
             }
@@ -22992,7 +23312,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -23008,7 +23328,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@43"
+                "$ref": "#/rules@44"
               },
               "arguments": []
             }
@@ -23049,7 +23369,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -23065,7 +23385,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -23101,7 +23421,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -23120,7 +23440,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@110"
+                "$ref": "#/rules@111"
               },
               "arguments": []
             },
@@ -23152,7 +23472,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -23168,7 +23488,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -23199,7 +23519,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -23218,7 +23538,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -23246,7 +23566,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -23270,7 +23590,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -23297,7 +23617,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   "terminal": {
                     "$type": "RuleCall",
                     "rule": {
-                      "$ref": "#/rules@230"
+                      "$ref": "#/rules@231"
                     },
                     "arguments": []
                   },
@@ -23338,7 +23658,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -23357,7 +23677,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -23385,7 +23705,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -23423,7 +23743,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -23442,7 +23762,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -23470,7 +23790,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -23494,7 +23814,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -23521,7 +23841,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   "terminal": {
                     "$type": "RuleCall",
                     "rule": {
-                      "$ref": "#/rules@230"
+                      "$ref": "#/rules@231"
                     },
                     "arguments": []
                   },
@@ -23562,7 +23882,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -23581,7 +23901,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -23609,7 +23929,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -23624,7 +23944,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@115"
+                "$ref": "#/rules@116"
               },
               "arguments": []
             },
@@ -23660,7 +23980,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -23676,7 +23996,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@43"
+                "$ref": "#/rules@44"
               },
               "arguments": []
             }
@@ -23707,7 +24027,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -23726,7 +24046,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -23760,7 +24080,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                       "terminal": {
                         "$type": "RuleCall",
                         "rule": {
-                          "$ref": "#/rules@230"
+                          "$ref": "#/rules@231"
                         },
                         "arguments": []
                       },
@@ -23779,7 +24099,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@229"
+                        "$ref": "#/rules@230"
                       },
                       "arguments": []
                     }
@@ -23818,7 +24138,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                       "terminal": {
                         "$type": "RuleCall",
                         "rule": {
-                          "$ref": "#/rules@230"
+                          "$ref": "#/rules@231"
                         },
                         "arguments": []
                       },
@@ -23837,7 +24157,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@71"
+                        "$ref": "#/rules@72"
                       },
                       "arguments": []
                     }
@@ -23862,7 +24182,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -23889,7 +24209,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   "terminal": {
                     "$type": "RuleCall",
                     "rule": {
-                      "$ref": "#/rules@230"
+                      "$ref": "#/rules@231"
                     },
                     "arguments": []
                   },
@@ -23930,7 +24250,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -23949,7 +24269,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -23977,7 +24297,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -24001,7 +24321,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -24028,7 +24348,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   "terminal": {
                     "$type": "RuleCall",
                     "rule": {
-                      "$ref": "#/rules@230"
+                      "$ref": "#/rules@231"
                     },
                     "arguments": []
                   },
@@ -24069,7 +24389,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -24088,7 +24408,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -24119,7 +24439,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   "terminal": {
                     "$type": "RuleCall",
                     "rule": {
-                      "$ref": "#/rules@230"
+                      "$ref": "#/rules@231"
                     },
                     "arguments": []
                   },
@@ -24146,7 +24466,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -24173,7 +24493,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   "terminal": {
                     "$type": "RuleCall",
                     "rule": {
-                      "$ref": "#/rules@230"
+                      "$ref": "#/rules@231"
                     },
                     "arguments": []
                   },
@@ -24195,7 +24515,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@134"
+                "$ref": "#/rules@135"
               },
               "arguments": []
             }
@@ -24230,7 +24550,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -24249,7 +24569,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -24283,7 +24603,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@270"
+                        "$ref": "#/rules@271"
                       },
                       "arguments": []
                     }
@@ -24312,7 +24632,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                         "terminal": {
                           "$type": "RuleCall",
                           "rule": {
-                            "$ref": "#/rules@270"
+                            "$ref": "#/rules@271"
                           },
                           "arguments": []
                         }
@@ -24324,7 +24644,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                         "terminal": {
                           "$type": "RuleCall",
                           "rule": {
-                            "$ref": "#/rules@173"
+                            "$ref": "#/rules@174"
                           },
                           "arguments": []
                         }
@@ -24342,7 +24662,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@130"
+                "$ref": "#/rules@131"
               },
               "arguments": []
             },
@@ -24364,7 +24684,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -24402,7 +24722,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -24421,7 +24741,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -24487,7 +24807,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -24509,7 +24829,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@230"
+                    "$ref": "#/rules@231"
                   },
                   "arguments": []
                 }
@@ -24528,7 +24848,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@230"
+                        "$ref": "#/rules@231"
                       },
                       "arguments": []
                     }
@@ -24556,7 +24876,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@270"
+                        "$ref": "#/rules@271"
                       },
                       "arguments": []
                     }
@@ -24586,7 +24906,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@173"
+                        "$ref": "#/rules@174"
                       },
                       "arguments": []
                     }
@@ -24598,7 +24918,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@269"
+                        "$ref": "#/rules@270"
                       },
                       "arguments": []
                     }
@@ -24634,7 +24954,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -24653,7 +24973,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -24705,7 +25025,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -24717,7 +25037,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@269"
+                    "$ref": "#/rules@270"
                   },
                   "arguments": []
                 }
@@ -24764,7 +25084,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@122"
+                    "$ref": "#/rules@123"
                   },
                   "arguments": []
                 }
@@ -24783,7 +25103,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@269"
+                "$ref": "#/rules@270"
               },
               "arguments": []
             }
@@ -24866,7 +25186,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -24885,7 +25205,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -24897,7 +25217,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@269"
+                    "$ref": "#/rules@270"
                   },
                   "arguments": []
                 }
@@ -24956,7 +25276,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -24975,7 +25295,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -24998,7 +25318,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -25014,7 +25334,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -25033,7 +25353,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -25071,7 +25391,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -25090,7 +25410,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -25109,7 +25429,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -25125,7 +25445,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@125"
+                "$ref": "#/rules@126"
               },
               "arguments": []
             },
@@ -25157,7 +25477,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -25173,7 +25493,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -25204,7 +25524,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -25223,7 +25543,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -25249,7 +25569,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -25271,7 +25591,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -25329,7 +25649,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@270"
+                        "$ref": "#/rules@271"
                       },
                       "arguments": []
                     }
@@ -25350,7 +25670,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@270"
+                        "$ref": "#/rules@271"
                       },
                       "arguments": []
                     }
@@ -25371,7 +25691,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@270"
+                        "$ref": "#/rules@271"
                       },
                       "arguments": []
                     }
@@ -25478,7 +25798,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                       "terminal": {
                         "$type": "RuleCall",
                         "rule": {
-                          "$ref": "#/rules@230"
+                          "$ref": "#/rules@231"
                         },
                         "arguments": []
                       },
@@ -25505,7 +25825,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                           "terminal": {
                             "$type": "RuleCall",
                             "rule": {
-                              "$ref": "#/rules@230"
+                              "$ref": "#/rules@231"
                             },
                             "arguments": []
                           },
@@ -25551,7 +25871,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -25570,7 +25890,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -25598,7 +25918,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -25617,7 +25937,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@269"
+                "$ref": "#/rules@270"
               },
               "arguments": []
             }
@@ -25664,14 +25984,14 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@270"
+              "$ref": "#/rules@271"
             },
             "arguments": []
           },
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@230"
+              "$ref": "#/rules@231"
             },
             "arguments": []
           }
@@ -25693,13 +26013,6 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@131"
-            },
-            "arguments": []
-          },
-          {
-            "$type": "RuleCall",
-            "rule": {
               "$ref": "#/rules@132"
             },
             "arguments": []
@@ -25708,6 +26021,13 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "$type": "RuleCall",
             "rule": {
               "$ref": "#/rules@133"
+            },
+            "arguments": []
+          },
+          {
+            "$type": "RuleCall",
+            "rule": {
+              "$ref": "#/rules@134"
             },
             "arguments": []
           }
@@ -25737,7 +26057,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -25867,7 +26187,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -25886,7 +26206,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -25917,7 +26237,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   "terminal": {
                     "$type": "RuleCall",
                     "rule": {
-                      "$ref": "#/rules@230"
+                      "$ref": "#/rules@231"
                     },
                     "arguments": []
                   },
@@ -25932,7 +26252,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -25946,7 +26266,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@136"
+                "$ref": "#/rules@137"
               },
               "arguments": []
             },
@@ -25963,7 +26283,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@269"
+                "$ref": "#/rules@270"
               },
               "arguments": []
             }
@@ -25979,7 +26299,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@187"
+                "$ref": "#/rules@188"
               },
               "arguments": []
             }
@@ -26019,7 +26339,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -26038,7 +26358,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -26057,7 +26377,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@84"
+                    "$ref": "#/rules@85"
                   },
                   "arguments": []
                 },
@@ -26096,7 +26416,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -26115,7 +26435,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -26134,7 +26454,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@138"
+                "$ref": "#/rules@139"
               },
               "arguments": []
             },
@@ -26170,7 +26490,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -26192,7 +26512,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@151"
+                        "$ref": "#/rules@152"
                       },
                       "arguments": []
                     }
@@ -26211,7 +26531,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                         "terminal": {
                           "$type": "RuleCall",
                           "rule": {
-                            "$ref": "#/rules@151"
+                            "$ref": "#/rules@152"
                           },
                           "arguments": []
                         }
@@ -26237,7 +26557,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@43"
+                    "$ref": "#/rules@44"
                   },
                   "arguments": []
                 }
@@ -26271,7 +26591,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -26290,7 +26610,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -26329,7 +26649,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                       "terminal": {
                         "$type": "RuleCall",
                         "rule": {
-                          "$ref": "#/rules@230"
+                          "$ref": "#/rules@231"
                         },
                         "arguments": []
                       },
@@ -26356,7 +26676,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                           "terminal": {
                             "$type": "RuleCall",
                             "rule": {
-                              "$ref": "#/rules@230"
+                              "$ref": "#/rules@231"
                             },
                             "arguments": []
                           },
@@ -26391,7 +26711,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@129"
+                        "$ref": "#/rules@130"
                       },
                       "arguments": []
                     }
@@ -26410,7 +26730,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                         "terminal": {
                           "$type": "RuleCall",
                           "rule": {
-                            "$ref": "#/rules@129"
+                            "$ref": "#/rules@130"
                           },
                           "arguments": []
                         }
@@ -26429,7 +26749,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@129"
+                        "$ref": "#/rules@130"
                       },
                       "arguments": []
                     }
@@ -26445,7 +26765,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@269"
+                        "$ref": "#/rules@270"
                       },
                       "arguments": []
                     }
@@ -26461,7 +26781,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@187"
+                        "$ref": "#/rules@188"
                       },
                       "arguments": []
                     }
@@ -26477,7 +26797,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@269"
+                        "$ref": "#/rules@270"
                       },
                       "arguments": []
                     }
@@ -26548,7 +26868,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                       "terminal": {
                         "$type": "RuleCall",
                         "rule": {
-                          "$ref": "#/rules@230"
+                          "$ref": "#/rules@231"
                         },
                         "arguments": []
                       },
@@ -26575,7 +26895,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                           "terminal": {
                             "$type": "RuleCall",
                             "rule": {
-                              "$ref": "#/rules@230"
+                              "$ref": "#/rules@231"
                             },
                             "arguments": []
                           },
@@ -26610,7 +26930,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@129"
+                        "$ref": "#/rules@130"
                       },
                       "arguments": []
                     }
@@ -26629,7 +26949,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                         "terminal": {
                           "$type": "RuleCall",
                           "rule": {
-                            "$ref": "#/rules@129"
+                            "$ref": "#/rules@130"
                           },
                           "arguments": []
                         }
@@ -26648,7 +26968,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@269"
+                        "$ref": "#/rules@270"
                       },
                       "arguments": []
                     }
@@ -26687,7 +27007,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                       "terminal": {
                         "$type": "RuleCall",
                         "rule": {
-                          "$ref": "#/rules@230"
+                          "$ref": "#/rules@231"
                         },
                         "arguments": []
                       },
@@ -26706,7 +27026,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@230"
+                        "$ref": "#/rules@231"
                       },
                       "arguments": []
                     }
@@ -26745,7 +27065,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -26764,7 +27084,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -26792,7 +27112,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -26819,7 +27139,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   "terminal": {
                     "$type": "RuleCall",
                     "rule": {
-                      "$ref": "#/rules@230"
+                      "$ref": "#/rules@231"
                     },
                     "arguments": []
                   },
@@ -26862,7 +27182,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -26878,7 +27198,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@269"
+                "$ref": "#/rules@270"
               },
               "arguments": []
             }
@@ -26923,7 +27243,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@229"
+                    "$ref": "#/rules@230"
                   },
                   "arguments": []
                 }
@@ -26950,7 +27270,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@229"
+                        "$ref": "#/rules@230"
                       },
                       "arguments": []
                     }
@@ -27063,7 +27383,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -27082,7 +27402,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -27110,7 +27430,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -27129,7 +27449,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -27141,7 +27461,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@142"
+                "$ref": "#/rules@143"
               },
               "arguments": []
             },
@@ -27166,7 +27486,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   "terminal": {
                     "$type": "RuleCall",
                     "rule": {
-                      "$ref": "#/rules@230"
+                      "$ref": "#/rules@231"
                     },
                     "arguments": []
                   },
@@ -27193,7 +27513,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                       "terminal": {
                         "$type": "RuleCall",
                         "rule": {
-                          "$ref": "#/rules@230"
+                          "$ref": "#/rules@231"
                         },
                         "arguments": []
                       },
@@ -27250,7 +27570,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -27343,7 +27663,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -27362,7 +27682,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -27390,7 +27710,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -27422,7 +27742,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@129"
+                "$ref": "#/rules@130"
               },
               "arguments": []
             }
@@ -27438,7 +27758,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -27482,7 +27802,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@129"
+                        "$ref": "#/rules@130"
                       },
                       "arguments": []
                     }
@@ -27498,7 +27818,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@129"
+                        "$ref": "#/rules@130"
                       },
                       "arguments": []
                     }
@@ -27537,7 +27857,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -27556,7 +27876,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -27584,7 +27904,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -27603,7 +27923,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -27619,7 +27939,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -27638,7 +27958,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@229"
+                    "$ref": "#/rules@230"
                   },
                   "arguments": []
                 }
@@ -27657,7 +27977,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@269"
+                "$ref": "#/rules@270"
               },
               "arguments": []
             }
@@ -27702,7 +28022,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@229"
+                    "$ref": "#/rules@230"
                   },
                   "arguments": []
                 }
@@ -27721,7 +28041,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@229"
+                        "$ref": "#/rules@230"
                       },
                       "arguments": []
                     }
@@ -27751,7 +28071,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   "terminal": {
                     "$type": "RuleCall",
                     "rule": {
-                      "$ref": "#/rules@230"
+                      "$ref": "#/rules@231"
                     },
                     "arguments": []
                   },
@@ -27778,7 +28098,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                       "terminal": {
                         "$type": "RuleCall",
                         "rule": {
-                          "$ref": "#/rules@230"
+                          "$ref": "#/rules@231"
                         },
                         "arguments": []
                       },
@@ -27835,7 +28155,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -27854,7 +28174,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -27882,7 +28202,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -27927,7 +28247,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -27943,7 +28263,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@269"
+                "$ref": "#/rules@270"
               },
               "arguments": []
             }
@@ -27962,7 +28282,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@129"
+                    "$ref": "#/rules@130"
                   },
                   "arguments": []
                 }
@@ -28009,7 +28329,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@129"
+                        "$ref": "#/rules@130"
                       },
                       "arguments": []
                     }
@@ -28048,7 +28368,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -28067,7 +28387,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -28095,7 +28415,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -28140,7 +28460,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@129"
+                "$ref": "#/rules@130"
               },
               "arguments": []
             }
@@ -28156,7 +28476,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -28200,7 +28520,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@129"
+                        "$ref": "#/rules@130"
                       },
                       "arguments": []
                     }
@@ -28239,7 +28559,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -28258,7 +28578,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -28280,7 +28600,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@151"
+                    "$ref": "#/rules@152"
                   },
                   "arguments": []
                 }
@@ -28299,7 +28619,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@151"
+                        "$ref": "#/rules@152"
                       },
                       "arguments": []
                     }
@@ -28325,7 +28645,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@43"
+                "$ref": "#/rules@44"
               },
               "arguments": []
             }
@@ -28345,7 +28665,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@71"
+                "$ref": "#/rules@72"
               },
               "arguments": []
             }
@@ -28380,7 +28700,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -28399,7 +28719,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -28421,7 +28741,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@151"
+                    "$ref": "#/rules@152"
                   },
                   "arguments": []
                 }
@@ -28440,7 +28760,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@151"
+                        "$ref": "#/rules@152"
                       },
                       "arguments": []
                     }
@@ -28470,7 +28790,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@71"
+                "$ref": "#/rules@72"
               },
               "arguments": []
             }
@@ -28509,7 +28829,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -28528,7 +28848,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -28550,7 +28870,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@151"
+                    "$ref": "#/rules@152"
                   },
                   "arguments": []
                 }
@@ -28569,7 +28889,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@151"
+                        "$ref": "#/rules@152"
                       },
                       "arguments": []
                     }
@@ -28595,7 +28915,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@43"
+                "$ref": "#/rules@44"
               },
               "arguments": []
             }
@@ -28674,7 +28994,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -28693,7 +29013,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -28715,7 +29035,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@151"
+                    "$ref": "#/rules@152"
                   },
                   "arguments": []
                 }
@@ -28734,7 +29054,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@151"
+                        "$ref": "#/rules@152"
                       },
                       "arguments": []
                     }
@@ -28760,7 +29080,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@43"
+                "$ref": "#/rules@44"
               },
               "arguments": []
             }
@@ -28787,7 +29107,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -28803,7 +29123,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@43"
+                "$ref": "#/rules@44"
               },
               "arguments": []
             }
@@ -28834,7 +29154,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -28853,7 +29173,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -28876,7 +29196,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -28891,7 +29211,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@153"
+                    "$ref": "#/rules@154"
                   },
                   "arguments": []
                 }
@@ -28903,7 +29223,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@154"
+                    "$ref": "#/rules@155"
                   },
                   "arguments": []
                 }
@@ -28915,7 +29235,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@155"
+                    "$ref": "#/rules@156"
                   },
                   "arguments": []
                 }
@@ -28927,7 +29247,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@156"
+                    "$ref": "#/rules@157"
                   },
                   "arguments": []
                 }
@@ -28939,7 +29259,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@157"
+                    "$ref": "#/rules@158"
                   },
                   "arguments": []
                 }
@@ -28951,7 +29271,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@158"
+                    "$ref": "#/rules@159"
                   },
                   "arguments": []
                 }
@@ -28963,7 +29283,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@159"
+                    "$ref": "#/rules@160"
                   },
                   "arguments": []
                 }
@@ -28975,7 +29295,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@160"
+                    "$ref": "#/rules@161"
                   },
                   "arguments": []
                 }
@@ -29018,7 +29338,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -29037,7 +29357,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@129"
+                "$ref": "#/rules@130"
               },
               "arguments": []
             }
@@ -29073,7 +29393,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -29112,7 +29432,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -29151,7 +29471,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -29190,7 +29510,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -29229,7 +29549,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -29268,7 +29588,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -29307,7 +29627,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -29341,7 +29661,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -29360,7 +29680,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -29417,7 +29737,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -29436,7 +29756,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -29455,7 +29775,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@269"
+                "$ref": "#/rules@270"
               },
               "arguments": []
             }
@@ -29591,7 +29911,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@269"
+                        "$ref": "#/rules@270"
                       },
                       "arguments": []
                     }
@@ -29652,7 +29972,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -29671,7 +29991,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -29699,7 +30019,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -29726,7 +30046,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   "terminal": {
                     "$type": "RuleCall",
                     "rule": {
-                      "$ref": "#/rules@230"
+                      "$ref": "#/rules@231"
                     },
                     "arguments": []
                   },
@@ -29837,7 +30157,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -29856,7 +30176,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -29884,7 +30204,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -29925,7 +30245,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                         "terminal": {
                           "$type": "RuleCall",
                           "rule": {
-                            "$ref": "#/rules@129"
+                            "$ref": "#/rules@130"
                           },
                           "arguments": []
                         }
@@ -29944,7 +30264,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@129"
+                        "$ref": "#/rules@130"
                       },
                       "arguments": []
                     }
@@ -29960,7 +30280,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@129"
+                        "$ref": "#/rules@130"
                       },
                       "arguments": []
                     }
@@ -29976,7 +30296,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@129"
+                        "$ref": "#/rules@130"
                       },
                       "arguments": []
                     }
@@ -29992,7 +30312,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@129"
+                        "$ref": "#/rules@130"
                       },
                       "arguments": []
                     }
@@ -30048,7 +30368,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@129"
+                        "$ref": "#/rules@130"
                       },
                       "arguments": []
                     }
@@ -30087,7 +30407,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -30106,7 +30426,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -30134,7 +30454,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -30159,7 +30479,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@229"
+                        "$ref": "#/rules@230"
                       },
                       "arguments": []
                     }
@@ -30178,7 +30498,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                         "terminal": {
                           "$type": "RuleCall",
                           "rule": {
-                            "$ref": "#/rules@229"
+                            "$ref": "#/rules@230"
                           },
                           "arguments": []
                         }
@@ -30210,7 +30530,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@269"
+                "$ref": "#/rules@270"
               },
               "arguments": []
             }
@@ -30247,7 +30567,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@269"
+                    "$ref": "#/rules@270"
                   },
                   "arguments": []
                 }
@@ -30292,7 +30612,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   "terminal": {
                     "$type": "RuleCall",
                     "rule": {
-                      "$ref": "#/rules@230"
+                      "$ref": "#/rules@231"
                     },
                     "arguments": []
                   },
@@ -30319,7 +30639,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                       "terminal": {
                         "$type": "RuleCall",
                         "rule": {
-                          "$ref": "#/rules@230"
+                          "$ref": "#/rules@231"
                         },
                         "arguments": []
                       },
@@ -30385,7 +30705,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -30404,7 +30724,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -30432,7 +30752,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -30464,7 +30784,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@129"
+                "$ref": "#/rules@130"
               },
               "arguments": []
             }
@@ -30480,7 +30800,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -30515,7 +30835,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -30534,7 +30854,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -30560,7 +30880,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@230"
+                    "$ref": "#/rules@231"
                   },
                   "arguments": []
                 }
@@ -30620,7 +30940,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -30639,7 +30959,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -30667,7 +30987,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -30699,7 +31019,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@129"
+                "$ref": "#/rules@130"
               },
               "arguments": []
             }
@@ -30715,7 +31035,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -30750,7 +31070,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -30769,7 +31089,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -30811,7 +31131,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@129"
+                        "$ref": "#/rules@130"
                       },
                       "arguments": []
                     }
@@ -30845,7 +31165,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@129"
+                        "$ref": "#/rules@130"
                       },
                       "arguments": []
                     }
@@ -30861,7 +31181,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@169"
+                "$ref": "#/rules@170"
               },
               "arguments": []
             },
@@ -30889,13 +31209,6 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@170"
-            },
-            "arguments": []
-          },
-          {
-            "$type": "RuleCall",
-            "rule": {
               "$ref": "#/rules@171"
             },
             "arguments": []
@@ -30904,6 +31217,13 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "$type": "RuleCall",
             "rule": {
               "$ref": "#/rules@172"
+            },
+            "arguments": []
+          },
+          {
+            "$type": "RuleCall",
+            "rule": {
+              "$ref": "#/rules@173"
             },
             "arguments": []
           }
@@ -30933,7 +31253,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@173"
+                "$ref": "#/rules@174"
               },
               "arguments": []
             }
@@ -30964,7 +31284,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@173"
+                "$ref": "#/rules@174"
               },
               "arguments": []
             }
@@ -30995,7 +31315,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@269"
+                "$ref": "#/rules@270"
               },
               "arguments": []
             }
@@ -31022,7 +31342,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@269"
+                "$ref": "#/rules@270"
               },
               "arguments": []
             }
@@ -31083,7 +31403,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -31102,7 +31422,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -31130,7 +31450,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -31154,7 +31474,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -31173,7 +31493,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -31211,7 +31531,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@269"
+                "$ref": "#/rules@270"
               },
               "arguments": []
             }
@@ -31227,7 +31547,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@269"
+                "$ref": "#/rules@270"
               },
               "arguments": []
             }
@@ -31268,7 +31588,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@269"
+                    "$ref": "#/rules@270"
                   },
                   "arguments": []
                 }
@@ -31328,7 +31648,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -31347,7 +31667,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -31375,7 +31695,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -31399,7 +31719,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -31418,7 +31738,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -31456,7 +31776,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@269"
+                "$ref": "#/rules@270"
               },
               "arguments": []
             }
@@ -31509,7 +31829,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -31528,7 +31848,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -31551,7 +31871,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -31601,7 +31921,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@177"
+                "$ref": "#/rules@178"
               },
               "arguments": []
             },
@@ -31633,7 +31953,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -31648,7 +31968,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -31660,7 +31980,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@269"
+                    "$ref": "#/rules@270"
                   },
                   "arguments": []
                 }
@@ -31693,7 +32013,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -31712,7 +32032,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -31769,7 +32089,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -31785,7 +32105,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -31820,7 +32140,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -31839,7 +32159,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -31862,7 +32182,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -31883,7 +32203,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -31910,7 +32230,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   "terminal": {
                     "$type": "RuleCall",
                     "rule": {
-                      "$ref": "#/rules@230"
+                      "$ref": "#/rules@231"
                     },
                     "arguments": []
                   },
@@ -31937,7 +32257,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -31964,7 +32284,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   "terminal": {
                     "$type": "RuleCall",
                     "rule": {
-                      "$ref": "#/rules@230"
+                      "$ref": "#/rules@231"
                     },
                     "arguments": []
                   },
@@ -31986,7 +32306,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -32005,7 +32325,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@230"
+                    "$ref": "#/rules@231"
                   },
                   "arguments": []
                 }
@@ -32024,7 +32344,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -32059,7 +32379,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -32083,7 +32403,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   "terminal": {
                     "$type": "RuleCall",
                     "rule": {
-                      "$ref": "#/rules@230"
+                      "$ref": "#/rules@231"
                     },
                     "arguments": []
                   },
@@ -32108,7 +32428,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -32134,7 +32454,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -32149,7 +32469,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@183"
+                "$ref": "#/rules@184"
               },
               "arguments": []
             },
@@ -32165,7 +32485,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@185"
+                    "$ref": "#/rules@186"
                   },
                   "arguments": []
                 }
@@ -32177,7 +32497,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@186"
+                    "$ref": "#/rules@187"
                   },
                   "arguments": []
                 }
@@ -32189,7 +32509,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@181"
+                    "$ref": "#/rules@182"
                   },
                   "arguments": []
                 }
@@ -32227,7 +32547,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@182"
+                "$ref": "#/rules@183"
               },
               "arguments": []
             }
@@ -32243,7 +32563,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@183"
+                "$ref": "#/rules@184"
               },
               "arguments": []
             },
@@ -32269,7 +32589,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@229"
+              "$ref": "#/rules@230"
             },
             "arguments": []
           },
@@ -32299,7 +32619,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@184"
+                "$ref": "#/rules@185"
               },
               "arguments": []
             }
@@ -32319,7 +32639,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   "terminal": {
                     "$type": "RuleCall",
                     "rule": {
-                      "$ref": "#/rules@230"
+                      "$ref": "#/rules@231"
                     },
                     "arguments": []
                   },
@@ -32334,7 +32654,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -32349,14 +32669,14 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@231"
+                        "$ref": "#/rules@232"
                       },
                       "arguments": []
                     },
                     {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@269"
+                        "$ref": "#/rules@270"
                       },
                       "arguments": []
                     }
@@ -32381,7 +32701,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@229"
+              "$ref": "#/rules@230"
             },
             "arguments": []
           },
@@ -32431,7 +32751,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -32447,7 +32767,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@183"
+                "$ref": "#/rules@184"
               },
               "arguments": []
             },
@@ -32488,7 +32808,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -32507,7 +32827,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@183"
+                "$ref": "#/rules@184"
               },
               "arguments": []
             },
@@ -32564,7 +32884,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -32583,7 +32903,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -32611,7 +32931,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -32638,7 +32958,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   "terminal": {
                     "$type": "RuleCall",
                     "rule": {
-                      "$ref": "#/rules@230"
+                      "$ref": "#/rules@231"
                     },
                     "arguments": []
                   },
@@ -32687,7 +33007,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -32706,7 +33026,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -32734,7 +33054,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -32749,7 +33069,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@127"
+                "$ref": "#/rules@128"
               },
               "arguments": []
             },
@@ -32778,7 +33098,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   "terminal": {
                     "$type": "RuleCall",
                     "rule": {
-                      "$ref": "#/rules@230"
+                      "$ref": "#/rules@231"
                     },
                     "arguments": []
                   },
@@ -32797,7 +33117,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@229"
+                    "$ref": "#/rules@230"
                   },
                   "arguments": []
                 }
@@ -32813,7 +33133,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@229"
+                    "$ref": "#/rules@230"
                   },
                   "arguments": []
                 }
@@ -32851,7 +33171,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -32870,7 +33190,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -32889,7 +33209,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@191"
+                "$ref": "#/rules@192"
               },
               "arguments": []
             },
@@ -32921,7 +33241,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -32937,7 +33257,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@43"
+                "$ref": "#/rules@44"
               },
               "arguments": []
             }
@@ -32978,7 +33298,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -32997,7 +33317,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -33025,7 +33345,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -33052,7 +33372,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   "terminal": {
                     "$type": "RuleCall",
                     "rule": {
-                      "$ref": "#/rules@230"
+                      "$ref": "#/rules@231"
                     },
                     "arguments": []
                   },
@@ -33067,7 +33387,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -33104,7 +33424,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -33123,7 +33443,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -33148,7 +33468,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@194"
+                        "$ref": "#/rules@195"
                       },
                       "arguments": []
                     }
@@ -33167,7 +33487,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                         "terminal": {
                           "$type": "RuleCall",
                           "rule": {
-                            "$ref": "#/rules@194"
+                            "$ref": "#/rules@195"
                           },
                           "arguments": []
                         }
@@ -33207,7 +33527,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@230"
+                    "$ref": "#/rules@231"
                   },
                   "arguments": []
                 }
@@ -33229,7 +33549,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@229"
+                    "$ref": "#/rules@230"
                   },
                   "arguments": []
                 }
@@ -33256,7 +33576,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   "terminal": {
                     "$type": "RuleCall",
                     "rule": {
-                      "$ref": "#/rules@230"
+                      "$ref": "#/rules@231"
                     },
                     "arguments": []
                   },
@@ -33283,7 +33603,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                       "terminal": {
                         "$type": "RuleCall",
                         "rule": {
-                          "$ref": "#/rules@230"
+                          "$ref": "#/rules@231"
                         },
                         "arguments": []
                       },
@@ -33304,7 +33624,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@195"
+                "$ref": "#/rules@196"
               },
               "arguments": []
             },
@@ -33336,7 +33656,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -33352,7 +33672,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@43"
+                "$ref": "#/rules@44"
               },
               "arguments": []
             }
@@ -33375,13 +33695,6 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@196"
-            },
-            "arguments": []
-          },
-          {
-            "$type": "RuleCall",
-            "rule": {
               "$ref": "#/rules@197"
             },
             "arguments": []
@@ -33389,7 +33702,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@199"
+              "$ref": "#/rules@198"
             },
             "arguments": []
           },
@@ -33424,7 +33737,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@206"
+              "$ref": "#/rules@204"
             },
             "arguments": []
           },
@@ -33445,7 +33758,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@212"
+              "$ref": "#/rules@209"
             },
             "arguments": []
           },
@@ -33473,14 +33786,21 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@218"
+              "$ref": "#/rules@216"
             },
             "arguments": []
           },
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@217"
+              "$ref": "#/rules@219"
+            },
+            "arguments": []
+          },
+          {
+            "$type": "RuleCall",
+            "rule": {
+              "$ref": "#/rules@218"
             },
             "arguments": []
           }
@@ -33535,7 +33855,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -33557,7 +33877,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@269"
+                    "$ref": "#/rules@270"
                   },
                   "arguments": []
                 }
@@ -33579,7 +33899,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@269"
+                    "$ref": "#/rules@270"
                   },
                   "arguments": []
                 }
@@ -33601,7 +33921,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@227"
+                    "$ref": "#/rules@228"
                   },
                   "arguments": []
                 }
@@ -33623,7 +33943,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@219"
+                    "$ref": "#/rules@220"
                   },
                   "arguments": []
                 }
@@ -33642,7 +33962,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@195"
+                "$ref": "#/rules@196"
               },
               "arguments": []
             },
@@ -33682,7 +34002,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@269"
+                "$ref": "#/rules@270"
               },
               "arguments": []
             }
@@ -33701,7 +34021,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -33723,7 +34043,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@269"
+                    "$ref": "#/rules@270"
                   },
                   "arguments": []
                 }
@@ -33745,7 +34065,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@198"
+                    "$ref": "#/rules@199"
                   },
                   "arguments": []
                 }
@@ -33764,7 +34084,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@198"
+                        "$ref": "#/rules@199"
                       },
                       "arguments": []
                     }
@@ -33786,7 +34106,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@195"
+                "$ref": "#/rules@196"
               },
               "arguments": []
             },
@@ -33818,7 +34138,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -33834,7 +34154,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@269"
+                "$ref": "#/rules@270"
               },
               "arguments": []
             }
@@ -33872,7 +34192,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -33894,7 +34214,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@269"
+                    "$ref": "#/rules@270"
                   },
                   "arguments": []
                 }
@@ -33913,7 +34233,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@195"
+                "$ref": "#/rules@196"
               },
               "arguments": []
             },
@@ -33956,7 +34276,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -33975,7 +34295,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@195"
+                "$ref": "#/rules@196"
               },
               "arguments": []
             },
@@ -34040,7 +34360,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -34059,7 +34379,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@195"
+                "$ref": "#/rules@196"
               },
               "arguments": []
             },
@@ -34095,7 +34415,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -34114,7 +34434,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -34136,7 +34456,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@195"
+                    "$ref": "#/rules@196"
                   },
                   "arguments": []
                 },
@@ -34180,7 +34500,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -34199,7 +34519,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -34218,7 +34538,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -34240,7 +34560,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@229"
+                    "$ref": "#/rules@230"
                   },
                   "arguments": []
                 }
@@ -34259,7 +34579,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@229"
+                        "$ref": "#/rules@230"
                       },
                       "arguments": []
                     }
@@ -34281,7 +34601,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@204"
+                "$ref": "#/rules@205"
               },
               "arguments": []
             },
@@ -34294,7 +34614,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@205"
+                "$ref": "#/rules@206"
               },
               "arguments": []
             },
@@ -34307,7 +34627,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@195"
+                "$ref": "#/rules@196"
               },
               "arguments": []
             },
@@ -34343,7 +34663,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -34359,7 +34679,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@71"
+                "$ref": "#/rules@72"
               },
               "arguments": []
             }
@@ -34390,7 +34710,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -34406,7 +34726,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@195"
+                "$ref": "#/rules@196"
               },
               "arguments": []
             },
@@ -34442,7 +34762,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@71"
+                "$ref": "#/rules@72"
               },
               "arguments": []
             }
@@ -34461,7 +34781,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -34480,7 +34800,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@195"
+                "$ref": "#/rules@196"
               },
               "arguments": []
             },
@@ -34508,7 +34828,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@195"
+                    "$ref": "#/rules@196"
                   },
                   "arguments": []
                 },
@@ -34547,7 +34867,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -34563,7 +34883,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@71"
+                "$ref": "#/rules@72"
               },
               "arguments": []
             }
@@ -34582,7 +34902,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -34601,7 +34921,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@195"
+                "$ref": "#/rules@196"
               },
               "arguments": []
             },
@@ -34629,7 +34949,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@195"
+                    "$ref": "#/rules@196"
                   },
                   "arguments": []
                 },
@@ -34660,7 +34980,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@195"
+                    "$ref": "#/rules@196"
                   },
                   "arguments": []
                 },
@@ -34694,7 +35014,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@270"
+                        "$ref": "#/rules@271"
                       },
                       "arguments": []
                     }
@@ -34713,7 +35033,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@195"
+                    "$ref": "#/rules@196"
                   },
                   "arguments": []
                 },
@@ -34777,7 +35097,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -34796,7 +35116,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@210"
+                "$ref": "#/rules@211"
               },
               "arguments": []
             },
@@ -34816,7 +35136,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@37"
+                    "$ref": "#/rules@38"
                   },
                   "arguments": []
                 }
@@ -34843,7 +35163,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   "terminal": {
                     "$type": "RuleCall",
                     "rule": {
-                      "$ref": "#/rules@230"
+                      "$ref": "#/rules@231"
                     },
                     "arguments": []
                   },
@@ -34873,7 +35193,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   "terminal": {
                     "$type": "RuleCall",
                     "rule": {
-                      "$ref": "#/rules@230"
+                      "$ref": "#/rules@231"
                     },
                     "arguments": []
                   },
@@ -34898,7 +35218,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@209"
+                    "$ref": "#/rules@210"
                   },
                   "arguments": []
                 }
@@ -34917,7 +35237,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@209"
+                        "$ref": "#/rules@210"
                       },
                       "arguments": []
                     }
@@ -34950,7 +35270,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@211"
+                    "$ref": "#/rules@212"
                   },
                   "arguments": []
                 }
@@ -34969,7 +35289,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@195"
+                "$ref": "#/rules@196"
               },
               "arguments": []
             },
@@ -35031,7 +35351,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -35050,7 +35370,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -35133,7 +35453,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@36"
+                "$ref": "#/rules@37"
               },
               "arguments": []
             }
@@ -35145,7 +35465,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@37"
+                "$ref": "#/rules@38"
               },
               "arguments": []
             }
@@ -35161,7 +35481,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@222"
+                "$ref": "#/rules@223"
               },
               "arguments": []
             }
@@ -35196,7 +35516,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@71"
+                "$ref": "#/rules@72"
               },
               "arguments": []
             }
@@ -35215,7 +35535,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -35266,7 +35586,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@270"
+                        "$ref": "#/rules@271"
                       },
                       "arguments": []
                     }
@@ -35288,7 +35608,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@270"
+                        "$ref": "#/rules@271"
                       },
                       "arguments": []
                     }
@@ -35313,7 +35633,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@219"
+                    "$ref": "#/rules@220"
                   },
                   "arguments": []
                 }
@@ -35352,7 +35672,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -35374,7 +35694,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -35396,7 +35716,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@219"
+                    "$ref": "#/rules@220"
                   },
                   "arguments": []
                 }
@@ -35430,7 +35750,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@71"
+                "$ref": "#/rules@72"
               },
               "arguments": []
             }
@@ -35449,7 +35769,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -35468,7 +35788,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@71"
+                "$ref": "#/rules@72"
               },
               "arguments": []
             }
@@ -35487,7 +35807,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@269"
+                    "$ref": "#/rules@270"
                   },
                   "arguments": []
                 }
@@ -35509,7 +35829,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@269"
+                    "$ref": "#/rules@270"
                   },
                   "arguments": []
                 }
@@ -35531,7 +35851,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@269"
+                    "$ref": "#/rules@270"
                   },
                   "arguments": []
                 }
@@ -35547,7 +35867,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@269"
+                    "$ref": "#/rules@270"
                   },
                   "arguments": []
                 }
@@ -35605,7 +35925,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@219"
+                    "$ref": "#/rules@220"
                   },
                   "arguments": []
                 }
@@ -35639,7 +35959,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -35658,7 +35978,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -35680,7 +36000,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -35702,7 +36022,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@219"
+                    "$ref": "#/rules@220"
                   },
                   "arguments": []
                 }
@@ -35726,7 +36046,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -35751,7 +36071,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@225"
+                        "$ref": "#/rules@226"
                       },
                       "arguments": []
                     }
@@ -35770,7 +36090,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                         "terminal": {
                           "$type": "RuleCall",
                           "rule": {
-                            "$ref": "#/rules@225"
+                            "$ref": "#/rules@226"
                           },
                           "arguments": []
                         }
@@ -35799,7 +36119,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@216"
+                "$ref": "#/rules@217"
               },
               "arguments": []
             },
@@ -35816,7 +36136,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -35851,7 +36171,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -35923,7 +36243,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                         "terminal": {
                           "$type": "RuleCall",
                           "rule": {
-                            "$ref": "#/rules@270"
+                            "$ref": "#/rules@271"
                           },
                           "arguments": []
                         }
@@ -35954,7 +36274,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                           "terminal": {
                             "$type": "RuleCall",
                             "rule": {
-                              "$ref": "#/rules@230"
+                              "$ref": "#/rules@231"
                             },
                             "arguments": []
                           },
@@ -35987,7 +36307,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                         "terminal": {
                           "$type": "RuleCall",
                           "rule": {
-                            "$ref": "#/rules@71"
+                            "$ref": "#/rules@72"
                           },
                           "arguments": []
                         }
@@ -36003,7 +36323,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                         "terminal": {
                           "$type": "RuleCall",
                           "rule": {
-                            "$ref": "#/rules@229"
+                            "$ref": "#/rules@230"
                           },
                           "arguments": []
                         }
@@ -36019,7 +36339,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                         "terminal": {
                           "$type": "RuleCall",
                           "rule": {
-                            "$ref": "#/rules@229"
+                            "$ref": "#/rules@230"
                           },
                           "arguments": []
                         }
@@ -36038,7 +36358,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                             "terminal": {
                               "$type": "RuleCall",
                               "rule": {
-                                "$ref": "#/rules@229"
+                                "$ref": "#/rules@230"
                               },
                               "arguments": []
                             }
@@ -36057,7 +36377,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                         "terminal": {
                           "$type": "RuleCall",
                           "rule": {
-                            "$ref": "#/rules@229"
+                            "$ref": "#/rules@230"
                           },
                           "arguments": []
                         }
@@ -36076,7 +36396,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                             "terminal": {
                               "$type": "RuleCall",
                               "rule": {
-                                "$ref": "#/rules@229"
+                                "$ref": "#/rules@230"
                               },
                               "arguments": []
                             }
@@ -36112,7 +36432,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -36131,7 +36451,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -36153,7 +36473,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@71"
+                    "$ref": "#/rules@72"
                   },
                   "arguments": []
                 }
@@ -36175,7 +36495,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -36194,7 +36514,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@270"
+                        "$ref": "#/rules@271"
                       },
                       "arguments": []
                     }
@@ -36236,7 +36556,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -36255,7 +36575,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -36274,7 +36594,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -36296,7 +36616,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -36318,7 +36638,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -36340,7 +36660,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@219"
+                    "$ref": "#/rules@220"
                   },
                   "arguments": []
                 }
@@ -36374,7 +36694,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -36393,7 +36713,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -36415,7 +36735,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@219"
+                    "$ref": "#/rules@220"
                   },
                   "arguments": []
                 }
@@ -36441,7 +36761,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@71"
+                    "$ref": "#/rules@72"
                   },
                   "arguments": []
                 }
@@ -36471,7 +36791,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                       "terminal": {
                         "$type": "RuleCall",
                         "rule": {
-                          "$ref": "#/rules@230"
+                          "$ref": "#/rules@231"
                         },
                         "arguments": []
                       },
@@ -36495,7 +36815,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@220"
+                        "$ref": "#/rules@221"
                       },
                       "arguments": []
                     }
@@ -36530,7 +36850,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -36653,13 +36973,6 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@222"
-            },
-            "arguments": []
-          },
-          {
-            "$type": "RuleCall",
-            "rule": {
               "$ref": "#/rules@223"
             },
             "arguments": []
@@ -36674,7 +36987,14 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@221"
+              "$ref": "#/rules@225"
+            },
+            "arguments": []
+          },
+          {
+            "$type": "RuleCall",
+            "rule": {
+              "$ref": "#/rules@222"
             },
             "arguments": []
           }
@@ -36704,7 +37024,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -36740,7 +37060,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -36765,7 +37085,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@225"
+                        "$ref": "#/rules@226"
                       },
                       "arguments": []
                     }
@@ -36784,7 +37104,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                         "terminal": {
                           "$type": "RuleCall",
                           "rule": {
-                            "$ref": "#/rules@225"
+                            "$ref": "#/rules@226"
                           },
                           "arguments": []
                         }
@@ -36828,7 +37148,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -36850,7 +37170,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@225"
+                        "$ref": "#/rules@226"
                       },
                       "arguments": []
                     }
@@ -36869,7 +37189,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                         "terminal": {
                           "$type": "RuleCall",
                           "rule": {
-                            "$ref": "#/rules@225"
+                            "$ref": "#/rules@226"
                           },
                           "arguments": []
                         }
@@ -36918,7 +37238,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -36937,7 +37257,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -36953,7 +37273,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@71"
+                "$ref": "#/rules@72"
               },
               "arguments": []
             }
@@ -36980,7 +37300,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -36996,7 +37316,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@71"
+                "$ref": "#/rules@72"
               },
               "arguments": []
             }
@@ -37023,7 +37343,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@228"
+                "$ref": "#/rules@229"
               },
               "arguments": []
             }
@@ -37042,7 +37362,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@229"
+                    "$ref": "#/rules@230"
                   },
                   "arguments": []
                 }
@@ -37082,7 +37402,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@230"
+              "$ref": "#/rules@231"
             },
             "arguments": []
           }
@@ -37102,14 +37422,14 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@267"
+              "$ref": "#/rules@268"
             },
             "arguments": []
           },
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@268"
+              "$ref": "#/rules@269"
             },
             "arguments": []
           },
@@ -37325,14 +37645,14 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@267"
+              "$ref": "#/rules@268"
             },
             "arguments": []
           },
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@268"
+              "$ref": "#/rules@269"
             },
             "arguments": []
           },
@@ -38000,14 +38320,14 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@267"
+              "$ref": "#/rules@268"
             },
             "arguments": []
           },
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@268"
+              "$ref": "#/rules@269"
             },
             "arguments": []
           }
@@ -38052,7 +38372,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -38071,7 +38391,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -38090,7 +38410,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@233"
+                "$ref": "#/rules@234"
               },
               "arguments": []
             },
@@ -38126,7 +38446,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@234"
+                "$ref": "#/rules@235"
               },
               "arguments": []
             }
@@ -38142,7 +38462,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@43"
+                "$ref": "#/rules@44"
               },
               "arguments": []
             }
@@ -38170,7 +38490,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
       "definition": {
         "$type": "RuleCall",
         "rule": {
-          "$ref": "#/rules@229"
+          "$ref": "#/rules@230"
         },
         "arguments": []
       },
@@ -38198,7 +38518,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -38217,7 +38537,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -38248,7 +38568,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   "terminal": {
                     "$type": "RuleCall",
                     "rule": {
-                      "$ref": "#/rules@230"
+                      "$ref": "#/rules@231"
                     },
                     "arguments": []
                   },
@@ -38275,7 +38595,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                       "terminal": {
                         "$type": "RuleCall",
                         "rule": {
-                          "$ref": "#/rules@230"
+                          "$ref": "#/rules@231"
                         },
                         "arguments": []
                       },
@@ -38319,7 +38639,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -38338,7 +38658,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -38372,7 +38692,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -38391,7 +38711,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -38419,7 +38739,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -38443,7 +38763,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -38467,7 +38787,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -38494,7 +38814,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   "terminal": {
                     "$type": "RuleCall",
                     "rule": {
-                      "$ref": "#/rules@230"
+                      "$ref": "#/rules@231"
                     },
                     "arguments": []
                   },
@@ -38535,7 +38855,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -38554,7 +38874,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -38582,7 +38902,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -38597,7 +38917,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@240"
+                "$ref": "#/rules@241"
               },
               "arguments": []
             },
@@ -38610,7 +38930,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@239"
+                "$ref": "#/rules@240"
               },
               "arguments": []
             },
@@ -38623,7 +38943,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@243"
+                "$ref": "#/rules@244"
               },
               "arguments": []
             }
@@ -38666,7 +38986,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -38682,7 +39002,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -38698,7 +39018,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -38714,7 +39034,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -38730,7 +39050,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -38746,7 +39066,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -38762,7 +39082,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -38778,7 +39098,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -38794,7 +39114,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -38810,7 +39130,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -38826,7 +39146,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -38842,7 +39162,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -38869,14 +39189,14 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@241"
+              "$ref": "#/rules@242"
             },
             "arguments": []
           },
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@242"
+              "$ref": "#/rules@243"
             },
             "arguments": []
           }
@@ -38910,7 +39230,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -38930,7 +39250,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@234"
+                "$ref": "#/rules@235"
               },
               "arguments": []
             }
@@ -38946,7 +39266,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -38982,7 +39302,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@269"
+                "$ref": "#/rules@270"
               },
               "arguments": []
             }
@@ -38998,7 +39318,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@269"
+                "$ref": "#/rules@270"
               },
               "arguments": []
             }
@@ -39037,7 +39357,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -39057,7 +39377,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -39073,7 +39393,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@129"
+                "$ref": "#/rules@130"
               },
               "arguments": []
             }
@@ -39089,7 +39409,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@129"
+                "$ref": "#/rules@130"
               },
               "arguments": []
             }
@@ -39105,7 +39425,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -39124,7 +39444,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -39175,7 +39495,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -39220,7 +39540,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -39265,7 +39585,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@269"
+                "$ref": "#/rules@270"
               },
               "arguments": []
             }
@@ -39281,7 +39601,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@269"
+                "$ref": "#/rules@270"
               },
               "arguments": []
             }
@@ -39374,7 +39694,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -39393,7 +39713,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -39421,7 +39741,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -39455,7 +39775,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                       "terminal": {
                         "$type": "RuleCall",
                         "rule": {
-                          "$ref": "#/rules@230"
+                          "$ref": "#/rules@231"
                         },
                         "arguments": []
                       },
@@ -39488,7 +39808,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                       "terminal": {
                         "$type": "RuleCall",
                         "rule": {
-                          "$ref": "#/rules@230"
+                          "$ref": "#/rules@231"
                         },
                         "arguments": []
                       },
@@ -39511,7 +39831,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -39622,13 +39942,6 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "RuleCall",
             "rule": {
-              "$ref": "#/rules@246"
-            },
-            "arguments": []
-          },
-          {
-            "$type": "RuleCall",
-            "rule": {
               "$ref": "#/rules@247"
             },
             "arguments": []
@@ -39672,6 +39985,13 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "$type": "RuleCall",
             "rule": {
               "$ref": "#/rules@253"
+            },
+            "arguments": []
+          },
+          {
+            "$type": "RuleCall",
+            "rule": {
+              "$ref": "#/rules@254"
             },
             "arguments": []
           }
@@ -39798,7 +40118,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -39859,7 +40179,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -39883,7 +40203,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -39940,7 +40260,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -39992,7 +40312,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@71"
+                "$ref": "#/rules@72"
               },
               "arguments": []
             }
@@ -40046,7 +40366,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -40103,7 +40423,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -40127,7 +40447,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -40165,7 +40485,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@71"
+                "$ref": "#/rules@72"
               },
               "arguments": []
             }
@@ -40196,7 +40516,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -40215,7 +40535,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -40239,7 +40559,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -40261,7 +40581,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@245"
+                    "$ref": "#/rules@246"
                   },
                   "arguments": []
                 }
@@ -40273,7 +40593,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@254"
+                    "$ref": "#/rules@255"
                   },
                   "arguments": []
                 }
@@ -40311,7 +40631,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@229"
+                        "$ref": "#/rules@230"
                       },
                       "arguments": []
                     }
@@ -40330,7 +40650,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                         "terminal": {
                           "$type": "RuleCall",
                           "rule": {
-                            "$ref": "#/rules@229"
+                            "$ref": "#/rules@230"
                           },
                           "arguments": []
                         }
@@ -40378,7 +40698,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@229"
+                        "$ref": "#/rules@230"
                       },
                       "arguments": []
                     }
@@ -40397,7 +40717,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                         "terminal": {
                           "$type": "RuleCall",
                           "rule": {
-                            "$ref": "#/rules@229"
+                            "$ref": "#/rules@230"
                           },
                           "arguments": []
                         }
@@ -40450,7 +40770,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -40497,7 +40817,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -40516,7 +40836,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -40547,7 +40867,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -40566,7 +40886,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -40594,7 +40914,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -40618,7 +40938,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -40653,7 +40973,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                       "terminal": {
                         "$type": "RuleCall",
                         "rule": {
-                          "$ref": "#/rules@230"
+                          "$ref": "#/rules@231"
                         },
                         "arguments": []
                       },
@@ -40687,7 +41007,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                       "terminal": {
                         "$type": "RuleCall",
                         "rule": {
-                          "$ref": "#/rules@230"
+                          "$ref": "#/rules@231"
                         },
                         "arguments": []
                       },
@@ -40721,7 +41041,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                       "terminal": {
                         "$type": "RuleCall",
                         "rule": {
-                          "$ref": "#/rules@230"
+                          "$ref": "#/rules@231"
                         },
                         "arguments": []
                       },
@@ -40740,7 +41060,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@229"
+                        "$ref": "#/rules@230"
                       },
                       "arguments": []
                     }
@@ -40771,7 +41091,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                       "terminal": {
                         "$type": "RuleCall",
                         "rule": {
-                          "$ref": "#/rules@230"
+                          "$ref": "#/rules@231"
                         },
                         "arguments": []
                       },
@@ -40790,7 +41110,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "terminal": {
                       "$type": "RuleCall",
                       "rule": {
-                        "$ref": "#/rules@229"
+                        "$ref": "#/rules@230"
                       },
                       "arguments": []
                     }
@@ -40806,7 +41126,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@256"
+                "$ref": "#/rules@257"
               },
               "arguments": []
             },
@@ -40819,7 +41139,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@257"
+                "$ref": "#/rules@258"
               },
               "arguments": []
             },
@@ -40855,7 +41175,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -40874,7 +41194,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -40897,7 +41217,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -40918,7 +41238,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -40940,7 +41260,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@260"
+                    "$ref": "#/rules@261"
                   },
                   "arguments": []
                 }
@@ -40970,7 +41290,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                       "terminal": {
                         "$type": "RuleCall",
                         "rule": {
-                          "$ref": "#/rules@230"
+                          "$ref": "#/rules@231"
                         },
                         "arguments": []
                       },
@@ -40997,7 +41317,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                           "terminal": {
                             "$type": "RuleCall",
                             "rule": {
-                              "$ref": "#/rules@230"
+                              "$ref": "#/rules@231"
                             },
                             "arguments": []
                           },
@@ -41017,7 +41337,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@195"
+                    "$ref": "#/rules@196"
                   },
                   "arguments": []
                 },
@@ -41057,7 +41377,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -41076,7 +41396,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@229"
+                "$ref": "#/rules@230"
               },
               "arguments": []
             }
@@ -41116,7 +41436,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -41135,7 +41455,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -41161,7 +41481,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@230"
+                    "$ref": "#/rules@231"
                   },
                   "arguments": []
                 }
@@ -41176,7 +41496,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@262"
+                "$ref": "#/rules@263"
               },
               "arguments": []
             },
@@ -41217,7 +41537,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -41236,7 +41556,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -41267,7 +41587,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -41286,7 +41606,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -41314,7 +41634,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -41333,7 +41653,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -41391,7 +41711,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@264"
+                "$ref": "#/rules@265"
               },
               "arguments": []
             },
@@ -41427,7 +41747,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@230"
+                "$ref": "#/rules@231"
               },
               "arguments": []
             }
@@ -41443,7 +41763,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "terminal": {
               "$type": "RuleCall",
               "rule": {
-                "$ref": "#/rules@270"
+                "$ref": "#/rules@271"
               },
               "arguments": []
             }
@@ -41464,7 +41784,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
               "terminal": {
                 "$type": "RuleCall",
                 "rule": {
-                  "$ref": "#/rules@230"
+                  "$ref": "#/rules@231"
                 },
                 "arguments": []
               },
@@ -41486,7 +41806,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 "terminal": {
                   "$type": "RuleCall",
                   "rule": {
-                    "$ref": "#/rules@270"
+                    "$ref": "#/rules@271"
                   },
                   "arguments": []
                 }
@@ -41523,7 +41843,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                   "terminal": {
                     "$type": "RuleCall",
                     "rule": {
-                      "$ref": "#/rules@230"
+                      "$ref": "#/rules@231"
                     },
                     "arguments": []
                   },
@@ -41565,7 +41885,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                       "terminal": {
                         "$type": "RuleCall",
                         "rule": {
-                          "$ref": "#/rules@230"
+                          "$ref": "#/rules@231"
                         },
                         "arguments": []
                       },
@@ -41592,7 +41912,7 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                           "terminal": {
                             "$type": "RuleCall",
                             "rule": {
-                              "$ref": "#/rules@230"
+                              "$ref": "#/rules@231"
                             },
                             "arguments": []
                           },

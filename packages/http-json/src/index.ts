@@ -1488,6 +1488,7 @@ import { createHttpJsonAssetRequestHandler, createHttpJsonAuthenticationRequestH
 import { manifest, ui } from "./src/generated.js";
 import { createGeneratedPersistence } from "./src/persistence.generated.js";
 ${context.application.nodes.some((node) => node.kind === "asset") ? 'import { createGeneratedAssetRuntime } from "./src/assets.generated.js";' : ''}
+${context.manifest?.agents?.length ? 'import { createLangGraphAgents } from "@slopmissle/agents-langgraph";\nimport { createGeneratedAgentCheckpointer } from "./src/agents.generated.js";' : ''}
 
 const directory = dirname(fileURLToPath(import.meta.url));${serveFrontend ? '' : `
 const staticAssetTypes: Record<string, string> = { ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf", ".otf": "font/otf" };`}
@@ -1501,6 +1502,21 @@ const authenticationHandler = authentication ? createHttpJsonAuthenticationReque
 const events = "events" in runtime ? runtime.events : undefined;
 ${context.application.nodes.some((node) => node.kind === "asset") ? 'const assets = await createGeneratedAssetRuntime(directory);\nconst assetHandler = createHttpJsonAssetRequestHandler({ runtime: assets, authentication: authentication?.runtime });' : ''}
 const authorizationEngine = createAuthorizationEngineFromManifest(manifest.security.authorization);
+${context.manifest?.agents?.length ? `// Agents act with the roles that grant their capability, through the same
+// query and action rules as a person.
+const agentRuntime = createLangGraphAgents({
+  agents: manifest.agents,
+  checkpointer: await createGeneratedAgentCheckpointer(directory),
+  prices: JSON.parse(process.env.SLOPMISSLE_AGENT_PRICES ?? "{}"),
+  runTool: (agent, tool, input) => {
+    const caller = { as: { id: \`agent:\${agent.name}\`, roles: [...agent.roles], claims: {} } };
+    return tool.kind === "query" ? runQuery(caller, tool.target, { ...input }) : runAction(caller, tool.target, { ...input });
+  },${context.application.nodes.some((node) => node.kind === "asset") ? `
+  loadAttachment: async (asset, id) => {
+    const file = await assets.readAsServer(asset, id);
+    return { contentType: file.metadata.contentType, bytes: file.bytes };
+  },` : ""}
+});` : ""}
 const eventClients = new Set<ServerResponse>();
 let eventRevision = 0;
 const eventRegistration = events
@@ -1508,7 +1524,10 @@ const eventRegistration = events
       const route = manifest.eventRoutes[event.event as keyof typeof manifest.eventRoutes];
       const envelope = { revision: ++eventRevision, event: event.event, payload: event.payload, invalidates: route?.queries ?? [] };
       const frame = \`id: \${eventRevision}\\ndata: \${JSON.stringify(envelope)}\\n\\n\`;
-      for (const client of eventClients) client.write(frame);
+      for (const client of eventClients) client.write(frame);${context.manifest?.agents?.length ? `
+      void agentRuntime.handle(event.event, event.payload as Record<string, unknown>).then((outcomes) => {
+        for (const outcome of outcomes) console.log(\`agent \${outcome.agent} \${outcome.thread}: \${outcome.status}\${"reason" in outcome ? \` (\${outcome.reason})\` : ""}\${"error" in outcome ? \` (\${outcome.error})\` : ""}\`);
+      });` : ""}
     })
   : undefined;
 if (events) await events.start();
@@ -1537,6 +1556,11 @@ async function requestPrincipal(request: IncomingMessage): Promise<RequestPrinci
   const token = bearerToken(request);
   return authentication && token ? authentication.runtime.resolveSession(token) : undefined;
 }
+/** An HTTP request, or server code acting as a known principal (an agent). */
+type Caller = IncomingMessage | { as: RequestPrincipal };
+async function requireCaller(caller: Caller): Promise<RequestPrincipal> {
+  return "as" in caller ? caller.as : requirePrincipal(caller);
+}
 async function requirePrincipal(request: IncomingMessage): Promise<RequestPrincipal> {
   const principal = await requestPrincipal(request);
   if (!principal) throw Object.assign(new Error("Authentication is required"), { status: 401, code: "authentication_required" });
@@ -1555,14 +1579,14 @@ function requireOperationRole(principal: RequestPrincipal, allowed: readonly str
     throw Object.assign(new Error("Operation is not authorized for this role"), { status: 403, code: "forbidden" });
   }
 }
-async function runQuery(request: IncomingMessage, name: string, parameters: Record<string, unknown>): Promise<unknown> {
+async function runQuery(request: Caller, name: string, parameters: Record<string, unknown>): Promise<unknown> {
   const required = (manifest.security.queryCapabilities as Record<string, readonly string[]>)[name] ?? [];
   const allowedRoles = (manifest.security.queryRoles as Record<string, readonly string[]>)[name] ?? [];
   const authorization = (manifest.security.queryAuthorization as Record<string, { permission: string; predicateId: string }>)[name];
   // A public query runs for anyone; the compiler keeps it free of capabilities.
   const isPublic = ((manifest.security as { publicQueries?: readonly string[] }).publicQueries ?? []).includes(name);
   const principal = !isPublic && (required.length || manifest.security.policyEnforced || authorization)
-    ? await requirePrincipal(request)
+    ? await requireCaller(request)
     : undefined;
   if (required.length) requireCapabilities(principal!, required);
   if (manifest.security.policyEnforced && !isPublic) requireOperationRole(principal!, allowedRoles);
@@ -1579,7 +1603,7 @@ async function runQuery(request: IncomingMessage, name: string, parameters: Reco
     } : {}),
   });
 }
-async function runAction(request: IncomingMessage, name: string, input: Record<string, unknown>): Promise<unknown> {
+async function runAction(request: Caller, name: string, input: Record<string, unknown>): Promise<unknown> {
   const mutation = (manifest.actions as Record<string, string>)[name];
   if (!mutation) throw Object.assign(new Error(\`Unknown action \${name}\`), { status: 404, code: "not_found" });
   const required = (manifest.security.actionCapabilities as Record<string, readonly string[]>)[name] ?? [];
@@ -1587,7 +1611,7 @@ async function runAction(request: IncomingMessage, name: string, input: Record<s
   const authorization = (manifest.security.actionAuthorization as Record<string, { permission: string; resource: { kind: "existing" | "parent" | "collection" | "create"; entity: string; keyInput?: string }; assignedFields?: readonly string[] }>)[name];
   const isPublic = ((manifest.security as { publicActions?: readonly string[] }).publicActions ?? []).includes(name);
   const principal = !isPublic && (required.length || manifest.security.policyEnforced || authorization)
-    ? await requirePrincipal(request)
+    ? await requireCaller(request)
     : undefined;
   if (required.length) requireCapabilities(principal!, required);
   if (manifest.security.policyEnforced && !isPublic) requireOperationRole(principal!, allowedRoles);

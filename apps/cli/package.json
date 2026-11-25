@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@slopmissle/agents-langgraph": "workspace:*",
     "@slopmissle/blob-local": "workspace:*",
     "@slopmissle/blob-s3": "workspace:*",
     "@slopmissle/dsl": "workspace:*",

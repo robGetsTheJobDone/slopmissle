@@ -147,6 +147,12 @@ export interface AssetRuntime {
   metadata(assetId: string, principal: AuthorizationPrincipal): Promise<AssetMetadata>;
   beginDownload(assetId: string, principal: AuthorizationPrincipal, expiresInSeconds?: number): Promise<AssetDownloadGrant>;
   readProxyDownload(token: string): Promise<{ metadata: AssetMetadata; bytes: Uint8Array }>;
+  /**
+   * Reads a ready file for code inside the server, such as an agent shown the
+   * photo its trigger names. No caller is checked, so this is never reachable
+   * over HTTP; it reads only files of the named asset.
+   */
+  readAsServer(asset: string, fileId: string): Promise<{ metadata: AssetMetadata; bytes: Uint8Array }>;
   recordScan(assetId: string, safe: boolean, principal: AuthorizationPrincipal): Promise<AssetMetadata>;
   delete(assetId: string, principal: AuthorizationPrincipal): Promise<AssetMetadata>;
 }
@@ -356,6 +362,16 @@ export function createAssetRuntime(
         throw new AssetRuntimeError("invalid_asset_input", "Download grant lifetime is invalid", 400);
       }
       return adapter.createDownloadGrant({ metadata, expiresInSeconds, now: now() });
+    },
+    async readAsServer(asset, fileId) {
+      const metadata = await load(fileId);
+      const definition = definitionForMetadata(metadata);
+      if (definition.name !== asset) throw new AssetRuntimeError("asset_not_found", "Asset not found", 404);
+      if (metadata.state !== "ready") throw new AssetRuntimeError("asset_not_ready", "Asset is not ready", 409);
+      if (!adapter.readProxyDownload) throw new AssetRuntimeError("unsupported_asset_capability", "Proxy download is unavailable", 501);
+      const grant = await adapter.createDownloadGrant({ metadata, expiresInSeconds: 60, now: now() });
+      if (grant.transfer !== "proxy") throw new AssetRuntimeError("unsupported_asset_capability", "Server reads need a proxy-capable store", 501);
+      return adapter.readProxyDownload(grant.token, now());
     },
     async readProxyDownload(token) {
       if (!adapter.readProxyDownload) throw new AssetRuntimeError("unsupported_asset_capability", "Proxy download is unavailable", 501);

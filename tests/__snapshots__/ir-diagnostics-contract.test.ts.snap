@@ -2256,7 +2256,7 @@ exports[`canonical IR diagnostic inventory > maps recursive mutation expression 
 [
   {
     "code": "UNHANDLED_EVENT",
-    "message": "Event event.expression must be consumed by an effect, subscription, workflow, or outbound webhook",
+    "message": "Event event.expression must be consumed by an effect, subscription, workflow, outbound webhook, process, or agent",
     "targetId": "event.expression",
   },
   {
@@ -2671,7 +2671,7 @@ exports[`canonical IR diagnostic inventory > maps statement mutation dataflow, d
   },
   {
     "code": "UNHANDLED_EVENT",
-    "message": "Event event.changed must be consumed by an effect, subscription, workflow, or outbound webhook",
+    "message": "Event event.changed must be consumed by an effect, subscription, workflow, outbound webhook, process, or agent",
     "targetId": "event.changed",
   },
   {
@@ -3265,7 +3265,7 @@ exports[`canonical IR diagnostic inventory > maps update assignment, event input
   },
   {
     "code": "UNHANDLED_EVENT",
-    "message": "Event event.inputs must be consumed by an effect, subscription, workflow, or outbound webhook",
+    "message": "Event event.inputs must be consumed by an effect, subscription, workflow, outbound webhook, process, or agent",
     "targetId": "event.inputs",
   },
   {

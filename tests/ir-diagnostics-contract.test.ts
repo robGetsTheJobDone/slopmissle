@@ -52,7 +52,7 @@ function duplicateEveryPopulatedArray(value: unknown, depth = 0): void {
 
 describe("canonical IR diagnostic inventory", () => {
   it("keeps diagnostic codes explicit, stable, and uniquely inventoried", () => {
-    expect(diagnosticInventory).toHaveLength(461);
+    expect(diagnosticInventory).toHaveLength(467);
     expect(diagnosticInventory).toContain("INVALID_ROOT");
     expect(diagnosticInventory).toContain("INVALID_EDGE");
     expect(diagnosticInventory).toContain("UNKNOWN_CALLABLE_TARGET");
@@ -2020,6 +2020,60 @@ policy Readers { principal Person  role Reader  authorizes Hidden }
     expect(collectDiagnostics(ir).map(({ code }) => code)).toContain("FORM_INITIAL_TYPE_MISMATCH");
   });
 
+  it("checks everything a triggered agent needs to run", () => {
+    const valid = () => compile(`app Desk
+identity Person { claim email: string  claim roles: string many }
+capability Read
+role Clerk { grants Read }
+authentication SignIn {
+  principal Person
+  provider password Password { identifier email  input email  minimumLength 12  maximumLength 128 }
+  session Session { transport bearer  sameSite lax  idleTimeoutSeconds 3600  absoluteTimeoutSeconds 86400  rotateOn login }
+}
+sessionState People { principal Person roles Clerk }
+asset Scan { content image  types "image/png"  maximumSize 2 mb  access owner  ownership uploader  scan optional  retention permanent }
+blobStore Scans { stores Scan  encryption none  versioning disabled  transfer proxy }
+blobAdapter Disk { for Scans  protocol filesystem  directory "SCAN_DIR" }
+deployment Dev { environment local  bindBlob Disk }
+entity Doc { total: integer required }
+persistence Store { stores Doc consistency transactional }
+outbox Out { using Store retries 1 backoff fixed }
+event Uploaded { docId: string required  fileId: string required }
+mutation Upload(fileId: string): string { requires Read  transaction { let doc = create Doc { total: 0 }  emit Uploaded { docId: doc.id  fileId: fileId }  return doc.id } }
+mutation Settle(docId: string, total: integer): string { requires Read  transaction { update Doc by docId { total: total }  return docId } }
+action Send { invokes Upload }
+action Finish { invokes Settle }
+type Total = object { docId: string  total: integer }
+agent Reader {
+  model "openai:gpt-6.2-sol"
+  instructions "Read it."
+  on Uploaded
+  attach fileId as Scan
+  returns Total into Finish
+  reads Doc
+  tools Finish
+  memory conversation scoped docId
+  budget 1000 tokens per doc
+  requires Read
+  emits Uploaded
+}
+policy Clerks { principal Person  role Clerk  authorizes Upload, Settle }
+`);
+    const agentOf = (ir: ApplicationIr) => ir.nodes.find((node) => node.kind === "agent") as Extract<ApplicationIr["nodes"][number], { kind: "agent" }>;
+    const codesOf = (mutate: (agent: ReturnType<typeof agentOf>, ir: ApplicationIr) => void) => {
+      const ir = valid();
+      mutate(agentOf(ir), ir);
+      return collectDiagnostics(ir).map(({ code }) => code);
+    };
+    expect(codesOf(() => undefined).filter((code) => code.startsWith("AGENT_") || code.includes("_AGENT_"))).toEqual([]);
+    expect(codesOf((agent) => { agent.model = "gpt-6.2-sol"; })).toContain("AGENT_MODEL_PROVIDER_REQUIRED");
+    expect(codesOf((agent) => { agent.triggerEventIds = ["event.missing"]; })).toContain("INVALID_AGENT_TRIGGER");
+    expect(codesOf((agent) => { agent.memory = { ...agent.memory, scope: "nope" }; })).toContain("AGENT_TRIGGER_FIELD_MISSING");
+    expect(codesOf((agent) => { agent.attachments = [{ field: "fileId", assetId: "asset.missing" }]; })).toContain("INVALID_AGENT_ATTACHMENT");
+    expect(codesOf((agent) => { agent.toolIds = ["mutation.settle"]; agent.tools = ["Settle"]; agent.toolIds = ["entity.doc"]; agent.tools = ["Doc"]; })).toContain("AGENT_TOOL_NOT_RUNNABLE");
+    expect(codesOf((agent) => { agent.result = { ...agent.result!, valueType: { kind: "object", fields: [{ name: "docId", valueType: { kind: "primitive", name: "string" } }] } }; })).toContain("AGENT_RESULT_ACTION_MISMATCH");
+  });
+
   it("rejects a blob adapter missing its protocol's settings", () => {
     const valid = () => compile(`app Files
 asset Photo { content image  types "image/png"  maximumSize 2 mb  access owner  ownership uploader  scan required  retention permanent }
@@ -2099,10 +2153,10 @@ deployment Dev { environment local  bindBlob Disk }
 
   it("machine-checks the exact remaining diagnostic trigger inventory", () => {
     const remaining = diagnosticInventory.filter((code) => !emittedDiagnosticCodes.has(code));
-    expect(emittedDiagnosticCodes.size).toBe(461);
+    expect(emittedDiagnosticCodes.size).toBe(467);
     expect(remaining).toHaveLength(0);
     expect(remaining).toMatchSnapshot();
-    expect(diagnosticTriggerFixtures.size).toBe(461);
+    expect(diagnosticTriggerFixtures.size).toBe(467);
     for (const code of diagnosticInventory) {
       const fixture = diagnosticTriggerFixtures.get(code);
       expect(fixture, `missing independent trigger fixture for ${code}`).toBeDefined();

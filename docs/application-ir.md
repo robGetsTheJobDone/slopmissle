@@ -330,6 +330,37 @@ mutation ClockOut(shiftId: string): string { transaction { ... minutes: minutesB
 
 A null argument gives null. Wrong argument counts or kinds report `INVALID_BUILTIN_CALL`. SQLite, PostgreSQL, the client runtime and emitted TypeScript all follow `evaluateBuiltinFunction` in `@slopmissle/ir`.
 
+## Agents that run
+
+An `agent` with `on` triggers runs inside the generated server on LangGraph (`createAgent` from `langchain`), so any provider LangChain supports works. The model is named as `provider:model`:
+
+```slopmissle
+type ReceiptTotal = object { receiptId: string  totalCents: integer }
+
+agent ReceiptReader {
+  model "openai:gpt-6.2-sol"
+  instructions "Record every line with RecordLine. Ask with AskAbout when unsure, and stop until answered."
+  on ReceiptUploaded, QuestionAnswered
+  attach imageId as ReceiptPhoto
+  returns ReceiptTotal into Finish
+  reads Receipt, ReceiptLine, Product
+  tools Stock, RecordLine, AskAbout, Confirm
+  memory conversation scoped receiptId
+  budget 200000 tokens per receipt
+  requires ManageStock
+  emits ReceiptRead
+}
+```
+
+- **Triggers.** Each event named by `on` runs the agent with the event payload. `memory conversation scoped <field>` names the payload field that identifies the conversation: every trigger must carry it, and each value is one LangGraph thread, so a later event (an answer to a question the agent asked) continues the same conversation, across restarts.
+- **Tools.** Queries, actions, and mutations an action invokes. They run through the same query and action path as a person, as a principal holding the roles that grant the agent's `requires` capability.
+- **Attachments.** `attach <field> as <Asset>` shows the model the uploaded file the trigger names, as a LangChain standard image block. The server reads it with `readAsServer`, which is never reachable over HTTP and reads only files of that asset.
+- **Structured results.** `returns <Type> into <Action>` ends the run with a value LangChain validates against the type (the provider's native structured output where supported, a tool call otherwise) and passes to the action as its input. The type's fields must be exactly the action's inputs (`AGENT_RESULT_ACTION_MISMATCH`).
+- **Budgets.** Spend is the conversation's recorded token usage. `budget N tokens per …` caps tokens; a money budget needs a per-million-token price for the model in `SLOPMISSLE_AGENT_PRICES` (JSON, by declared model), and without one the agent does not run.
+- **Storage.** Conversations live in a LangGraph checkpointer for the target's database: SQLite through Node's built-in `node:sqlite` (`.data/agents.sqlite`, or `SLOPMISSLE_AGENT_DIR`), PostgreSQL through `DATABASE_URL`.
+
+The generator adds the pinned LangChain packages and the provider package for each model (`@langchain/openai`, `@langchain/anthropic`). Diagnostics: `AGENT_MODEL_PROVIDER_REQUIRED`, `INVALID_AGENT_TRIGGER`, `AGENT_TRIGGER_FIELD_MISSING`, `INVALID_AGENT_ATTACHMENT`, `AGENT_TOOL_NOT_RUNNABLE`, `AGENT_RESULT_ACTION_MISMATCH`. An event an agent runs on counts as consumed.
+
 ## Transactional event invariant
 
 A legacy direct-update mutation belongs to at most one external transaction declaration; a statement-tree mutation carries its own explicit transaction scope. Emitted payloads are checked against the event's required fields and recursive types, and every declared event must have both an emitter and at least one effect, subscription, or workflow consumer. The TypeScript target performs authorization before entering the transaction callback.

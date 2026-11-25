@@ -30,7 +30,8 @@ function snapshot(directory: string): Map<string, Buffer> {
   return new Map(filesBelow(directory).map((path) => [path, readFileSync(join(directory, path))]));
 }
 
-const buildOrRuntimePrefixes = [".data/", ".expo/", "dist/", "node_modules/"] as const;
+// Runtime state and local secrets, never generated: uploads, databases, .env files.
+const buildOrRuntimePrefixes = [".assets/", ".data/", ".env", ".expo/", "dist/", "node_modules/"] as const;
 
 function expectSameFiles(
   actual: Map<string, Buffer>,

@@ -1312,7 +1312,16 @@ interface AgentDeclaration {
     name: string
     identity?: string
     model: string
-    instructions: string
+    instructions?: string
+    /** The instructions themselves, written in place. */
+    instructionsText?: string
+    /** Events that start or continue the agent. */
+    triggers: @EventDeclaration[]
+    /** Files from the triggering event the agent sees, such as photos. */
+    attachments: AgentAttachment[]
+    /** The typed answer the agent ends with, handed to an action as its input. */
+    resultType?: TypeExpression
+    resultAction?: @ActionDeclaration
     reads: @EntityDeclaration[]
     tools: @AgentToolDeclaration[]
     memoryKind: string
@@ -1325,6 +1334,7 @@ interface AgentDeclaration {
     guards: AgentGuard[]
 }
 interface AgentGuard { policy: string condition: Expression }
+interface AgentAttachment { field: string asset: @AssetDeclaration }
 interface HandoffDeclaration {
     name: string
     identity?: string
@@ -1496,7 +1506,10 @@ Declaration returns Declaration:
 AgentDeclaration returns AgentDeclaration:
     'agent' name=Identifier ('identity' identity=STRING)? '{'
         'model' model=STRING
-        'instructions' instructions=Identifier
+        'instructions' (instructions=Identifier | instructionsText=STRING)
+        ('on' triggers+=[EventDeclaration:Identifier] (',' triggers+=[EventDeclaration:Identifier])*)?
+        ('attach' attachments+=AgentAttachment (',' attachments+=AgentAttachment)*)?
+        ('returns' resultType=TypeExpression 'into' resultAction=[ActionDeclaration:Identifier])?
         'reads' reads+=[EntityDeclaration:Identifier] (',' reads+=[EntityDeclaration:Identifier])*
         'tools' tools+=[AgentToolDeclaration:Identifier] (',' tools+=[AgentToolDeclaration:Identifier])*
         'memory' memoryKind=FieldName 'scoped' memoryScope=FieldName
@@ -1506,6 +1519,7 @@ AgentDeclaration returns AgentDeclaration:
         guards+=AgentGuard*
     '}';
 AgentGuard returns AgentGuard: 'guard' policy=Identifier 'when' condition=Expression;
+AgentAttachment returns AgentAttachment: field=FieldName 'as' asset=[AssetDeclaration:Identifier];
 
 HandoffDeclaration returns HandoffDeclaration:
     'handoff' name=Identifier ('identity' identity=STRING)? '{'

@@ -1,0 +1,15 @@
+{
+  "name": "@slopmissle/agents-langgraph",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@langchain/core": "1.3.7",
+    "@langchain/langgraph": "1.7.3",
+    "@langchain/langgraph-checkpoint-sqlite": "1.1.0",
+    "@slopmissle/app-generator": "workspace:*",
+    "langchain": "1.6.4",
+    "zod": "^4.0.17"
+  }
+}
