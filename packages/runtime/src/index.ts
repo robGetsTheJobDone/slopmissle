@@ -4993,6 +4993,50 @@ export interface RuntimeOptimisticHide {
  * lists from the server; a reload after success needs nothing extra, since a
  * loaded page replaces the optimistic one.
  */
+/**
+ * Reads the `:name` parameters of a route path out of a concrete pathname.
+ * Returns undefined when the pathname is not that route.
+ */
+export function readRuntimeRouteParameters(
+  routePath: string,
+  pathname: string,
+): Record<string, string> | undefined {
+  const expected = routePath.split("/").filter(Boolean);
+  const actual = pathname.split("/").filter(Boolean);
+  if (expected.length !== actual.length) return undefined;
+  const parameters: Record<string, string> = {};
+  try {
+    for (const [index, segment] of expected.entries()) {
+      const value = decodeURIComponent(actual[index]!);
+      if (segment.startsWith(":")) parameters[segment.slice(1)] = value;
+      else if (value !== segment) return undefined;
+    }
+  } catch {
+    return undefined;
+  }
+  return parameters;
+}
+
+/** Turns route parameters into the query arguments a view's data reads. */
+export function runtimeRouteQueryArguments(
+  parameters: Readonly<Record<string, string>>,
+  types: Readonly<Record<string, "string" | "integer" | "decimal" | "boolean">> | undefined,
+): Record<string, string | number | boolean> {
+  const values: Record<string, string | number | boolean> = {};
+  for (const [name, type] of Object.entries(types ?? {})) {
+    const raw = parameters[name];
+    if (raw === undefined) continue;
+    values[name] = type === "integer" && /^-?\d+$/.test(raw)
+      ? Number(raw)
+      : type === "decimal" && raw.trim() !== "" && Number.isFinite(Number(raw))
+        ? Number(raw)
+        : type === "boolean" && (raw === "true" || raw === "false")
+          ? raw === "true"
+          : raw;
+  }
+  return values;
+}
+
 export function beginRuntimeOptimisticHide(
   collections: Iterable<{ query: string; collection: RuntimePaginatedCollection<Record<string, unknown>> }>,
   hide: RuntimeOptimisticHide | undefined,

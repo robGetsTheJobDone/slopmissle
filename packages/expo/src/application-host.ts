@@ -20,6 +20,8 @@ import {
   createRuntimeActionStateStore,
   beginRuntimeOptimisticHide,
   createRuntimePaginatedCollection,
+  createRuntimeMutableReactiveValue,
+  runtimeRouteQueryArguments,
   createRuntimeReactiveViewModel,
   type RuntimePaginatedCollection,
   type RuntimeReactiveViewModel,
@@ -60,6 +62,7 @@ export interface ExpoApplicationHostOptions {
       query: string;
       defaults: Record<string, string | number | boolean | null>;
       pageSize: number;
+      routeArguments?: Readonly<Record<string, "string" | "integer" | "decimal" | "boolean">> | undefined;
     }>>;
     authentication?: {
       providers: ReadonlyArray<{ kind: "password" | "oidc"; name: string }>;
@@ -199,38 +202,48 @@ export function startExpoApplication(options: ExpoApplicationHostOptions): () =>
     return !route.requiredCapability || capabilitiesFor(activePrincipal).has(route.requiredCapability);
   };
 
-  const collectionFor = (surfaceName: string) => {
+  // The route arguments each cached collection was loaded with.
+  const collectionArguments = new Map<string, string>();
+  const collectionFor = (surfaceName: string, parameters: Readonly<Record<string, string>>) => {
     const binding = options.manifest.surfaceQueries[surfaceName];
     if (!binding) return undefined;
+    const fromRoute = runtimeRouteQueryArguments(parameters, binding.routeArguments);
+    const key = JSON.stringify(fromRoute);
     const existing = collections.get(surfaceName);
-    if (existing) return existing;
+    if (existing && collectionArguments.get(surfaceName) === key) return existing;
+    // Another record opened on the same screen: load its data afresh.
+    existing?.dispose();
     const collection = createRuntimePaginatedCollection<Record<string, unknown>>({
       id: surfaceName,
       pageSize: binding.pageSize,
       load: ({ limit, offset }) => client.query(binding.query, {
         ...binding.defaults,
+        ...fromRoute,
         limit,
         offset,
       }),
     });
     collections.set(surfaceName, collection);
+    collectionArguments.set(surfaceName, key);
     void collection.loadInitial();
     return collection;
   };
 
-  const mountRoute = (route: (typeof routes)[number]) => {
+  const mountRoute = (route: (typeof routes)[number], parameters: Readonly<Record<string, string>> = {}) => {
     if (disposed) return;
     if (!routeAllowed(route)) throw new Error(`Generated route ${route.name} is not available to the current principal`);
     const surface = ui.surfaces.find((candidate) => candidate.name === route.surface);
     if (!surface) throw new Error(`Generated route ${route.name} cannot resolve surface ${route.surface}`);
     const cleanupFailure = cleanupActiveView();
     if (cleanupFailure !== undefined) throw cleanupFailure;
-    const data = collectionFor(surface.name);
+    const data = collectionFor(surface.name, parameters);
+    // Local state lives for as long as the screen is mounted.
+    const localState = createRuntimeMutableReactiveValue<Record<string, unknown>>({});
     const session = activePrincipal
       ? { principal: { ...activePrincipal.claims, id: activePrincipal.id, roles: activePrincipal.roles } }
       : undefined;
     const model = createRuntimeReactiveViewModel(surface.nodes, {
-      roots: { ...(data ? { data } : {}), ...(session ? { session } : {}) },
+      roots: { ...(data ? { data } : {}), ...(session ? { session } : {}), state: localState, route: parameters },
       components,
       actionState,
     });
@@ -263,7 +276,14 @@ export function startExpoApplication(options: ExpoApplicationHostOptions): () =>
         navigate: (command: Extract<RendererCommand, { kind: "navigation" }>) => {
           const next = routes.find((candidate) => candidate.name === command.route && routeAllowed(candidate));
           if (!next) throw new Error(`Unknown generated route ${command.route}`);
-          mountRoute(next);
+          mountRoute(next, Object.fromEntries(
+            Object.entries(command.arguments).map(([name, value]) => [name, String(value)]),
+          ));
+        },
+        setState: (command: Extract<RendererCommand, { kind: "state" }>) => {
+          const current = localState.read();
+          if (Object.is(current[command.field], command.value)) return;
+          localState.set({ ...current, [command.field]: command.value });
         },
         uploadAsset: (asset, selection) => client.uploadAsset(asset, selection),
       },

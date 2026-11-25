@@ -20,6 +20,7 @@ import {
   type Node,
   type RenderNode,
   type RenderAppearance,
+  viewRouteParameters,
 } from "@slopmissle/ir";
 
 export const uiCapabilitySchema = z.enum([
@@ -46,7 +47,7 @@ export type UiCapability = z.infer<typeof uiCapabilitySchema>;
 export type UiExpressionDependency =
   | {
       kind: "root";
-      source: "prop" | "data" | "state" | "session" | "repeat";
+      source: "prop" | "data" | "state" | "session" | "route" | "repeat";
       root: string;
       path: string[];
     }
@@ -190,7 +191,7 @@ const uiSemanticsSchema = {
 const uiExpressionDependencySchema = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("root"),
-    source: z.enum(["prop", "data", "state", "session", "repeat"]),
+    source: z.enum(["prop", "data", "state", "session", "route", "repeat"]),
     root: z.string().min(1),
     path: z.array(z.string().min(1)),
   }).strict(),
@@ -580,7 +581,7 @@ export interface UiSurface {
   kind: "component" | "view";
   roots: Array<{
     name: string;
-    source: "prop" | "data" | "state" | "session";
+    source: "prop" | "data" | "state" | "session" | "route";
   }>;
   nodes: UiNode[];
 }
@@ -746,7 +747,7 @@ const uiSurfaceSchema = z.object({
   kind: z.enum(["component", "view"]),
   roots: z.array(z.object({
     name: z.string().min(1),
-    source: z.enum(["prop", "data", "state", "session"]),
+    source: z.enum(["prop", "data", "state", "session", "route"]),
   }).strict()),
   nodes: z.array(uiNodeSchema),
 }).strict().superRefine((surface, context) => {
@@ -919,6 +920,9 @@ export function lowerToUi(applicationInput: ApplicationIr): UiIr {
     if (application.nodes.some((node) => node.kind === "sessionState")) {
       roots.push({ name: "session", source: "session" });
     }
+    if (owner.kind === "view" && viewRouteParameters(owner.id, application).length > 0) {
+      roots.push({ name: "route", source: "route" });
+    }
 
     const resolveExpression = (
       value: Expression,
@@ -937,7 +941,9 @@ export function lowerToUi(applicationInput: ApplicationIr): UiIr {
                   ? "session"
                   : expression.target.kind === "builtin" && expression.target.name === "data"
                     ? "data"
-                    : undefined;
+                    : expression.target.kind === "builtin" && expression.target.name === "route" && owner.kind === "view"
+                      ? "route"
+                      : undefined;
           if (!source) {
             diagnostics.push({
               code: "UI_UNRESOLVED_EXPRESSION_ROOT",

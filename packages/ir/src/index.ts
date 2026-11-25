@@ -1656,6 +1656,11 @@ function interfaceScopeForOwner(
       const result = queryResultType(source, nodes, ir);
       if (result) scope.set("data", result);
     }
+    const parameters = viewRouteParameters(owner.id, ir);
+    if (parameters.length > 0) scope.set("route", {
+      kind: "object",
+      fields: parameters.map((name) => ({ name, valueType: { kind: "primitive", name: "string" } })),
+    });
   }
   const authenticatedSession = sessionType(nodes, ir);
   if (authenticatedSession) scope.set("session", authenticatedSession);
@@ -2106,6 +2111,18 @@ function isRenderableInterfaceType(
 
 function routeParameters(path: string): string[] {
   return [...path.matchAll(/:([A-Za-z][A-Za-z0-9_]*)/g)].map((match) => match[1]!);
+}
+
+/**
+ * The path parameters a view can read as `route.<name>`: those every route
+ * reaching the view declares, so the value is there however it was opened.
+ */
+export function viewRouteParameters(viewId: string, ir: Pick<ApplicationIr, "edges">): string[] {
+  const paths = ir.edges
+    .filter((edge): edge is RouteEdge => edge.kind === "routes" && edge.to === viewId)
+    .map((edge) => routeParameters(edge.path));
+  if (paths.length === 0) return [];
+  return paths[0]!.filter((name) => paths.every((parameters) => parameters.includes(name)));
 }
 
 function validateInterfaceRenderTree(

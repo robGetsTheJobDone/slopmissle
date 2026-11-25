@@ -2544,7 +2544,7 @@ Alignment returns string:
     'start' | 'center' | 'end' | 'stretch' | Identifier;
 
 QueryPathRoot returns string:
-    ID | ESCAPED_ID | 'data' | 'state' | 'session' | 'principal' | 'resource' | 'where' | 'group' | 'order' | 'limit' |
+    ID | ESCAPED_ID | 'data' | 'state' | 'session' | 'route' | 'principal' | 'resource' | 'where' | 'group' | 'order' | 'limit' |
     'offset' | 'select' | 'from' | 'as' | 'traverse' | 'optional' | 'ascending' |
     'descending' | 'one' | 'optionalOne' | 'many' | 'page' | 'owner' | 'status' |
     'total' | 'reference' | 'enabled' | 'disabled' | 'loading' | 'empty' | 'error' | 'retry' |

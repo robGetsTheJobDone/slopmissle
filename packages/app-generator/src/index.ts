@@ -1,4 +1,4 @@
-import type { ApplicationIr, Node } from "@slopmissle/ir";
+import { viewRouteParameters, type ApplicationIr, type Node } from "@slopmissle/ir";
 import { lowerToUi, type UiCapability } from "@slopmissle/ui";
 import { createHash } from "node:crypto";
 import { extname, posix } from "node:path";
@@ -189,6 +189,8 @@ export interface ApplicationPackageContext {
       query: string;
       defaults: Record<string, string | number | boolean | null>;
       pageSize: number;
+      /** Query parameters filled from the path parameter of the same name, with the type to read it as. */
+      routeArguments?: Record<string, "string" | "integer" | "decimal" | "boolean">;
     }>;
     actions: Record<string, string>;
     /** Actions that hide an item from a list before the server answers. */
@@ -472,6 +474,18 @@ function createContext(
           .filter((parameter) => parameter.defaultValue !== undefined)
           .map((parameter) => [parameter.name, parameter.defaultValue!])),
         pageSize: Number(query.parameters.find((parameter) => parameter.name === "limit")?.defaultValue ?? 50),
+        ...(() => {
+          const fromRoute = new Set(viewRouteParameters(surface.id, application));
+          const routeArguments = Object.fromEntries(query.parameters
+            .filter((parameter) => fromRoute.has(parameter.name))
+            .map((parameter) => {
+              let valueType = parameter.valueType;
+              while (valueType.kind === "optional") valueType = valueType.value;
+              const primitive = valueType.kind === "primitive" ? valueType.name : "string";
+              return [parameter.name, primitive === "integer" || primitive === "decimal" || primitive === "boolean" ? primitive : "string"] as const;
+            }));
+          return Object.keys(routeArguments).length === 0 ? {} : { routeArguments };
+        })(),
       }]];
     }));
   const eventRoutes = Object.fromEntries(application.nodes

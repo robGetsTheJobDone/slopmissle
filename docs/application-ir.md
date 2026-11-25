@@ -593,6 +593,29 @@ repeat note in data.items {
 
 The expression is in the action input's own units: money is whole minor units and a timestamp is an ISO string. Hosts write it back as editable text (`1250` in USD shows as `12.50`). Compilation reports `FORM_INITIAL_TYPE_MISMATCH` when the value's type is not the input's type. Resetting the form after a submit returns each field to its initial value, and when the data behind it changes the field shows the new value.
 
+### Route parameters
+
+A route path can name parameters with `:name`, and `navigate` fills them in. The view that route opens reads them in two ways:
+
+```slopmissle
+query OneNote(id: string, limit: integer = 1, offset: integer = 0): page<...> { ... where note.id == id ... }
+serverState NoteDetail { query OneNote refreshOn NoteFeed }
+view NoteScreen {
+  title "Note"
+  data NoteDetail
+  stack vertical { text route.id }
+}
+navigation Main {
+  ...
+  route note at "/notes/:id" view NoteScreen
+}
+```
+
+- A query parameter of the view's data with the same name as a path parameter is filled from it, read as the parameter's type (`integer`, `decimal`, `boolean` or `string`). Opening another record on the same screen loads its data afresh.
+- `route.<name>` is the parameter as a string anywhere in the view. Only parameters every route to the view declares are available; reading one that is not reports `UNKNOWN_INTERFACE_PATH`, and `route` in a view no route gives parameters reports `UNKNOWN_INTERFACE_SYMBOL`.
+
+On the web the parameters come from the address; on Expo they come from the `navigate` arguments.
+
 ### Optimistic actions
 
 An action can promise its effect on a list before the server answers:

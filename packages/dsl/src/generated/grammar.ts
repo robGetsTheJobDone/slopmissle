@@ -36867,6 +36867,10 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           },
           {
             "$type": "Keyword",
+            "value": "route"
+          },
+          {
+            "$type": "Keyword",
             "value": "principal"
           },
           {
