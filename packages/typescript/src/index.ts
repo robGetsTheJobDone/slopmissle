@@ -1577,7 +1577,14 @@ function slopmissleAppVectorAggregate(
           })
           .join("\n\n");
         const statementCode = emitStatements(mutation.statements);
-        const resourceGuard = resourceAuthorization && resourceAuthorization.resource.kind !== "collection"
+        const resourceGuard = resourceAuthorization?.resource.kind === "create"
+          // Nothing exists yet: check the record as it will be made.
+          ? `await runtime.authorizeResource(principal, ${JSON.stringify(permissionNameFor(resourceAuthorization.permissionId))}, { ...input, ${resourceAuthorization.serverAssignments
+              .map((assignment) => relationshipFieldFor(assignment.relationshipId))
+              .filter((field): field is string => Boolean(field))
+              .map((field) => `${JSON.stringify(field)}: principal.id`)
+              .join(", ")} } as unknown as Record<string, unknown>, undefined);`
+          : resourceAuthorization && resourceAuthorization.resource.kind !== "collection"
           ? emitResourceAuthorizationGuard(
               resourceAuthorization,
               byId.get(resourceAuthorization.resource.entityId)?.name ?? resourceAuthorization.resource.entityId,
@@ -1646,7 +1653,7 @@ function slopmissleAppVectorAggregate(
             `  await runtime.authorize(principal, ${JSON.stringify(capability.name)});`,
         )
         .join("\n");
-      const resourceGuard = resourceAuthorization && resourceAuthorization.resource.kind !== "collection"
+      const resourceGuard = resourceAuthorization && resourceAuthorization.resource.kind !== "collection" && resourceAuthorization.resource.kind !== "create"
         ? emitResourceAuthorizationGuard(
             resourceAuthorization,
             entity.name,

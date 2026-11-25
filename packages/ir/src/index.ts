@@ -107,6 +107,8 @@ export * from "./layers/index.js";
 export * from "./schedule.js";
 export * from "./vocabulary.js";
 export * from "./node-catalog.js";
+export * from "./principal.js";
+import { operationHasCaller, principalValueType } from "./principal.js";
 
 const id = irIdSchema;
 
@@ -2591,6 +2593,18 @@ function queryLiteralMatchesType(
 
 type MutationValueType = TypeExpression | null | "unknown" | undefined;
 
+/** Whether any expression in a mutation reads the caller. */
+function mutationReadsPrincipal(node: Extract<Node, { kind: "mutation" }>): boolean {
+  const visit = (value: unknown): boolean => {
+    if (Array.isArray(value)) return value.some(visit);
+    if (value === null || typeof value !== "object") return false;
+    const record = value as { kind?: unknown; target?: { kind?: unknown; name?: unknown } };
+    if (record.kind === "path" && record.target?.kind === "builtin" && record.target.name === "principal") return true;
+    return Object.values(value).some(visit);
+  };
+  return visit(node.statements);
+}
+
 function resolveMutationPathType(
   path: QueryPath,
   scope: ReadonlyMap<string, TypeExpression | "unknown">,
@@ -2611,6 +2625,9 @@ function resolveMutationPathType(
       });
       return undefined;
     }
+  } else if (path.target.kind === "builtin" && path.target.name === "principal" && scope.has("$principal")) {
+    // Set only for a mutation that always has a signed-in caller.
+    current = scope.get("$principal");
   } else if (scopedBuiltins && path.target.kind === "builtin") {
     current = scope.get(path.target.name);
   } else if (path.target.kind === "session") {
@@ -3225,7 +3242,16 @@ function validateAuthorizationManifest(
         });
       }
     }
-    if (operation.resource.kind !== "collection") {
+    if (operation.resource.kind === "create") {
+      const creates = operationNode?.kind === "mutation" && JSON.stringify(operationNode.statements)
+        .includes(`"kind":"create","entityId":${JSON.stringify(operation.resource.entityId)}`);
+      if (!creates) diagnostics.push({
+        code: "CREATE_AUTHORIZATION_WITHOUT_CREATE",
+        message: `Authorization operation ${operation.id} authorizes creating ${operation.resource.entityId}, but its operation is not a mutation that creates one`,
+        targetId: operation.id,
+      });
+    }
+    if (operation.resource.kind !== "collection" && operation.resource.kind !== "create") {
       const inputs = operationNode?.kind === "query"
         ? operationNode.parameters.map((parameter) => parameter.name)
         : operationNode?.kind === "mutation"
@@ -5199,6 +5225,14 @@ export function analyze(ir: ApplicationIr, options: AnalysisOptions = {}): Diagn
         let scope = new Map<string, TypeExpression | "unknown">(
           node.inputs.map((input) => [input.name, input.valueType]),
         );
+        // The caller is readable as `principal` only where one is guaranteed.
+        const callerType = principalValueType(ir);
+        if (callerType && operationHasCaller(node.id, ir)) scope.set("$principal", callerType);
+        else if (callerType && mutationReadsPrincipal(node)) diagnostics.push({
+          code: "MUTATION_PRINCIPAL_UNAVAILABLE",
+          message: `Mutation ${node.id} reads principal but does not require a signed-in caller; give it a capability, policy or authorization`,
+          targetId: node.id,
+        });
         const compatible = (
           actual: MutationValueType,
           expected: TypeExpression,

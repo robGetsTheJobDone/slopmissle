@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   authorizationPredicateSchema,
+  principalValueType,
   type ApplicationIr,
   type AuthorizationPredicate,
   type Node,
@@ -281,7 +282,8 @@ function mutationQueryContractIssues(
 
 const databasePhysicalParameterSchema = z.object({
   index: z.number().int().positive(),
-  source: z.enum(["input", "local"]),
+  // `principal` reads the signed-in caller the executor is given.
+  source: z.enum(["input", "local", "principal"]),
   name: z.string().min(1),
   path: z.array(z.string()),
 });
@@ -302,7 +304,7 @@ const databasePhysicalParametersSchema = z.array(databasePhysicalParameterSchema
 
 const databaseMutationLeafStepSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("sql"), location: z.string(), sql: z.string(), parameters: databasePhysicalParametersSchema, assign: z.string().optional(), resultCodec: databaseValueCodecSchema.optional(), resultShape: z.enum(["row", "value"]).optional() }),
-  z.object({ kind: z.literal("query"), location: z.string(), queryId: z.string().min(1), arguments: z.array(z.object({ parameter: z.string().min(1), source: z.enum(["input", "local"]), name: z.string().min(1), path: z.array(z.string()) })), assign: z.string().optional(), resultCodec: databaseValueCodecSchema.optional() }),
+  z.object({ kind: z.literal("query"), location: z.string(), queryId: z.string().min(1), arguments: z.array(z.object({ parameter: z.string().min(1), source: z.enum(["input", "local", "principal"]), name: z.string().min(1), path: z.array(z.string()) })), assign: z.string().optional(), resultCodec: databaseValueCodecSchema.optional() }),
   z.object({ kind: z.literal("assert"), location: z.string(), sql: z.string(), parameters: databasePhysicalParametersSchema, message: z.string() }),
   z.object({ kind: z.literal("return"), location: z.string(), sql: z.string(), parameters: databasePhysicalParametersSchema, resultCodec: databaseValueCodecSchema }),
   z.object({ kind: z.literal("outbox"), location: z.string(), event: z.string(), maxAttempts: z.number().int().positive(), fields: z.array(z.object({ name: z.string().min(1), sql: z.string(), parameters: databasePhysicalParametersSchema, resultCodec: databaseValueCodecSchema })) }),
@@ -337,6 +339,8 @@ export const databaseMutationPlanSchema = z.object({
   transactional: z.literal(true),
   inputs: z.array(databaseParameterSchema),
   resultCodec: databaseValueCodecSchema.optional(),
+  /** The caller's shape, present when a step reads the signed-in caller. */
+  principalCodec: databaseValueCodecSchema.optional(),
   dependencies: z.array(z.string().min(1)),
   steps: z.array(databaseMutationStepSchema),
 }).superRefine((mutation, context) => {
@@ -732,7 +736,7 @@ export function createDatabasePlanManifest(
         const write = application.edges.find((edge) => edge.kind === "writes" && edge.from === mutation.id);
         const definition = entities.find((entity) => entity.sourceEntityId === write?.to);
         if (!write || !definition || !mutation.keyInput) throw new Error(`Direct mutation ${mutation.name} has no relational update target`);
-        const parameters: Array<{ index: number; source: "input" | "local"; name: string; path: string[] }> = [];
+        const parameters: Array<{ index: number; source: "input" | "local" | "principal"; name: string; path: string[] }> = [];
         const assignments = application.edges
           .filter((edge): edge is Extract<ApplicationIr["edges"][number], { kind: "assigns" }> => edge.kind === "assigns" && edge.from === mutation.id)
           .map((edge) => {
@@ -770,17 +774,28 @@ export function createDatabasePlanManifest(
         };
       }
       let activeSteps = steps;
+      const assignedOwnerFields = (entityId: string): string[] => {
+        const operation = application.authorization.operations.find((candidate) => candidate.operationId === mutation.id);
+        return (operation?.serverAssignments ?? []).flatMap((assignment) => {
+          const relationship = application.authorization.relationships.find((candidate) => candidate.id === assignment.relationshipId);
+          return relationship && relationship.resourceEntityId === entityId ? [relationship.fieldName] : [];
+        });
+      };
       const bindingFor = (location: string) => {
         const binding = application.provider!.expressions.find((candidate) => candidate.ownerId === mutation.id && candidate.location === location);
         if (!binding) throw new Error(`Mutation ${mutation.name} has no provider expression for ${location}`);
-        const parameters: Array<{ index: number; source: "input" | "local"; name: string; path: string[] }> = [];
+        const parameters: Array<{ index: number; source: "input" | "local" | "principal"; name: string; path: string[] }> = [];
         const sql = emitProviderSqlExpression(binding.expression, {
           application,
           relational,
           ...(options.externFunctions ? { externFunctions: options.externFunctions } : {}),
           strictReferences: true,
           bindRuntimeValue(reference, path) {
-            const source = reference.target.kind === "parameter" ? "input" as const : "local" as const;
+            const source = reference.target.kind === "parameter"
+              ? "input" as const
+              : reference.target.kind === "builtin" && reference.target.name === "principal"
+                ? "principal" as const
+                : "local" as const;
             const existing = parameters.find((parameter) => parameter.source === source && parameter.name === reference.target.name && parameter.path.join(".") === path.join("."));
             if (existing) return options.dialect.parameter(existing.index);
             const parameter = { index: parameters.length + 1, source, name: reference.target.name, path: [...path] };
@@ -799,7 +814,7 @@ export function createDatabasePlanManifest(
         const definition = entityPlan(entityId);
         const compiled = fields.map((field) => ({ field: definition.fields.find((candidate) => candidate.name === field.name), expression: bindingFor(`${location}.${field.name}`) }));
         if (compiled.some((item) => !item.field)) throw new Error(`Mutation ${mutation.name} creates an unknown field`);
-        const parameters: Array<{ index: number; source: "input" | "local"; name: string; path: string[] }> = [
+        const parameters: Array<{ index: number; source: "input" | "local" | "principal"; name: string; path: string[] }> = [
           { index: 1, source: "local", name: "$generatedId", path: [] },
         ];
         const values = [options.dialect.parameter(1), ...compiled.map((item) => {
@@ -808,7 +823,17 @@ export function createDatabasePlanManifest(
           parameters.push(...shifted);
           return sql;
         })];
-        const columns = ["id", ...compiled.map((item) => item.field!.column)];
+        // A relationship assigned from the caller fills its field with the caller's id.
+        const ownerColumns = assignedOwnerFields(entityId)
+          .filter((name) => !fields.some((field) => field.name === name))
+          .map((name) => {
+            const field = definition.fields.find((candidate) => candidate.name === name);
+            if (!field) throw new Error(`Mutation ${mutation.name} assigns unknown owner field ${name}`);
+            parameters.push({ index: parameters.length + 1, source: "principal", name: "principal", path: ["id"] });
+            values.push(options.dialect.parameter(parameters.length));
+            return field.column;
+          });
+        const columns = ["id", ...compiled.map((item) => item.field!.column), ...ownerColumns];
         const sql = `insert into "${definition.table}" (${columns.map((column) => `"${column}"`).join(", ")}) values (${values.join(", ")}) returning *`;
         activeSteps.push({ kind: "sql", location, sql, parameters, ...(assign ? { assign } : {}), resultCodec: definition.codec, resultShape: "row" });
       };
@@ -822,10 +847,16 @@ export function createDatabasePlanManifest(
             const query = application.nodes.find((node) => node.id === queryOperation.queryId);
             if (!query || query.kind !== "query") throw new Error(`Mutation ${mutation.name} references unknown query ${queryOperation.queryId}`);
             const arguments_ = queryOperation.arguments.map((argument, argumentIndex) => {
-              if (argument.kind !== "path" || argument.segments.length > 0 || argument.target.kind !== "parameter" && argument.target.kind !== "local") {
-                throw new Error(`Mutation ${mutation.name} query arguments must currently be direct input or local references`);
+              const caller = argument.kind === "path" && argument.target.kind === "builtin" && argument.target.name === "principal";
+              if (argument.kind !== "path" || (!caller && (argument.segments.length > 0 || argument.target.kind !== "parameter" && argument.target.kind !== "local"))) {
+                throw new Error(`Mutation ${mutation.name} query arguments must currently be direct input, local or principal references`);
               }
-              return { parameter: query.parameters[argumentIndex]!.name, source: argument.target.kind === "parameter" ? "input" as const : "local" as const, name: argument.target.name, path: [] };
+              return {
+                parameter: query.parameters[argumentIndex]!.name,
+                source: caller ? "principal" as const : argument.target.kind === "parameter" ? "input" as const : "local" as const,
+                name: caller ? "principal" : argument.target.name,
+                path: caller ? [...argument.segments] : [],
+              };
             });
             activeSteps.push({ kind: "query", location, queryId: query.id, arguments: arguments_, assign: statement.name, resultCodec: mutationQueryResultCodec(query, application) });
           } else if (statement.value.kind === "invoke") {
@@ -911,6 +942,12 @@ export function createDatabasePlanManifest(
         transactional: true,
         inputs: mutation.inputs.map((input, index) => ({ name: input.name, index: index + 1, codec: databaseCodecForType(input.valueType, application, "parameter") })),
         ...(mutation.resultType ? { resultCodec: databaseCodecForType(mutation.resultType, application, "storage") } : {}),
+        ...(() => {
+          const callerType = principalValueType(application);
+          return callerType && JSON.stringify(steps).includes('"source":"principal"')
+            ? { principalCodec: databaseCodecForType(callerType, application, "parameter") }
+            : {};
+        })(),
         dependencies: [...new Set(application.provider!.expressions.filter((binding) => binding.ownerId === mutation.id).flatMap((binding) => binding.dependencies))].sort(),
         steps,
       };
@@ -1363,7 +1400,7 @@ function assertDatabaseMutationResultContract(plan: DatabaseMutationPlan): void 
 }
 
 function assertPhysicalParameterBindings(
-  parameters: readonly { index: number; source: "input" | "local"; name: string; path: string[] }[],
+  parameters: readonly { index: number; source: "input" | "local" | "principal"; name: string; path: string[] }[],
   location: string,
 ): void {
   const indexes = new Set<number>();
@@ -1419,11 +1456,17 @@ function assertDatabaseMutationStepBindings(plan: DatabaseMutationPlan, runner: 
   visit(plan.steps);
 }
 
+/** What a mutation knows beyond its input: who is calling. */
+export interface DatabaseMutationContext {
+  principal?: Readonly<Record<string, unknown>> | undefined;
+}
+
 export async function executeDatabaseMutationPlan(
   plan: DatabaseMutationPlan,
   input: Readonly<Record<string, unknown>>,
   dialect: "postgres" | "sqlite",
   runner: DatabaseMutationRunner,
+  context: DatabaseMutationContext = {},
 ): Promise<unknown> {
   assertDatabaseMutationResultContract(plan);
   assertDatabaseMutationStepBindings(plan, runner);
@@ -1446,7 +1489,15 @@ export async function executeDatabaseMutationPlan(
     normalizedInputs.set(parameter.name, { value: normalized, codec: parameter.codec });
   }
   const locals = new Map<string, { value: unknown; codec: DatabaseValueCodec }>();
-  const runtimeValue = (parameter: { source: "input" | "local"; name: string; path: string[] }): { value: unknown; codec: DatabaseValueCodec } => {
+  const runtimeValue = (parameter: { source: "input" | "local" | "principal"; name: string; path: string[] }): { value: unknown; codec: DatabaseValueCodec } => {
+    if (parameter.source === "principal") {
+      if (!context.principal) throw new Error(`Mutation ${plan.name} needs a signed-in caller`);
+      if (!plan.principalCodec) throw new Error(`Mutation ${plan.name} reads the caller but has no principal codec`);
+      return {
+        value: runtimePath(context.principal, parameter.path),
+        codec: databaseCodecAtPath(plan.principalCodec, parameter.path, `principal.${parameter.path.join(".")}`),
+      };
+    }
     const root = parameter.source === "input" ? normalizedInputs.get(parameter.name) : locals.get(parameter.name);
     if (!root) throw new Error(`Missing mutation ${parameter.source} value ${parameter.name}`);
     return {
@@ -1454,7 +1505,7 @@ export async function executeDatabaseMutationPlan(
       codec: databaseCodecAtPath(root.codec, parameter.path, `${parameter.name}${parameter.path.length ? `.${parameter.path.join(".")}` : ""}`),
     };
   };
-  const valuesFor = (parameters: Array<{ source: "input" | "local"; name: string; path: string[] }>) => parameters.map((parameter) => {
+  const valuesFor = (parameters: Array<{ source: "input" | "local" | "principal"; name: string; path: string[] }>) => parameters.map((parameter) => {
     if (parameter.source === "local" && parameter.name === "$generatedId") return runner.generateId();
     const resolved = runtimeValue(parameter);
     return encodeDatabaseValue(resolved.value, resolved.codec, dialect);

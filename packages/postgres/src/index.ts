@@ -431,7 +431,7 @@ export interface DatabasePersistenceAdapter {
   create<TEntity>(entity: string, values: Record<string, unknown>): Promise<TEntity>;
   update<TEntity>(entity: string, key: unknown, changes: Record<string, unknown>): Promise<TEntity>;
   delete(entity: string, key: unknown): Promise<void>;
-  executeMutation<TResult>(mutation: string, input: Record<string, unknown>): Promise<TResult>;
+  executeMutation<TResult>(mutation: string, input: Record<string, unknown>, context?: { principal?: Readonly<Record<string, unknown>> | undefined }): Promise<TResult>;
   enqueueOutbox?(event: string, payload: unknown, options?: { id?: string; maxAttempts?: number; occurredAt?: Date }): Promise<string>;
   verifySchema(): Promise<void>;
   health(): Promise<{ status: "healthy" | "unhealthy"; error?: string }>;
@@ -570,7 +570,7 @@ export function createPostgresDatabaseAdapter(options: {
       const result = await client().query(`delete from ${quoteIdentifier(definition.table)} where ${quoteIdentifier("id")} = $1`, [key]);
       if (result.rowCount === 0) throw new Error(`Delete ${definition.name} matched no row`);
     },
-    async executeMutation<TResult>(name: string, input: Record<string, unknown>): Promise<TResult> {
+    async executeMutation<TResult>(name: string, input: Record<string, unknown>, context: { principal?: Readonly<Record<string, unknown>> | undefined } = {}): Promise<TResult> {
       const mutation = plan.mutations.find((candidate) => candidate.name === name || candidate.sourceMutationId === name);
       if (!mutation) throw new Error(`Unknown database mutation ${name}`);
       return adapter.transaction(async () => executeDatabaseMutationPlan(mutation, input, "postgres", {
@@ -579,7 +579,7 @@ export function createPostgresDatabaseAdapter(options: {
         resolveQuery(queryId) { return plan.queries.find((candidate) => candidate.name === queryId || candidate.sourceQueryId === queryId); },
         generateId: randomUUID,
         enqueueOutbox(event, payload, outboxOptions) { return adapter.enqueueOutbox!(event, payload, outboxOptions); },
-      })) as Promise<TResult>;
+      }, context)) as Promise<TResult>;
     },
     async verifySchema() {
       const result = await client().query<{ fingerprint: string }>("select fingerprint from slopmissle_app_schema_metadata where id = 'application'");

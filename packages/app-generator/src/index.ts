@@ -209,7 +209,9 @@ export interface ApplicationPackageContext {
       queryAuthorization: Record<string, { permission: string; predicateId: string }>;
       actionAuthorization: Record<string, {
         permission: string;
-        resource: { kind: "existing" | "parent" | "collection"; entity: string; keyInput?: string };
+        resource: { kind: "existing" | "parent" | "collection" | "create"; entity: string; keyInput?: string };
+        /** Fields a create fills with the caller's id. */
+        assignedFields?: string[];
       }>;
       authorization: ApplicationIr["authorization"];
     };
@@ -573,8 +575,14 @@ function createContext(
         resource: {
           kind: authorization.resource.kind,
           entity: entity?.name ?? authorization.resource.entityId,
-          ...(authorization.resource.kind === "collection" ? {} : { keyInput: authorization.resource.keyInput }),
+          ...(authorization.resource.kind === "collection" || authorization.resource.kind === "create" ? {} : { keyInput: authorization.resource.keyInput }),
         },
+        ...(authorization.resource.kind === "create" ? {
+          assignedFields: authorization.serverAssignments.flatMap((assignment) => {
+            const relationship = application.authorization.relationships.find((candidate) => candidate.id === assignment.relationshipId);
+            return relationship ? [relationship.fieldName] : [];
+          }),
+        } : {}),
       }]];
     }));
   const navigation = application.nodes.find(

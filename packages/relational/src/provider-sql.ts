@@ -178,6 +178,10 @@ export function emitProviderSqlExpression(
     throw new ProviderSqlError(`Provider expression ${value.kind} is not a relational collection`);
   };
 
+  // The signed-in caller is a runtime value, bound like an input.
+  const isCaller = (value: Extract<ProviderExpression, { kind: "reference" }>): boolean =>
+    value.target.kind === "builtin" && value.target.name === "principal";
+
   function scalar(value: ProviderExpression): string {
     switch (value.kind) {
       case "literal":
@@ -186,7 +190,7 @@ export function emitProviderSqlExpression(
         if (typeof value.value === "boolean") return dialect.boolean(value.value);
         return String(value.value);
       case "reference": {
-        if (context.bindRuntimeValue && (value.target.kind === "parameter" || value.target.kind === "local")) {
+        if (context.bindRuntimeValue && (value.target.kind === "parameter" || value.target.kind === "local" || isCaller(value))) {
           return context.bindRuntimeValue(value, []);
         }
         if (value.target.kind === "parameter") {
@@ -208,7 +212,7 @@ export function emitProviderSqlExpression(
             path.unshift(root.member);
             root = root.object;
           }
-          if (root.kind === "reference" && (root.target.kind === "parameter" || root.target.kind === "local")) {
+          if (root.kind === "reference" && (root.target.kind === "parameter" || root.target.kind === "local" || isCaller(root))) {
             return context.bindRuntimeValue(root, path);
           }
         }

@@ -101,6 +101,8 @@ export const authorizationResourceSelectorSchema = z.discriminatedUnion("kind", 
     keyInput: z.string().min(1),
   }),
   z.object({ kind: z.literal("collection"), entityId: z.string().min(1) }),
+  /** A mutation that makes a new record of the entity. */
+  z.object({ kind: z.literal("create"), entityId: z.string().min(1) }),
 ]);
 
 export const authorizationOperationSchema = z.object({

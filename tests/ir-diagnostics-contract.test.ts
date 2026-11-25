@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { analyze, applicationIrEdgeRules, applicationIrSchema, edgeSchema, type ApplicationIr, type Edge, type Expression, type NodeKind } from "@slopmissle/ir";
 import { parsedNodeFixtures } from "./fixtures/ir-node-fixtures.js";
+import { compile } from "@slopmissle/dsl";
 
 const authorization = {
   schemaVersion: 1 as const,
@@ -51,7 +52,7 @@ function duplicateEveryPopulatedArray(value: unknown, depth = 0): void {
 
 describe("canonical IR diagnostic inventory", () => {
   it("keeps diagnostic codes explicit, stable, and uniquely inventoried", () => {
-    expect(diagnosticInventory).toHaveLength(450);
+    expect(diagnosticInventory).toHaveLength(452);
     expect(diagnosticInventory).toContain("INVALID_ROOT");
     expect(diagnosticInventory).toContain("INVALID_EDGE");
     expect(diagnosticInventory).toContain("UNKNOWN_CALLABLE_TARGET");
@@ -1937,6 +1938,35 @@ describe("canonical IR diagnostic inventory", () => {
     expect(collectDiagnostics(ir).map(({ code }) => code)).toContain("INPUT_FIELD_NOT_TYPEABLE");
   });
 
+  it("guards the caller inside mutations and create authorizations", () => {
+    const valid = () => compile(`app Owned
+identity Person { claim email: string  claim roles: string many }
+capability Write
+role Writer { grants Write }
+authentication SignIn {
+  principal Person
+  provider password Password { identifier email  input email  minimumLength 12  maximumLength 128 }
+  session Session { transport bearer  sameSite lax  idleTimeoutSeconds 3600  absoluteTimeoutSeconds 86400  rotateOn login }
+}
+sessionState People { principal Person roles Writer }
+entity Note { ownerId: string required  signedBy: string required }
+persistence Store { stores Note consistency transactional }
+relationship OwnedBy { resource Note  subject principal Person  field ownerId  cardinality one  mutability immutable  onCreate principal }
+permission OwnNote on Note { allow relationship OwnedBy }
+mutation Jot: string { requires Write  transaction { let note = create Note { signedBy: principal.email }  return note.id } }
+mutation Noop: string { requires Write  transaction { return "ok" } }
+authorization JotOwn { operation Jot  permission OwnNote  create Note  assign OwnedBy from principal }
+policy Writers { principal Person  role Writer  authorizes Jot, Noop }
+`);
+    const nothingCreated = valid();
+    nothingCreated.authorization.operations[0]!.operationId = "mutation.noop";
+    expect(collectDiagnostics(nothingCreated).map(({ code }) => code)).toContain("CREATE_AUTHORIZATION_WITHOUT_CREATE");
+    const anonymous = valid();
+    anonymous.authorization.operations = [];
+    anonymous.edges = anonymous.edges.filter((edge) => !(edge.from === "mutation.jot" && edge.kind === "requires") && !(edge.to === "mutation.jot" && edge.kind === "authorizes"));
+    expect(collectDiagnostics(anonymous).map(({ code }) => code)).toContain("MUTATION_PRINCIPAL_UNAVAILABLE");
+  });
+
   it("rejects a form field that starts with a value of the wrong type", () => {
     const mutation = {
       ...parsedNodeFixtures.mutation, id: "mutation.initial", name: "InitialMutation",
@@ -1959,10 +1989,10 @@ describe("canonical IR diagnostic inventory", () => {
 
   it("machine-checks the exact remaining diagnostic trigger inventory", () => {
     const remaining = diagnosticInventory.filter((code) => !emittedDiagnosticCodes.has(code));
-    expect(emittedDiagnosticCodes.size).toBe(450);
+    expect(emittedDiagnosticCodes.size).toBe(452);
     expect(remaining).toHaveLength(0);
     expect(remaining).toMatchSnapshot();
-    expect(diagnosticTriggerFixtures.size).toBe(450);
+    expect(diagnosticTriggerFixtures.size).toBe(452);
     for (const code of diagnosticInventory) {
       const fixture = diagnosticTriggerFixtures.get(code);
       expect(fixture, `missing independent trigger fixture for ${code}`).toBeDefined();

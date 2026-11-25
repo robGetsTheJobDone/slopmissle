@@ -40416,6 +40416,40 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                     "operator": "=",
                     "terminal": {
                       "$type": "Keyword",
+                      "value": "create"
+                    }
+                  },
+                  {
+                    "$type": "Assignment",
+                    "feature": "resource",
+                    "operator": "=",
+                    "terminal": {
+                      "$type": "CrossReference",
+                      "type": {
+                        "$ref": "#/interfaces@22"
+                      },
+                      "terminal": {
+                        "$type": "RuleCall",
+                        "rule": {
+                          "$ref": "#/rules@229"
+                        },
+                        "arguments": []
+                      },
+                      "deprecatedSyntax": false,
+                      "isMulti": false
+                    }
+                  }
+                ]
+              },
+              {
+                "$type": "Group",
+                "elements": [
+                  {
+                    "$type": "Assignment",
+                    "feature": "selectorKind",
+                    "operator": "=",
+                    "terminal": {
+                      "$type": "Keyword",
                       "value": "resource"
                     }
                   },

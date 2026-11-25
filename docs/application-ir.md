@@ -277,6 +277,25 @@ An invariant constrains exactly one integer field with a numeric comparison and 
 
 A query or mutation with a `requires` edge is protected. For every required capability, semantic analysis must find a role that grants it and a policy that applies to an identity, requires that role, and authorizes that resource. Missing links fail compilation with `UNAUTHORIZED_QUERY` or `UNAUTHORIZED_MUTATION`; generated protected handlers authorize before querying or mutating runtime state.
 
+## The caller in server code
+
+A mutation that always runs for a signed-in caller (it `requires` a capability, a policy authorizes it, or an `authorization` names it) reads that caller as `principal`: `principal.id` and every claim of the session's identity. The same values may be passed to a query the mutation runs, such as `query ByOwner(principal.id)`. A mutation that could run without a caller and reads `principal` reports `MUTATION_PRINCIPAL_UNAVAILABLE`.
+
+A record that belongs to whoever makes it uses a `create` authorization:
+
+```slopmissle
+relationship OwnedBy { resource Note  subject principal Person  field ownerId  cardinality one  mutability immutable  onCreate principal }
+permission OwnNote on Note { allow relationship OwnedBy }
+authorization JotOwn {
+  operation Jot
+  permission OwnNote
+  create Note
+  assign OwnedBy from principal
+}
+```
+
+The mutation leaves `ownerId` out of its `create`; the server fills it with the caller's id. Before running, the permission is checked against the record as it will be made: the inputs plus every assigned field. `CREATE_AUTHORIZATION_WITHOUT_CREATE` reports a `create` authorization whose operation does not create that entity. The database plan binds the caller as a `principal` parameter source, and the generated server passes the signed-in caller to every mutation it runs.
+
 ## Transactional event invariant
 
 A legacy direct-update mutation belongs to at most one external transaction declaration; a statement-tree mutation carries its own explicit transaction scope. Emitted payloads are checked against the event's required fields and recursive types, and every declared event must have both an emitter and at least one effect, subscription, or workflow consumer. The TypeScript target performs authorization before entering the transaction callback.

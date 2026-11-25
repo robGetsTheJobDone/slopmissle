@@ -3884,8 +3884,8 @@ function lower(model: Model): ApplicationIr {
         operationKind,
         permissionId: permissionIdFor(authorization.permission.$refText),
         resource:
-          authorization.selectorKind === "collection"
-            ? { kind: "collection" as const, entityId: resourceEntityId }
+          authorization.selectorKind === "collection" || authorization.selectorKind === "create"
+            ? { kind: authorization.selectorKind, entityId: resourceEntityId }
             : {
                 kind: authorization.selectorKind === "parent" ? "parent" as const : "existing" as const,
                 entityId: resourceEntityId,

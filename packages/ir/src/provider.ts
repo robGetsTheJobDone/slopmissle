@@ -1,3 +1,4 @@
+import { principalValueType } from "./principal.js";
 import { z } from "zod";
 import type { ApplicationIr, Node } from "./index.js";
 import type { Expression, ReferenceTarget } from "./expression.js";
@@ -715,6 +716,8 @@ function providerExpressionBindings(
       add(node, "condition", node.condition, scope);
     } else if (node.kind === "mutation") {
       const scope = new Map(node.inputs.map((input) => [input.name, input.valueType]));
+      const callerType = principalValueType(application);
+      if (callerType) scope.set("principal", callerType);
       const addFields = (prefix: string, fields: Array<{ name: string; value: Expression }>, activeScope: Map<string, TypeExpression>) =>
         fields.forEach((field) => add(node, `${prefix}.${field.name}`, field.value, activeScope));
       const visitStatements = (statements: typeof node.statements, activeScope: Map<string, TypeExpression>, branch = "statement"): void => statements.forEach((statement, index) => {

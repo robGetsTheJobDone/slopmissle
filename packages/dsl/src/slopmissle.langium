@@ -2731,6 +2731,9 @@ AuthorizationOperationDeclaration returns AuthorizationOperationDeclaration:
         'operation' operation=[AuthorizableDeclaration:Identifier]
         'permission' permission=[PermissionDeclaration:Identifier]
         (selectorKind='collection' resource=[EntityDeclaration:Identifier] |
+         // The operation makes a new record; its permission is checked against
+         // the inputs and the fields its assignments fill.
+         selectorKind='create' resource=[EntityDeclaration:Identifier] |
          selectorKind='resource' resource=[EntityDeclaration:Identifier] 'by' keyInput=FieldName |
          selectorKind='parent' resource=[EntityDeclaration:Identifier] 'by' keyInput=FieldName)
         assignments+=AuthorizationAssignment*
