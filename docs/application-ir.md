@@ -650,6 +650,21 @@ view FamilyScreen {
 
 Each further list is loaded and paginated like the first, filled from route parameters the same way, and refreshed after an action. Names cannot repeat or reuse a built-in root (`data`, `state`, `session`, `route`, `principal`, `resource`, `actionState`), reported as `INVALID_VIEW_DATA_NAME`; a source that is not a query or server state is `INVALID_VIEW_DATA_SOURCE`. On a public route every list must be a public query. The manifest carries them as `additional` on the view's surface query.
 
+### Form arguments
+
+A form may send inputs the person never edits, written like a button's dispatch arguments:
+
+```slopmissle
+repeat child in data.items {
+  form Enroll dispatch SignUp(childId: child.id) {
+    field classId: lookup from classes.items select id fields title where title required label "Class"
+    submit "Sign up"
+  }
+}
+```
+
+Arguments are evaluated where the form is drawn and merged into what it submits. They are checked like dispatch arguments (`UNKNOWN_ACTION_ARGUMENT`, `ACTION_ARGUMENT_TYPE_MISMATCH`), count towards the action's required inputs, and may not repeat a field (`DUPLICATE_FORM_INPUT`).
+
 ### Optional form fields
 
 A form field without `required` may be left empty. An empty field sends `null`, so its action input must be `optional<…>`; otherwise compilation reports `FORM_OPTIONAL_FIELD_REQUIRED_INPUT`. A `null` input can be stored in an entity field that is `optional<…>` or not `required`, both of which the database stores as nullable columns.

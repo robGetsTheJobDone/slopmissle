@@ -2628,6 +2628,7 @@ export interface FormRenderNode extends langium.AstNode {
     readonly $type: 'FormRenderNode';
     action: langium.Reference<ActionDeclaration>;
     appearance?: RenderAppearance;
+    arguments: Array<HandlerArgument>;
     fields: Array<FormField>;
     identity?: string;
     name: string;
@@ -2639,6 +2640,7 @@ export const FormRenderNode = {
     $type: 'FormRenderNode',
     action: 'action',
     appearance: 'appearance',
+    arguments: 'arguments',
     fields: 'fields',
     identity: 'identity',
     name: 'name',
@@ -2774,7 +2776,7 @@ export function isGridRenderNode(item: unknown): item is GridRenderNode {
 }
 
 export interface HandlerArgument extends langium.AstNode {
-    readonly $container: DispatchHandler | NavigateHandler;
+    readonly $container: DispatchHandler | FormRenderNode | NavigateHandler;
     readonly $type: 'HandlerArgument';
     name: string;
     value: Expression;
@@ -7987,6 +7989,10 @@ export class SlopmissleAstReflection extends langium.AbstractAstReflection {
                 appearance: {
                     name: FormRenderNode.appearance,
                     optional: true
+                },
+                arguments: {
+                    name: FormRenderNode.arguments,
+                    defaultValue: []
                 },
                 fields: {
                     name: FormRenderNode.fields,

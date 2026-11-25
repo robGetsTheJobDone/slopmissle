@@ -8329,6 +8329,8 @@ export type RuntimeViewModelNode =
       title?: string | undefined;
       actionId: string;
       action: string;
+      /** Inputs the form always sends, already evaluated. */
+      fixedInput?: Record<string, unknown> | undefined;
       fields: Array<{
         name: string;
         label: string;
@@ -8841,6 +8843,9 @@ export function createRuntimeReactiveViewModel(
             ...(node.title === undefined ? {} : { title: translate(node.title) }),
             actionId: node.actionId,
             action: node.action,
+            ...(node.arguments === undefined ? {} : {
+              fixedInput: Object.fromEntries(node.arguments.map((argument) => [argument.name, evaluate(argument.value, scope)])),
+            }),
             fields: node.fields.map((field) => {
               const source = field.lookup === undefined
                 ? []

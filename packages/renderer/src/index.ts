@@ -229,6 +229,7 @@ export type RendererPlanNode =
       title?: string | undefined;
       actionId: string;
       action: string;
+      fixedInput?: Record<string, unknown> | undefined;
       fields: Array<{
         name: string;
         label: string;
@@ -391,6 +392,7 @@ export const rendererPlanNodeSchema: z.ZodType<RendererPlanNode> = z.lazy(() =>
       title: z.string().min(1).optional(),
       actionId: z.string().min(1),
       action: z.string().min(1),
+      fixedInput: z.record(z.string(), z.unknown()).optional(),
       fields: z.array(z.object({
         name: z.string().min(1), label: z.string().min(1),
         input: z.enum(["text", "integer", "money", "boolean", "enum", "lookup", "upload", "date", "time", "datetime"]), required: z.boolean(),
@@ -674,6 +676,7 @@ function lowerRuntimeNodes(
           ...(node.title === undefined ? {} : { title: node.title }),
           actionId: node.actionId,
           action: node.action,
+          ...(node.fixedInput === undefined ? {} : { fixedInput: { ...node.fixedInput } }),
           fields: node.fields.map((field) => ({ ...field })),
           submitLabel: node.submitLabel,
           presentation: node.presentation,
@@ -1465,7 +1468,7 @@ function realizePlan<TNode, TTarget>(
             kind: "action",
             actionId: node.actionId,
             action: node.action,
-            input,
+            input: { ...input, ...(node.fixedInput ?? {}) },
           })),
         });
       case "component":

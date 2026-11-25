@@ -52,7 +52,7 @@ function duplicateEveryPopulatedArray(value: unknown, depth = 0): void {
 
 describe("canonical IR diagnostic inventory", () => {
   it("keeps diagnostic codes explicit, stable, and uniquely inventoried", () => {
-    expect(diagnosticInventory).toHaveLength(459);
+    expect(diagnosticInventory).toHaveLength(460);
     expect(diagnosticInventory).toContain("INVALID_ROOT");
     expect(diagnosticInventory).toContain("INVALID_EDGE");
     expect(diagnosticInventory).toContain("UNKNOWN_CALLABLE_TARGET");
@@ -2020,6 +2020,24 @@ policy Readers { principal Person  role Reader  authorizes Hidden }
     expect(collectDiagnostics(ir).map(({ code }) => code)).toContain("FORM_INITIAL_TYPE_MISMATCH");
   });
 
+  it("rejects a form that sends the same input as an argument and a field", () => {
+    const mutation = {
+      ...parsedNodeFixtures.mutation, id: "mutation.form-argument", name: "FormArgumentMutation",
+      inputs: [{ name: "body", valueType: { kind: "primitive" as const, name: "string" as const }, required: true }],
+    };
+    const action = { ...parsedNodeFixtures.action, id: "action.form-argument", name: "FormArgumentAction" };
+    const view = {
+      ...parsedNodeFixtures.view, id: "view.form-argument", name: "FormArgument", title: "Form argument",
+      renderTree: [{
+        kind: "form" as const, id: "form.form-argument", actionId: action.id, submitLabel: "Save",
+        arguments: [{ name: "body", value: { kind: "literal" as const, value: "fixed" } }],
+        fields: [{ name: "body", label: "Body", input: "text" as const, required: true, options: [] }],
+      }],
+    };
+    const ir = applicationIrSchema.parse({ ...minimalIr([mutation, action, view]), edges: [{ kind: "invokes", from: action.id, to: mutation.id }] });
+    expect(collectDiagnostics(ir).map(({ code }) => code)).toContain("DUPLICATE_FORM_INPUT");
+  });
+
   it("rejects a time built-in called with the wrong arguments", () => {
     const view = {
       ...parsedNodeFixtures.view, id: "view.clock", name: "Clock", title: "Clock",
@@ -2060,10 +2078,10 @@ policy Readers { principal Person  role Reader  authorizes Hidden }
 
   it("machine-checks the exact remaining diagnostic trigger inventory", () => {
     const remaining = diagnosticInventory.filter((code) => !emittedDiagnosticCodes.has(code));
-    expect(emittedDiagnosticCodes.size).toBe(459);
+    expect(emittedDiagnosticCodes.size).toBe(460);
     expect(remaining).toHaveLength(0);
     expect(remaining).toMatchSnapshot();
-    expect(diagnosticTriggerFixtures.size).toBe(459);
+    expect(diagnosticTriggerFixtures.size).toBe(460);
     for (const code of diagnosticInventory) {
       const fixture = diagnosticTriggerFixtures.get(code);
       expect(fixture, `missing independent trigger fixture for ${code}`).toBeDefined();

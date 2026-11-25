@@ -264,6 +264,8 @@ export type UiNode =
       title?: string | undefined;
       actionId: string;
       action: string;
+      /** Inputs the form always sends, alongside what its fields hold. */
+      arguments?: Array<{ name: string; value: UiResolvedExpression }> | undefined;
       fields: Array<{
         name: string;
         label: string;
@@ -434,6 +436,7 @@ export const uiNodeSchema: z.ZodType<UiNode> = z.lazy(() =>
       title: z.string().min(1).optional(),
       actionId: z.string().min(1),
       action: z.string().min(1),
+      arguments: z.array(z.object({ name: z.string().min(1), value: uiResolvedExpressionSchema }).strict()).optional(),
       fields: z.array(z.object({
         name: z.string().min(1),
         label: z.string().min(1),
@@ -1211,6 +1214,9 @@ export function lowerToUi(applicationInput: ApplicationIr): UiIr {
           ...(node.title === undefined ? {} : { title: node.title }),
           actionId: node.actionId,
           action: action?.kind === "action" ? action.name : "UnknownAction",
+          ...(node.arguments === undefined ? {} : {
+            arguments: node.arguments.map((argument) => ({ name: argument.name, value: resolveExpression(argument.value, lexical) })),
+          }),
           fields: node.fields.map((field) => {
             const asset = field.assetId === undefined ? undefined : nodes.get(field.assetId);
             if (field.input === "upload" && asset?.kind !== "asset") diagnostics.push({

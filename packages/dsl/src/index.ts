@@ -1459,6 +1459,9 @@ function lower(model: Model): ApplicationIr {
         id: `${ownerId}.form.${slug(node.name)}`,
         ...(node.title === undefined ? {} : { title: node.title }),
         actionId: actionIdFor(node.action.$refText),
+        ...(node.arguments.length === 0 ? {} : {
+          arguments: node.arguments.map((argument) => ({ name: argument.name, value: lowerQueryExpression(argument.value, scope) })),
+        }),
         fields: node.fields.map((field) => ({
           name: field.name,
           label: field.label,

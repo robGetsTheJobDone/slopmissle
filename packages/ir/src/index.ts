@@ -982,7 +982,8 @@ function validateRenderTree(
         });
       } else {
         const inputs = new Map(mutation.inputs.map((input) => [input.name, input]));
-        const supplied = new Set<string>();
+        // Fixed arguments supply their inputs; their own checks live with the render tree's.
+        const supplied = new Set<string>((renderNode.arguments ?? []).map((argument) => argument.name));
         for (const field of renderNode.fields) {
           if (field.input === "enum" && field.options.length === 0) diagnostics.push({
             code: "ENUM_FORM_OPTIONS_REQUIRED",
@@ -999,7 +1000,7 @@ function validateRenderTree(
             message: `Form ${renderNode.id} enum field ${field.name} contains duplicate options`,
             targetId: owner.id,
           });
-          if (supplied.has(field.name)) diagnostics.push({
+          if (supplied.has(field.name) && !(renderNode.arguments ?? []).some((argument) => argument.name === field.name)) diagnostics.push({
             code: "DUPLICATE_FORM_FIELD",
             message: `Form ${renderNode.id} declares ${field.name} more than once`,
             targetId: owner.id,
@@ -2381,6 +2382,19 @@ function validateInterfaceRenderTree(
         if (action?.kind === "action" && mutation?.kind === "mutation") {
           const expected = new Map(mutation.inputs.map((input) => [input.name, input]));
           const supplied = new Set<string>();
+          // Fixed arguments are checked like a button's dispatch arguments.
+          for (const argument of renderNode.arguments ?? []) {
+            const input = expected.get(argument.name);
+            const actual = infer(argument.value, scope);
+            if (!input) diagnostics.push({ code: "UNKNOWN_ACTION_ARGUMENT", message: `Action ${action.name} has no input ${argument.name}`, targetId: owner.id });
+            else if (!interfaceTypeAssignable(actual, input.valueType, nodes)) diagnostics.push({ code: "ACTION_ARGUMENT_TYPE_MISMATCH", message: `Action ${action.name} input ${argument.name} has an incompatible type`, targetId: owner.id });
+            if (renderNode.fields.some((field) => field.name === argument.name) || supplied.has(argument.name)) diagnostics.push({
+              code: "DUPLICATE_FORM_INPUT",
+              message: `Form ${renderNode.id} supplies ${argument.name} more than once`,
+              targetId: owner.id,
+            });
+            supplied.add(argument.name);
+          }
           for (const field of renderNode.fields) {
             const input = expected.get(field.name);
             if (!input) {

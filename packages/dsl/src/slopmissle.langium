@@ -1010,6 +1010,7 @@ interface FormRenderNode {
     name: string
     title?: string
     action: @ActionDeclaration
+    arguments: HandlerArgument[]
     fields: FormField[]
     submitLabel: string
     appearance?: RenderAppearance
@@ -2499,7 +2500,9 @@ ImageRenderNode returns ImageRenderNode:
     ('style' appearance=RenderAppearance)?;
 
 FormRenderNode returns FormRenderNode:
-    'form' name=Identifier ('identity' identity=STRING)? ('title' title=STRING)? ('style' appearance=RenderAppearance)? 'dispatch' action=[ActionDeclaration:Identifier] '{'
+    'form' name=Identifier ('identity' identity=STRING)? ('title' title=STRING)? ('style' appearance=RenderAppearance)? 'dispatch' action=[ActionDeclaration:Identifier]
+    // Inputs the form always sends, alongside what its fields hold.
+    ('(' (arguments+=HandlerArgument (',' arguments+=HandlerArgument)*)? ')')? '{'
         fields+=FormField+
         'submit' submitLabel=STRING
     '}';

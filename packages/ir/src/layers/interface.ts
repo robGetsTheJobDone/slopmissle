@@ -479,6 +479,8 @@ export type RenderNode = (
       id: string;
       title?: string | undefined;
       actionId: string;
+      /** Inputs the form always sends, alongside what its fields hold. */
+      arguments?: Array<{ name: string; value: Expression }> | undefined;
       fields: Array<{
         name: string;
         label: string;
@@ -688,6 +690,7 @@ export const renderNodeSchema: z.ZodType<RenderNode> = z.lazy(() =>
       id: irIdSchema,
       title: z.string().min(1).optional(),
       actionId: irIdSchema,
+      arguments: z.array(z.object({ name: z.string().min(1), value: expressionSchema }).strict()).optional(),
       fields: z.array(z.object({
         name: z.string().min(1),
         label: z.string().min(1),
