@@ -6312,6 +6312,10 @@ export const manifest = {
     "Count": "CountStock",
     "NewProduct": "AddProduct",
     "Upload": "UploadReceipt",
+    "RecordLine": "AddReceiptLine",
+    "AskAbout": "AskAboutLine",
+    "Confirm": "ConfirmLine",
+    "Finish": "FinishReceipt",
     "Answer": "AnswerQuestion",
     "NewVendor": "AddVendor",
     "AddCost": "RecordCost",
@@ -6412,6 +6416,177 @@ export const manifest = {
     }
   },
   "mcp": null,
+  "agents": [
+    {
+      "name": "ReceiptReader",
+      "model": "openai:gpt-6.2-sol",
+      "instructions": "You read photographed receipts for a social club's stock room. Record every line with RecordLine, matching it to a product from Stock by name and unit. When you are not sure what an item is, or how many units a case holds, ask with AskAbout instead of guessing, and stop until the answer arrives. Confirm a line only when you are sure of its product and quantity. When every line is settled, return the receipt total in cents.",
+      "triggers": [
+        "ReceiptUploaded",
+        "QuestionAnswered"
+      ],
+      "scopeField": "receiptId",
+      "attachments": [
+        {
+          "field": "imageId",
+          "asset": "ReceiptPhoto"
+        }
+      ],
+      "budget": {
+        "amount": 200000,
+        "currency": "tokens",
+        "per": "receipt"
+      },
+      "result": {
+        "schema": {
+          "type": "object",
+          "properties": {
+            "receiptId": {
+              "type": "string"
+            },
+            "totalCents": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "receiptId",
+            "totalCents"
+          ],
+          "title": "ReceiptReaderResult"
+        },
+        "action": "Finish"
+      },
+      "roles": [
+        "Manager"
+      ],
+      "tools": [
+        {
+          "name": "Stock",
+          "kind": "query",
+          "target": "Stock",
+          "description": "Query Stock",
+          "input": {
+            "type": "object",
+            "properties": {
+              "limit": {
+                "type": "integer"
+              },
+              "offset": {
+                "type": "integer"
+              }
+            },
+            "required": []
+          }
+        },
+        {
+          "name": "ReceiptLines",
+          "kind": "query",
+          "target": "ReceiptLines",
+          "description": "Query ReceiptLines",
+          "input": {
+            "type": "object",
+            "properties": {
+              "receiptId": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer"
+              },
+              "offset": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "receiptId"
+            ]
+          }
+        },
+        {
+          "name": "RecordLine",
+          "kind": "action",
+          "target": "RecordLine",
+          "description": "Run AddReceiptLine",
+          "input": {
+            "type": "object",
+            "properties": {
+              "receiptId": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "productId": {
+                "type": "string"
+              },
+              "quantity": {
+                "type": "integer"
+              },
+              "totalCents": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "receiptId",
+              "description",
+              "productId",
+              "quantity",
+              "totalCents"
+            ]
+          }
+        },
+        {
+          "name": "AskAbout",
+          "kind": "action",
+          "target": "AskAbout",
+          "description": "Run AskAboutLine",
+          "input": {
+            "type": "object",
+            "properties": {
+              "receiptId": {
+                "type": "string"
+              },
+              "lineId": {
+                "type": "string"
+              },
+              "question": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "receiptId",
+              "lineId",
+              "question"
+            ]
+          }
+        },
+        {
+          "name": "Confirm",
+          "kind": "action",
+          "target": "Confirm",
+          "description": "Run ConfirmLine",
+          "input": {
+            "type": "object",
+            "properties": {
+              "lineId": {
+                "type": "string"
+              },
+              "productId": {
+                "type": "string"
+              },
+              "quantity": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "lineId",
+              "productId",
+              "quantity"
+            ]
+          }
+        }
+      ]
+    }
+  ],
   "authentication": {
     "schemaVersion": 1,
     "id": "authentication.commons",
@@ -6624,6 +6799,8 @@ export const manifest = {
       "ReceiptLines": [
         "ManageStock"
       ],
+      "LineStatus": [],
+      "QuestionReceipt": [],
       "Vendors": [
         "ManageVendors"
       ],
@@ -6665,6 +6842,18 @@ export const manifest = {
         "ManageStock"
       ],
       "Upload": [
+        "ManageStock"
+      ],
+      "RecordLine": [
+        "ManageStock"
+      ],
+      "AskAbout": [
+        "ManageStock"
+      ],
+      "Confirm": [
+        "ManageStock"
+      ],
+      "Finish": [
         "ManageStock"
       ],
       "Answer": [
@@ -6725,6 +6914,8 @@ export const manifest = {
       "ReceiptLines": [
         "Manager"
       ],
+      "LineStatus": [],
+      "QuestionReceipt": [],
       "Vendors": [
         "Manager"
       ],
@@ -6771,6 +6962,18 @@ export const manifest = {
         "Manager"
       ],
       "Upload": [
+        "Manager"
+      ],
+      "RecordLine": [
+        "Manager"
+      ],
+      "AskAbout": [
+        "Manager"
+      ],
+      "Confirm": [
+        "Manager"
+      ],
+      "Finish": [
         "Manager"
       ],
       "Answer": [

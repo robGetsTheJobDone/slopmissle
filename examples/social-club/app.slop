@@ -259,7 +259,9 @@ asset ReceiptPhoto identity "asset.commons.receipt-photo" {
   maximumSize 15 mb
   access owner
   ownership uploader
-  scan required
+  # GAP: `scan required` keeps a file unready until a scanner reports, and
+  #      nothing local scans, so development uploads would never be ready.
+  scan optional
   retention permanent
 }
 
@@ -289,10 +291,10 @@ event ChildEnrolled    identity "event.commons.child-enrolled"    { enrollmentId
 event ChildAdded       identity "event.commons.child-added"       { childId: string required }
 event StockMoved       identity "event.commons.stock-moved"       { productId: string required }
 event SaleRecorded     identity "event.commons.sale-recorded"     { saleId: string required }
-event ReceiptUploaded  identity "event.commons.receipt-uploaded"  { receiptId: string required }
+event ReceiptUploaded  identity "event.commons.receipt-uploaded"  { receiptId: string required  imageId: string required }
 event ReceiptRead      identity "event.commons.receipt-read"      { receiptId: string required }
 event QuestionAsked    identity "event.commons.question-asked"    { questionId: string required }
-event QuestionAnswered identity "event.commons.question-answered" { questionId: string required }
+event QuestionAnswered identity "event.commons.question-answered" { questionId: string required  receiptId: string required  answer: string required }
 event VendorAdded      identity "event.commons.vendor-added"      { vendorId: string required }
 event CostRecorded     identity "event.commons.cost-recorded"     { eventId: string required }
 event ShiftChanged     identity "event.commons.shift-changed"     { shiftId: string required }
@@ -632,7 +634,7 @@ mutation UploadReceipt identity "mutation.commons.upload-receipt" (vendorId: str
   requires ManageStock
   transaction {
     let receipt = create Receipt { vendorId: vendorId  imageId: photo  eventId: eventId  totalCents: 0  status: "reading"  uploadedAt: now() }
-    emit ReceiptUploaded { receiptId: receipt.id }
+    emit ReceiptUploaded { receiptId: receipt.id  imageId: photo }
     return receipt.id
   }
 }
@@ -641,7 +643,6 @@ mutation UploadReceipt identity "mutation.commons.upload-receipt" (vendorId: str
 mutation AddReceiptLine identity "mutation.commons.add-receipt-line" (receiptId: string, description: string, productId: string, quantity: integer, totalCents: integer): string {
   requires ManageStock
   transaction {
-    let status = "unclear"
     let line = create ReceiptLine { receiptId: receiptId  description: description  productId: productId  quantity: quantity  totalCents: totalCents  status: "matched" }
     return line.id
   }
@@ -658,10 +659,18 @@ mutation AskAboutLine identity "mutation.commons.ask-about-line" (receiptId: str
   }
 }
 
-# Settles a matched line: stock goes up by what was bought.
+query LineStatus identity "query.commons.line-status" (lineId: string): one<object { status: string }> {
+  from ReceiptLine as line
+  where line.id == lineId
+  select { status: line.status }
+}
+
+# Settles a matched line: stock goes up by what was bought, once.
 mutation ConfirmLine identity "mutation.commons.confirm-line" (lineId: string, productId: string, quantity: integer): string {
   requires ManageStock
   transaction {
+    let line = query LineStatus(lineId)
+    assert line.status != "confirmed" message "This line is already confirmed"
     let product = query ProductOnHand(productId)
     update ReceiptLine by lineId { productId: productId  quantity: quantity  status: "confirmed" }
     update Product by productId { onHand: product.onHand + quantity }
@@ -680,12 +689,19 @@ mutation FinishReceipt identity "mutation.commons.finish-receipt" (receiptId: st
   }
 }
 
+query QuestionReceipt identity "query.commons.question-receipt" (questionId: string): one<object { receiptId: string }> {
+  from ReceiptQuestion as question
+  where question.id == questionId
+  select { receiptId: question.receiptId }
+}
+
 mutation AnswerQuestion identity "mutation.commons.answer-question" (questionId: string, answer: string): string {
   requires ManageStock
   transaction {
     assert answer != "" message "Write an answer first"
+    let asked = query QuestionReceipt(questionId)
     update ReceiptQuestion by questionId { answer: answer }
-    emit QuestionAnswered { questionId: questionId }
+    emit QuestionAnswered { questionId: questionId  receiptId: asked.receiptId  answer: answer }
     return questionId
   }
 }
@@ -709,30 +725,35 @@ authorization UploadOwnReceipt identity "authorization.commons.upload-receipt" {
 }
 
 action Upload identity "action.commons.upload" { invokes UploadReceipt }
+# What the reader may do, each through the same rules as a person.
+action RecordLine  identity "action.commons.record-line"  { invokes AddReceiptLine }
+action AskAbout    identity "action.commons.ask-about"    { invokes AskAboutLine }
+action Confirm     identity "action.commons.confirm"      { invokes ConfirmLine }
+action Finish      identity "action.commons.finish"       { invokes FinishReceipt }
 action Answer identity "action.commons.answer" { invokes AnswerQuestion  optimistic hide QuestionList where id == questionId }
 
+# The reader runs on LangGraph: any provider LangChain supports, named as
+# provider:model. Each receipt is one conversation, so an answer to one of its
+# questions picks up where it stopped. It ends with the receipt's total, which
+# goes into Finish like any other call.
+type ReceiptTotal = object {
+  receiptId: string
+  totalCents: integer
+}
+
 agent ReceiptReader identity "agent.commons.receipt-reader" {
-  model "claude-sonnet-5-5"
-  instructions ReceiptInstructions
+  model "openai:gpt-6.2-sol"
+  instructions "You read photographed receipts for a social club's stock room. Record every line with RecordLine, matching it to a product from Stock by name and unit. When you are not sure what an item is, or how many units a case holds, ask with AskAbout instead of guessing, and stop until the answer arrives. Confirm a line only when you are sure of its product and quantity. When every line is settled, return the receipt total in cents."
+  on ReceiptUploaded, QuestionAnswered
+  attach imageId as ReceiptPhoto
+  returns ReceiptTotal into Finish
   reads Receipt, ReceiptLine, ReceiptQuestion, Product, Vendor
-  tools Stock, ReceiptLines, AddReceiptLine, AskAboutLine, ConfirmLine, FinishReceipt
-  memory conversation scoped receipt
-  budget 0.25 usd per receipt
+  tools Stock, ReceiptLines, RecordLine, AskAbout, Confirm
+  memory conversation scoped receiptId
+  budget 200000 tokens per receipt
   requires ManageStock
   emits ReceiptRead, QuestionAsked
 }
-# GAP: nothing runs an agent. The declaration is checked, but no host calls a
-#      model, offers it these tools, or records what it did.
-# GAP: an agent has no trigger. It wants:
-#        on ReceiptUploaded     # start with the photo
-#        on QuestionAnswered    # pick the conversation back up
-# GAP: an agent cannot see an image. It wants the uploaded photo as input:
-#        input photo from Receipt.imageId
-# GAP: `instructions ReceiptInstructions` names an identifier, but there is
-#      nowhere to write the instructions themselves. It wants:
-#        instructions "Read every line. Match each to a product by name and unit.
-#                      If you are not sure what an item is, or how many units a
-#                      case holds, ask with AskAboutLine instead of guessing."
 
 
 # ── Vendors and what events cost ─────────────────────────────────────────────

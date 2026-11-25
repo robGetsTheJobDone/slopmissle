@@ -2725,6 +2725,72 @@ const databasePlan = {
       }
     },
     {
+      "id": "database-query:query.commons.line-status",
+      "sourceQueryId": "query.commons.line-status",
+      "name": "LineStatus",
+      "sql": "select \"line\".\"status\" as \"status\"\nfrom \"receipt_line\" as \"line\"\nwhere (\"line\".\"id\" = ?1)\nlimit 1;",
+      "parameters": [
+        {
+          "name": "lineId",
+          "index": 1,
+          "codec": {
+            "kind": "scalar",
+            "type": "string"
+          }
+        }
+      ],
+      "cardinality": "one",
+      "resultCodec": {
+        "kind": "object",
+        "fields": [
+          {
+            "name": "status",
+            "codec": {
+              "kind": "scalar",
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "dependencies": [
+        "entity.commons.receipt-line"
+      ],
+      "statementName": "slopmissle_sqlite_query_commons_line_status"
+    },
+    {
+      "id": "database-query:query.commons.question-receipt",
+      "sourceQueryId": "query.commons.question-receipt",
+      "name": "QuestionReceipt",
+      "sql": "select \"question\".\"receipt_id\" as \"receipt_id\"\nfrom \"receipt_question\" as \"question\"\nwhere (\"question\".\"id\" = ?1)\nlimit 1;",
+      "parameters": [
+        {
+          "name": "questionId",
+          "index": 1,
+          "codec": {
+            "kind": "scalar",
+            "type": "string"
+          }
+        }
+      ],
+      "cardinality": "one",
+      "resultCodec": {
+        "kind": "object",
+        "fields": [
+          {
+            "name": "receiptId",
+            "codec": {
+              "kind": "scalar",
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "dependencies": [
+        "entity.commons.receipt-question"
+      ],
+      "statementName": "slopmissle_sqlite_query_commons_question_receipt"
+    },
+    {
       "id": "database-query:query.commons.vendors",
       "sourceQueryId": "query.commons.vendors",
       "name": "Vendors",
@@ -4903,6 +4969,22 @@ const databasePlan = {
                 "kind": "scalar",
                 "type": "string"
               }
+            },
+            {
+              "name": "imageId",
+              "sql": "select ?1 as \"value\"",
+              "parameters": [
+                {
+                  "index": 1,
+                  "source": "input",
+                  "name": "photo",
+                  "path": []
+                }
+              ],
+              "resultCodec": {
+                "kind": "scalar",
+                "type": "string"
+              }
             }
           ]
         },
@@ -4982,19 +5064,7 @@ const databasePlan = {
       "steps": [
         {
           "kind": "sql",
-          "location": "statement.0",
-          "sql": "select 'unclear' as \"value\"",
-          "parameters": [],
-          "assign": "status",
-          "resultCodec": {
-            "kind": "scalar",
-            "type": "string"
-          },
-          "resultShape": "value"
-        },
-        {
-          "kind": "sql",
-          "location": "statement.1.create",
+          "location": "statement.0.create",
           "sql": "insert into \"receipt_line\" (\"id\", \"receipt_id\", \"description\", \"product_id\", \"quantity\", \"total_cents\", \"status\") values (?1, ?2, ?3, ?4, ?5, ?6, 'matched') returning *",
           "parameters": [
             {
@@ -5093,7 +5163,7 @@ const databasePlan = {
         },
         {
           "kind": "return",
-          "location": "statement.2",
+          "location": "statement.1",
           "sql": "select ?1 as \"value\"",
           "parameters": [
             {
@@ -5462,6 +5532,48 @@ const databasePlan = {
         {
           "kind": "query",
           "location": "statement.0",
+          "queryId": "query.commons.line-status",
+          "arguments": [
+            {
+              "parameter": "lineId",
+              "source": "input",
+              "name": "lineId",
+              "path": []
+            }
+          ],
+          "assign": "line",
+          "resultCodec": {
+            "kind": "object",
+            "fields": [
+              {
+                "name": "status",
+                "codec": {
+                  "kind": "scalar",
+                  "type": "string"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "kind": "assert",
+          "location": "statement.1",
+          "sql": "select (?1 <> 'confirmed') as \"ok\"",
+          "parameters": [
+            {
+              "index": 1,
+              "source": "local",
+              "name": "line",
+              "path": [
+                "status"
+              ]
+            }
+          ],
+          "message": "This line is already confirmed"
+        },
+        {
+          "kind": "query",
+          "location": "statement.2",
           "queryId": "query.commons.product-on-hand",
           "arguments": [
             {
@@ -5494,7 +5606,7 @@ const databasePlan = {
         },
         {
           "kind": "sql",
-          "location": "statement.1",
+          "location": "statement.3",
           "sql": "update \"receipt_line\" set \"product_id\" = ?2, \"quantity\" = ?3, \"status\" = 'confirmed' where \"id\" = ?1 returning *",
           "parameters": [
             {
@@ -5574,7 +5686,7 @@ const databasePlan = {
         },
         {
           "kind": "sql",
-          "location": "statement.2",
+          "location": "statement.4",
           "sql": "update \"product\" set \"on_hand\" = (?3 + ?3) where \"id\" = ?1 returning *",
           "parameters": [
             {
@@ -5649,7 +5761,7 @@ const databasePlan = {
         },
         {
           "kind": "sql",
-          "location": "statement.3.create",
+          "location": "statement.5.create",
           "sql": "insert into \"stock_movement\" (\"id\", \"product_id\", \"quantity\", \"reason\", \"source_id\", \"moved_at\") values (?1, ?2, ?3, 'receipt', ?4, strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) returning *",
           "parameters": [
             {
@@ -5728,7 +5840,7 @@ const databasePlan = {
         },
         {
           "kind": "outbox",
-          "location": "statement.4",
+          "location": "statement.6",
           "event": "StockMoved",
           "maxAttempts": 5,
           "fields": [
@@ -5752,7 +5864,7 @@ const databasePlan = {
         },
         {
           "kind": "return",
-          "location": "statement.5",
+          "location": "statement.7",
           "sql": "select ?1 as \"value\"",
           "parameters": [
             {
@@ -5969,8 +6081,34 @@ const databasePlan = {
           "message": "Write an answer first"
         },
         {
-          "kind": "sql",
+          "kind": "query",
           "location": "statement.1",
+          "queryId": "query.commons.question-receipt",
+          "arguments": [
+            {
+              "parameter": "questionId",
+              "source": "input",
+              "name": "questionId",
+              "path": []
+            }
+          ],
+          "assign": "asked",
+          "resultCodec": {
+            "kind": "object",
+            "fields": [
+              {
+                "name": "receiptId",
+                "codec": {
+                  "kind": "scalar",
+                  "type": "string"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "kind": "sql",
+          "location": "statement.2",
           "sql": "update \"receipt_question\" set \"answer\" = ?2 where \"id\" = ?1 returning *",
           "parameters": [
             {
@@ -6037,7 +6175,7 @@ const databasePlan = {
         },
         {
           "kind": "outbox",
-          "location": "statement.2",
+          "location": "statement.3",
           "event": "QuestionAnswered",
           "maxAttempts": 5,
           "fields": [
@@ -6056,12 +6194,46 @@ const databasePlan = {
                 "kind": "scalar",
                 "type": "string"
               }
+            },
+            {
+              "name": "receiptId",
+              "sql": "select ?1 as \"value\"",
+              "parameters": [
+                {
+                  "index": 1,
+                  "source": "local",
+                  "name": "asked",
+                  "path": [
+                    "receiptId"
+                  ]
+                }
+              ],
+              "resultCodec": {
+                "kind": "scalar",
+                "type": "string"
+              }
+            },
+            {
+              "name": "answer",
+              "sql": "select ?1 as \"value\"",
+              "parameters": [
+                {
+                  "index": 1,
+                  "source": "input",
+                  "name": "answer",
+                  "path": []
+                }
+              ],
+              "resultCodec": {
+                "kind": "scalar",
+                "type": "string"
+              }
             }
           ]
         },
         {
           "kind": "return",
-          "location": "statement.3",
+          "location": "statement.4",
           "sql": "select ?1 as \"value\"",
           "parameters": [
             {

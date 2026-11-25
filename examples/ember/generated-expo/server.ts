@@ -8,6 +8,7 @@ import { manifest, ui } from "./src/generated.js";
 import { createGeneratedPersistence } from "./src/persistence.generated.js";
 
 
+
 const directory = dirname(fileURLToPath(import.meta.url));
 const staticAssetTypes: Record<string, string> = { ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf", ".otf": "font/otf" };
 const port = Number(process.env.PORT ?? 4173);
@@ -20,6 +21,7 @@ const authenticationHandler = authentication ? createHttpJsonAuthenticationReque
 const events = "events" in runtime ? runtime.events : undefined;
 
 const authorizationEngine = createAuthorizationEngineFromManifest(manifest.security.authorization);
+
 const eventClients = new Set<ServerResponse>();
 let eventRevision = 0;
 const eventRegistration = events
@@ -56,6 +58,11 @@ async function requestPrincipal(request: IncomingMessage): Promise<RequestPrinci
   const token = bearerToken(request);
   return authentication && token ? authentication.runtime.resolveSession(token) : undefined;
 }
+/** An HTTP request, or server code acting as a known principal (an agent). */
+type Caller = IncomingMessage | { as: RequestPrincipal };
+async function requireCaller(caller: Caller): Promise<RequestPrincipal> {
+  return "as" in caller ? caller.as : requirePrincipal(caller);
+}
 async function requirePrincipal(request: IncomingMessage): Promise<RequestPrincipal> {
   const principal = await requestPrincipal(request);
   if (!principal) throw Object.assign(new Error("Authentication is required"), { status: 401, code: "authentication_required" });
@@ -74,14 +81,14 @@ function requireOperationRole(principal: RequestPrincipal, allowed: readonly str
     throw Object.assign(new Error("Operation is not authorized for this role"), { status: 403, code: "forbidden" });
   }
 }
-async function runQuery(request: IncomingMessage, name: string, parameters: Record<string, unknown>): Promise<unknown> {
+async function runQuery(request: Caller, name: string, parameters: Record<string, unknown>): Promise<unknown> {
   const required = (manifest.security.queryCapabilities as Record<string, readonly string[]>)[name] ?? [];
   const allowedRoles = (manifest.security.queryRoles as Record<string, readonly string[]>)[name] ?? [];
   const authorization = (manifest.security.queryAuthorization as Record<string, { permission: string; predicateId: string }>)[name];
   // A public query runs for anyone; the compiler keeps it free of capabilities.
   const isPublic = ((manifest.security as { publicQueries?: readonly string[] }).publicQueries ?? []).includes(name);
   const principal = !isPublic && (required.length || manifest.security.policyEnforced || authorization)
-    ? await requirePrincipal(request)
+    ? await requireCaller(request)
     : undefined;
   if (required.length) requireCapabilities(principal!, required);
   if (manifest.security.policyEnforced && !isPublic) requireOperationRole(principal!, allowedRoles);
@@ -98,7 +105,7 @@ async function runQuery(request: IncomingMessage, name: string, parameters: Reco
     } : {}),
   });
 }
-async function runAction(request: IncomingMessage, name: string, input: Record<string, unknown>): Promise<unknown> {
+async function runAction(request: Caller, name: string, input: Record<string, unknown>): Promise<unknown> {
   const mutation = (manifest.actions as Record<string, string>)[name];
   if (!mutation) throw Object.assign(new Error(`Unknown action ${name}`), { status: 404, code: "not_found" });
   const required = (manifest.security.actionCapabilities as Record<string, readonly string[]>)[name] ?? [];
@@ -106,7 +113,7 @@ async function runAction(request: IncomingMessage, name: string, input: Record<s
   const authorization = (manifest.security.actionAuthorization as Record<string, { permission: string; resource: { kind: "existing" | "parent" | "collection" | "create"; entity: string; keyInput?: string }; assignedFields?: readonly string[] }>)[name];
   const isPublic = ((manifest.security as { publicActions?: readonly string[] }).publicActions ?? []).includes(name);
   const principal = !isPublic && (required.length || manifest.security.policyEnforced || authorization)
-    ? await requirePrincipal(request)
+    ? await requireCaller(request)
     : undefined;
   if (required.length) requireCapabilities(principal!, required);
   if (manifest.security.policyEnforced && !isPublic) requireOperationRole(principal!, allowedRoles);

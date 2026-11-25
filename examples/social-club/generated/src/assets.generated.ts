@@ -18,7 +18,7 @@ const manifest = {
       "maximumBytes": 15728640,
       "access": "owner",
       "ownership": "uploader",
-      "scan": "required",
+      "scan": "optional",
       "retention": {
         "kind": "permanent"
       }
