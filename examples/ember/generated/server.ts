@@ -102,7 +102,7 @@ async function runAction(request: IncomingMessage, name: string, input: Record<s
   if (!mutation) throw Object.assign(new Error(`Unknown action ${name}`), { status: 404, code: "not_found" });
   const required = (manifest.security.actionCapabilities as Record<string, readonly string[]>)[name] ?? [];
   const allowedRoles = (manifest.security.actionRoles as Record<string, readonly string[]>)[name] ?? [];
-  const authorization = (manifest.security.actionAuthorization as Record<string, { permission: string; resource: { kind: "existing" | "parent" | "collection" | "create"; entity: string; keyInput?: string }; assignedFields?: string[] }>)[name];
+  const authorization = (manifest.security.actionAuthorization as Record<string, { permission: string; resource: { kind: "existing" | "parent" | "collection" | "create"; entity: string; keyInput?: string }; assignedFields?: readonly string[] }>)[name];
   const isPublic = ((manifest.security as { publicActions?: readonly string[] }).publicActions ?? []).includes(name);
   const principal = !isPublic && (required.length || manifest.security.policyEnforced || authorization)
     ? await requirePrincipal(request)
@@ -133,7 +133,7 @@ async function runAction(request: IncomingMessage, name: string, input: Record<s
 }
 const mcpHandler = createHttpJsonMcpRequestHandler({
   server: manifest.mcp!,
-  allowedOrigins: (process.env.MCP_ALLOWED_ORIGINS ?? "").split(",").map((origin) => origin.trim()).filter(Boolean),
+  allowedOrigins: (process.env.MCP_ALLOWED_ORIGINS ?? "").split(",").map((origin: string) => origin.trim()).filter(Boolean),
 });
 const vite = await createViteServer({ root: directory, appType: "spa", clearScreen: false, server: { middlewareMode: true } });
 const server = createServer((request, response) => { void (async () => {

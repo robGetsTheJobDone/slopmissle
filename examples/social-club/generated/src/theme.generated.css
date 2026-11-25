@@ -1,0 +1,70 @@
+@import "./authentication.generated.css";
+:root { --slopmissle-border-default:#e2ddd0;--slopmissle-collection-spacing:12px;--slopmissle-component-background:#ffffff;--slopmissle-component-foreground:#1d2421;--slopmissle-component-radius:16px;--slopmissle-content-foreground:#1d2421;--slopmissle-content-muted:#5f6d66;--slopmissle-content-typography:Inter;--slopmissle-control-background:#2f6b4f;--slopmissle-control-foreground:#ffffff;--slopmissle-control-radius:10px;--slopmissle-control-spacing:10px;--slopmissle-critical-background:#b8323c;--slopmissle-focus-ring:#2f6b4f;--slopmissle-layout-content-width:960;--slopmissle-layout-spacing:16px;--slopmissle-link-foreground:#2f6b4f;--slopmissle-surface-canvas:#f6f4ee;--slopmissle-surface-card:#ffffff;--slopmissle-viewport-breakpoint-tablet:768;--slopmissle-warning-background:#c7781a }
+:root[data-slopmissle-mode="dark"] { --slopmissle-border-default:#2c3832;--slopmissle-collection-spacing:12px;--slopmissle-component-background:#1a221e;--slopmissle-component-foreground:#eef3ef;--slopmissle-component-radius:16px;--slopmissle-content-foreground:#eef3ef;--slopmissle-content-muted:#a9b8b0;--slopmissle-content-typography:Inter;--slopmissle-control-background:#5fb38a;--slopmissle-control-foreground:#0c1410;--slopmissle-control-radius:10px;--slopmissle-control-spacing:10px;--slopmissle-critical-background:#ff7a84;--slopmissle-focus-ring:#5fb38a;--slopmissle-layout-content-width:960;--slopmissle-layout-spacing:16px;--slopmissle-link-foreground:#5fb38a;--slopmissle-surface-canvas:#111714;--slopmissle-surface-card:#1a221e;--slopmissle-viewport-breakpoint-tablet:768;--slopmissle-warning-background:#f0a64a }
+
+/* Host mechanics: layout and gesture behaviour, not a look. Generated; do not edit. */
+[data-slopmissle-layout="overlay"] { display: grid; }
+[data-slopmissle-layout="overlay"] > * { grid-area: 1 / 1; min-width: 0; }
+[data-slopmissle-recipe="collection"] { display: contents; }
+[data-slopmissle-recipe="collection"][data-slopmissle-collection-boundary] { display: block; grid-column: 1 / -1; }
+img[data-slopmissle-recipe="image"] { display: block; max-width: 100%; }
+a[data-slopmissle-recipe="control"] { text-decoration: none; }
+[data-slopmissle-input-label] { display: grid; gap: 6px; }
+[aria-disabled="true"][data-slopmissle-recipe="control"] { cursor: not-allowed; opacity: .55; }
+[data-slopmissle-gesture="swipe"] { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+[data-slopmissle-gesture="drag"] { touch-action: none; user-select: none; -webkit-user-select: none; }
+[data-slopmissle-gesture-follow] { cursor: grab; transform: translate(calc(var(--slopmissle-gesture-x, 0px) * var(--slopmissle-gesture-follow-x, 0)), calc(var(--slopmissle-gesture-y, 0px) * var(--slopmissle-gesture-follow-y, 0))); transition: transform var(--slopmissle-gesture-settle, 200ms) cubic-bezier(.2, .9, .3, 1.25); }
+[data-slopmissle-gesture-follow][data-slopmissle-gesture-active] { cursor: grabbing; transition: none; }
+[data-slopmissle-gesture-follow] img { pointer-events: none; -webkit-user-drag: none; }
+
+/* Generated from designStyle declarations. Do not edit: change the .slop source. */
+
+/* Alert */
+
+[data-slopmissle-variant="alert"][data-slopmissle-recipe][data-slopmissle-tone] {
+  color: var(--slopmissle-critical-background);
+  font-weight: 700;
+}
+
+/* Columns */
+
+[data-slopmissle-variant="columns"][data-slopmissle-recipe][data-slopmissle-tone] {
+  flex-direction: column !important;
+}
+
+@media (min-width: 768px) {
+  [data-slopmissle-variant="columns"][data-slopmissle-recipe][data-slopmissle-tone] {
+    flex-direction: row !important;
+  }
+}
+
+/* Muted */
+
+[data-slopmissle-variant="muted"][data-slopmissle-recipe][data-slopmissle-tone] {
+  color: var(--slopmissle-content-muted);
+}
+
+/* Price */
+
+[data-slopmissle-variant="price"][data-slopmissle-recipe][data-slopmissle-tone] {
+  color: var(--slopmissle-control-background);
+  font-weight: 700;
+}
+
+/* Strong */
+
+[data-slopmissle-variant="strong"][data-slopmissle-recipe][data-slopmissle-tone] {
+  font-weight: 700;
+}
+
+/* Tile */
+
+[data-slopmissle-variant="tile"][data-slopmissle-recipe][data-slopmissle-tone] {
+  background: var(--slopmissle-surface-card);
+  border-color: var(--slopmissle-border-default);
+  border-width: 1px;
+  border-style: solid;
+  border-radius: var(--slopmissle-component-radius);
+  padding: 16px;
+  gap: 6px;
+}

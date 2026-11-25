@@ -14,12 +14,6 @@
 app Commons identity "app.commons"
 
 
-# GAP: uploads need a blob adapter, and `blobAdapter` only speaks `protocol s3`.
-#      @slopmissle/blob-local exists but nothing can select it, so this app
-#      cannot generate for local development without S3. It wants:
-#        blobAdapter LocalReceipts { for ReceiptStore  protocol filesystem  directory "RECEIPTS_DIR" }
-
-
 # ── Look ─────────────────────────────────────────────────────────────────────
 
 designToken Ink        { role "content.foreground"   category color   light "#1d2421" dark "#eef3ef" }
@@ -40,6 +34,8 @@ designToken Gap        { role "control.spacing"      category spacing light 10  
 designToken Space      { role "layout.spacing"       category spacing light 16  dark 16 }
 designToken ListSpace  { role "collection.spacing"   category spacing light 12  dark 12 }
 designToken PageWidth  { role "layout.content-width" category number  light 960 dark 960 }
+designToken LinkForeground { role "link.foreground" category color   light "#2f6b4f" dark "#5fb38a" }
+designToken FocusRing  { role "focus.ring" category color   light "#2f6b4f" dark "#5fb38a" }
 designToken Tablet     { role "viewport.breakpoint.tablet" category number light 768 dark 768 }
 
 designAsset CommonsMark identity "design-asset.commons.mark" {
@@ -51,7 +47,7 @@ designAsset CommonsMark identity "design-asset.commons.mark" {
 designSystem CommonsWeb identity "design-system.commons.web" {
   template "shadcn"
   assets CommonsMark
-  tokens Ink, InkSoft, Canvas, Card, Hairline, Panel, PanelInk, Green, OnGreen, Warn, Bad, Typeface, Round, PanelRound, Gap, Space, ListSpace, PageWidth, Tablet
+  tokens LinkForeground, Ink, InkSoft, Canvas, Card, Hairline, Panel, PanelInk, Green, OnGreen, Warn, Bad, Typeface, Round, PanelRound, Gap, Space, ListSpace, PageWidth, Tablet
   modes light, dark
   default light
 }
@@ -272,6 +268,18 @@ blobStore ReceiptStore identity "blob-store.commons.receipts" {
   encryption managed
   versioning disabled
   transfer proxy
+}
+
+# Receipt photos stay on the club's own server.
+blobAdapter LocalReceipts identity "blob-adapter.commons.local-receipts" {
+  for ReceiptStore
+  protocol filesystem
+  directory "RECEIPTS_DIR"
+}
+
+deployment ClubServer identity "deployment.commons.server" {
+  environment local
+  bindBlob LocalReceipts
 }
 
 
@@ -1237,6 +1245,7 @@ navigation CommonsNavigation identity "navigation.commons" {
 target Local {
   persistence CommonsStore
   dialect sqlite
+  deployment ClubServer
   renderer "react-dom"
   host "local-node"
   designSystem CommonsWeb
