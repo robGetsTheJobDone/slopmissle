@@ -1,0 +1,1249 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  Commons — a neighbourhood social club, described once.
+#
+#  Anyone      upcoming events, classes and prices, membership plans
+#  Members     their membership, their kids, signing kids up for classes
+#  Staff       clock in and out, see their own hours
+#  Manager     stock and sales, receipts read by AI, vendors, event budgets,
+#              everyone's hours
+#
+#  Lines marked `# GAP:` are what this app needs and the language cannot say
+#  yet. Each one shows the syntax it would like to write.
+# ─────────────────────────────────────────────────────────────────────────────
+
+app Commons identity "app.commons"
+
+
+# GAP: uploads need a blob adapter, and `blobAdapter` only speaks `protocol s3`.
+#      @slopmissle/blob-local exists but nothing can select it, so this app
+#      cannot generate for local development without S3. It wants:
+#        blobAdapter LocalReceipts { for ReceiptStore  protocol filesystem  directory "RECEIPTS_DIR" }
+
+
+# ── Look ─────────────────────────────────────────────────────────────────────
+
+designToken Ink        { role "content.foreground"   category color   light "#1d2421" dark "#eef3ef" }
+designToken InkSoft    { role "content.muted"        category color   light "#5f6d66" dark "#a9b8b0" }
+designToken Canvas     { role "surface.canvas"       category color   light "#f6f4ee" dark "#111714" }
+designToken Card       { role "surface.card"         category color   light "#ffffff" dark "#1a221e" }
+designToken Hairline   { role "border.default"       category color   light "#e2ddd0" dark "#2c3832" }
+designToken Panel      { role "component.background" category color   light "#ffffff" dark "#1a221e" }
+designToken PanelInk   { role "component.foreground" category color   light "#1d2421" dark "#eef3ef" }
+designToken Green      { role "control.background"   category color   light "#2f6b4f" dark "#5fb38a" }
+designToken OnGreen    { role "control.foreground"   category color   light "#ffffff" dark "#0c1410" }
+designToken Warn       { role "warning.background"   category color   light "#c7781a" dark "#f0a64a" }
+designToken Bad        { role "critical.background"  category color   light "#b8323c" dark "#ff7a84" }
+designToken Typeface   { role "content.typography"   category typography light "Inter" dark "Inter" }
+designToken Round      { role "control.radius"       category radius  light 10  dark 10 }
+designToken PanelRound { role "component.radius"     category radius  light 16  dark 16 }
+designToken Gap        { role "control.spacing"      category spacing light 10  dark 10 }
+designToken Space      { role "layout.spacing"       category spacing light 16  dark 16 }
+designToken ListSpace  { role "collection.spacing"   category spacing light 12  dark 12 }
+designToken PageWidth  { role "layout.content-width" category number  light 960 dark 960 }
+designToken Tablet     { role "viewport.breakpoint.tablet" category number light 768 dark 768 }
+
+designAsset CommonsMark identity "design-asset.commons.mark" {
+  kind logo
+  source "./assets/commons-mark.svg"
+  alt "Commons"
+}
+
+designSystem CommonsWeb identity "design-system.commons.web" {
+  template "shadcn"
+  assets CommonsMark
+  tokens Ink, InkSoft, Canvas, Card, Hairline, Panel, PanelInk, Green, OnGreen, Warn, Bad, Typeface, Round, PanelRound, Gap, Space, ListSpace, PageWidth, Tablet
+  modes light, dark
+  default light
+}
+
+designStyle Tile {
+  variant "tile"
+  padding 16  gap 6  radius PanelRound
+  background Card  borderWidth 1  borderColor Hairline
+}
+designStyle Strong  { variant "strong"  fontWeight 700 }
+designStyle Price   { variant "price"   fontWeight 700  foreground Green }
+designStyle Muted   { variant "muted"   foreground InkSoft }
+designStyle Alert   { variant "alert"   fontWeight 700  foreground Bad }
+# Two columns on a tablet, one on a phone.
+designStyle Columns { variant "columns" direction "vertical"  at Tablet { direction "horizontal" } }
+
+
+# ── Who uses it ──────────────────────────────────────────────────────────────
+
+identity ClubUser identity "identity.commons.user" {
+  claim email: string
+  claim roles: string many
+}
+
+capability ViewMemberArea  identity "capability.commons.member-area"
+capability EnrollChildren  identity "capability.commons.enroll"
+capability TrackOwnHours   identity "capability.commons.own-hours"
+capability RecordSales     identity "capability.commons.record-sales"
+capability ManageStock     identity "capability.commons.manage-stock"
+capability ManageVendors   identity "capability.commons.manage-vendors"
+capability ManageEvents    identity "capability.commons.manage-events"
+capability ManageStaff     identity "capability.commons.manage-staff"
+
+role Member  identity "role.commons.member"  { grants ViewMemberArea, EnrollChildren }
+role Staff   identity "role.commons.staff"   { grants TrackOwnHours, RecordSales }
+role Manager identity "role.commons.manager" { grants ViewMemberArea, TrackOwnHours, RecordSales, ManageStock, ManageVendors, ManageEvents, ManageStaff }
+
+authentication CommonsSignIn identity "authentication.commons" {
+  principal ClubUser
+  provider password CommonsPassword {
+    identifier email
+    input email
+    verifyIdentifier
+    passwordReset
+    minimumLength 12
+    maximumLength 128
+  }
+  session CommonsSession {
+    transport bearer
+    sameSite lax
+    idleTimeoutSeconds 604800
+    absoluteTimeoutSeconds 2592000
+    rotateOn login, privilegeChange, passwordChange
+  }
+}
+
+sessionState CommonsSessionState identity "session-state.commons" {
+  principal ClubUser
+  roles Member, Staff, Manager
+}
+
+
+# ── What is stored ───────────────────────────────────────────────────────────
+
+# Public programme
+entity ClubEvent identity "entity.commons.event" {
+  title: string required
+  summary: string required
+  startsAt: timestamp required
+  venue: string required
+  ticketCents: integer required
+  budgetCents: integer required        # what the manager allows it to cost
+  published: boolean required
+}
+
+entity ClassOffering identity "entity.commons.class" {
+  title: string required
+  ageGroup: string required            # "4-6", "7-10", "11-14"
+  timeslot: string required            # "Saturdays 10:00"
+  priceCents: integer required
+  memberPriceCents: integer required
+  capacity: integer required
+  published: boolean required
+}
+
+entity MembershipPlan identity "entity.commons.plan" {
+  name: string required
+  monthlyCents: integer required
+  perks: string required
+  published: boolean required
+}
+
+# Members and their families
+entity Membership identity "entity.commons.membership" {
+  email: string required
+  planId: string required
+  status: string required              # "active" | "lapsed"
+  renewsOn: date required
+}
+
+entity Child identity "entity.commons.child" {
+  guardianId: string required
+  name: string required
+  birthDate: date required
+}
+
+entity Enrollment identity "entity.commons.enrollment" {
+  classId: string required
+  childId: string required
+  guardianId: string required
+  status: string required              # "enrolled" | "waitlisted" | "cancelled"
+  enrolledAt: timestamp required
+}
+
+# Stock and sales
+entity Product identity "entity.commons.product" {
+  name: string required
+  unit: string required                # "bottle", "case", "kg"
+  priceCents: integer required
+  onHand: integer required
+  reorderAt: integer required
+}
+
+entity StockMovement identity "entity.commons.stock-movement" {
+  productId: string required
+  quantity: integer required           # positive in, negative out
+  reason: string required              # "sale" | "receipt" | "count" | "waste"
+  sourceId: string required            # the sale or receipt line it came from
+  movedAt: timestamp required
+}
+
+entity Sale identity "entity.commons.sale" {
+  productId: string required
+  quantity: integer required
+  totalCents: integer required
+  soldBy: string required             # who rang it up
+  soldAt: timestamp required
+}
+
+# Vendors and receipts
+entity Vendor identity "entity.commons.vendor" {
+  name: string required
+  contact: string required
+  trade: string required               # "drinks", "food", "supplies", "services"
+}
+
+entity Receipt identity "entity.commons.receipt" {
+  vendorId: string required
+  imageId: string required             # the uploaded photo
+  eventId: string                      # empty when it is general stock, not an event
+  totalCents: integer required
+  status: string required              # "reading" | "needs-answers" | "done"
+  uploadedBy: string required
+  uploadedAt: timestamp required
+}
+
+# One line the reader found on a receipt.
+entity ReceiptLine identity "entity.commons.receipt-line" {
+  receiptId: string required
+  description: string required         # as printed
+  productId: string required           # "" until matched
+  quantity: integer required
+  totalCents: integer required
+  status: string required              # "matched" | "unclear" | "confirmed" | "ignored"
+}
+
+# A question the reader could not answer alone.
+entity ReceiptQuestion identity "entity.commons.receipt-question" {
+  receiptId: string required
+  lineId: string required
+  question: string required
+  answer: string required              # "" until someone answers
+  askedAt: timestamp required
+}
+
+# What an event actually cost
+entity EventCost identity "entity.commons.event-cost" {
+  eventId: string required
+  vendorId: string required
+  description: string required
+  amountCents: integer required
+  receiptId: string required           # "" when entered by hand
+  spentAt: timestamp required
+}
+
+# Staff hours
+entity Shift identity "entity.commons.shift" {
+  employeeId: string required
+  startedAt: timestamp required
+  endedAt: timestamp required          # equal to startedAt while still on shift
+  open: boolean required
+  minutes: integer required            # filled at clock-out
+}
+
+persistence CommonsStore identity "persistence.commons" {
+  stores ClubEvent, ClassOffering, MembershipPlan, Membership, Child, Enrollment, Product, StockMovement, Sale, Vendor, Receipt, ReceiptLine, ReceiptQuestion, EventCost, Shift
+  consistency transactional
+}
+
+outbox CommonsEvents identity "outbox.commons.events" {
+  using CommonsStore
+  retries 4
+  backoff exponential
+}
+
+asset ReceiptPhoto identity "asset.commons.receipt-photo" {
+  content image
+  types "image/jpeg", "image/png", "image/webp", "image/heic"
+  maximumSize 15 mb
+  access owner
+  ownership uploader
+  scan required
+  retention permanent
+}
+
+blobStore ReceiptStore identity "blob-store.commons.receipts" {
+  stores ReceiptPhoto
+  encryption managed
+  versioning disabled
+  transfer proxy
+}
+
+
+# ── Things that happen ───────────────────────────────────────────────────────
+
+event ChildEnrolled    identity "event.commons.child-enrolled"    { enrollmentId: string required }
+event ChildAdded       identity "event.commons.child-added"       { childId: string required }
+event StockMoved       identity "event.commons.stock-moved"       { productId: string required }
+event SaleRecorded     identity "event.commons.sale-recorded"     { saleId: string required }
+event ReceiptUploaded  identity "event.commons.receipt-uploaded"  { receiptId: string required }
+event ReceiptRead      identity "event.commons.receipt-read"      { receiptId: string required }
+event QuestionAsked    identity "event.commons.question-asked"    { questionId: string required }
+event QuestionAnswered identity "event.commons.question-answered" { questionId: string required }
+event VendorAdded      identity "event.commons.vendor-added"      { vendorId: string required }
+event CostRecorded     identity "event.commons.cost-recorded"     { eventId: string required }
+event ShiftChanged     identity "event.commons.shift-changed"     { shiftId: string required }
+
+# One subscription per event; a list refreshes on every one it names.
+subscription OnEnrolled  identity "subscription.commons.enrolled"  { on ChildEnrolled }
+subscription OnChild     identity "subscription.commons.child"     { on ChildAdded }
+subscription OnStock     identity "subscription.commons.stock"     { on StockMoved }
+subscription OnSale      identity "subscription.commons.sale"      { on SaleRecorded }
+subscription OnUpload    identity "subscription.commons.upload"    { on ReceiptUploaded }
+subscription OnRead      identity "subscription.commons.read"      { on ReceiptRead }
+subscription OnAsked     identity "subscription.commons.asked"     { on QuestionAsked }
+subscription OnAnswered  identity "subscription.commons.answered"  { on QuestionAnswered }
+subscription OnVendor    identity "subscription.commons.vendor"    { on VendorAdded }
+subscription OnCost      identity "subscription.commons.cost"      { on CostRecorded }
+subscription OnShift     identity "subscription.commons.shift"     { on ShiftChanged }
+
+
+# ── Public: what anyone can see ──────────────────────────────────────────────
+
+query UpcomingEvents identity "query.commons.upcoming-events" (limit: integer = 20, offset: integer = 0): page<object { id: string  title: string  summary: string  startsAt: timestamp  venue: string  ticketCents: integer }> {
+  public
+  from ClubEvent as happening
+  where happening.published == true and happening.startsAt >= now()
+  order by happening.startsAt ascending
+  limit limit
+  offset offset
+  select { id: happening.id  title: happening.title  summary: happening.summary  startsAt: happening.startsAt  venue: happening.venue  ticketCents: happening.ticketCents }
+}
+
+query ClassCatalog identity "query.commons.class-catalog" (limit: integer = 50, offset: integer = 0): page<object { id: string  title: string  ageGroup: string  timeslot: string  priceCents: integer  memberPriceCents: integer  capacity: integer }> {
+  public
+  from ClassOffering as offering
+  where offering.published == true
+  order by offering.title ascending
+  limit limit
+  offset offset
+  select { id: offering.id  title: offering.title  ageGroup: offering.ageGroup  timeslot: offering.timeslot  priceCents: offering.priceCents  memberPriceCents: offering.memberPriceCents  capacity: offering.capacity }
+}
+
+query Plans identity "query.commons.plans" (limit: integer = 10, offset: integer = 0): page<object { id: string  name: string  monthlyCents: integer  perks: string }> {
+  public
+  from MembershipPlan as plan
+  where plan.published == true
+  order by plan.monthlyCents ascending
+  limit limit
+  offset offset
+  select { id: plan.id  name: plan.name  monthlyCents: plan.monthlyCents  perks: plan.perks }
+}
+
+serverState EventList   identity "server-state.commons.events"  { query UpcomingEvents refreshOn OnEnrolled }
+serverState ClassList   identity "server-state.commons.classes" { query ClassCatalog refreshOn OnEnrolled }
+serverState PlanList    identity "server-state.commons.plans"   { query Plans refreshOn OnEnrolled }
+
+
+# ── Members: their membership and their kids ─────────────────────────────────
+
+query MyMembership identity "query.commons.my-membership" (limit: integer = 5, offset: integer = 0): page<object { id: string  planId: string  status: string  renewsOn: date }> {
+  requires ViewMemberArea
+  from Membership as membership
+  order by membership.renewsOn descending
+  limit limit
+  offset offset
+  select { id: membership.id  planId: membership.planId  status: membership.status  renewsOn: membership.renewsOn }
+}
+
+query MyChildren identity "query.commons.my-children" (limit: integer = 20, offset: integer = 0): page<object { id: string  name: string  birthDate: date }> {
+  requires ViewMemberArea
+  from Child as child
+  order by child.name ascending
+  limit limit
+  offset offset
+  select { id: child.id  name: child.name  birthDate: child.birthDate }
+}
+
+query MyEnrollments identity "query.commons.my-enrollments" (limit: integer = 50, offset: integer = 0): page<object { id: string  classId: string  childId: string  status: string  enrolledAt: timestamp }> {
+  requires ViewMemberArea
+  from Enrollment as enrollment
+  where enrollment.status != "cancelled"
+  order by enrollment.enrolledAt descending
+  limit limit
+  offset offset
+  select { id: enrollment.id  classId: enrollment.classId  childId: enrollment.childId  status: enrollment.status  enrolledAt: enrollment.enrolledAt }
+}
+
+# How many places a class has taken.
+query SeatsTaken identity "query.commons.seats-taken" (classId: string): one<object { taken: integer }> {
+  from Enrollment as enrollment
+  where enrollment.classId == classId and enrollment.status == "enrolled"
+  select { taken: count(enrollment.id) }
+}
+
+query ClassCapacity identity "query.commons.class-capacity" (classId: string): one<object { capacity: integer }> {
+  from ClassOffering as offering
+  where offering.id == classId
+  select { capacity: offering.capacity }
+}
+
+serverState Family     identity "server-state.commons.family"      { query MyChildren refreshOn OnChild, OnEnrolled }
+serverState Signups    identity "server-state.commons.signups"     { query MyEnrollments refreshOn OnChild, OnEnrolled }
+serverState Membership_ identity "server-state.commons.membership" { query MyMembership refreshOn OnChild, OnEnrolled }
+
+mutation AddChild identity "mutation.commons.add-child" (name: string, birthDate: date): string {
+  requires EnrollChildren
+  transaction {
+    assert name != "" message "Your child needs a name"
+    let child = create Child { name: name  birthDate: birthDate }
+    emit ChildAdded { childId: child.id }
+    return child.id
+  }
+}
+
+# A full class puts the child on the waitlist instead.
+mutation EnrollChild identity "mutation.commons.enroll-child" (classId: string, childId: string): string {
+  requires EnrollChildren
+  transaction {
+    let seats = query SeatsTaken(classId)
+    let offering = query ClassCapacity(classId)
+    let enrollment = create Enrollment {
+      classId: classId
+      childId: childId
+      status: if seats.taken >= offering.capacity then "waitlisted" else "enrolled"
+      enrolledAt: now()
+    }
+    emit ChildEnrolled { enrollmentId: enrollment.id }
+    return enrollment.id
+  }
+}
+
+mutation CancelEnrollment identity "mutation.commons.cancel-enrollment" (enrollmentId: string): string {
+  requires EnrollChildren
+  transaction {
+    update Enrollment by enrollmentId { status: "cancelled" }
+    emit ChildEnrolled { enrollmentId: enrollmentId }
+    return enrollmentId
+  }
+}
+
+# Signups and children belong to the member who added them.
+relationship Guardian identity "relationship.commons.guardian" {
+  resource Child
+  subject principal ClubUser
+  field guardianId
+  cardinality one
+  mutability immutable
+  onCreate principal
+}
+relationship SignedUpBy identity "relationship.commons.signed-up-by" {
+  resource Enrollment
+  subject principal ClubUser
+  field guardianId
+  cardinality one
+  mutability immutable
+  onCreate principal
+}
+permission OwnChild identity "permission.commons.own-child" on Child {
+  allow relationship Guardian
+  allow role Manager
+}
+permission OwnEnrollment identity "permission.commons.own-enrollment" on Enrollment {
+  allow relationship SignedUpBy
+  allow role Manager
+}
+permission OwnMembership identity "permission.commons.own-membership" on Membership {
+  allow when resource.email == principal.email
+  allow role Manager
+}
+authorization SeeOwnMembership identity "authorization.commons.see-membership" {
+  operation MyMembership
+  permission OwnMembership
+  collection Membership
+}
+authorization SeeOwnChildren identity "authorization.commons.see-children" {
+  operation MyChildren
+  permission OwnChild
+  collection Child
+}
+# Only your own child can be signed up, and the signup is yours.
+authorization AddOwnChild identity "authorization.commons.add-child" {
+  operation AddChild
+  permission OwnChild
+  create Child
+  assign Guardian from principal
+}
+authorization EnrollOwnChild identity "authorization.commons.enroll-child" {
+  operation EnrollChild
+  permission OwnChild
+  parent Child by childId
+  assign SignedUpBy from principal
+}
+authorization SeeOwnEnrollments identity "authorization.commons.see-enrollments" {
+  operation MyEnrollments
+  permission OwnEnrollment
+  collection Enrollment
+}
+authorization CancelOwnEnrollment identity "authorization.commons.cancel-enrollment" {
+  operation CancelEnrollment
+  permission OwnEnrollment
+  resource Enrollment by enrollmentId
+}
+
+action NewChild       identity "action.commons.new-child"   { invokes AddChild }
+action SignUp         identity "action.commons.sign-up"     { invokes EnrollChild }
+action DropOut        identity "action.commons.drop-out"    { invokes CancelEnrollment  optimistic hide Signups where id == enrollmentId }
+
+
+# ── Stock and sales ──────────────────────────────────────────────────────────
+
+query Stock identity "query.commons.stock" (limit: integer = 100, offset: integer = 0): page<object { id: string  name: string  unit: string  priceCents: integer  onHand: integer  reorderAt: integer }> {
+  requires RecordSales
+  from Product as product
+  order by product.name ascending
+  limit limit
+  offset offset
+  select { id: product.id  name: product.name  unit: product.unit  priceCents: product.priceCents  onHand: product.onHand  reorderAt: product.reorderAt }
+}
+
+query ProductOnHand identity "query.commons.product-on-hand" (productId: string): one<object { onHand: integer  priceCents: integer }> {
+  from Product as product
+  where product.id == productId
+  select { onHand: product.onHand  priceCents: product.priceCents }
+}
+
+query SalesToday identity "query.commons.sales-today" (limit: integer = 100, offset: integer = 0): page<object { id: string  productId: string  quantity: integer  totalCents: integer  soldAt: timestamp }> {
+  requires RecordSales
+  from Sale as sale
+  where sale.soldAt >= startOfDay(now())
+  order by sale.soldAt descending
+  limit limit
+  offset offset
+  select { id: sale.id  productId: sale.productId  quantity: sale.quantity  totalCents: sale.totalCents  soldAt: sale.soldAt }
+}
+
+serverState StockList identity "server-state.commons.stock" { query Stock refreshOn OnStock, OnSale }
+serverState SalesList identity "server-state.commons.sales" { query SalesToday refreshOn OnStock, OnSale }
+
+mutation RecordSale identity "mutation.commons.record-sale" (productId: string, quantity: integer): string {
+  requires RecordSales
+  transaction {
+    assert quantity > 0 message "Sell at least one"
+    let product = query ProductOnHand(productId)
+    assert product.onHand >= quantity message "Not enough in stock"
+    let sale = create Sale { productId: productId  quantity: quantity  totalCents: product.priceCents * quantity  soldAt: now() }
+    update Product by productId { onHand: product.onHand - quantity }
+    create StockMovement { productId: productId  quantity: 0 - quantity  reason: "sale"  sourceId: sale.id  movedAt: now() }
+    emit SaleRecorded { saleId: sale.id }
+    emit StockMoved { productId: productId }
+    return sale.id
+  }
+}
+
+mutation CountStock identity "mutation.commons.count-stock" (productId: string, counted: integer): string {
+  requires ManageStock
+  transaction {
+    let product = query ProductOnHand(productId)
+    update Product by productId { onHand: counted }
+    let movement = create StockMovement { productId: productId  quantity: counted - product.onHand  reason: "count"  sourceId: ""  movedAt: now() }
+    emit StockMoved { productId: productId }
+    return movement.id
+  }
+}
+
+mutation AddProduct identity "mutation.commons.add-product" (name: string, unit: string, priceCents: integer, reorderAt: integer): string {
+  requires ManageStock
+  transaction {
+    let product = create Product { name: name  unit: unit  priceCents: priceCents  onHand: 0  reorderAt: reorderAt }
+    emit StockMoved { productId: product.id }
+    return product.id
+  }
+}
+
+relationship SoldBy identity "relationship.commons.sold-by" {
+  resource Sale
+  subject principal ClubUser
+  field soldBy
+  cardinality one
+  mutability immutable
+  onCreate principal
+}
+permission Selling identity "permission.commons.selling" on Sale {
+  allow role Staff
+  allow role Manager
+}
+authorization RingUpSale identity "authorization.commons.ring-up" {
+  operation RecordSale
+  permission Selling
+  create Sale
+  assign SoldBy from principal
+}
+
+action Sell       identity "action.commons.sell"        { invokes RecordSale }
+action Count      identity "action.commons.count"       { invokes CountStock }
+action NewProduct identity "action.commons.new-product" { invokes AddProduct }
+
+
+# ── Receipts, read by AI ─────────────────────────────────────────────────────
+#  A photo goes up. The reader pulls out each line, matches it to a product,
+#  and writes down a question for anything it is not sure about. A person
+#  answers; the answer goes back to the reader, which settles the line and
+#  moves the stock.
+
+query OpenReceipts identity "query.commons.open-receipts" (limit: integer = 50, offset: integer = 0): page<object { id: string  vendorId: string  totalCents: integer  status: string  uploadedAt: timestamp }> {
+  requires ManageStock
+  from Receipt as receipt
+  where receipt.status != "done"
+  order by receipt.uploadedAt descending
+  limit limit
+  offset offset
+  select { id: receipt.id  vendorId: receipt.vendorId  totalCents: receipt.totalCents  status: receipt.status  uploadedAt: receipt.uploadedAt }
+}
+
+query OpenQuestions identity "query.commons.open-questions" (limit: integer = 50, offset: integer = 0): page<object { id: string  receiptId: string  lineId: string  question: string  askedAt: timestamp }> {
+  requires ManageStock
+  from ReceiptQuestion as question
+  where question.answer == ""
+  order by question.askedAt ascending
+  limit limit
+  offset offset
+  select { id: question.id  receiptId: question.receiptId  lineId: question.lineId  question: question.question  askedAt: question.askedAt }
+}
+
+query ReceiptLines identity "query.commons.receipt-lines" (receiptId: string, limit: integer = 100, offset: integer = 0): page<object { id: string  description: string  productId: string  quantity: integer  totalCents: integer  status: string }> {
+  requires ManageStock
+  from ReceiptLine as line
+  where line.receiptId == receiptId
+  order by line.description ascending
+  limit limit
+  offset offset
+  select { id: line.id  description: line.description  productId: line.productId  quantity: line.quantity  totalCents: line.totalCents  status: line.status }
+}
+
+serverState ReceiptList  identity "server-state.commons.receipts"  { query OpenReceipts refreshOn OnUpload, OnRead, OnAsked, OnAnswered }
+serverState QuestionList identity "server-state.commons.questions" { query OpenQuestions refreshOn OnUpload, OnRead, OnAsked, OnAnswered }
+serverState LineList     identity "server-state.commons.lines"     { query ReceiptLines refreshOn OnUpload, OnRead, OnAsked, OnAnswered }
+
+mutation UploadReceipt identity "mutation.commons.upload-receipt" (vendorId: string, photo: string, eventId: optional<string>): string {
+  requires ManageStock
+  transaction {
+    let receipt = create Receipt { vendorId: vendorId  imageId: photo  eventId: eventId  totalCents: 0  status: "reading"  uploadedAt: now() }
+    emit ReceiptUploaded { receiptId: receipt.id }
+    return receipt.id
+  }
+}
+
+# Tools the reader uses. Each runs through the same rules as a person would.
+mutation AddReceiptLine identity "mutation.commons.add-receipt-line" (receiptId: string, description: string, productId: string, quantity: integer, totalCents: integer): string {
+  requires ManageStock
+  transaction {
+    let status = "unclear"
+    let line = create ReceiptLine { receiptId: receiptId  description: description  productId: productId  quantity: quantity  totalCents: totalCents  status: "matched" }
+    return line.id
+  }
+}
+
+mutation AskAboutLine identity "mutation.commons.ask-about-line" (receiptId: string, lineId: string, question: string): string {
+  requires ManageStock
+  transaction {
+    update ReceiptLine by lineId { status: "unclear" }
+    update Receipt by receiptId { status: "needs-answers" }
+    let asked = create ReceiptQuestion { receiptId: receiptId  lineId: lineId  question: question  answer: ""  askedAt: now() }
+    emit QuestionAsked { questionId: asked.id }
+    return asked.id
+  }
+}
+
+# Settles a matched line: stock goes up by what was bought.
+mutation ConfirmLine identity "mutation.commons.confirm-line" (lineId: string, productId: string, quantity: integer): string {
+  requires ManageStock
+  transaction {
+    let product = query ProductOnHand(productId)
+    update ReceiptLine by lineId { productId: productId  quantity: quantity  status: "confirmed" }
+    update Product by productId { onHand: product.onHand + quantity }
+    create StockMovement { productId: productId  quantity: quantity  reason: "receipt"  sourceId: lineId  movedAt: now() }
+    emit StockMoved { productId: productId }
+    return lineId
+  }
+}
+
+mutation FinishReceipt identity "mutation.commons.finish-receipt" (receiptId: string, totalCents: integer): string {
+  requires ManageStock
+  transaction {
+    update Receipt by receiptId { totalCents: totalCents  status: "done" }
+    emit ReceiptRead { receiptId: receiptId }
+    return receiptId
+  }
+}
+
+mutation AnswerQuestion identity "mutation.commons.answer-question" (questionId: string, answer: string): string {
+  requires ManageStock
+  transaction {
+    assert answer != "" message "Write an answer first"
+    update ReceiptQuestion by questionId { answer: answer }
+    emit QuestionAnswered { questionId: questionId }
+    return questionId
+  }
+}
+
+relationship UploadedBy identity "relationship.commons.uploaded-by" {
+  resource Receipt
+  subject principal ClubUser
+  field uploadedBy
+  cardinality one
+  mutability immutable
+  onCreate principal
+}
+permission HandleReceipts identity "permission.commons.handle-receipts" on Receipt {
+  allow role Manager
+}
+authorization UploadOwnReceipt identity "authorization.commons.upload-receipt" {
+  operation UploadReceipt
+  permission HandleReceipts
+  create Receipt
+  assign UploadedBy from principal
+}
+
+action Upload identity "action.commons.upload" { invokes UploadReceipt }
+action Answer identity "action.commons.answer" { invokes AnswerQuestion  optimistic hide QuestionList where id == questionId }
+
+agent ReceiptReader identity "agent.commons.receipt-reader" {
+  model "claude-sonnet-5-5"
+  instructions ReceiptInstructions
+  reads Receipt, ReceiptLine, ReceiptQuestion, Product, Vendor
+  tools Stock, ReceiptLines, AddReceiptLine, AskAboutLine, ConfirmLine, FinishReceipt
+  memory conversation scoped receipt
+  budget 0.25 usd per receipt
+  requires ManageStock
+  emits ReceiptRead, QuestionAsked
+}
+# GAP: nothing runs an agent. The declaration is checked, but no host calls a
+#      model, offers it these tools, or records what it did.
+# GAP: an agent has no trigger. It wants:
+#        on ReceiptUploaded     # start with the photo
+#        on QuestionAnswered    # pick the conversation back up
+# GAP: an agent cannot see an image. It wants the uploaded photo as input:
+#        input photo from Receipt.imageId
+# GAP: `instructions ReceiptInstructions` names an identifier, but there is
+#      nowhere to write the instructions themselves. It wants:
+#        instructions "Read every line. Match each to a product by name and unit.
+#                      If you are not sure what an item is, or how many units a
+#                      case holds, ask with AskAboutLine instead of guessing."
+
+
+# ── Vendors and what events cost ─────────────────────────────────────────────
+
+query Vendors identity "query.commons.vendors" (limit: integer = 100, offset: integer = 0): page<object { id: string  name: string  contact: string  trade: string }> {
+  requires ManageVendors
+  from Vendor as vendor
+  order by vendor.name ascending
+  limit limit
+  offset offset
+  select { id: vendor.id  name: vendor.name  contact: vendor.contact  trade: vendor.trade }
+}
+
+# Spend per vendor, largest first.
+query VendorSpend identity "query.commons.vendor-spend" (limit: integer = 50, offset: integer = 0): page<object { vendorId: string  spentCents: integer }> {
+  requires ManageVendors
+  from EventCost as cost
+  group by cost.vendorId
+  order by sum(cost.amountCents) descending
+  limit limit
+  offset offset
+  select { vendorId: cost.vendorId  spentCents: sum(cost.amountCents) }
+  # GAP: the vendor's *name* — group by a traversal to Vendor, or join it in.
+}
+
+# Budget against spend for each event.
+query EventBudgets identity "query.commons.event-budgets" (limit: integer = 50, offset: integer = 0): page<object { eventId: string  spentCents: integer }> {
+  requires ManageEvents
+  from EventCost as cost
+  group by cost.eventId
+  order by cost.eventId ascending
+  limit limit
+  offset offset
+  select { eventId: cost.eventId  spentCents: sum(cost.amountCents) }
+  # GAP: budgetCents and title live on ClubEvent; an event with no costs yet
+  #      should still show, at zero. Wants an outer join / traversal with sum.
+}
+
+query EventCosts identity "query.commons.event-costs" (eventId: string, limit: integer = 100, offset: integer = 0): page<object { id: string  description: string  amountCents: integer  spentAt: timestamp }> {
+  requires ManageEvents
+  from EventCost as cost
+  where cost.eventId == eventId
+  order by cost.spentAt descending
+  limit limit
+  offset offset
+  select { id: cost.id  description: cost.description  amountCents: cost.amountCents  spentAt: cost.spentAt }
+}
+
+serverState VendorList  identity "server-state.commons.vendors"      { query Vendors refreshOn OnVendor, OnCost }
+serverState SpendList   identity "server-state.commons.vendor-spend" { query VendorSpend refreshOn OnVendor, OnCost }
+serverState BudgetList  identity "server-state.commons.budgets"      { query EventBudgets refreshOn OnVendor, OnCost }
+serverState CostList    identity "server-state.commons.costs"        { query EventCosts refreshOn OnVendor, OnCost }
+
+mutation AddVendor identity "mutation.commons.add-vendor" (name: string, contact: string, trade: string): string {
+  requires ManageVendors
+  transaction {
+    let vendor = create Vendor { name: name  contact: contact  trade: trade }
+    emit VendorAdded { vendorId: vendor.id }
+    return vendor.id
+  }
+}
+
+mutation RecordCost identity "mutation.commons.record-cost" (eventId: string, vendorId: string, description: string, amountCents: integer): string {
+  requires ManageEvents
+  transaction {
+    assert amountCents > 0 message "A cost must be more than zero"
+    let cost = create EventCost { eventId: eventId  vendorId: vendorId  description: description  amountCents: amountCents  receiptId: ""  spentAt: now() }
+    emit CostRecorded { eventId: eventId }
+    return cost.id
+  }
+}
+
+action NewVendor identity "action.commons.new-vendor" { invokes AddVendor }
+action AddCost   identity "action.commons.add-cost"   { invokes RecordCost }
+
+
+# ── Staff hours ──────────────────────────────────────────────────────────────
+
+query MyShifts identity "query.commons.my-shifts" (limit: integer = 60, offset: integer = 0): page<object { id: string  startedAt: timestamp  endedAt: timestamp  open: boolean  minutes: integer }> {
+  requires TrackOwnHours
+  from Shift as shift
+  order by shift.startedAt descending
+  limit limit
+  offset offset
+  select { id: shift.id  startedAt: shift.startedAt  endedAt: shift.endedAt  open: shift.open  minutes: shift.minutes }
+}
+
+query HoursByEmployee identity "query.commons.hours-by-employee" (limit: integer = 50, offset: integer = 0): page<object { employeeId: string  minutes: integer }> {
+  requires ManageStaff
+  from Shift as shift
+  where shift.startedAt >= addDays(startOfDay(now()), -14)
+  group by shift.employeeId
+  order by shift.employeeId ascending
+  limit limit
+  offset offset
+  select { employeeId: shift.employeeId  minutes: sum(shift.minutes) }
+}
+
+serverState ShiftList identity "server-state.commons.shifts" { query MyShifts refreshOn OnShift }
+serverState HoursList identity "server-state.commons.hours"  { query HoursByEmployee refreshOn OnShift }
+
+# Your open shift, if you are on one.
+query OpenShiftFor identity "query.commons.open-shift-for" (employeeId: string): many<object { id: string  startedAt: timestamp }> {
+  from Shift as shift
+  where shift.employeeId == employeeId and shift.open == true
+  select { id: shift.id  startedAt: shift.startedAt }
+}
+
+query ShiftStart identity "query.commons.shift-start" (shiftId: string): one<object { startedAt: timestamp }> {
+  from Shift as shift
+  where shift.id == shiftId
+  select { startedAt: shift.startedAt }
+}
+
+mutation ClockIn identity "mutation.commons.clock-in": string {
+  requires TrackOwnHours
+  transaction {
+    let open = query OpenShiftFor(principal.id)
+    assert open.count == 0 message "You are already clocked in"
+    let shift = create Shift { startedAt: now()  endedAt: now()  open: true  minutes: 0 }
+    emit ShiftChanged { shiftId: shift.id }
+    return shift.id
+  }
+}
+
+mutation ClockOut identity "mutation.commons.clock-out" (shiftId: string): string {
+  requires TrackOwnHours
+  transaction {
+    let shift = query ShiftStart(shiftId)
+    update Shift by shiftId { endedAt: now()  open: false  minutes: minutesBetween(shift.startedAt, now()) }
+    emit ShiftChanged { shiftId: shiftId }
+    return shiftId
+  }
+}
+
+relationship WorkedBy identity "relationship.commons.worked-by" {
+  resource Shift
+  subject principal ClubUser
+  field employeeId
+  cardinality one
+  mutability immutable
+  onCreate principal
+}
+permission OwnShift identity "permission.commons.own-shift" on Shift {
+  allow relationship WorkedBy
+  allow role Manager
+}
+authorization SeeOwnShifts identity "authorization.commons.see-shifts" {
+  operation MyShifts
+  permission OwnShift
+  collection Shift
+}
+authorization StartOwnShift identity "authorization.commons.start-shift" {
+  operation ClockIn
+  permission OwnShift
+  create Shift
+  assign WorkedBy from principal
+}
+authorization EndOwnShift identity "authorization.commons.end-shift" {
+  operation ClockOut
+  permission OwnShift
+  resource Shift by shiftId
+}
+
+action StartShift identity "action.commons.start-shift" { invokes ClockIn }
+action EndShift   identity "action.commons.end-shift"   { invokes ClockOut }
+
+
+
+# ── Who may run what ─────────────────────────────────────────────────────────
+
+policy MemberPolicy identity "policy.commons.member" {
+  principal ClubUser
+  role Member
+  authorizes MyMembership, MyChildren, MyEnrollments, AddChild, EnrollChild, CancelEnrollment
+}
+policy StaffPolicy identity "policy.commons.staff" {
+  principal ClubUser
+  role Staff
+  authorizes MyShifts, ClockIn, ClockOut, Stock, SalesToday, RecordSale
+}
+policy ManagerPolicy identity "policy.commons.manager" {
+  principal ClubUser
+  role Manager
+  authorizes MyMembership, MyChildren, MyEnrollments, AddChild, EnrollChild, CancelEnrollment, MyShifts, ClockIn, ClockOut, Stock, SalesToday, RecordSale, CountStock, AddProduct, OpenReceipts, OpenQuestions, ReceiptLines, UploadReceipt, AddReceiptLine, AskAboutLine, ConfirmLine, FinishReceipt, AnswerQuestion, Vendors, VendorSpend, EventBudgets, EventCosts, AddVendor, RecordCost, HoursByEmployee
+}
+# GAP (ceremony): roles already grant capabilities and every operation already
+#      `requires` one, yet each role must list every operation again here.
+
+# ── Screens ──────────────────────────────────────────────────────────────────
+
+component Heading(heading: string, lede: string) {
+  stack vertical gap 4 {
+    text heading style "strong" emphasis high
+    text lede style "muted"
+  }
+}
+
+# Public
+view EventsScreen identity "view.commons.events" {
+  title "What's on"
+  data EventList
+  stack vertical gap 16 {
+    instance Heading as eventsHeading { bind heading to "What's on"  bind lede to "Everyone is welcome" }
+    repeat happening in data.items {
+      stack vertical gap 6 style "tile" {
+        text happening.title style "strong" emphasis high
+        text happening.startsAt format datetime style "muted"
+        text happening.venue style "muted"
+        text happening.summary
+        text happening.ticketCents format money currency "USD" style "price"
+      }
+    } empty {
+      text "Nothing planned yet. Check back soon."
+    } error retry "Try again" {
+      text "Events would not load." style "alert"
+    }
+  }
+}
+
+view ClassesScreen identity "view.commons.classes" {
+  title "Classes"
+  data ClassList
+  stack vertical gap 16 {
+    instance Heading as classesHeading { bind heading to "Classes for kids"  bind lede to "Members pay less" }
+    repeat offering in data.items {
+      stack vertical gap 6 style "tile" {
+        text offering.title style "strong" emphasis high
+        text offering.ageGroup style "muted"
+        text offering.timeslot style "muted"
+        stack horizontal gap 12 {
+          text offering.priceCents format money currency "USD" style "price"
+          text offering.memberPriceCents format money currency "USD" style "muted"
+        }
+      }
+    } empty {
+      text "No classes this term."
+    }
+  }
+}
+
+view PlansScreen identity "view.commons.plans" {
+  title "Membership"
+  data PlanList
+  stack vertical gap 16 {
+    instance Heading as plansHeading { bind heading to "Become a member"  bind lede to "Cheaper classes, member events" }
+    repeat plan in data.items {
+      stack vertical gap 6 style "tile" {
+        text plan.name style "strong" emphasis high
+        text plan.monthlyCents format money currency "USD" style "price"
+        text plan.perks
+      }
+    } empty {
+      text "Plans are coming soon."
+    }
+  }
+}
+
+# Members
+view FamilyScreen identity "view.commons.family" {
+  title "My family"
+  data Family
+  data ClassList as classes
+  stack vertical gap 16 {
+    instance Heading as familyHeading { bind heading to "My family"  bind lede to "Add your kids, then sign them up" }
+    repeat child in data.items {
+      stack vertical gap 8 style "tile" {
+        text child.name style "strong" emphasis high
+        text child.birthDate format date style "muted"
+        form Enroll dispatch SignUp {
+          field childId: string required label "Child" initial child.id
+          field classId: lookup from classes.items select id fields title, timeslot where title required label "Class"
+          submit "Sign up"
+        }
+      }
+    } empty {
+      text "No children added yet."
+    }
+    form AddKid title "Add a child" dispatch NewChild {
+      field name: string required label "Name"
+      field birthDate: date required label "Birthday"
+      submit "Add"
+    }
+  }
+}
+# GAP: the child is fixed for each form, but a form can only send what its
+#      fields hold, so it shows as a text box. Buttons already take arguments;
+#      forms want the same: `form Enroll dispatch SignUp(childId: child.id) { … }`
+
+view SignupsScreen identity "view.commons.signups" {
+  title "Sign-ups"
+  data Signups
+  stack vertical gap 12 {
+    repeat signup in data.items {
+      stack horizontal gap 12 style "tile" {
+        text signup.status style "strong" emphasis high
+        text signup.enrolledAt format datetime style "muted"
+        button "Drop out" { dispatch DropOut(enrollmentId: signup.id) }
+      }
+    } empty {
+      text "No sign-ups yet."
+    }
+  }
+}
+# GAP: showing the class title and child name instead of their ids wants the
+#      query to traverse Enrollment → ClassOffering and Enrollment → Child,
+#      which needs relations between them rather than plain string ids.
+
+# Staff
+view StockScreen identity "view.commons.stock" {
+  title "Stock"
+  data StockList
+  stack vertical gap 12 {
+    repeat product in data.items {
+      stack horizontal gap 12 style "tile" {
+        text product.name style "strong" emphasis high
+        text product.onHand
+        text product.unit style "muted"
+        when product.onHand <= product.reorderAt {
+          text "Reorder" style "alert"
+        }
+        button "Sell one" { dispatch Sell(productId: product.id, quantity: 1) }
+      }
+    } empty {
+      text "No products yet."
+    }
+    form NewItem title "Add a product" dispatch NewProduct {
+      field name: string required label "Name"
+      field unit: string required label "Unit" placeholder "bottle"
+      field priceCents: money currency "USD" required label "Price"
+      field reorderAt: integer required label "Reorder when at or below"
+      submit "Add product"
+    }
+  }
+}
+
+view ReceiptsScreen identity "view.commons.receipts" {
+  title "Receipts"
+  data ReceiptList
+  data VendorList as vendors
+  stack vertical gap 16 {
+    form NewReceipt title "Upload a receipt" dispatch Upload {
+      field vendorId: lookup from vendors.items select id fields name where name required label "Vendor"
+      field photo: upload ReceiptPhoto required label "Photo"
+      field eventId: string label "Event (optional)"
+      submit "Read it"
+    }
+    repeat receipt in data.items {
+      stack horizontal gap 12 style "tile" {
+        text receipt.status style "strong" emphasis high
+        text receipt.uploadedAt format datetime style "muted"
+        button "Lines" { navigate receiptLines(receiptId: receipt.id) }
+      }
+    } empty {
+      text "Nothing waiting."
+    }
+  }
+}
+
+view QuestionsScreen identity "view.commons.questions" {
+  title "Questions"
+  data QuestionList
+  stack vertical gap 12 {
+    repeat question in data.items {
+      stack vertical gap 8 style "tile" {
+        text question.question style "strong" emphasis high
+        form Reply dispatch Answer {
+          field questionId: string required label "Question" initial question.id
+          field answer: string required label "Answer" placeholder "It's a case of 24"
+          submit "Answer"
+        }
+      }
+    } empty {
+      text "The reader has no questions."
+    }
+  }
+}
+
+view ReceiptLinesScreen identity "view.commons.receipt-lines" {
+  title "Receipt"
+  data LineList
+  stack vertical gap 12 {
+    repeat line in data.items {
+      stack horizontal gap 12 style "tile" {
+        text line.description style "strong" emphasis high
+        text line.quantity
+        text line.totalCents format money currency "USD"
+        text line.status style "muted"
+      }
+    } empty {
+      text "The reader has not found any lines yet."
+    }
+  }
+}
+
+view VendorsScreen identity "view.commons.vendors" {
+  title "Vendors"
+  data VendorList
+  stack vertical gap 12 {
+    repeat vendor in data.items {
+      stack vertical gap 4 style "tile" {
+        text vendor.name style "strong" emphasis high
+        text vendor.trade style "muted"
+        text vendor.contact
+      }
+    } empty {
+      text "No vendors yet."
+    }
+    form NewVendorForm title "Add a vendor" dispatch NewVendor {
+      field name: string required label "Name"
+      field contact: string required label "Contact"
+      field trade: enum required label "Category" options "drinks", "food", "supplies", "services"
+      submit "Add vendor"
+    }
+  }
+}
+
+view BudgetsScreen identity "view.commons.budgets" {
+  title "Event budgets"
+  data BudgetList
+  data EventList as events
+  data VendorList as vendors
+  stack vertical gap 12 {
+    repeat spend in data.items {
+      stack horizontal gap 12 style "tile" {
+        text spend.eventId style "strong" emphasis high
+        text spend.spentCents format money currency "USD" style "price"
+      }
+    } empty {
+      text "No costs recorded yet."
+    }
+    form NewCost title "Record a cost" dispatch AddCost {
+      field eventId: lookup from events.items select id fields title where title required label "Event"
+      field vendorId: lookup from vendors.items select id fields name where name required label "Vendor"
+      field description: string required label "What for"
+      field amountCents: money currency "USD" required label "Amount"
+      submit "Record"
+    }
+  }
+}
+
+view HoursScreen identity "view.commons.hours" {
+  title "My hours"
+  data ShiftList
+  stack vertical gap 12 {
+    stack horizontal gap 12 {
+      button "Clock in" { dispatch StartShift }
+    }
+    repeat shift in data.items {
+      stack horizontal gap 12 style "tile" {
+        text shift.startedAt format datetime style "strong" emphasis high
+        text shift.minutes
+        when shift.open {
+          text "On shift" style "price"
+          button "Clock out" { dispatch EndShift(shiftId: shift.id) }
+        }
+      }
+    } empty {
+      text "No shifts yet."
+    }
+  }
+}
+
+view TeamHoursScreen identity "view.commons.team-hours" {
+  title "Team hours"
+  data HoursList
+  stack vertical gap 12 {
+    repeat row in data.items {
+      stack horizontal gap 12 style "tile" {
+        text row.employeeId style "strong" emphasis high
+        text row.minutes
+      }
+    } empty {
+      text "No hours logged."
+    }
+  }
+}
+
+
+# ── How the screens fit together ─────────────────────────────────────────────
+
+shellLayout CommonsShell identity "layout.commons.shell" {
+  region main
+  place EventsScreen in main
+  place ClassesScreen in main
+  place PlansScreen in main
+  place FamilyScreen in main
+  place SignupsScreen in main
+  place StockScreen in main
+  place ReceiptsScreen in main
+  place QuestionsScreen in main
+  place ReceiptLinesScreen in main
+  place VendorsScreen in main
+  place BudgetsScreen in main
+  place HoursScreen in main
+  place TeamHoursScreen in main
+}
+
+navigation CommonsNavigation identity "navigation.commons" {
+  layout CommonsShell
+  start events
+  route events       at "/"                     view EventsScreen       label "What's on"  public tab
+  route classes      at "/classes"              view ClassesScreen      label "Classes"    public tab
+  route plans        at "/membership"           view PlansScreen        label "Membership" public tab
+  route family       at "/family"               view FamilyScreen       label "My family"  requires ViewMemberArea tab for Member
+  route signups      at "/sign-ups"             view SignupsScreen      label "Sign-ups"   requires ViewMemberArea tab for Member
+  route myHours      at "/hours"                view HoursScreen        label "My hours"   requires TrackOwnHours tab for Staff
+  route stock        at "/stock"                view StockScreen        label "Stock"      requires RecordSales tab for Staff, Manager
+  route receipts     at "/receipts"             view ReceiptsScreen     label "Receipts"   requires ManageStock tab for Manager
+  route questions    at "/questions"            view QuestionsScreen    label "Questions"  requires ManageStock tab for Manager
+  route receiptLines at "/receipts/:receiptId"  view ReceiptLinesScreen label "Receipt"    requires ManageStock
+  route vendors      at "/vendors"              view VendorsScreen      label "Vendors"    requires ManageVendors tab for Manager
+  route budgets      at "/budgets"              view BudgetsScreen      label "Budgets"    requires ManageEvents tab for Manager
+  route team         at "/team"                 view TeamHoursScreen    label "Team"       requires ManageStaff tab for Manager
+}
+target Local {
+  persistence CommonsStore
+  dialect sqlite
+  renderer "react-dom"
+  host "local-node"
+  designSystem CommonsWeb
+}
