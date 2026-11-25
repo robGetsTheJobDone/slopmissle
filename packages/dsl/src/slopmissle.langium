@@ -715,11 +715,13 @@ interface BlobAdapterDeclaration {
     store: @BlobStoreDeclaration
     protocol: string
     endpointConfigurationKey?: string
-    regionConfigurationKey: string
-    bucketConfigurationKey: string
-    accessKeyConfigurationKey: string
-    secretKeyConfigurationKey: string
-    pathStyle: string
+    regionConfigurationKey?: string
+    bucketConfigurationKey?: string
+    accessKeyConfigurationKey?: string
+    secretKeyConfigurationKey?: string
+    pathStyle?: string
+    /** For `protocol filesystem`: the configuration key naming the directory. */
+    directoryConfigurationKey?: string
 }
 
 interface QueryCacheDeclaration {
@@ -2221,13 +2223,19 @@ BlobStoreDeclaration returns BlobStoreDeclaration:
 BlobAdapterDeclaration returns BlobAdapterDeclaration:
     'blobAdapter' name=Identifier ('identity' identity=STRING)? '{'
         'for' store=[BlobStoreDeclaration:Identifier]
-        'protocol' protocol='s3'
-        ('endpoint' endpointConfigurationKey=ConfigurationKey)?
-        'region' regionConfigurationKey=ConfigurationKey
-        'bucket' bucketConfigurationKey=ConfigurationKey
-        'accessKey' accessKeyConfigurationKey=ConfigurationKey
-        'secretKey' secretKeyConfigurationKey=ConfigurationKey
-        'pathStyle' pathStyle=('enabled' | 'disabled')
+        (
+          'protocol' protocol='s3'
+          ('endpoint' endpointConfigurationKey=ConfigurationKey)?
+          'region' regionConfigurationKey=ConfigurationKey
+          'bucket' bucketConfigurationKey=ConfigurationKey
+          'accessKey' accessKeyConfigurationKey=ConfigurationKey
+          'secretKey' secretKeyConfigurationKey=ConfigurationKey
+          'pathStyle' pathStyle=('enabled' | 'disabled')
+        |
+          // Files on the disk of the server itself, for development and single hosts.
+          'protocol' protocol='filesystem'
+          'directory' directoryConfigurationKey=ConfigurationKey
+        )
     '}';
 
 QueryCacheDeclaration returns QueryCacheDeclaration:

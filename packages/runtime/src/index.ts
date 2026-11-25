@@ -1073,13 +1073,14 @@ const blobAdapterRequirementSchema = z
     name: z.string().min(1),
     storeId: z.string().min(1),
     storeName: z.string().min(1),
-    protocol: z.literal("s3"),
+    protocol: z.enum(["s3", "filesystem"]),
     endpointConfigurationKey: z.string().regex(/^[A-Z][A-Z0-9_]*$/).optional(),
-    regionConfigurationKey: z.string().regex(/^[A-Z][A-Z0-9_]*$/),
-    bucketConfigurationKey: z.string().regex(/^[A-Z][A-Z0-9_]*$/),
-    accessKeyConfigurationKey: z.string().regex(/^[A-Z][A-Z0-9_]*$/),
-    secretKeyConfigurationKey: z.string().regex(/^[A-Z][A-Z0-9_]*$/),
-    forcePathStyle: z.boolean(),
+    regionConfigurationKey: z.string().regex(/^[A-Z][A-Z0-9_]*$/).optional(),
+    bucketConfigurationKey: z.string().regex(/^[A-Z][A-Z0-9_]*$/).optional(),
+    accessKeyConfigurationKey: z.string().regex(/^[A-Z][A-Z0-9_]*$/).optional(),
+    secretKeyConfigurationKey: z.string().regex(/^[A-Z][A-Z0-9_]*$/).optional(),
+    forcePathStyle: z.boolean().optional(),
+    directoryConfigurationKey: z.string().regex(/^[A-Z][A-Z0-9_]*$/).optional(),
     capabilities: z.array(z.string().min(1)),
   })
   .strict();
@@ -1342,6 +1343,7 @@ export const runtimeAssemblyManifestSchema = z
         adapter.bucketConfigurationKey,
         adapter.accessKeyConfigurationKey,
         adapter.secretKeyConfigurationKey,
+        adapter.directoryConfigurationKey,
       ]) {
         if (key) configurationKeys.add(key);
       }
@@ -1653,11 +1655,12 @@ export function assembleRuntime(
       ...(adapter.endpointConfigurationKey
         ? { endpointConfigurationKey: adapter.endpointConfigurationKey }
         : {}),
-      regionConfigurationKey: adapter.regionConfigurationKey,
-      bucketConfigurationKey: adapter.bucketConfigurationKey,
-      accessKeyConfigurationKey: adapter.accessKeyConfigurationKey,
-      secretKeyConfigurationKey: adapter.secretKeyConfigurationKey,
-      forcePathStyle: adapter.forcePathStyle,
+      ...(adapter.regionConfigurationKey ? { regionConfigurationKey: adapter.regionConfigurationKey } : {}),
+      ...(adapter.bucketConfigurationKey ? { bucketConfigurationKey: adapter.bucketConfigurationKey } : {}),
+      ...(adapter.accessKeyConfigurationKey ? { accessKeyConfigurationKey: adapter.accessKeyConfigurationKey } : {}),
+      ...(adapter.secretKeyConfigurationKey ? { secretKeyConfigurationKey: adapter.secretKeyConfigurationKey } : {}),
+      ...(adapter.forcePathStyle === undefined ? {} : { forcePathStyle: adapter.forcePathStyle }),
+      ...(adapter.directoryConfigurationKey ? { directoryConfigurationKey: adapter.directoryConfigurationKey } : {}),
       capabilities: [...store.capabilities],
     });
   }
@@ -2064,6 +2067,7 @@ export function assembleRuntime(
       adapter.bucketConfigurationKey,
       adapter.accessKeyConfigurationKey,
       adapter.secretKeyConfigurationKey,
+      adapter.directoryConfigurationKey,
     ].filter((key): key is string => Boolean(key))),
     ...cacheAdapters.map((adapter) => adapter.urlConfigurationKey),
     ...searchIndexes.flatMap((index) => [

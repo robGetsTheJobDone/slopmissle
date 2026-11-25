@@ -166,13 +166,15 @@ export const blobStoreNodeSchema = z.object({
 export const blobAdapterNodeSchema = z.object({
   ...namedNodeShape,
   kind: z.literal("blobAdapter"),
-  protocol: z.literal("s3"),
+  /** `s3` needs region, bucket and keys; `filesystem` needs a directory. */
+  protocol: z.enum(["s3", "filesystem"]),
   endpointConfigurationKey: z.string().regex(/^[A-Z][A-Z0-9_]*$/).optional(),
-  regionConfigurationKey: z.string().regex(/^[A-Z][A-Z0-9_]*$/),
-  bucketConfigurationKey: z.string().regex(/^[A-Z][A-Z0-9_]*$/),
-  accessKeyConfigurationKey: z.string().regex(/^[A-Z][A-Z0-9_]*$/),
-  secretKeyConfigurationKey: z.string().regex(/^[A-Z][A-Z0-9_]*$/),
-  forcePathStyle: z.boolean(),
+  regionConfigurationKey: z.string().regex(/^[A-Z][A-Z0-9_]*$/).optional(),
+  bucketConfigurationKey: z.string().regex(/^[A-Z][A-Z0-9_]*$/).optional(),
+  accessKeyConfigurationKey: z.string().regex(/^[A-Z][A-Z0-9_]*$/).optional(),
+  secretKeyConfigurationKey: z.string().regex(/^[A-Z][A-Z0-9_]*$/).optional(),
+  forcePathStyle: z.boolean().optional(),
+  directoryConfigurationKey: z.string().regex(/^[A-Z][A-Z0-9_]*$/).optional(),
 });
 
 export const queryCacheNodeSchema = z.object({

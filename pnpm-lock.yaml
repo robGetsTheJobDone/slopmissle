@@ -239,6 +239,9 @@ importers:
 
   apps/cli:
     dependencies:
+      '@slopmissle/blob-local':
+        specifier: workspace:*
+        version: link:../../packages/blob-local
       '@slopmissle/blob-s3':
         specifier: workspace:*
         version: link:../../packages/blob-s3
@@ -416,6 +419,9 @@ importers:
 
   packages/blob-local:
     dependencies:
+      '@slopmissle/app-generator':
+        specifier: workspace:*
+        version: link:../app-generator
       '@slopmissle/runtime':
         specifier: workspace:*
         version: link:../runtime

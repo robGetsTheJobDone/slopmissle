@@ -71,6 +71,7 @@ const generations: readonly Generation[] = [
   appGeneration("ember Phone", "examples/ember/app.slop", "Phone", "examples/ember/generated-expo", "src/styles.ts"),
   appGeneration("tinder Local", "examples/tinder/app.slop", "Local", "examples/tinder/generated", "src/styles.css"),
   appGeneration("tinder Expo", "examples/tinder/app.slop", "Expo", "examples/tinder/generated-expo", "src/styles.ts"),
+  appGeneration("social-club Local", "examples/social-club/app.slop", "Local", "examples/social-club/generated", "src/styles.css"),
   appGeneration("private-club Local", "examples/private-club/app.slop", "Local", "examples/private-club/generated", "src/styles.css"),
   appGeneration("private-club Expo", "examples/private-club/app.slop", "Expo", "examples/private-club/generated-expo", "src/styles.ts"),
   appGeneration("private-club PostgresReact", "examples/private-club/app.slop", "PostgresReact", "examples/private-club/generated-postgres-react", "src/styles.css"),

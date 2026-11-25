@@ -6,7 +6,6 @@ exports[`canonical IR diagnostic inventory > detects duplicate semantic members 
   "DUPLICATE_AGENT_RESOURCE",
   "DUPLICATE_AGENT_TOOL",
   "DUPLICATE_ASSET_MEDIA_TYPE",
-  "DUPLICATE_BLOB_ADAPTER_CONFIGURATION_KEY",
   "DUPLICATE_BUDGET_CONSTRAINT",
   "DUPLICATE_CONSENT_FIELD",
   "DUPLICATE_DESIGN_STYLE_BREAKPOINT",
@@ -1204,8 +1203,8 @@ exports[`canonical IR diagnostic inventory > maps duplicate deployment bindings 
     "targetId": "blob-adapter.one",
   },
   {
-    "code": "DUPLICATE_BLOB_ADAPTER_CONFIGURATION_KEY",
-    "message": "Blob adapter blob-adapter.one must use distinct configuration keys",
+    "code": "INVALID_BLOB_ADAPTER_CONFIGURATION",
+    "message": "Blob adapter blob-adapter.one needs region, bucket, accessKey, secretKey and pathStyle",
     "targetId": "blob-adapter.one",
   },
   {
@@ -3401,7 +3400,6 @@ exports[`canonical IR diagnostic inventory > runs every semantic node payload th
 [
   "ASSET_WITHOUT_BLOB_STORE",
   "AUDIT_WITHOUT_MUTATIONS",
-  "DUPLICATE_BLOB_ADAPTER_CONFIGURATION_KEY",
   "EMPTY_BLOB_STORE",
   "EMPTY_COMPONENT_RENDER_TREE",
   "EMPTY_DEPLOYMENT",
@@ -3419,6 +3417,7 @@ exports[`canonical IR diagnostic inventory > runs every semantic node payload th
   "INVALID_AGENT_HANDOFF",
   "INVALID_AGENT_RESOURCE",
   "INVALID_AGENT_TOOL",
+  "INVALID_BLOB_ADAPTER_CONFIGURATION",
   "INVALID_BLOB_ADAPTER_STORE",
   "INVALID_CACHE_ADAPTER_CACHE",
   "INVALID_COLLABORATION_PERMISSION",

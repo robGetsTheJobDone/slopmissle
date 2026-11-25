@@ -11,6 +11,7 @@ import { localNodeHostTarget } from "@slopmissle/http-json";
 import { reactDomApplicationTarget } from "@slopmissle/react-dom";
 import { expoApplicationTarget } from "@slopmissle/expo";
 import { s3BlobApplicationTarget } from "@slopmissle/blob-s3";
+import { localBlobApplicationTarget } from "@slopmissle/blob-local";
 import { shadcnApplicationTemplateTarget } from "@slopmissle/template-shadcn";
 import { expoApplicationTemplateTarget } from "@slopmissle/template-expo";
 import { serializeIr } from "@slopmissle/ir";
@@ -325,7 +326,10 @@ if (argumentError) {
                 if (adapterIds.length !== 1) throw new Error(
                   `Build target ${target.name} must select exactly one blob adapter`,
                 );
-                return [s3BlobApplicationTarget({ adapterId: adapterIds[0]! })];
+                const adapter = ir.nodes.find((node) => node.id === adapterIds[0]);
+                return [adapter?.kind === "blobAdapter" && adapter.protocol === "filesystem"
+                  ? localBlobApplicationTarget({ adapterId: adapterIds[0]! })
+                  : s3BlobApplicationTarget({ adapterId: adapterIds[0]! })];
               })()
             : []),
         ],

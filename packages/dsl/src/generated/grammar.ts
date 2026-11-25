@@ -5376,47 +5376,57 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
         {
           "$type": "TypeAttribute",
           "name": "regionConfigurationKey",
+          "isOptional": true,
           "type": {
             "$type": "SimpleType",
             "primitiveType": "string"
-          },
-          "isOptional": false
+          }
         },
         {
           "$type": "TypeAttribute",
           "name": "bucketConfigurationKey",
+          "isOptional": true,
           "type": {
             "$type": "SimpleType",
             "primitiveType": "string"
-          },
-          "isOptional": false
+          }
         },
         {
           "$type": "TypeAttribute",
           "name": "accessKeyConfigurationKey",
+          "isOptional": true,
           "type": {
             "$type": "SimpleType",
             "primitiveType": "string"
-          },
-          "isOptional": false
+          }
         },
         {
           "$type": "TypeAttribute",
           "name": "secretKeyConfigurationKey",
+          "isOptional": true,
           "type": {
             "$type": "SimpleType",
             "primitiveType": "string"
-          },
-          "isOptional": false
+          }
         },
         {
           "$type": "TypeAttribute",
           "name": "pathStyle",
+          "isOptional": true,
+          "type": {
+            "$type": "SimpleType",
+            "primitiveType": "string"
+          }
+        },
+        {
+          "$type": "TypeAttribute",
+          "name": "directoryConfigurationKey",
+          "isOptional": true,
           "type": {
             "$type": "SimpleType",
             "primitiveType": "string"
           },
-          "isOptional": false
+          "$comment": "/** For \`protocol filesystem\`: the configuration key naming the directory. */"
         }
       ],
       "superTypes": []
@@ -29883,125 +29893,169 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             }
           },
           {
-            "$type": "Keyword",
-            "value": "protocol"
-          },
-          {
-            "$type": "Assignment",
-            "feature": "protocol",
-            "operator": "=",
-            "terminal": {
-              "$type": "Keyword",
-              "value": "s3"
-            }
-          },
-          {
-            "$type": "Group",
+            "$type": "Alternatives",
             "elements": [
               {
-                "$type": "Keyword",
-                "value": "endpoint"
+                "$type": "Group",
+                "elements": [
+                  {
+                    "$type": "Keyword",
+                    "value": "protocol"
+                  },
+                  {
+                    "$type": "Assignment",
+                    "feature": "protocol",
+                    "operator": "=",
+                    "terminal": {
+                      "$type": "Keyword",
+                      "value": "s3"
+                    }
+                  },
+                  {
+                    "$type": "Group",
+                    "elements": [
+                      {
+                        "$type": "Keyword",
+                        "value": "endpoint"
+                      },
+                      {
+                        "$type": "Assignment",
+                        "feature": "endpointConfigurationKey",
+                        "operator": "=",
+                        "terminal": {
+                          "$type": "RuleCall",
+                          "rule": {
+                            "$ref": "#/rules@129"
+                          },
+                          "arguments": []
+                        }
+                      }
+                    ],
+                    "cardinality": "?"
+                  },
+                  {
+                    "$type": "Keyword",
+                    "value": "region"
+                  },
+                  {
+                    "$type": "Assignment",
+                    "feature": "regionConfigurationKey",
+                    "operator": "=",
+                    "terminal": {
+                      "$type": "RuleCall",
+                      "rule": {
+                        "$ref": "#/rules@129"
+                      },
+                      "arguments": []
+                    }
+                  },
+                  {
+                    "$type": "Keyword",
+                    "value": "bucket"
+                  },
+                  {
+                    "$type": "Assignment",
+                    "feature": "bucketConfigurationKey",
+                    "operator": "=",
+                    "terminal": {
+                      "$type": "RuleCall",
+                      "rule": {
+                        "$ref": "#/rules@129"
+                      },
+                      "arguments": []
+                    }
+                  },
+                  {
+                    "$type": "Keyword",
+                    "value": "accessKey"
+                  },
+                  {
+                    "$type": "Assignment",
+                    "feature": "accessKeyConfigurationKey",
+                    "operator": "=",
+                    "terminal": {
+                      "$type": "RuleCall",
+                      "rule": {
+                        "$ref": "#/rules@129"
+                      },
+                      "arguments": []
+                    }
+                  },
+                  {
+                    "$type": "Keyword",
+                    "value": "secretKey"
+                  },
+                  {
+                    "$type": "Assignment",
+                    "feature": "secretKeyConfigurationKey",
+                    "operator": "=",
+                    "terminal": {
+                      "$type": "RuleCall",
+                      "rule": {
+                        "$ref": "#/rules@129"
+                      },
+                      "arguments": []
+                    }
+                  },
+                  {
+                    "$type": "Keyword",
+                    "value": "pathStyle"
+                  },
+                  {
+                    "$type": "Assignment",
+                    "feature": "pathStyle",
+                    "operator": "=",
+                    "terminal": {
+                      "$type": "Alternatives",
+                      "elements": [
+                        {
+                          "$type": "Keyword",
+                          "value": "enabled"
+                        },
+                        {
+                          "$type": "Keyword",
+                          "value": "disabled"
+                        }
+                      ]
+                    }
+                  }
+                ]
               },
               {
-                "$type": "Assignment",
-                "feature": "endpointConfigurationKey",
-                "operator": "=",
-                "terminal": {
-                  "$type": "RuleCall",
-                  "rule": {
-                    "$ref": "#/rules@129"
+                "$type": "Group",
+                "elements": [
+                  {
+                    "$type": "Keyword",
+                    "value": "protocol"
                   },
-                  "arguments": []
-                }
+                  {
+                    "$type": "Assignment",
+                    "feature": "protocol",
+                    "operator": "=",
+                    "terminal": {
+                      "$type": "Keyword",
+                      "value": "filesystem"
+                    }
+                  },
+                  {
+                    "$type": "Keyword",
+                    "value": "directory"
+                  },
+                  {
+                    "$type": "Assignment",
+                    "feature": "directoryConfigurationKey",
+                    "operator": "=",
+                    "terminal": {
+                      "$type": "RuleCall",
+                      "rule": {
+                        "$ref": "#/rules@129"
+                      },
+                      "arguments": []
+                    }
+                  }
+                ]
               }
-            ],
-            "cardinality": "?"
-          },
-          {
-            "$type": "Keyword",
-            "value": "region"
-          },
-          {
-            "$type": "Assignment",
-            "feature": "regionConfigurationKey",
-            "operator": "=",
-            "terminal": {
-              "$type": "RuleCall",
-              "rule": {
-                "$ref": "#/rules@129"
-              },
-              "arguments": []
-            }
-          },
-          {
-            "$type": "Keyword",
-            "value": "bucket"
-          },
-          {
-            "$type": "Assignment",
-            "feature": "bucketConfigurationKey",
-            "operator": "=",
-            "terminal": {
-              "$type": "RuleCall",
-              "rule": {
-                "$ref": "#/rules@129"
-              },
-              "arguments": []
-            }
-          },
-          {
-            "$type": "Keyword",
-            "value": "accessKey"
-          },
-          {
-            "$type": "Assignment",
-            "feature": "accessKeyConfigurationKey",
-            "operator": "=",
-            "terminal": {
-              "$type": "RuleCall",
-              "rule": {
-                "$ref": "#/rules@129"
-              },
-              "arguments": []
-            }
-          },
-          {
-            "$type": "Keyword",
-            "value": "secretKey"
-          },
-          {
-            "$type": "Assignment",
-            "feature": "secretKeyConfigurationKey",
-            "operator": "=",
-            "terminal": {
-              "$type": "RuleCall",
-              "rule": {
-                "$ref": "#/rules@129"
-              },
-              "arguments": []
-            }
-          },
-          {
-            "$type": "Keyword",
-            "value": "pathStyle"
-          },
-          {
-            "$type": "Assignment",
-            "feature": "pathStyle",
-            "operator": "=",
-            "terminal": {
-              "$type": "Alternatives",
-              "elements": [
-                {
-                  "$type": "Keyword",
-                  "value": "enabled"
-                },
-                {
-                  "$type": "Keyword",
-                  "value": "disabled"
-                }
-              ]
-            }
+            ]
           },
           {
             "$type": "Keyword",

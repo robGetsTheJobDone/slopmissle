@@ -6259,12 +6259,23 @@ export function analyze(ir: ApplicationIr, options: AnalysisOptions = {}): Diagn
           targetId: node.id,
         });
       }
+      // Each protocol needs its own configuration and no other's.
+      const s3Keys = [node.regionConfigurationKey, node.bucketConfigurationKey, node.accessKeyConfigurationKey, node.secretKeyConfigurationKey];
+      const misconfigured = node.protocol === "s3"
+        ? s3Keys.some((key) => !key) || node.forcePathStyle === undefined || node.directoryConfigurationKey !== undefined
+        : !node.directoryConfigurationKey || s3Keys.some(Boolean) || node.endpointConfigurationKey !== undefined;
+      if (misconfigured) diagnostics.push({
+        code: "INVALID_BLOB_ADAPTER_CONFIGURATION",
+        message: `Blob adapter ${node.id} ${node.protocol === "s3" ? "needs region, bucket, accessKey, secretKey and pathStyle" : "needs a directory and no S3 settings"}`,
+        targetId: node.id,
+      });
       const keys = [
         node.endpointConfigurationKey,
         node.regionConfigurationKey,
         node.bucketConfigurationKey,
         node.accessKeyConfigurationKey,
         node.secretKeyConfigurationKey,
+        node.directoryConfigurationKey,
       ].filter((key): key is string => Boolean(key));
       if (new Set(keys).size !== keys.length) {
         diagnostics.push({

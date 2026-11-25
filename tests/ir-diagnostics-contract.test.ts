@@ -52,7 +52,7 @@ function duplicateEveryPopulatedArray(value: unknown, depth = 0): void {
 
 describe("canonical IR diagnostic inventory", () => {
   it("keeps diagnostic codes explicit, stable, and uniquely inventoried", () => {
-    expect(diagnosticInventory).toHaveLength(460);
+    expect(diagnosticInventory).toHaveLength(461);
     expect(diagnosticInventory).toContain("INVALID_ROOT");
     expect(diagnosticInventory).toContain("INVALID_EDGE");
     expect(diagnosticInventory).toContain("UNKNOWN_CALLABLE_TARGET");
@@ -117,7 +117,7 @@ describe("canonical IR diagnostic inventory", () => {
     const diagnostics = collectDiagnostics(duplicateStressIr);
     const duplicateCodes = [...new Set(diagnostics.map(({ code }) => code).filter((code) => code.startsWith("DUPLICATE_")))].sort();
     expect(diagnostics).toHaveLength(161);
-    expect(duplicateCodes).toHaveLength(30);
+    expect(duplicateCodes).toHaveLength(29);
     expect(duplicateCodes).toMatchSnapshot();
   });
 
@@ -2020,6 +2020,27 @@ policy Readers { principal Person  role Reader  authorizes Hidden }
     expect(collectDiagnostics(ir).map(({ code }) => code)).toContain("FORM_INITIAL_TYPE_MISMATCH");
   });
 
+  it("rejects a blob adapter missing its protocol's settings", () => {
+    const valid = () => compile(`app Files
+asset Photo { content image  types "image/png"  maximumSize 2 mb  access owner  ownership uploader  scan required  retention permanent }
+blobStore Photos { stores Photo  encryption none  versioning disabled  transfer proxy }
+blobAdapter Disk { for Photos  protocol filesystem  directory "PHOTO_DIR" }
+deployment Dev { environment local  bindBlob Disk }
+`);
+    const ir = valid();
+    const adapter = ir.nodes.find((node) => node.kind === "blobAdapter")!;
+    if (adapter.kind === "blobAdapter") delete adapter.directoryConfigurationKey;
+    expect(collectDiagnostics(ir).map(({ code }) => code)).toContain("INVALID_BLOB_ADAPTER_CONFIGURATION");
+  });
+
+  it("rejects an S3 blob adapter that reuses one configuration key", () => {
+    const adapter = {
+      ...parsedNodeFixtures.blobAdapter, id: "blob-adapter.shared-keys", protocol: "s3" as const,
+      regionConfigurationKey: "SHARED", bucketConfigurationKey: "SHARED", accessKeyConfigurationKey: "SHARED", secretKeyConfigurationKey: "SHARED", forcePathStyle: true,
+    };
+    expect(collectDiagnostics(minimalIr([adapter])).map(({ code }) => code)).toContain("DUPLICATE_BLOB_ADAPTER_CONFIGURATION_KEY");
+  });
+
   it("rejects a form that sends the same input as an argument and a field", () => {
     const mutation = {
       ...parsedNodeFixtures.mutation, id: "mutation.form-argument", name: "FormArgumentMutation",
@@ -2078,10 +2099,10 @@ policy Readers { principal Person  role Reader  authorizes Hidden }
 
   it("machine-checks the exact remaining diagnostic trigger inventory", () => {
     const remaining = diagnosticInventory.filter((code) => !emittedDiagnosticCodes.has(code));
-    expect(emittedDiagnosticCodes.size).toBe(460);
+    expect(emittedDiagnosticCodes.size).toBe(461);
     expect(remaining).toHaveLength(0);
     expect(remaining).toMatchSnapshot();
-    expect(diagnosticTriggerFixtures.size).toBe(460);
+    expect(diagnosticTriggerFixtures.size).toBe(461);
     for (const code of diagnosticInventory) {
       const fixture = diagnosticTriggerFixtures.get(code);
       expect(fixture, `missing independent trigger fixture for ${code}`).toBeDefined();

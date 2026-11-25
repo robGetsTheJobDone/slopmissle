@@ -251,6 +251,7 @@ export function s3BlobApplicationTarget(
       if (adapter?.kind !== "blobAdapter") {
         throw new Error(`Selected blob adapter ${options.adapterId} does not exist`);
       }
+      if (adapter.protocol === "filesystem") throw new Error(`Selected blob adapter ${adapter.name} is not an S3 adapter`);
       const storeEdge = context.application.edges.find(
         (edge) => edge.kind === "adaptsBlobStore" && edge.from === adapter.id,
       );

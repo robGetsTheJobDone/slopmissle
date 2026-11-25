@@ -1,6 +1,7 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { basename, join } from "node:path";
 import { mkdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
+import type { ApplicationTargetContributor } from "@slopmissle/app-generator";
 import {
   AssetRuntimeError,
   type AssetDownloadGrant,
@@ -243,4 +244,67 @@ export async function createLocalBlobAdapter(
     },
   };
   return adapter;
+}
+
+export interface LocalBlobApplicationTargetOptions {
+  adapterId: string;
+}
+
+/**
+ * Generates the asset runtime for a `protocol filesystem` blob adapter: files
+ * live under the directory its configuration key names, or under `.assets`
+ * beside the generated server when the key is unset.
+ */
+export function localBlobApplicationTarget(
+  options: LocalBlobApplicationTargetOptions,
+): ApplicationTargetContributor {
+  return {
+    id: `local-blob:${options.adapterId}`,
+    role: "asset",
+    provides: ["assets:runtime", "assets:filesystem"],
+    emit: (context) => {
+      const adapter = context.application.nodes.find(
+        (node) => node.kind === "blobAdapter" && node.id === options.adapterId,
+      );
+      if (adapter?.kind !== "blobAdapter" || adapter.protocol !== "filesystem" || !adapter.directoryConfigurationKey) {
+        throw new Error(`Selected blob adapter ${options.adapterId} is not a filesystem adapter`);
+      }
+      const storeEdge = context.application.edges.find(
+        (edge) => edge.kind === "adaptsBlobStore" && edge.from === adapter.id,
+      );
+      const store = storeEdge
+        ? context.application.nodes.find((node) => node.kind === "blobStore" && node.id === storeEdge.to)
+        : undefined;
+      if (store?.kind !== "blobStore") throw new Error(`Blob adapter ${adapter.name} has no store`);
+      const definitions = context.application.nodes.filter(
+        (node) => node.kind === "asset" && context.application.edges.some(
+          (edge) => edge.kind === "storesAsset" && edge.from === store.id && edge.to === node.id,
+        ),
+      );
+      const manifest = {
+        definitions,
+        stores: [store],
+        bindings: definitions.map((definition) => ({ storeId: store.id, assetId: definition.id })),
+      };
+      return {
+        dependencies: {
+          "@slopmissle/blob-local": "workspace:*",
+          "@slopmissle/runtime": "workspace:*",
+        },
+        files: [{
+          path: "src/assets.generated.ts",
+          contents: `// Generated filesystem asset runtime. Do not edit.\n` +
+            `import { join } from "node:path";\n` +
+            `import { createLocalBlobAdapter } from "@slopmissle/blob-local";\n` +
+            `import { createAssetRuntime, type AssetManifest } from "@slopmissle/runtime";\n` +
+            `const manifest = ${JSON.stringify(manifest, null, 2)} as AssetManifest;\n` +
+            `export async function createGeneratedAssetRuntime(directory: string) {\n` +
+            `  const rootDirectory = process.env[${JSON.stringify(adapter.directoryConfigurationKey)}] || join(directory, ".assets");\n` +
+            `  const storage = await createLocalBlobAdapter({ rootDirectory, hostCapabilities: ${JSON.stringify(store.capabilities)} });\n` +
+            `  return createAssetRuntime(manifest, storage);\n` +
+            `}\n`,
+        }],
+      };
+    },
+  };
 }

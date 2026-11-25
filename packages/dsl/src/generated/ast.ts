@@ -177,6 +177,7 @@ export type SlopmissleKeywordNames =
     | "dimensions"
     | "direct"
     | "direction"
+    | "directory"
     | "disabled"
     | "dispatch"
     | "dispatches"
@@ -225,6 +226,7 @@ export type SlopmissleKeywordNames =
     | "feature"
     | "field"
     | "fields"
+    | "filesystem"
     | "fill"
     | "filterable"
     | "fires"
@@ -1121,15 +1123,17 @@ export function isBinaryExpression(item: unknown): item is BinaryExpression {
 export interface BlobAdapterDeclaration extends langium.AstNode {
     readonly $container: Model | ModuleDeclaration;
     readonly $type: 'BlobAdapterDeclaration';
-    accessKeyConfigurationKey: string;
-    bucketConfigurationKey: string;
+    accessKeyConfigurationKey?: string;
+    bucketConfigurationKey?: string;
+    /** For `protocol filesystem`: the configuration key naming the directory. */
+    directoryConfigurationKey?: string;
     endpointConfigurationKey?: string;
     identity?: string;
     name: string;
-    pathStyle: string;
+    pathStyle?: string;
     protocol: string;
-    regionConfigurationKey: string;
-    secretKeyConfigurationKey: string;
+    regionConfigurationKey?: string;
+    secretKeyConfigurationKey?: string;
     store: langium.Reference<BlobStoreDeclaration>;
 }
 
@@ -1137,6 +1141,7 @@ export const BlobAdapterDeclaration = {
     $type: 'BlobAdapterDeclaration',
     accessKeyConfigurationKey: 'accessKeyConfigurationKey',
     bucketConfigurationKey: 'bucketConfigurationKey',
+    directoryConfigurationKey: 'directoryConfigurationKey',
     endpointConfigurationKey: 'endpointConfigurationKey',
     identity: 'identity',
     name: 'name',
@@ -6550,10 +6555,16 @@ export class SlopmissleAstReflection extends langium.AbstractAstReflection {
             name: BlobAdapterDeclaration.$type,
             properties: {
                 accessKeyConfigurationKey: {
-                    name: BlobAdapterDeclaration.accessKeyConfigurationKey
+                    name: BlobAdapterDeclaration.accessKeyConfigurationKey,
+                    optional: true
                 },
                 bucketConfigurationKey: {
-                    name: BlobAdapterDeclaration.bucketConfigurationKey
+                    name: BlobAdapterDeclaration.bucketConfigurationKey,
+                    optional: true
+                },
+                directoryConfigurationKey: {
+                    name: BlobAdapterDeclaration.directoryConfigurationKey,
+                    optional: true
                 },
                 endpointConfigurationKey: {
                     name: BlobAdapterDeclaration.endpointConfigurationKey,
@@ -6567,16 +6578,19 @@ export class SlopmissleAstReflection extends langium.AbstractAstReflection {
                     name: BlobAdapterDeclaration.name
                 },
                 pathStyle: {
-                    name: BlobAdapterDeclaration.pathStyle
+                    name: BlobAdapterDeclaration.pathStyle,
+                    optional: true
                 },
                 protocol: {
                     name: BlobAdapterDeclaration.protocol
                 },
                 regionConfigurationKey: {
-                    name: BlobAdapterDeclaration.regionConfigurationKey
+                    name: BlobAdapterDeclaration.regionConfigurationKey,
+                    optional: true
                 },
                 secretKeyConfigurationKey: {
-                    name: BlobAdapterDeclaration.secretKeyConfigurationKey
+                    name: BlobAdapterDeclaration.secretKeyConfigurationKey,
+                    optional: true
                 },
                 store: {
                     name: BlobAdapterDeclaration.store,

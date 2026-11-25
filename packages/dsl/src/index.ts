@@ -2838,15 +2838,22 @@ function lower(model: Model): ApplicationIr {
         id: adapterId,
         kind: "blobAdapter",
         name: declaration.name,
-        protocol: "s3",
-        ...(declaration.endpointConfigurationKey
-          ? { endpointConfigurationKey: configurationKey(declaration.endpointConfigurationKey, "url") }
-          : {}),
-        regionConfigurationKey: configurationKey(declaration.regionConfigurationKey, "string"),
-        bucketConfigurationKey: configurationKey(declaration.bucketConfigurationKey, "string"),
-        accessKeyConfigurationKey: configurationKey(declaration.accessKeyConfigurationKey, "string"),
-        secretKeyConfigurationKey: configurationKey(declaration.secretKeyConfigurationKey, "string", true),
-        forcePathStyle: declaration.pathStyle === "enabled",
+        ...(declaration.protocol === "filesystem"
+          ? {
+              protocol: "filesystem" as const,
+              directoryConfigurationKey: configurationKey(declaration.directoryConfigurationKey!, "string"),
+            }
+          : {
+              protocol: "s3" as const,
+              ...(declaration.endpointConfigurationKey
+                ? { endpointConfigurationKey: configurationKey(declaration.endpointConfigurationKey, "url") }
+                : {}),
+              regionConfigurationKey: configurationKey(declaration.regionConfigurationKey!, "string"),
+              bucketConfigurationKey: configurationKey(declaration.bucketConfigurationKey!, "string"),
+              accessKeyConfigurationKey: configurationKey(declaration.accessKeyConfigurationKey!, "string"),
+              secretKeyConfigurationKey: configurationKey(declaration.secretKeyConfigurationKey!, "string", true),
+              forcePathStyle: declaration.pathStyle === "enabled",
+            }),
       });
       graph.addEdge(
         { kind: "contains", from: root, to: adapterId },

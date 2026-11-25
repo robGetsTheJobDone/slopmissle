@@ -24,6 +24,7 @@
     "generate:ember": "tsx apps/cli/src/index.ts examples/ember/app.slop --target Local --app examples/ember/generated",
     "ember:web": "pnpm generate:ember && pnpm --dir examples/ember/generated start",
     "generate:ember:expo": "tsx apps/cli/src/index.ts examples/ember/app.slop --target Phone --app examples/ember/generated-expo",
+    "generate:social": "tsx apps/cli/src/index.ts examples/social-club/app.slop --target Local --app examples/social-club/generated",
     "ember:expo": "pnpm generate:ember:expo && pnpm --dir examples/ember/generated-expo mobile",
     "generate:club": "tsx apps/cli/src/index.ts examples/private-club/app.slop --target Local --app examples/private-club/generated",
     "generate:club:expo": "tsx apps/cli/src/index.ts examples/private-club/app.slop --target Expo --app examples/private-club/generated-expo",
