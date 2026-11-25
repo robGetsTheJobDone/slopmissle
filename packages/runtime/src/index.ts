@@ -2,6 +2,8 @@ import { z } from "zod";
 import {
   callableName,
   authorizationManifestSchema,
+  evaluateBuiltinFunction,
+  isBuiltinFunction,
 } from "@slopmissle/ir";
 export * from "./assets.js";
 export * from "./query-result-cache.js";
@@ -668,6 +670,7 @@ export function evaluateSlopmissleFunction(
             if (!extern) throw new Error(`Missing extern function: ${expression.callee.name}`);
             return extern(...values);
           }
+          if (isBuiltinFunction(expression.callee.name)) return evaluateBuiltinFunction(expression.callee.name, values);
           throw new Error(`Unsupported builtin function: ${expression.callee.name}`);
         }
         case "conditional": return evaluate(expression.condition) ? evaluate(expression.whenTrue) : evaluate(expression.whenFalse);
@@ -8688,6 +8691,9 @@ export function createRuntimeReactiveViewModel(
                   : (options.errorMessage ?? defaultErrorMessage)(state.error);
               }
               throw new Error(`Unknown action-state member: ${dependency.member}`);
+            }
+            if (expression.callee.kind === "builtinFunction" && isBuiltinFunction(callee)) {
+              return evaluateBuiltinFunction(callee, expression.arguments.map(evaluateNested));
             }
             const callable = options.functions?.[callee];
             if (!callable) throw new Error(`Unknown interface function: ${callee}`);

@@ -48,6 +48,8 @@ export type SlopmissleKeywordNames =
     | "actionState"
     | "actor"
     | "add"
+    | "addDays"
+    | "addMinutes"
     | "after"
     | "agent"
     | "alert"
@@ -150,6 +152,7 @@ export type SlopmissleKeywordNames =
     | "date"
     | "datetime"
     | "days"
+    | "daysBetween"
     | "deadLetter"
     | "decimal"
     | "default"
@@ -341,6 +344,7 @@ export type SlopmissleKeywordNames =
     | "minimum"
     | "minimumLength"
     | "minutes"
+    | "minutesBetween"
     | "missedRuns"
     | "model"
     | "modes"
@@ -536,6 +540,7 @@ export type SlopmissleKeywordNames =
     | "staleWhileRevalidate"
     | "stampede"
     | "start"
+    | "startOfDay"
     | "state"
     | "status"
     | "step"
@@ -1259,6 +1264,12 @@ export const BuildTarget = {
 
 export function isBuildTarget(item: unknown): item is BuildTarget {
     return reflection.isInstance(item, BuildTarget.$type);
+}
+
+export type BuiltinFunctionName = 'addDays' | 'addMinutes' | 'daysBetween' | 'minutesBetween' | 'now' | 'startOfDay';
+
+export function isBuiltinFunctionName(item: unknown): item is BuiltinFunctionName {
+    return item === 'now' || item === 'minutesBetween' || item === 'daysBetween' || item === 'startOfDay' || item === 'addDays' || item === 'addMinutes';
 }
 
 export interface ButtonRenderNode extends langium.AstNode {

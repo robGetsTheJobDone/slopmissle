@@ -108,6 +108,8 @@ export * from "./schedule.js";
 export * from "./vocabulary.js";
 export * from "./node-catalog.js";
 export * from "./principal.js";
+export * from "./time.js";
+import { builtinFunctionResultType, builtinFunctions, isBuiltinFunction } from "./time.js";
 import { operationHasCaller, principalValueType } from "./principal.js";
 
 const id = irIdSchema;
@@ -1270,6 +1272,28 @@ function resolveQueryPathType(
   return current;
 }
 
+/** Reports a built-in call with the wrong number or kind of arguments. */
+function checkBuiltinCall(
+  name: string,
+  argumentTypes: ReadonlyArray<TypeExpression | "unknown" | null | undefined>,
+  ownerId: string,
+  nodes: ReadonlyMap<string, Node>,
+  diagnostics: Diagnostic[],
+): void {
+  if (!isBuiltinFunction(name)) return;
+  const expected = builtinFunctions[name].parameters;
+  const wrong = argumentTypes.length !== expected.length || argumentTypes.some((type, index) => {
+    if (type === "unknown" || type === null || type === undefined) return false;
+    const primitive = primitiveName(type, nodes, true);
+    return primitive !== undefined && primitive !== expected[index];
+  });
+  if (wrong) diagnostics.push({
+    code: "INVALID_BUILTIN_CALL",
+    message: `${name} in ${ownerId} expects (${expected.join(", ")})`,
+    targetId: ownerId,
+  });
+}
+
 function inferQueryExpressionType(
   expression: QueryExpression,
   aliases: ReadonlyMap<string, QueryAlias>,
@@ -1345,9 +1369,8 @@ function inferQueryExpressionType(
   if (expression.kind === "call") {
     const argumentTypes = expression.arguments.map(infer);
     if (expression.callee.kind === "builtinFunction") {
-      return expression.callee.name === "now" && expression.arguments.length === 0
-        ? { kind: "primitive", name: "timestamp" }
-        : undefined;
+      checkBuiltinCall(expression.callee.name, argumentTypes, ownerId, nodes, diagnostics);
+      return builtinFunctionResultType(expression.callee.name, expression.arguments.length);
     }
     const callable = nodes.get(expression.callee.id);
     if (!callable || (callable.kind !== "function" && callable.kind !== "externFunction")) {
@@ -1895,9 +1918,8 @@ function inferInterfaceExpressionType(
       {
         const argumentTypes = expression.arguments.map(infer);
         if (expression.callee.kind === "builtinFunction") {
-          return expression.callee.name === "now" && expression.arguments.length === 0
-            ? { kind: "primitive", name: "timestamp" }
-            : "unknown";
+          checkBuiltinCall(expression.callee.name, argumentTypes, ownerId, nodes, diagnostics);
+          return builtinFunctionResultType(expression.callee.name, expression.arguments.length) ?? "unknown";
         }
         const callable = nodes.get(expression.callee.id);
         if (!callable || (callable.kind !== "function" && callable.kind !== "externFunction")) {
@@ -2781,9 +2803,8 @@ function inferMutationExpressionType(
       {
         const argumentTypes = expression.arguments.map(infer);
         if (expression.callee.kind === "builtinFunction") {
-          return expression.callee.name === "now" && expression.arguments.length === 0
-            ? { kind: "primitive", name: "timestamp" }
-            : "unknown";
+          checkBuiltinCall(expression.callee.name, argumentTypes, ownerId, nodes, diagnostics);
+          return builtinFunctionResultType(expression.callee.name, expression.arguments.length) ?? "unknown";
         }
         const callable = nodes.get(expression.callee.id);
         if (!callable || (callable.kind !== "function" && callable.kind !== "externFunction")) {

@@ -313,6 +313,23 @@ A public query or mutation runs with no caller: it cannot also `requires` a capa
 
 Signed out, the web and Expo hosts open on the public routes. Navigating to a route that needs a signed-in person shows the sign-in screen, and signing in continues to that route; on the web, opening a protected address directly does the same. The manifest lists `publicQueries` and `publicActions`, and the generated server runs those without asking for a session.
 
+## Time
+
+Five built-ins work with time alongside `now()`. Timestamps are ISO-8601 instants and every function works in UTC, so a query, a mutation and a screen agree:
+
+| call | result |
+| --- | --- |
+| `minutesBetween(a, b)`, `daysBetween(a, b)` | whole minutes or days from `a` to `b`, truncated toward zero |
+| `startOfDay(t)` | midnight UTC of `t`'s day |
+| `addDays(t, n)`, `addMinutes(t, n)` | `t` moved by `n`, which may be negative |
+
+```slopmissle
+query SalesToday: many<...> { from Sale as sale  where sale.soldAt >= startOfDay(now()) ... }
+mutation ClockOut(shiftId: string): string { transaction { ... minutes: minutesBetween(shift.startedAt, now()) ... } }
+```
+
+A null argument gives null. Wrong argument counts or kinds report `INVALID_BUILTIN_CALL`. SQLite, PostgreSQL, the client runtime and emitted TypeScript all follow `evaluateBuiltinFunction` in `@slopmissle/ir`.
+
 ## Transactional event invariant
 
 A legacy direct-update mutation belongs to at most one external transaction declaration; a statement-tree mutation carries its own explicit transaction scope. Emitted payloads are checked against the event's required fields and recursive types, and every declared event must have both an emitter and at least one effect, subscription, or workflow consumer. The TypeScript target performs authorization before entering the transaction callback.

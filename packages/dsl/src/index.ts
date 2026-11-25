@@ -935,7 +935,7 @@ function lower(model: Model): ApplicationIr {
   ): ReferenceTarget => scope.get(root) ?? builtinReference(root);
 
   const callableTarget = (call: AstCallExpression) => {
-    if (call.builtin === "now") return { kind: "builtinFunction" as const, name: "now" };
+    if (call.builtin) return { kind: "builtinFunction" as const, name: call.builtin };
     if (call.actionStateAction && call.actionStateMember) {
       const name = `actionState.${call.actionStateAction.$refText}.${call.actionStateMember}`;
       return { kind: "builtinFunction" as const, name };

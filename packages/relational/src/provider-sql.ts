@@ -182,6 +182,48 @@ export function emitProviderSqlExpression(
   const isCaller = (value: Extract<ProviderExpression, { kind: "reference" }>): boolean =>
     value.target.kind === "builtin" && value.target.name === "principal";
 
+  // Time built-ins, in UTC, matching evaluateBuiltinFunction in @slopmissle/ir.
+  // SQLite keeps instants as ISO text; PostgreSQL as timestamptz.
+  function builtinSql(name: string, args: readonly string[]): string {
+    const [a, b] = args;
+    const sqlite = dialect.name === "sqlite";
+    const instant = (value: string) => `(${value})::timestamptz`;
+    const milliseconds = (from: string, to: string) => sqlite
+      ? `cast(round((julianday(${to}) - julianday(${from})) * 86400000) as integer)`
+      : `cast(round(extract(epoch from (${instant(to)} - ${instant(from)})) * 1000) as bigint)`;
+    // Whole units, truncated toward zero, like the reference implementation.
+    const whole = (span: string, unit: number) => sqlite
+      ? `(${span} / ${unit})`
+      : `cast(trunc(${span}::numeric / ${unit}) as integer)`;
+    switch (name) {
+      case "now":
+        if (args.length === 0) return sqlite ? "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')" : "current_timestamp";
+        break;
+      case "minutesBetween":
+        if (args.length === 2) return whole(milliseconds(a!, b!), 60000);
+        break;
+      case "daysBetween":
+        if (args.length === 2) return whole(milliseconds(a!, b!), 86400000);
+        break;
+      case "startOfDay":
+        if (args.length === 1) return sqlite
+          ? `strftime('%Y-%m-%dT00:00:00.000Z', ${a})`
+          : `(date_trunc('day', ${instant(a!)} at time zone 'UTC') at time zone 'UTC')`;
+        break;
+      case "addDays":
+        if (args.length === 2) return sqlite
+          ? `strftime('%Y-%m-%dT%H:%M:%fZ', ${a}, (${b}) || ' days')`
+          : `(${instant(a!)} + make_interval(days => cast(${b} as integer)))`;
+        break;
+      case "addMinutes":
+        if (args.length === 2) return sqlite
+          ? `strftime('%Y-%m-%dT%H:%M:%fZ', ${a}, (${b}) || ' minutes')`
+          : `(${instant(a!)} + make_interval(mins => cast(${b} as integer)))`;
+        break;
+    }
+    throw new ProviderSqlError(`SQL provider cannot execute unresolved builtinFunction call ${name} with ${args.length} arguments`);
+  }
+
   function scalar(value: ProviderExpression): string {
     switch (value.kind) {
       case "literal":
@@ -261,10 +303,8 @@ export function emitProviderSqlExpression(
       }
       case "conditional": return `(case when ${scalar(value.condition)} then ${scalar(value.whenTrue)} else ${scalar(value.whenFalse)} end)`;
       case "call": {
-        if (value.target.kind === "builtinFunction" && value.target.name === "now" && value.arguments.length === 0) {
-          return dialect.name === "sqlite"
-            ? "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')"
-            : "current_timestamp";
+        if (value.target.kind === "builtinFunction") {
+          return builtinSql(value.target.name, value.arguments.map(scalar));
         }
         if (value.target.kind !== "externFunction") {
           throw new ProviderSqlError(`SQL provider cannot execute unresolved ${value.target.kind} call ${value.target.name}`);

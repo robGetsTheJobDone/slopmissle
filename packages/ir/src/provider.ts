@@ -1,4 +1,5 @@
 import { principalValueType } from "./principal.js";
+import { builtinFunctionResultType } from "./time.js";
 import { z } from "zod";
 import type { ApplicationIr, Node } from "./index.js";
 import type { Expression, ReferenceTarget } from "./expression.js";
@@ -547,9 +548,7 @@ function lowerProviderExpression(
       arguments: expression.arguments.map(lower),
       valueType: target?.kind === "function" || target?.kind === "externFunction"
         ? target.resultType
-        : expression.callee.name === "now" && expression.arguments.length === 0
-          ? { kind: "primitive", name: "timestamp" }
-          : null,
+        : builtinFunctionResultType(expression.callee.name, expression.arguments.length) ?? null,
     };
   }
   if (expression.kind === "conditional") {

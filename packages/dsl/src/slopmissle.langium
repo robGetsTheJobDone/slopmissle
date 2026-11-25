@@ -1779,8 +1779,12 @@ PrimaryExpression returns Expression:
 AggregateExpression returns AggregateExpression:
     function=('count' | 'sum' | 'average' | 'minimum' | 'maximum') ('(' operand=Expression ')' | operand=PathExpression);
 
+// Built-in functions over time; see packages/ir/src/time.ts.
+BuiltinFunctionName returns string:
+    'now' | 'minutesBetween' | 'daysBetween' | 'startOfDay' | 'addDays' | 'addMinutes';
+
 CallExpression returns CallExpression:
-    (callee=[CallableDeclaration:Identifier] | builtin='now' |
+    (callee=[CallableDeclaration:Identifier] | builtin=BuiltinFunctionName |
       'actionState' '.' actionStateAction=[ActionDeclaration:Identifier] '.' actionStateMember=FieldName)
     '(' (arguments+=Expression (',' arguments+=Expression)*)? ')';
 

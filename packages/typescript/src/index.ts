@@ -696,6 +696,19 @@ function emitExpression(
       if (expression.callee.kind === "builtinFunction" && expression.callee.name === "now" && expression.arguments.length === 0) {
         return "new Date().toISOString()";
       }
+      if (expression.callee.kind === "builtinFunction") {
+        // Same rules as evaluateBuiltinFunction: UTC, whole units, null in null out.
+        const args = expression.arguments.map((argument) => emitExpression(argument, inputNames, directParameters, vectorRoots));
+        const at = (value: string) => `Date.parse(String(${value}))`;
+        const guard = (body: string) => `(${args.map((arg) => `${arg} == null`).join(" || ")} ? null : ${body})`;
+        switch (expression.callee.name) {
+          case "minutesBetween": return guard(`Math.trunc((${at(args[1]!)} - ${at(args[0]!)}) / 60000)`);
+          case "daysBetween": return guard(`Math.trunc((${at(args[1]!)} - ${at(args[0]!)}) / 86400000)`);
+          case "startOfDay": return guard(`new Date(Math.floor(${at(args[0]!)} / 86400000) * 86400000).toISOString()`);
+          case "addDays": return guard(`new Date(${at(args[0]!)} + Number(${args[1]}) * 86400000).toISOString()`);
+          case "addMinutes": return guard(`new Date(${at(args[0]!)} + Number(${args[1]}) * 60000).toISOString()`);
+        }
+      }
       return `${callableName(expression.callee)}(${expression.arguments
         .map((argument) => emitExpression(argument, inputNames, directParameters, vectorRoots))
         .join(", ")})`;
