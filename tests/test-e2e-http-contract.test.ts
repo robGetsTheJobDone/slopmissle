@@ -99,7 +99,9 @@ function driverOptions(
   };
 }
 
-const journeyCaseId = "case:e2e:journey:action-restaurant-toggle-active";
+const transportCaseId = "case:e2e:transport-action:action-restaurant-toggle-active";
+const journeyCaseId = plan.suites[0]!.cases.find((testCase) =>
+  testCase.kind === "journey" && testCase.sourceNodeIds.includes("action.restaurant.toggle-active"))!.id;
 const adminId = "actor.role-restaurant-admin";
 
 const context = (extra: Record<string, unknown> = {}) => ({
@@ -115,7 +117,7 @@ describe("HTTP end-to-end test driver", () => {
   it("dispatches an action as a real POST through the bound transport", async () => {
     const { binding, wire, dispatched } = host();
     const harness = createHarness(plan, createHttpE2eTestDriver(driverOptions(binding)));
-    const result = await harness.run(journeyCaseId);
+    const result = await harness.run(transportCaseId);
 
     expect(wire).toEqual([{
       method: "POST",
@@ -154,7 +156,7 @@ describe("HTTP end-to-end test driver", () => {
       fail: () => new AuthenticationRuntimeError("account_disabled", "Actor may not toggle", 403),
     });
     const harness = createHarness(plan, createHttpE2eTestDriver(driverOptions(binding)));
-    const result = await harness.run(journeyCaseId);
+    const result = await harness.run(transportCaseId);
 
     expect(wire).toHaveLength(1);
     const dispatch = result.observations.at(-1);
@@ -169,7 +171,7 @@ describe("HTTP end-to-end test driver", () => {
       plan,
       createHttpE2eTestDriver({ application, binding }),
     );
-    const result = await harness.run(journeyCaseId);
+    const result = await harness.run(transportCaseId);
 
     expect(dispatched).toHaveLength(0);
     const dispatch = result.observations.at(-1);
@@ -209,7 +211,7 @@ describe("HTTP end-to-end test driver", () => {
     for (const expected of cases) {
       const { binding } = host({ fail: expected.error });
       const harness = createHarness(plan, createHttpE2eTestDriver(driverOptions(binding)));
-      const result = await harness.run(journeyCaseId);
+      const result = await harness.run(transportCaseId);
 
       const dispatch = result.observations.at(-1);
       expect(dispatch?.allowed).toBe(false);
@@ -219,14 +221,15 @@ describe("HTTP end-to-end test driver", () => {
     }
   });
 
-  it("marks a case unsupported rather than failed when a step is out of the stack's reach", async () => {
-    const { binding } = host();
+  it("does not substitute an HTTP action for a UI interaction", async () => {
+    const { binding, wire } = host();
     const harness = createHarness(plan, createHttpE2eTestDriver(driverOptions(binding)));
     const result = await harness.run(journeyCaseId);
 
+    expect(wire).toEqual([]);
     expect(result.status).toBe("unsupported");
     expect(result.failures).toEqual([]);
-    expect(result.unsupportedSteps).toEqual(expect.arrayContaining(["seed", "navigate", "interact"]));
+    expect(result.unsupportedSteps).toEqual(expect.arrayContaining(["navigate", "interact"]));
   });
 
   it("runs seeding and navigation only through the capabilities the host supplies", async () => {

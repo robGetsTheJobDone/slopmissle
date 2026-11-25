@@ -123,7 +123,7 @@ export function createHarness(
     const entry = cases.get(caseId);
     if (!entry) throw new TestHarnessError(`Unknown case ${caseId}`);
     const { testCase, layer } = entry;
-    const observations: TestObservation[] = [];
+    const observationsByStep = new Map<number, TestObservation>();
     const failures: string[] = [];
     const unsupportedSteps: string[] = [];
     await driver.setUp?.(caseId);
@@ -134,16 +134,16 @@ export function createHarness(
           `${seedPrefix}.${caseId}.${index}`,
           driver.resolveSeededKey?.bind(driver),
         );
-        const context: TestStepContext = { plan, caseId, layer, inputs, history: [...observations] };
+        const context: TestStepContext = { plan, caseId, stepIndex: index, layer, inputs, history: [...observationsByStep.values()] };
         try {
-          observations.push(await driver.execute(step, context));
+          observationsByStep.set(index, await driver.execute(step, context));
         } catch (error) {
           if (error instanceof UnsupportedTestStepError) {
             unsupportedSteps.push(step.kind);
             continue;
           }
           const message = error instanceof Error ? error.message : String(error);
-          observations.push({ allowed: false, error: message });
+          observationsByStep.set(index, { allowed: false, error: message });
           failures.push(`step ${index} (${step.kind}) threw: ${message}`);
         }
       }
@@ -151,13 +151,14 @@ export function createHarness(
       await driver.tearDown?.(caseId);
     }
 
-    const assertions = testCase.assertions.map((assertion) => evaluateAssertion(assertion, observations));
+    const observations = [...observationsByStep.values()];
+    const assertions = testCase.assertions.map((assertion) => evaluateAssertion(assertion, observations, observationsByStep));
     const incomplete = unsupportedSteps.length > 0;
     for (const result of assertions) {
       if (result.status === "violated" && !incomplete) {
         failures.push(`${result.assertion.kind}: ${result.detail}`);
       }
-      if (result.status === "unverified" && options.strict && !incomplete) {
+      if (result.status === "unverified" && (options.strict || testCase.kind === "journey") && !incomplete) {
         failures.push(`${result.assertion.kind} unverified: ${result.detail}`);
       }
     }

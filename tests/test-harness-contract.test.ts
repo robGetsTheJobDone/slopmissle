@@ -432,6 +432,21 @@ describe("what a step declares about itself", () => {
     expect(result.status).toBe("passed");
   });
 
+  it("fails a UI journey if the driver cannot show that the control dispatched", async () => {
+    const journey = plan.suites.find((suite) => suite.layer === "e2e")!.cases
+      .find((testCase) => testCase.kind === "journey" && testCase.sourceNodeIds.includes("action.restaurant.toggle-active"))!;
+    const driver = createRecordingDriver({
+      layer: "e2e",
+      observe: (step) => step.kind === "navigate"
+        ? { allowed: true, actions: ["action.restaurant.toggle-active"] }
+        : undefined,
+    });
+    const result = await createHarness(plan, driver).run(journey.id);
+
+    expect(result.status).toBe("failed");
+    expect(result.failures).toContainEqual(expect.stringContaining("actionDispatched unverified"));
+  });
+
   it("names the event, workflow, action, and process state the step carries", async () => {
     const event = createRecordingDriver({ layer: "backend" });
     await createHarness(plan, event).run("case:backend:cache-invalidation:query-cache-restaurant-search");
@@ -442,9 +457,9 @@ describe("what a step declares about itself", () => {
     expect(workflow.recorded.at(-1)?.observation.workflowsRan)
       .toEqual(["workflow.restaurant.status-propagation"]);
 
-    const journey = createRecordingDriver({ layer: "e2e" });
-    await createHarness(plan, journey).run("case:e2e:journey:action-restaurant-toggle-active");
-    expect(journey.recorded.at(-1)?.observation.actions).toEqual(["action.restaurant.toggle-active"]);
+    const transport = createRecordingDriver({ layer: "e2e" });
+    await createHarness(plan, transport).run("case:e2e:transport-action:action-restaurant-toggle-active");
+    expect(transport.recorded.at(-1)?.observation.actions).toEqual(["action.restaurant.toggle-active"]);
 
     const process = createRecordingDriver({ layer: "backend" });
     await createHarness(advancedPlan, process)

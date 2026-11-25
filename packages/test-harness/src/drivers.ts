@@ -123,6 +123,7 @@ export interface TestPlanDriver {
 export interface TestStepContext {
   readonly plan: TestPlanIr;
   readonly caseId: string;
+  readonly stepIndex?: number;
   readonly layer: TestLayer;
   /** Input values the harness generated for this step, by name. */
   readonly inputs: Readonly<Record<string, TestValue>>;
