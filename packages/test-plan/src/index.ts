@@ -6,6 +6,7 @@ import {
   type MutationStatement,
   type Node,
   type NodeKind,
+  type RenderNode,
   type TypeExpression,
 } from "@slopmissle/ir";
 import {
@@ -1472,6 +1473,15 @@ interface RenderSummary {
   readonly slots: string[];
 }
 
+function renderChildren(node: RenderNode): RenderNode[] {
+  const children = "children" in node ? [...node.children] : [];
+  if (node.kind === "slot") children.push(...node.fallback);
+  if (node.kind === "conditional") children.push(...node.alternate);
+  if (node.kind === "repeat") children.push(...node.loading, ...node.empty, ...node.error);
+  if (node.kind === "componentInstance") children.push(...node.slots.flatMap((slot) => slot.children));
+  return children;
+}
+
 function summarizeRenderTree(tree: ReadonlyArray<import("@slopmissle/ir").RenderNode>): RenderSummary {
   const summary: {
     forms: RenderSummary["forms"];
@@ -1535,13 +1545,7 @@ function summarizeRenderTree(tree: ReadonlyArray<import("@slopmissle/ir").Render
       default:
         break;
     }
-    const children: Array<import("@slopmissle/ir").RenderNode> = [];
-    if ("children" in node && Array.isArray(node.children)) children.push(...node.children);
-    if (node.kind === "slot") children.push(...node.fallback);
-    if (node.kind === "conditional") children.push(...node.alternate);
-    if (node.kind === "repeat") children.push(...node.loading, ...node.empty, ...node.error);
-    if (node.kind === "componentInstance") children.push(...node.slots.flatMap((slot) => slot.children));
-    for (const child of children) visit(child);
+    for (const child of renderChildren(node)) visit(child);
   };
   for (const node of tree) visit(node);
   return summary;
@@ -1892,51 +1896,443 @@ function lowerFrontendCases(graph: Graph, actors: readonly TestActor[]): TestCas
 // End-to-end suite
 // ---------------------------------------------------------------------------
 
+type InteractionStep = Extract<TestStep, { kind: "interact" }>;
+
+interface JourneyControl {
+  readonly actionId: string;
+  readonly key: string;
+  readonly componentIds: readonly string[];
+  readonly form?: Extract<RenderNode, { kind: "form" }>;
+  readonly withinCollection: boolean;
+  readonly arguments?: ReadonlyArray<{ name: string; value: Expression }> | undefined;
+  readonly step: InteractionStep;
+}
+
+function journeyControls(view: NodeOf<"view">, graph: Graph): JourneyControl[] {
+  const controls: JourneyControl[] = [];
+  interface SlotBinding {
+    readonly children: readonly RenderNode[];
+    readonly enclosingSlots: ReadonlyMap<string, SlotBinding>;
+  }
+  const visit = (
+    tree: readonly RenderNode[],
+    componentIds: readonly string[],
+    instanceIds: readonly string[],
+    parentPath: string,
+    slots: ReadonlyMap<string, SlotBinding>,
+    withinCollection: boolean,
+  ): void => {
+    tree.forEach((node, index) => {
+      const path = `${parentPath}${index}`;
+      const key = node.identity ?? (node.kind === "form" ? node.id : path);
+      const controlKey = [...instanceIds, key].join(":");
+      const target = {
+        kind: "interact" as const,
+        targetId: view.id,
+        ...(instanceIds.length > 0 ? { componentInstanceIds: [...instanceIds] } : {}),
+        ...(node.identity === undefined ? {} : { identity: node.identity }),
+      };
+      if (node.kind === "button" && node.handler.kind === "dispatch") {
+        controls.push({
+          actionId: node.handler.actionId,
+          key: controlKey,
+          componentIds,
+          withinCollection,
+          arguments: node.handler.arguments,
+          step: { ...target, interaction: "click", label: node.label },
+        });
+      }
+      if (node.kind === "form") {
+        controls.push({
+          actionId: node.actionId,
+          key: controlKey,
+          componentIds,
+          withinCollection,
+          form: node,
+          step: { ...target, interaction: "submit", formId: node.id },
+        });
+      }
+      if (node.kind === "gesture") {
+        node.releases?.forEach((release, releaseIndex) => {
+          controls.push({
+            actionId: release.actionId,
+            key: `${controlKey}:release:${releaseIndex}`,
+            componentIds,
+            withinCollection,
+            arguments: release.arguments,
+            step: {
+              ...target,
+              interaction: node.gesture,
+              gestureRelease: { index: releaseIndex, source: release.source, operator: release.operator, threshold: release.threshold },
+            },
+          });
+        });
+      }
+
+      if (node.kind === "componentInstance") {
+        const component = graph.node(node.componentId);
+        if (component?.kind === "component" && !componentIds.includes(node.componentId)) {
+          const suppliedSlots = new Map(node.slots.map((slot) => [
+            slot.slot, { children: slot.children, enclosingSlots: slots },
+          ]));
+          visit(
+            component.renderTree,
+            [...componentIds, component.id],
+            [...instanceIds, node.id],
+            `${path}.component.`,
+            suppliedSlots,
+            withinCollection,
+          );
+        }
+        return;
+      }
+      if (node.kind === "slot") {
+        const supplied = slots.get(node.name);
+        visit(supplied?.children ?? node.fallback, componentIds, instanceIds, `${path}.`, supplied?.enclosingSlots ?? slots, withinCollection);
+        return;
+      }
+
+      if (node.kind === "repeat") {
+        visit(node.children, componentIds, instanceIds, `${path}.items.`, slots, true);
+        visit([...node.loading, ...node.empty, ...node.error], componentIds, instanceIds, `${path}.boundary.`, slots, withinCollection);
+        return;
+      }
+      visit(renderChildren(node), componentIds, instanceIds, `${path}.`, slots, withinCollection);
+    });
+  };
+  visit(view.renderTree, [], [], "", new Map(), false);
+  return controls;
+}
+
+function journeyFormInputs(
+  form: Extract<RenderNode, { kind: "form" }>,
+  mutations: readonly NodeOf<"mutation">[],
+  graph: Graph,
+): TestArgument[] {
+  const inputs = mutations.flatMap((mutation) => mutation.inputs);
+  return form.fields.filter((field) => field.required && field.initial === undefined).map((field) => {
+    const input = inputs.find((candidate) => candidate.name === field.name);
+    const option = field.input === "enum" ? field.options[0] : undefined;
+    return {
+      name: field.name,
+      required: true,
+      generator: option !== undefined
+        ? { kind: "literal", value: option }
+        : input === undefined ? { kind: "string" } : generatorFor(input.valueType, graph),
+    };
+  });
+}
+
+type SeedValue = string | number | boolean | null;
+type SeedFields = Map<string, Map<string, SeedValue>>;
+
+function querySeedFields(query: NodeOf<"query">, graph: Graph): SeedFields {
+  const fields: SeedFields = new Map(graph.targets("reads", query.id, "entity").map((entity) => [entity.id, new Map()]));
+  const set = (path: Expression, value: SeedValue) => {
+    if (path.kind === "path" && path.target.kind === "queryAlias" && path.segments.length === 1) {
+      fields.get(path.target.entityId)?.set(path.segments[0]!, value);
+    }
+  };
+  const visit = (expression: Expression, parameters: ReadonlyMap<string, Expression>, depth: number): void => {
+    const resolve = (value: Expression) => value.kind === "path" && value.target.kind === "parameter" && value.segments.length === 0
+      ? parameters.get(value.target.name) ?? value
+      : value;
+    if (expression.kind === "call" && expression.callee.kind === "function" && depth < 8) {
+      const called = graph.node(expression.callee.id);
+      if (called?.kind === "function") {
+        const bindings = called.parameters.flatMap((parameter, index) => {
+          const argument = expression.arguments[index];
+          return argument === undefined ? [] : [[parameter.name, resolve(argument)] as const];
+        });
+        visit(called.body, new Map(bindings), depth + 1);
+      }
+      return;
+    }
+    if (expression.kind === "path") { set(resolve(expression), true); return; }
+    if (expression.kind !== "binary") return;
+    if (expression.operator === "and" || expression.operator === "or") visit(expression.left, parameters, depth);
+    if (expression.operator === "and") visit(expression.right, parameters, depth);
+    if (expression.operator !== "==" && expression.operator !== "!=") return;
+    const left = resolve(expression.left);
+    const right = resolve(expression.right);
+    const literal = left.kind === "literal" ? left : right.kind === "literal" ? right : undefined;
+    if (!literal) return;
+    const path = literal === left ? right : left;
+    const value = literal.value;
+    if (expression.operator === "==") set(path, value);
+    else if (typeof value === "boolean") set(path, !value);
+    else if (typeof value === "string") set(path, `${value}-other`);
+    else if (typeof value === "number") set(path, value + 1);
+  };
+  if (query.predicate) visit(query.predicate, new Map(), 0);
+  return fields;
+}
+
+function journeySeeds(
+  view: NodeOf<"view">,
+  mutations: readonly NodeOf<"mutation">[],
+  graph: Graph,
+  includeView: boolean,
+): Array<Extract<TestStep, { kind: "seed" }>> {
+  const states = graph.targets("binds", view.id, "serverState");
+  const queries = [
+    ...(includeView ? [
+      ...graph.targets("binds", view.id, "query"),
+      ...states.flatMap((state) => graph.targets("binds", state.id, "query")),
+    ] : []),
+    ...mutations.flatMap((mutation) => graph.targets("queries", mutation.id, "query"))
+      .filter((query) => query.cardinality === "one" && query.parameters.length === 0),
+  ];
+  const rows = new Map<string, Array<Map<string, SeedValue>>>();
+  for (const query of queries) {
+    for (const [entityId, values] of querySeedFields(query, graph)) {
+      const candidates = rows.get(entityId) ?? [];
+      const compatible = candidates.find((row) => [...values].every(([field, value]) => !row.has(field) || row.get(field) === value));
+      if (compatible) {
+        for (const [field, value] of values) compatible.set(field, value);
+      } else {
+        rows.set(entityId, [...candidates, values]);
+      }
+    }
+  }
+  for (const mutation of mutations) {
+    for (const [entityId, values] of seededFieldValues(mutation.statements, mutation.id, graph)) {
+      const fields = new Set(graph.targets("contains", entityId, "field").map((field) => field.name));
+      const stored = values.filter(({ name }) => fields.has(name));
+      if (stored.length === 0) continue;
+      const candidates = rows.get(entityId) ?? [new Map<string, SeedValue>()];
+      for (const { name, value } of stored) candidates[0]!.set(name, value);
+      rows.set(entityId, candidates);
+    }
+  }
+  return [...rows].flatMap(([entityId, candidates]) => candidates.map((values) => ({
+    kind: "seed",
+    fixtureId: fixtureId(entityId),
+    count: 1,
+    ...(values.size === 0 ? {} : { fieldValues: [...values].map(([name, value]) => ({ name, value })) }),
+  })));
+}
+
+interface JourneyRecord {
+  readonly entityId: string;
+  readonly fields: Array<{ name: string; value: string | number | boolean | null }>;
+}
+
+interface JourneyOutcome extends JourneyRecord {
+  readonly keyInput: string;
+}
+
+function journeyOutcome(mutation: NodeOf<"mutation">, control: JourneyControl, graph: Graph): JourneyOutcome | undefined {
+  const updates = mutation.statements.filter((statement) => statement.kind === "update");
+  if (updates.length !== 1) return undefined;
+  const update = updates[0]!;
+  let keyInput: string | undefined;
+  if (update.key.kind === "path" && update.key.target.kind === "parameter" && update.key.segments.length === 0) {
+    keyInput = update.key.target.name;
+  } else if (update.key.kind === "path" && update.key.target.kind === "local" &&
+             update.key.segments.length === 1 && update.key.segments[0] === "id") {
+    const local = update.key.root;
+    const lookup = mutation.statements.find((statement) => statement.kind === "let" && statement.name === local);
+    if (lookup?.kind !== "let" || lookup.value.kind !== "query") return undefined;
+    const query = graph.node(lookup.value.queryId);
+    if (query?.kind !== "query") return undefined;
+    const argument = queryLookups(query).find((candidate) => candidate.entityId === update.entityId && candidate.field === "id");
+    const index = query.parameters.findIndex((parameter) => parameter.name === argument?.parameter);
+    const key = lookup.value.arguments[index];
+    if (key?.kind === "path" && key.target.kind === "parameter" && key.segments.length === 0) keyInput = key.target.name;
+  }
+  if (!keyInput) return undefined;
+  const fields = update.fields.flatMap(({ name, value }) => {
+    const parameter = value.kind === "path" && value.target.kind === "parameter" && value.segments.length === 0
+      ? value.target.name : undefined;
+    const bound = parameter === undefined ? value : control.arguments?.find((argument) => argument.name === parameter)?.value;
+    return bound?.kind === "literal" ? [{ name, value: bound.value }] : [];
+  });
+  return fields.length > 0 ? { entityId: update.entityId, keyInput, fields } : undefined;
+}
+
+function createdRecord(mutation: NodeOf<"mutation">): JourneyRecord | undefined {
+  const result = mutation.statements.at(-1);
+  if (result?.kind !== "return" || result.value.kind !== "path" || result.value.target.kind !== "local" ||
+      result.value.segments.length !== 1 || result.value.segments[0] !== "id") return undefined;
+  const local = result.value.root;
+  const creation = mutation.statements.find((statement) => statement.kind === "let" && statement.name === local);
+  if (creation?.kind !== "let" || creation.value.kind !== "create") return undefined;
+  return {
+    entityId: creation.value.entityId,
+    fields: creation.value.fields.flatMap(({ name, value }) =>
+      value.kind === "literal" ? [{ name, value: value.value }] : []),
+  };
+}
+
+function outcomeCheck(steps: TestStep[], outcome: JourneyRecord, key: Extract<TestStep, { kind: "readRecord" }>["key"]): TestAssertion[] {
+  if (outcome.fields.length === 0) return [];
+  const stepIndex = steps.length;
+  steps.push({ kind: "readRecord", entityId: outcome.entityId, key, fields: outcome.fields.map((field) => field.name) });
+  return outcome.fields.map(({ name, value }) => ({ kind: "recordFieldEquals", stepIndex, field: name, value }));
+}
+
+function journeyEvents(mutation: NodeOf<"mutation">, stepIndex: number): TestAssertion[] {
+  const counts = new Map<string, number>();
+  for (const statement of mutation.statements) {
+    if (statement.kind === "emit") counts.set(statement.eventId, (counts.get(statement.eventId) ?? 0) + 1);
+  }
+  return [...counts].map(([eventId, count]) => ({
+    kind: "eventEmitted", eventId, count: count === 1 ? "once" : "atLeastOnce", stepIndex,
+  }));
+}
+
+function interactionAssertions(testCase: TestCase): TestAssertion[] {
+  return testCase.assertions.filter((assertion) => assertion.kind === "actionDispatched" || assertion.kind === "eventEmitted");
+}
+
+interface JourneyHandoff {
+  readonly testCase: TestCase;
+  readonly createdEntityId?: string | undefined;
+  readonly withinCollection: boolean;
+  readonly outcome?: JourneyOutcome | undefined;
+}
+
+function lowerHandoffs(journeys: readonly JourneyHandoff[], actors: readonly TestActor[]): TestCase[] {
+  const results: TestCase[] = [];
+  for (const source of journeys) {
+    if (!source.createdEntityId) continue;
+    for (const destination of journeys) {
+      const outcome = destination.outcome;
+      if (!outcome || !destination.withinCollection || outcome.entityId !== source.createdEntityId ||
+          source.testCase.actorId === destination.testCase.actorId) continue;
+      const actor = actors.find((candidate) => candidate.id === source.testCase.actorId)!;
+      const destinationControl = destination.testCase.steps.find((step) => step.kind === "interact")!;
+      const sourceControl = source.testCase.steps.findIndex((step) => step.kind === "interact");
+      const destinationSteps = destination.testCase.steps.filter((step) =>
+        step.kind !== "readRecord" && (step.kind !== "seed" || step.fixtureId !== fixtureId(outcome.entityId)));
+      const steps: TestStep[] = [
+        ...source.testCase.steps,
+        ...destinationSteps.filter((step) => step.kind !== "interact"),
+        { ...destinationControl, inputFromResult: { name: outcome.keyInput, stepIndex: sourceControl } },
+      ];
+      const destinationIndex = steps.length - 1;
+      const assertions = outcomeCheck(steps, outcome, { stepIndex: sourceControl });
+      results.push(testCase({
+        id: `case:e2e:handoff:${source.testCase.id}:${destination.testCase.id}`,
+        name: `${source.testCase.name}, then ${destination.testCase.name}`,
+        layer: "e2e",
+        kind: "journey",
+        description: "Uses two sessions to create a record and then operate on that same record.",
+        sourceNodeIds: [...new Set([...source.testCase.sourceNodeIds, ...destination.testCase.sourceNodeIds, outcome.entityId])],
+        actor,
+        fixtureIds: [...new Set(steps.flatMap((step) => step.kind === "seed" ? [step.fixtureId] : []))],
+        steps,
+        assertions: [
+          ...source.testCase.assertions.filter((assertion) => assertion.kind !== "noErrors"),
+          ...interactionAssertions(destination.testCase).map((assertion) => ({ ...assertion, stepIndex: destinationIndex })),
+          ...assertions,
+          { kind: "noErrors" },
+        ],
+        tags: ["journey", "handoff"],
+      }));
+    }
+  }
+  return results;
+}
+
 function lowerEndToEndCases(graph: Graph, actors: readonly TestActor[]): TestCase[] {
   const anonymous = actors[0] as TestActor;
   const cases: TestCase[] = [];
+  const journeys: JourneyHandoff[] = [];
 
   for (const action of graph.nodesOf("action")) {
-    const mutations = graph.targets("invokes", action.id, "mutation");
-    const dispatchers = graph.sources("dispatches", action.id, "component");
-    const views = graph.nodesOf("view").filter((view) =>
-      dispatchers.some((component) => summarizeRenderTree(view.renderTree).componentInstanceIds.includes(component.id)) ||
-      graph.from("renders", view.id).some((edge) => dispatchers.some((component) => component.id === edge.to)));
-    const route = graph.edgesOf("routes").find((edge) => views.some((view) => view.id === edge.to));
-    const entities = mutations.flatMap((mutation) => graph.targets("writes", mutation.id, "entity"));
-    const fixtureIds = [...new Set(entities.map((entity) => fixtureId(entity.id)))];
-    const events = mutations.flatMap((mutation) => graph.from("emits", mutation.id)
-      .map((edge) => graph.node(edge.to))
-      .filter((node): node is NodeOf<"event"> => node?.kind === "event"));
-    const actor = mutations.length > 0
-      ? actorForOperation(mutations[0]?.id as string, graph, actors)
-      : anonymous;
+    const mutation = graph.targets("invokes", action.id, "mutation")[0];
+    if (!mutation) continue;
+    const actor = actorForOperation(mutation.id, graph, actors);
     cases.push(testCase({
-      id: caseId("e2e", "journey", action.id),
-      name: `${action.name} end to end`,
+      id: caseId("e2e", "transport-action", action.id),
+      name: `${action.name} through the transport`,
       layer: "e2e",
-      kind: "journey",
-      description: `Signs in, navigates to the view that dispatches ${action.name}, performs it, and checks the persisted result.`,
-      priority: "critical",
-      sourceNodeIds: [action.id, ...mutations.map((mutation) => mutation.id), ...views.map((view) => view.id)],
+      kind: "transport-action",
+      description: `Invokes the ${action.name} entrypoint through the application transport.`,
+      sourceNodeIds: [action.id, mutation.id],
       actor,
-      fixtureIds,
       steps: [
-        ...fixtureIds.map((fixture): TestStep => ({ kind: "seed", fixtureId: fixture, count: 2 })),
         { kind: "authenticate", actorId: actor.id },
-        ...(route ? [{ kind: "navigate" as const, path: route.path, routeName: route.name, viewId: route.to }] : []),
-        ...dispatchers.map((component): TestStep => ({ kind: "interact", targetId: component.id, interaction: "click" })),
         { kind: "dispatchAction", actionId: action.id },
       ],
-      assertions: [
-        { kind: "actionDispatched", actionId: action.id },
-        ...fixtureIds.map((fixture): TestAssertion => ({ kind: "persisted", fixtureId: fixture })),
-        ...events.map((event): TestAssertion => ({ kind: "eventEmitted", eventId: event.id, count: "once" })),
-        { kind: "noErrors" },
-      ],
-      tags: ["journey", "critical-path"],
+      assertions: [{ kind: "actionDispatched", actionId: action.id }, { kind: "noErrors" }],
+      tags: ["transport"],
     }));
   }
+
+  for (const view of graph.nodesOf("view")) {
+    const routes = graph.to("routes", view.id);
+    if (routes.length === 0) continue;
+    const controls = journeyControls(view, graph);
+    for (const route of routes) {
+      for (const control of controls) {
+        const action = graph.node(control.actionId);
+        if (action?.kind !== "action") continue;
+        const mutations = graph.targets("invokes", action.id, "mutation");
+        const required = [
+          ...mutations.flatMap((mutation) => graph.targets("requires", mutation.id, "capability").map((capability) => capability.id)),
+          ...(route.requiredCapabilityId === undefined ? [] : [route.requiredCapabilityId]),
+        ];
+        const actor = actors.find((candidate) => required.every((capability) => candidate.capabilityIds.includes(capability)));
+        if (!actor) continue;
+        const { gestureRelease, label } = control.step;
+        const interaction = gestureRelease === undefined
+          ? label ?? control.step.interaction
+          : `${control.step.interaction} ${gestureRelease.source} ${gestureRelease.operator} ${gestureRelease.threshold}`;
+        const seeds = journeySeeds(view, mutations, graph, control.withinCollection);
+        const steps: TestStep[] = [
+          ...seeds,
+          { kind: "authenticate", actorId: actor.id },
+          { kind: "navigate", path: route.path, routeName: route.name, viewId: view.id },
+          {
+            ...control.step,
+            actionId: action.id,
+            ...(control.form === undefined ? {} : { fields: journeyFormInputs(control.form, mutations, graph) }),
+          },
+        ];
+        const interactionIndex = steps.length - 1;
+        const mutation = mutations.length === 1 ? mutations[0] : undefined;
+        const outcome = mutation ? journeyOutcome(mutation, control, graph) : undefined;
+        const created = mutation ? createdRecord(mutation) : undefined;
+        const assertions = outcome
+          ? outcomeCheck(steps, outcome, { stepIndex: interactionIndex, inputName: outcome.keyInput })
+          : created ? outcomeCheck(steps, created, { stepIndex: interactionIndex }) : [];
+        const events = mutation && graph.nodesOf("outbox").length > 0 ? journeyEvents(mutation, interactionIndex) : [];
+        const journey = testCase({
+          id: caseId("e2e", "journey", action.id, route.from, route.name, control.key),
+          name: `${action.name} via ${view.name} (${interaction})`,
+          layer: "e2e",
+          kind: "journey",
+          description: `Opens ${view.name} and observes ${action.name} dispatch from its rendered control.`,
+          priority: "critical",
+          sourceNodeIds: [...new Set([
+            action.id, view.id, route.from, ...control.componentIds,
+            ...mutations.map((mutation) => mutation.id), ...required,
+            ...events.flatMap((event) => event.kind === "eventEmitted" ? [event.eventId] : []),
+            ...(outcome === undefined ? [] : [outcome.entityId]),
+            ...(created === undefined ? [] : [created.entityId]),
+            ...(actor.sourceNodeId === undefined ? [] : [actor.sourceNodeId]),
+          ])],
+          actor,
+          fixtureIds: seeds.map((seed) => seed.fixtureId),
+          steps,
+          assertions: [
+            { kind: "actionDispatched", actionId: action.id, stepIndex: interactionIndex },
+            ...assertions,
+            ...events,
+            { kind: "noErrors" },
+          ],
+          tags: ["journey", "ui-dispatch"],
+        });
+        cases.push(journey);
+        journeys.push({ testCase: journey, createdEntityId: created?.entityId, outcome, withinCollection: control.withinCollection });
+      }
+    }
+  }
+
+  cases.push(...lowerHandoffs(journeys, actors));
 
   for (const navigation of graph.nodesOf("navigation")) {
     const routes = graph.from("routes", navigation.id).sort((left, right) => left.order - right.order);

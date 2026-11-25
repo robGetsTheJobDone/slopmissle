@@ -58,7 +58,8 @@
     "explain:generate": "tsx scripts/generate-explain.ts",
     "studio": "pnpm --filter @slopmissle/studio dev",
     "studio:build": "pnpm --filter @slopmissle/studio build",
-    "vocabulary:generate": "tsx scripts/generate-vocabulary.ts"
+    "vocabulary:generate": "tsx scripts/generate-vocabulary.ts",
+    "test:browser": "tsx apps/cli/src/browser-tests.ts"
   },
   "devDependencies": {
     "@aws-sdk/client-s3": "^3.1103.0",
@@ -133,6 +134,7 @@
     "jsdom": "^30.0.1",
     "langchain": "1.6.4",
     "pg": "^8.22.0",
+    "playwright-core": "1.65.1",
     "preact": "10.29.8",
     "preact-render-to-string": "6.7.0",
     "react": "^19.2.8",

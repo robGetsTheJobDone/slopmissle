@@ -1916,16 +1916,21 @@
           ]
         },
         {
-          "id": "case:e2e:journey:action-restaurant-toggle-active",
-          "name": "ToggleRestaurantActive end to end",
+          "id": "case:e2e:journey:action-restaurant-toggle-active:navigation-app:restaurants:view-restaurant-list-instance-restaurant-toggle-0-0-items-0-component-0-4-0",
+          "name": "ToggleRestaurantActive via RestaurantList (Toggle active)",
           "layer": "e2e",
           "kind": "journey",
-          "description": "Signs in, navigates to the view that dispatches ToggleRestaurantActive, performs it, and checks the persisted result.",
+          "description": "Opens RestaurantList and observes ToggleRestaurantActive dispatch from its rendered control.",
           "priority": "critical",
           "sourceNodeIds": [
             "action.restaurant.toggle-active",
+            "view.restaurant.list",
+            "navigation.app",
+            "component.restaurant.toggle",
             "mutation.restaurant.set-active",
-            "view.restaurant.list"
+            "capability.restaurant.manage",
+            "event.restaurant.active-changed",
+            "role.restaurant-admin"
           ],
           "actorId": "actor.role-restaurant-admin",
           "fixtureIds": [
@@ -1935,7 +1940,7 @@
             {
               "kind": "seed",
               "fixtureId": "fixture.entity-restaurant",
-              "count": 2
+              "count": 1
             },
             {
               "kind": "authenticate",
@@ -1949,27 +1954,26 @@
             },
             {
               "kind": "interact",
-              "targetId": "component.restaurant.toggle",
-              "interaction": "click"
-            },
-            {
-              "kind": "dispatchAction",
-              "actionId": "action.restaurant.toggle-active"
+              "targetId": "view.restaurant.list",
+              "interaction": "click",
+              "label": "Toggle active",
+              "actionId": "action.restaurant.toggle-active",
+              "componentInstanceIds": [
+                "view.restaurant.list.instance.restaurant-toggle"
+              ]
             }
           ],
           "assertions": [
             {
               "kind": "actionDispatched",
-              "actionId": "action.restaurant.toggle-active"
-            },
-            {
-              "kind": "persisted",
-              "fixtureId": "fixture.entity-restaurant"
+              "actionId": "action.restaurant.toggle-active",
+              "stepIndex": 3
             },
             {
               "kind": "eventEmitted",
               "eventId": "event.restaurant.active-changed",
-              "count": "once"
+              "count": "once",
+              "stepIndex": 3
             },
             {
               "kind": "noErrors"
@@ -1977,7 +1981,7 @@
           ],
           "tags": [
             "journey",
-            "critical-path"
+            "ui-dispatch"
           ]
         },
         {
@@ -2026,6 +2030,42 @@
           "tags": [
             "smoke",
             "navigation"
+          ]
+        },
+        {
+          "id": "case:e2e:transport-action:action-restaurant-toggle-active",
+          "name": "ToggleRestaurantActive through the transport",
+          "layer": "e2e",
+          "kind": "transport-action",
+          "description": "Invokes the ToggleRestaurantActive entrypoint through the application transport.",
+          "priority": "normal",
+          "sourceNodeIds": [
+            "action.restaurant.toggle-active",
+            "mutation.restaurant.set-active"
+          ],
+          "actorId": "actor.role-restaurant-admin",
+          "fixtureIds": [],
+          "steps": [
+            {
+              "kind": "authenticate",
+              "actorId": "actor.role-restaurant-admin"
+            },
+            {
+              "kind": "dispatchAction",
+              "actionId": "action.restaurant.toggle-active"
+            }
+          ],
+          "assertions": [
+            {
+              "kind": "actionDispatched",
+              "actionId": "action.restaurant.toggle-active"
+            },
+            {
+              "kind": "noErrors"
+            }
+          ],
+          "tags": [
+            "transport"
           ]
         }
       ]
@@ -2119,7 +2159,8 @@
       "caseIds": [
         "case:agent:exploration:navigation-app:action-restaurant-toggle-active",
         "case:backend:idempotency:idempotency-policy-restaurant-toggle:action-restaurant-toggle-active",
-        "case:e2e:journey:action-restaurant-toggle-active",
+        "case:e2e:journey:action-restaurant-toggle-active:navigation-app:restaurants:view-restaurant-list-instance-restaurant-toggle-0-0-items-0-component-0-4-0",
+        "case:e2e:transport-action:action-restaurant-toggle-active",
         "case:frontend:component-action:component-restaurant-toggle:action-restaurant-toggle-active"
       ]
     },
@@ -2135,13 +2176,15 @@
       "kind": "capability",
       "caseIds": [
         "case:backend:authorization:mutation-restaurant-set-active",
-        "case:backend:authorization:query-restaurant-search"
+        "case:backend:authorization:query-restaurant-search",
+        "case:e2e:journey:action-restaurant-toggle-active:navigation-app:restaurants:view-restaurant-list-instance-restaurant-toggle-0-0-items-0-component-0-4-0"
       ]
     },
     {
       "sourceNodeId": "component.restaurant.toggle",
       "kind": "component",
       "caseIds": [
+        "case:e2e:journey:action-restaurant-toggle-active:navigation-app:restaurants:view-restaurant-list-instance-restaurant-toggle-0-0-items-0-component-0-4-0",
         "case:frontend:component-action:component-restaurant-toggle:action-restaurant-toggle-active",
         "case:frontend:component-slot:component-restaurant-toggle:context",
         "case:frontend:component-variant:component-restaurant-toggle:compact",
@@ -2182,7 +2225,8 @@
         "case:backend:effect:effect-restaurant-refresh-views:event-restaurant-active-changed",
         "case:backend:subscription:subscription-restaurant-updates",
         "case:backend:webhook-delivery:webhook-restaurant-status-outbound",
-        "case:backend:workflow:workflow-restaurant-status-propagation"
+        "case:backend:workflow:workflow-restaurant-status-propagation",
+        "case:e2e:journey:action-restaurant-toggle-active:navigation-app:restaurants:view-restaurant-list-instance-restaurant-toggle-0-0-items-0-component-0-4-0"
       ]
     },
     {
@@ -2237,7 +2281,8 @@
         "case:backend:authorization:mutation-restaurant-set-active",
         "case:backend:mutation-guard:mutation-restaurant-set-active:0",
         "case:backend:mutation:mutation-restaurant-set-active",
-        "case:e2e:journey:action-restaurant-toggle-active"
+        "case:e2e:journey:action-restaurant-toggle-active:navigation-app:restaurants:view-restaurant-list-instance-restaurant-toggle-0-0-items-0-component-0-4-0",
+        "case:e2e:transport-action:action-restaurant-toggle-active"
       ]
     },
     {
@@ -2245,6 +2290,7 @@
       "kind": "navigation",
       "caseIds": [
         "case:agent:exploration:navigation-app:action-restaurant-toggle-active",
+        "case:e2e:journey:action-restaurant-toggle-active:navigation-app:restaurants:view-restaurant-list-instance-restaurant-toggle-0-0-items-0-component-0-4-0",
         "case:e2e:route-walk:navigation-app",
         "case:frontend:navigation:navigation-app"
       ]
@@ -2300,7 +2346,8 @@
       "sourceNodeId": "role.restaurant-admin",
       "kind": "role",
       "caseIds": [
-        "case:e2e:authentication:session-state-user"
+        "case:e2e:authentication:session-state-user",
+        "case:e2e:journey:action-restaurant-toggle-active:navigation-app:restaurants:view-restaurant-list-instance-restaurant-toggle-0-0-items-0-component-0-4-0"
       ]
     },
     {
@@ -2343,7 +2390,7 @@
       "sourceNodeId": "view.restaurant.list",
       "kind": "view",
       "caseIds": [
-        "case:e2e:journey:action-restaurant-toggle-active",
+        "case:e2e:journey:action-restaurant-toggle-active:navigation-app:restaurants:view-restaurant-list-instance-restaurant-toggle-0-0-items-0-component-0-4-0",
         "case:e2e:route-walk:navigation-app",
         "case:frontend:navigation:navigation-app",
         "case:frontend:view:view-restaurant-list"

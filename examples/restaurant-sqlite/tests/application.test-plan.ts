@@ -1206,43 +1206,78 @@ export const applicationTestPlan = {
       },
       "cases": [
         {
-          "id": "case:e2e:journey:action-restaurant-create",
-          "name": "CreateRestaurant end to end",
+          "id": "case:e2e:journey:action-restaurant-create:navigation-app:restaurants:ui-restaurant-create-form",
+          "name": "CreateRestaurant via RestaurantList (submit)",
           "layer": "e2e",
           "kind": "journey",
-          "description": "Signs in, navigates to the view that dispatches CreateRestaurant, performs it, and checks the persisted result.",
+          "description": "Opens RestaurantList and observes CreateRestaurant dispatch from its rendered control.",
           "priority": "critical",
           "sourceNodeIds": [
             "action.restaurant.create",
-            "mutation.restaurant.add"
+            "view.restaurant.list",
+            "navigation.app",
+            "mutation.restaurant.add",
+            "entity.restaurant"
           ],
           "actorId": "actor.anonymous",
-          "fixtureIds": [
-            "fixture.entity-restaurant"
-          ],
+          "fixtureIds": [],
           "steps": [
-            {
-              "kind": "seed",
-              "fixtureId": "fixture.entity-restaurant",
-              "count": 2
-            },
             {
               "kind": "authenticate",
               "actorId": "actor.anonymous"
             },
             {
-              "kind": "dispatchAction",
-              "actionId": "action.restaurant.create"
+              "kind": "navigate",
+              "path": "/",
+              "routeName": "restaurants",
+              "viewId": "view.restaurant.list"
+            },
+            {
+              "kind": "interact",
+              "targetId": "view.restaurant.list",
+              "interaction": "submit",
+              "identity": "ui.restaurant-create-form",
+              "formId": "view.restaurant.list.form.create-restaurant-form",
+              "actionId": "action.restaurant.create",
+              "fields": [
+                {
+                  "name": "name",
+                  "generator": {
+                    "kind": "string"
+                  },
+                  "required": true
+                },
+                {
+                  "name": "capacity",
+                  "generator": {
+                    "kind": "integer"
+                  },
+                  "required": true
+                }
+              ]
+            },
+            {
+              "kind": "readRecord",
+              "entityId": "entity.restaurant",
+              "key": {
+                "stepIndex": 2
+              },
+              "fields": [
+                "active"
+              ]
             }
           ],
           "assertions": [
             {
               "kind": "actionDispatched",
-              "actionId": "action.restaurant.create"
+              "actionId": "action.restaurant.create",
+              "stepIndex": 2
             },
             {
-              "kind": "persisted",
-              "fixtureId": "fixture.entity-restaurant"
+              "kind": "recordFieldEquals",
+              "stepIndex": 3,
+              "field": "active",
+              "value": true
             },
             {
               "kind": "noErrors"
@@ -1250,19 +1285,23 @@ export const applicationTestPlan = {
           ],
           "tags": [
             "journey",
-            "critical-path"
+            "ui-dispatch"
           ]
         },
         {
-          "id": "case:e2e:journey:action-restaurant-toggle-active",
-          "name": "ToggleRestaurantActive end to end",
+          "id": "case:e2e:journey:action-restaurant-toggle-active:navigation-app:restaurants:ui-restaurant-activate",
+          "name": "ToggleRestaurantActive via RestaurantList (Activate)",
           "layer": "e2e",
           "kind": "journey",
-          "description": "Signs in, navigates to the view that dispatches ToggleRestaurantActive, performs it, and checks the persisted result.",
+          "description": "Opens RestaurantList and observes ToggleRestaurantActive dispatch from its rendered control.",
           "priority": "critical",
           "sourceNodeIds": [
             "action.restaurant.toggle-active",
-            "mutation.restaurant.set-active"
+            "view.restaurant.list",
+            "navigation.app",
+            "mutation.restaurant.set-active",
+            "event.restaurant.active-changed",
+            "entity.restaurant"
           ],
           "actorId": "actor.anonymous",
           "fixtureIds": [
@@ -1272,30 +1311,55 @@ export const applicationTestPlan = {
             {
               "kind": "seed",
               "fixtureId": "fixture.entity-restaurant",
-              "count": 2
+              "count": 1
             },
             {
               "kind": "authenticate",
               "actorId": "actor.anonymous"
             },
             {
-              "kind": "dispatchAction",
+              "kind": "navigate",
+              "path": "/",
+              "routeName": "restaurants",
+              "viewId": "view.restaurant.list"
+            },
+            {
+              "kind": "interact",
+              "targetId": "view.restaurant.list",
+              "interaction": "click",
+              "identity": "ui.restaurant-activate",
+              "label": "Activate",
               "actionId": "action.restaurant.toggle-active"
+            },
+            {
+              "kind": "readRecord",
+              "entityId": "entity.restaurant",
+              "key": {
+                "stepIndex": 3,
+                "inputName": "id"
+              },
+              "fields": [
+                "active"
+              ]
             }
           ],
           "assertions": [
             {
               "kind": "actionDispatched",
-              "actionId": "action.restaurant.toggle-active"
+              "actionId": "action.restaurant.toggle-active",
+              "stepIndex": 3
             },
             {
-              "kind": "persisted",
-              "fixtureId": "fixture.entity-restaurant"
+              "kind": "recordFieldEquals",
+              "stepIndex": 4,
+              "field": "active",
+              "value": true
             },
             {
               "kind": "eventEmitted",
               "eventId": "event.restaurant.active-changed",
-              "count": "once"
+              "count": "once",
+              "stepIndex": 3
             },
             {
               "kind": "noErrors"
@@ -1303,7 +1367,89 @@ export const applicationTestPlan = {
           ],
           "tags": [
             "journey",
-            "critical-path"
+            "ui-dispatch"
+          ]
+        },
+        {
+          "id": "case:e2e:journey:action-restaurant-toggle-active:navigation-app:restaurants:ui-restaurant-deactivate",
+          "name": "ToggleRestaurantActive via RestaurantList (Deactivate)",
+          "layer": "e2e",
+          "kind": "journey",
+          "description": "Opens RestaurantList and observes ToggleRestaurantActive dispatch from its rendered control.",
+          "priority": "critical",
+          "sourceNodeIds": [
+            "action.restaurant.toggle-active",
+            "view.restaurant.list",
+            "navigation.app",
+            "mutation.restaurant.set-active",
+            "event.restaurant.active-changed",
+            "entity.restaurant"
+          ],
+          "actorId": "actor.anonymous",
+          "fixtureIds": [
+            "fixture.entity-restaurant"
+          ],
+          "steps": [
+            {
+              "kind": "seed",
+              "fixtureId": "fixture.entity-restaurant",
+              "count": 1
+            },
+            {
+              "kind": "authenticate",
+              "actorId": "actor.anonymous"
+            },
+            {
+              "kind": "navigate",
+              "path": "/",
+              "routeName": "restaurants",
+              "viewId": "view.restaurant.list"
+            },
+            {
+              "kind": "interact",
+              "targetId": "view.restaurant.list",
+              "interaction": "click",
+              "identity": "ui.restaurant-deactivate",
+              "label": "Deactivate",
+              "actionId": "action.restaurant.toggle-active"
+            },
+            {
+              "kind": "readRecord",
+              "entityId": "entity.restaurant",
+              "key": {
+                "stepIndex": 3,
+                "inputName": "id"
+              },
+              "fields": [
+                "active"
+              ]
+            }
+          ],
+          "assertions": [
+            {
+              "kind": "actionDispatched",
+              "actionId": "action.restaurant.toggle-active",
+              "stepIndex": 3
+            },
+            {
+              "kind": "recordFieldEquals",
+              "stepIndex": 4,
+              "field": "active",
+              "value": false
+            },
+            {
+              "kind": "eventEmitted",
+              "eventId": "event.restaurant.active-changed",
+              "count": "once",
+              "stepIndex": 3
+            },
+            {
+              "kind": "noErrors"
+            }
+          ],
+          "tags": [
+            "journey",
+            "ui-dispatch"
           ]
         },
         {
@@ -1357,6 +1503,78 @@ export const applicationTestPlan = {
           "tags": [
             "smoke",
             "navigation"
+          ]
+        },
+        {
+          "id": "case:e2e:transport-action:action-restaurant-create",
+          "name": "CreateRestaurant through the transport",
+          "layer": "e2e",
+          "kind": "transport-action",
+          "description": "Invokes the CreateRestaurant entrypoint through the application transport.",
+          "priority": "normal",
+          "sourceNodeIds": [
+            "action.restaurant.create",
+            "mutation.restaurant.add"
+          ],
+          "actorId": "actor.anonymous",
+          "fixtureIds": [],
+          "steps": [
+            {
+              "kind": "authenticate",
+              "actorId": "actor.anonymous"
+            },
+            {
+              "kind": "dispatchAction",
+              "actionId": "action.restaurant.create"
+            }
+          ],
+          "assertions": [
+            {
+              "kind": "actionDispatched",
+              "actionId": "action.restaurant.create"
+            },
+            {
+              "kind": "noErrors"
+            }
+          ],
+          "tags": [
+            "transport"
+          ]
+        },
+        {
+          "id": "case:e2e:transport-action:action-restaurant-toggle-active",
+          "name": "ToggleRestaurantActive through the transport",
+          "layer": "e2e",
+          "kind": "transport-action",
+          "description": "Invokes the ToggleRestaurantActive entrypoint through the application transport.",
+          "priority": "normal",
+          "sourceNodeIds": [
+            "action.restaurant.toggle-active",
+            "mutation.restaurant.set-active"
+          ],
+          "actorId": "actor.anonymous",
+          "fixtureIds": [],
+          "steps": [
+            {
+              "kind": "authenticate",
+              "actorId": "actor.anonymous"
+            },
+            {
+              "kind": "dispatchAction",
+              "actionId": "action.restaurant.toggle-active"
+            }
+          ],
+          "assertions": [
+            {
+              "kind": "actionDispatched",
+              "actionId": "action.restaurant.toggle-active"
+            },
+            {
+              "kind": "noErrors"
+            }
+          ],
+          "tags": [
+            "transport"
           ]
         }
       ]
@@ -1485,7 +1703,8 @@ export const applicationTestPlan = {
       "kind": "action",
       "caseIds": [
         "case:agent:exploration:navigation-app:action-restaurant-create",
-        "case:e2e:journey:action-restaurant-create",
+        "case:e2e:journey:action-restaurant-create:navigation-app:restaurants:ui-restaurant-create-form",
+        "case:e2e:transport-action:action-restaurant-create",
         "case:frontend:form-submit:view-restaurant-list:view-restaurant-list-form-create-restaurant-form",
         "case:frontend:form-validation:view-restaurant-list:view-restaurant-list-form-create-restaurant-form"
       ]
@@ -1495,7 +1714,9 @@ export const applicationTestPlan = {
       "kind": "action",
       "caseIds": [
         "case:agent:exploration:navigation-app:action-restaurant-toggle-active",
-        "case:e2e:journey:action-restaurant-toggle-active"
+        "case:e2e:journey:action-restaurant-toggle-active:navigation-app:restaurants:ui-restaurant-activate",
+        "case:e2e:journey:action-restaurant-toggle-active:navigation-app:restaurants:ui-restaurant-deactivate",
+        "case:e2e:transport-action:action-restaurant-toggle-active"
       ]
     },
     {
@@ -1741,14 +1962,19 @@ export const applicationTestPlan = {
         "case:backend:invariant:invariant-restaurant-capacity-positive",
         "case:backend:mutation:mutation-restaurant-add",
         "case:backend:mutation:mutation-restaurant-set-active",
-        "case:backend:query:query-restaurant-list"
+        "case:backend:query:query-restaurant-list",
+        "case:e2e:journey:action-restaurant-create:navigation-app:restaurants:ui-restaurant-create-form",
+        "case:e2e:journey:action-restaurant-toggle-active:navigation-app:restaurants:ui-restaurant-activate",
+        "case:e2e:journey:action-restaurant-toggle-active:navigation-app:restaurants:ui-restaurant-deactivate"
       ]
     },
     {
       "sourceNodeId": "event.restaurant.active-changed",
       "kind": "event",
       "caseIds": [
-        "case:backend:subscription:subscription-restaurant-updates"
+        "case:backend:subscription:subscription-restaurant-updates",
+        "case:e2e:journey:action-restaurant-toggle-active:navigation-app:restaurants:ui-restaurant-activate",
+        "case:e2e:journey:action-restaurant-toggle-active:navigation-app:restaurants:ui-restaurant-deactivate"
       ]
     },
     {
@@ -1765,7 +1991,8 @@ export const applicationTestPlan = {
         "case:backend:mutation-guard:mutation-restaurant-add:0",
         "case:backend:mutation-guard:mutation-restaurant-add:1",
         "case:backend:mutation:mutation-restaurant-add",
-        "case:e2e:journey:action-restaurant-create"
+        "case:e2e:journey:action-restaurant-create:navigation-app:restaurants:ui-restaurant-create-form",
+        "case:e2e:transport-action:action-restaurant-create"
       ]
     },
     {
@@ -1773,7 +2000,9 @@ export const applicationTestPlan = {
       "kind": "mutation",
       "caseIds": [
         "case:backend:mutation:mutation-restaurant-set-active",
-        "case:e2e:journey:action-restaurant-toggle-active"
+        "case:e2e:journey:action-restaurant-toggle-active:navigation-app:restaurants:ui-restaurant-activate",
+        "case:e2e:journey:action-restaurant-toggle-active:navigation-app:restaurants:ui-restaurant-deactivate",
+        "case:e2e:transport-action:action-restaurant-toggle-active"
       ]
     },
     {
@@ -1782,6 +2011,9 @@ export const applicationTestPlan = {
       "caseIds": [
         "case:agent:exploration:navigation-app:action-restaurant-create",
         "case:agent:exploration:navigation-app:action-restaurant-toggle-active",
+        "case:e2e:journey:action-restaurant-create:navigation-app:restaurants:ui-restaurant-create-form",
+        "case:e2e:journey:action-restaurant-toggle-active:navigation-app:restaurants:ui-restaurant-activate",
+        "case:e2e:journey:action-restaurant-toggle-active:navigation-app:restaurants:ui-restaurant-deactivate",
         "case:e2e:route-walk:navigation-app",
         "case:frontend:navigation:navigation-app"
       ]
@@ -1829,6 +2061,9 @@ export const applicationTestPlan = {
       "sourceNodeId": "view.restaurant.list",
       "kind": "view",
       "caseIds": [
+        "case:e2e:journey:action-restaurant-create:navigation-app:restaurants:ui-restaurant-create-form",
+        "case:e2e:journey:action-restaurant-toggle-active:navigation-app:restaurants:ui-restaurant-activate",
+        "case:e2e:journey:action-restaurant-toggle-active:navigation-app:restaurants:ui-restaurant-deactivate",
         "case:e2e:route-walk:navigation-app",
         "case:frontend:collection-empty:view-restaurant-list:restaurant",
         "case:frontend:collection-error:view-restaurant-list:restaurant",

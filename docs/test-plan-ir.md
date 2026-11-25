@@ -33,9 +33,17 @@ A case names its layer, kind, priority, source nodes, actor, fixtures, steps, an
 | --- | --- | --- |
 | backend | node, server | Queries, mutations, invariants, authorization, jobs, schedules, webhooks, caches, indexes, processes, sagas, sync, migrations, and declared scenarios. |
 | frontend | dom, browser | Views, component props and variants, slot fallbacks, collection loading/empty/error branches, conditional branches, form validation, gestures, routing, theming, and state isolation. |
-| e2e | browser, application | Whole journeys: sign in, navigate, act, and check what persisted and what was emitted. |
+| e2e | browser, application | Route and authentication checks, UI dispatch journeys, and direct transport cases. |
 | agent | agent, application | Declared agents against their tool and read restrictions, guards, budgets, and handoffs, plus a driving agent asked to accomplish each action unaided. |
 | eval | eval, application | Scored runs: agent quality and refusal rubrics, performance budgets, telemetry, and data governance. Each eval case carries a sample count and a pass threshold. |
+
+## UI journeys
+
+A dispatch journey identifies a routed view and a concrete button, form, or gesture release in its render tree. It follows component instances and slots, carries the authored control identity when available, and chooses an actor with the route and mutation capabilities. The journey requires evidence that the control dispatched the action. Direct invocation is a separate transport case. A journey reports missing dispatch evidence as a failure when its driver can execute the steps.
+
+For a control inside a collection, the planner can seed rows from its view's query and use supported predicates and mutation guards to choose field values. It checks simple stored field updates and records unconditional durable events from the step that produced them. If one routed action returns a new record ID and another actor can operate on the same entity through a collection, the planner can generate a two-session journey. The second action must send the ID returned by the first.
+
+The browser runner currently supports generated local-node SQLite targets and password authentication. Conditional event branches, opaque integration inputs, and target-specific bindings beyond this runner still require additional coverage.
 
 ## What the lowering guarantees
 

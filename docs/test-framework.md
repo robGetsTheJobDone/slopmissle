@@ -35,6 +35,18 @@ The richer example applications run the same way. Across the four applications i
 
 The example is covered by the freshness test, so a change to the lowering that would alter these suites fails the build until they are regenerated.
 
+## Browser journeys
+
+Run a generated browser case directly from the app source. Install the Chromium headless shell once:
+
+```sh
+PLAYWRIGHT_SKIP_BROWSER_GC=1 pnpm exec playwright-core install chromium --only-shell
+pnpm test:browser examples/ember/app.slop Local swipe-card-gesture-release
+pnpm test:browser examples/private-club/app.slop Local handoff:case:e2e:journey:action-club-apply-for-membership
+```
+
+The optional case filter is a substring of the generated case ID. With no filter, the runner attempts all UI journeys. It generates the app into a temporary directory, starts a fresh SQLite database for each case, and drives real DOM interactions. Browser requests are confined to the local test server. For password authentication it provisions each actor in the test database and signs in through the app in a separate browser context. It observes action responses, stored records, and committed outbox entries when the plan calls for them. Add `--headed` to watch the run in a visible Chrome window with slower interactions. Set `SLOPMISSLE_BROWSER_EXECUTABLE` to use a specific Chromium executable.
+
 ## The contract
 
 `@slopmissle/test-harness` owns four things.

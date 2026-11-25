@@ -228,14 +228,109 @@ describe("test-plan lowering", () => {
         count: 1,
         violateInvariantId: "invariant.restaurant.capacity-positive",
       });
-    expect(caseById(plan, "case:e2e:journey:action-restaurant-toggle-active").assertions)
-      .toContainEqual({ kind: "actionDispatched", actionId: "action.restaurant.toggle-active" });
+    const toggle = allCases(plan).find((testCase) =>
+      testCase.kind === "journey" && testCase.sourceNodeIds.includes("action.restaurant.toggle-active"));
+    expect(toggle).toMatchObject({
+      actorId: "actor.role-restaurant-admin",
+      steps: expect.arrayContaining([
+        { kind: "authenticate", actorId: "actor.role-restaurant-admin" },
+        { kind: "navigate", path: "/restaurants", routeName: "restaurants", viewId: "view.restaurant.list" },
+        expect.objectContaining({ kind: "interact", interaction: "click", label: "Toggle active" }),
+      ]),
+      assertions: expect.arrayContaining([
+        expect.objectContaining({ kind: "actionDispatched", actionId: "action.restaurant.toggle-active" }),
+      ]),
+    });
+    expect(toggle?.sourceNodeIds).toContain("component.restaurant.toggle");
 
     const summary = summarizeTestPlan(plan);
     expect(summary.totalCases).toBe(allCases(plan).length);
     expect(summary.coveredNodes).toBe(plan.coverage.length);
     expect(summary.uncoveredNodes).toBe(plan.uncovered.length);
     expect(summary.byPriority.critical).toBeGreaterThan(0);
+  });
+
+  it("plans the declared swipe releases in Ember's rendered card", () => {
+    const plan = lowerToTestPlan(compile(readFileSync("examples/ember/app.slop", "utf8")), { layers: ["e2e"] });
+    const swipes = allCases(plan).filter((testCase) =>
+      testCase.kind === "journey" && testCase.steps.some((step) => step.kind === "interact" && step.interaction === "swipe"));
+    expect(swipes).toHaveLength(2);
+    expect(swipes.map((testCase) => testCase.steps.find((step) => step.kind === "interact"))).toMatchObject([
+      {
+        kind: "interact",
+        identity: "ui.ember.swipe-card.gesture",
+        componentInstanceIds: [expect.any(String)],
+        gestureRelease: { index: 0, source: "offsetX", operator: ">", threshold: 110 },
+      },
+      {
+        kind: "interact",
+        identity: "ui.ember.swipe-card.gesture",
+        componentInstanceIds: [expect.any(String)],
+        gestureRelease: { index: 1, source: "offsetX", operator: "<", threshold: -110 },
+      },
+    ]);
+    for (const [index, testCase] of swipes.entries()) {
+      expect(testCase.steps.map((step) => step.kind)).toEqual(["seed", "authenticate", "navigate", "interact", "readRecord"]);
+      expect(testCase.steps[0]).toMatchObject({
+        fixtureId: "fixture.entity-ember-profile",
+        fieldValues: [{ name: "verdict", value: "unseen" }],
+      });
+      expect(testCase.assertions).toContainEqual({
+        kind: "recordFieldEquals", stepIndex: 4, field: "verdict", value: index === 0 ? "like" : "pass",
+      });
+      expect(testCase.assertions).toContainEqual({
+        kind: "eventEmitted", stepIndex: 3, eventId: "event.ember.swiped", count: "once",
+      });
+      expect(testCase.assertions.some((assertion) => assertion.kind === "eventEmitted" &&
+        assertion.eventId === "event.ember.sparked")).toBe(false);
+    }
+  });
+
+  it("derives the applicant and reviewer controls from Private Club's graph", () => {
+    const plan = lowerToTestPlan(compile(readFileSync("examples/private-club/app.slop", "utf8")), { layers: ["e2e"] });
+    const journeys = allCases(plan).filter((testCase) => testCase.kind === "journey" && !testCase.tags.includes("handoff"));
+    const apply = journeys.find((testCase) => testCase.sourceNodeIds.includes("action.club.apply-for-membership"));
+    expect(apply).toMatchObject({
+      actorId: "actor.role-club-applicant",
+      steps: [
+        { kind: "authenticate" },
+        { kind: "navigate", path: "/apply" },
+        {
+          kind: "interact", interaction: "submit", identity: "ui.membership-application.form",
+          fields: expect.arrayContaining([
+            { name: "planName", required: true, generator: { kind: "literal", value: "Founding Household" } },
+          ]),
+        },
+        { kind: "readRecord", key: { stepIndex: 2 } },
+      ],
+    });
+    const approve = journeys.find((testCase) => testCase.sourceNodeIds.includes("action.club.approve-membership"));
+    expect(approve).toMatchObject({
+      actorId: "actor.role-club-membership-manager",
+      steps: [
+        { kind: "seed", fieldValues: [{ name: "status", value: "pending" }] },
+        { kind: "authenticate" },
+        { kind: "navigate", path: "/admin/applications" },
+        { kind: "interact", interaction: "click", identity: "ui.membership-applications.approve" },
+        { kind: "readRecord" },
+      ],
+    });
+    const handoff = allCases(plan).find((testCase) => testCase.tags.includes("handoff") &&
+      testCase.sourceNodeIds.includes("action.club.apply-for-membership") &&
+      testCase.sourceNodeIds.includes("action.club.approve-membership"));
+    expect(handoff?.steps).toMatchObject([
+      { kind: "authenticate", actorId: "actor.role-club-applicant" },
+      { kind: "navigate", path: "/apply" },
+      { kind: "interact", identity: "ui.membership-application.form" },
+      { kind: "readRecord", key: { stepIndex: 2 } },
+      { kind: "authenticate", actorId: "actor.role-club-membership-manager" },
+      { kind: "navigate", path: "/admin/applications" },
+      { kind: "interact", identity: "ui.membership-applications.approve", inputFromResult: { name: "id", stepIndex: 2 } },
+      { kind: "readRecord", key: { stepIndex: 2 } },
+    ]);
+    expect(handoff?.assertions).toContainEqual({
+      kind: "recordFieldEquals", stepIndex: 7, field: "status", value: "approved",
+    });
   });
 
   it("restricts the plan to the requested layers", () => {

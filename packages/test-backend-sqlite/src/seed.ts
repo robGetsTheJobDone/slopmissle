@@ -74,11 +74,32 @@ function columnValue(column: RelationalTable["columns"][number], seed: string): 
   }
 }
 
+function constrainedNumber(
+  value: string | number,
+  table: RelationalTable,
+  column: RelationalTable["columns"][number],
+): string | number {
+  if (typeof value !== "number" || (column.type !== "integer" && column.type !== "decimal")) return value;
+  let minimum = Number.NEGATIVE_INFINITY;
+  let maximum = Number.POSITIVE_INFINITY;
+  for (const check of table.checks) {
+    if (check.columnId !== column.id || check.value === undefined) continue;
+    const threshold = check.value;
+    const spacing = column.type === "integer" ? 1 : Math.max(1, Math.abs(threshold)) * Number.EPSILON;
+    if (check.operator === "gt") minimum = Math.max(minimum, column.type === "integer" ? Math.floor(threshold) + 1 : threshold + spacing);
+    if (check.operator === "gte") minimum = Math.max(minimum, column.type === "integer" ? Math.ceil(threshold) : threshold);
+    if (check.operator === "lt") maximum = Math.min(maximum, column.type === "integer" ? Math.ceil(threshold) - 1 : threshold - spacing);
+    if (check.operator === "lte") maximum = Math.min(maximum, column.type === "integer" ? Math.floor(threshold) : threshold);
+  }
+  return Math.min(maximum, Math.max(minimum, value));
+}
+
 export interface SeederOptions {
   readonly relational: RelationalIr;
   /** Entity names, for a message a person can act on. */
   readonly entityNames: ReadonlyMap<string, string>;
   readonly client: () => DatabaseSync | undefined;
+  readonly constrainGeneratedValues?: boolean;
 }
 
 /**
@@ -115,9 +136,10 @@ export function createSeeder(options: SeederOptions): Seeder {
         // alone does not: a json column holding a declared object must be
         // written with that object, not with an arbitrary blob.
         const generator = declared.get(column.name);
-        return generator
+        const value = generator
           ? storageValue(generateValue(generator, `${seed}.${column.name}`))
           : columnValue(column, `${seed}.${column.name}`);
+        return options.constrainGeneratedValues ? constrainedNumber(value, table, column) : value;
       }
       const existing = seeded.find((row) => row.table === foreignKey.targetTableName);
       if (existing) return existing.key;

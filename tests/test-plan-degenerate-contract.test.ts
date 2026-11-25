@@ -212,10 +212,9 @@ describe("test-plan lowering over a graph with missing and unattached declaratio
     expect(cases("idempotency")).toEqual([]);
   });
 
-  it("plans an unwired action and a navigation with no routes", () => {
-    const journey = cases("journey")[0];
-    expect(journey?.actorId).toBe("actor.anonymous");
-    expect(journey?.steps.map((step) => step.kind)).toEqual(["authenticate", "dispatchAction"]);
+  it("does not generate a UI journey for an unwired action", () => {
+    expect(cases("journey")).toEqual([]);
+    expect(cases("transport-action")).toEqual([]);
     expect(cases("route-walk")).toEqual([]);
     expect(cases("exploration")[0]?.steps.at(-1)).toEqual({ kind: "drive", goal: "Accomplish UnwiredAction" });
     expect(cases("authentication")[0]?.assertions).toEqual([{ kind: "noErrors" }]);

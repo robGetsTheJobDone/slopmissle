@@ -70,3 +70,5 @@ Thumbs.db
 *.tmp
 *.temp
 *~
+
+.slopmissle-browser-*/

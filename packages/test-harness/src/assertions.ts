@@ -92,8 +92,15 @@ function contains(
 export function evaluateAssertion(
   assertion: TestAssertion,
   observations: readonly TestObservation[],
+  observationsByStep?: ReadonlyMap<number, TestObservation>,
 ): AssertionResult {
   const newest = observations[observations.length - 1];
+  const atStep = (index: number) => observationsByStep ? observationsByStep.get(index) : observations[index];
+  const scope = (index: number | undefined) => {
+    if (index === undefined) return observations;
+    const observed = atStep(index);
+    return observed === undefined ? [] : [observed];
+  };
   switch (assertion.kind) {
     case "allowed":
       return newest
@@ -123,6 +130,15 @@ export function evaluateAssertion(
       const holds = cardinalityHolds[assertion.cardinality];
       return checked(assertion, holds !== undefined && holds(count), `count=${count}`);
     }
+    case "recordFieldEquals": {
+      const row = atStep(assertion.stepIndex)?.result;
+      if (row === undefined || row === null || typeof row !== "object" || Array.isArray(row)) {
+        return unverified(assertion, "driver reported no record");
+      }
+      const actual = (row as Readonly<Record<string, unknown>>)[assertion.field];
+      return checked(assertion, actual === assertion.value,
+        `${assertion.field} was ${JSON.stringify(actual)}, expected ${JSON.stringify(assertion.value)}`);
+    }
     case "persisted":
       return contains(assertion, collect(observations, (o) => o.persisted), assertion.fixtureId, "persisted fixtures");
     case "invariantHolds":
@@ -142,7 +158,7 @@ export function evaluateAssertion(
       );
     }
     case "eventEmitted": {
-      const events = collect(observations, (observation) => observation.events);
+      const events = collect(scope(assertion.stepIndex), (observation) => observation.events);
       if (!events.reported) return unverified(assertion, "driver reported no events");
       const occurrences = events.values.filter((event) => event === assertion.eventId).length;
       const satisfied = assertion.count === "once"
@@ -247,7 +263,7 @@ export function evaluateAssertion(
       return checked(assertion, paths.includes(assertion.path), `visited ${paths.join(", ")}`);
     }
     case "actionDispatched":
-      return contains(assertion, collect(observations, (o) => o.actions), assertion.actionId, "actions dispatched");
+      return contains(assertion, collect(scope(assertion.stepIndex), (o) => o.actions), assertion.actionId, "actions dispatched");
     case "stateUpdated": {
       const updates = collect(observations, (observation) => observation.stateUpdates);
       if (!updates.reported) return unverified(assertion, "driver reported no state updates");
