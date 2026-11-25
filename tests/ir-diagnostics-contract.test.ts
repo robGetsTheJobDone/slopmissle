@@ -52,7 +52,7 @@ function duplicateEveryPopulatedArray(value: unknown, depth = 0): void {
 
 describe("canonical IR diagnostic inventory", () => {
   it("keeps diagnostic codes explicit, stable, and uniquely inventoried", () => {
-    expect(diagnosticInventory).toHaveLength(452);
+    expect(diagnosticInventory).toHaveLength(455);
     expect(diagnosticInventory).toContain("INVALID_ROOT");
     expect(diagnosticInventory).toContain("INVALID_EDGE");
     expect(diagnosticInventory).toContain("UNKNOWN_CALLABLE_TARGET");
@@ -1967,6 +1967,39 @@ policy Writers { principal Person  role Writer  authorizes Jot, Noop }
     expect(collectDiagnostics(anonymous).map(({ code }) => code)).toContain("MUTATION_PRINCIPAL_UNAVAILABLE");
   });
 
+  it("keeps public operations and routes open", () => {
+    const valid = () => compile(`app Open
+identity Person { claim email: string  claim roles: string many }
+capability Read
+role Reader { grants Read }
+authentication SignIn {
+  principal Person
+  provider password Password { identifier email  input email  minimumLength 12  maximumLength 128 }
+  session Session { transport bearer  sameSite lax  idleTimeoutSeconds 3600  absoluteTimeoutSeconds 86400  rotateOn login }
+}
+sessionState People { principal Person roles Reader }
+entity Notice { body: string required }
+persistence Store { stores Notice consistency transactional }
+query Notices: many<object { id: string }> { public  from Notice as notice  select { id: notice.id } }
+query Hidden: many<object { id: string }> { requires Read  from Notice as notice  select { id: notice.id } }
+view Wall { title "Wall"  data Notices  stack vertical { text "Hi" } }
+layout Shell { region main  place Wall in main }
+navigation Main { layout Shell  start wall  route wall at "/" view Wall public }
+policy Readers { principal Person  role Reader  authorizes Hidden }
+`);
+    const protectedQuery = valid();
+    protectedQuery.edges.push({ kind: "requires", from: "query.notices", to: "capability.read" });
+    expect(collectDiagnostics(protectedQuery).map(({ code }) => code)).toContain("PUBLIC_OPERATION_PROTECTED");
+    const protectedRoute = valid();
+    const route = protectedRoute.edges.find((edge) => edge.kind === "routes")!;
+    if (route.kind === "routes") route.requiredCapabilityId = "capability.read";
+    expect(collectDiagnostics(protectedRoute).map(({ code }) => code)).toContain("PUBLIC_ROUTE_PROTECTED");
+    const privateData = valid();
+    const notices = privateData.nodes.find((node) => node.id === "query.notices")!;
+    if (notices.kind === "query") delete notices.public;
+    expect(collectDiagnostics(privateData).map(({ code }) => code)).toContain("PUBLIC_ROUTE_DATA_PROTECTED");
+  });
+
   it("rejects a form field that starts with a value of the wrong type", () => {
     const mutation = {
       ...parsedNodeFixtures.mutation, id: "mutation.initial", name: "InitialMutation",
@@ -1989,10 +2022,10 @@ policy Writers { principal Person  role Writer  authorizes Jot, Noop }
 
   it("machine-checks the exact remaining diagnostic trigger inventory", () => {
     const remaining = diagnosticInventory.filter((code) => !emittedDiagnosticCodes.has(code));
-    expect(emittedDiagnosticCodes.size).toBe(452);
+    expect(emittedDiagnosticCodes.size).toBe(455);
     expect(remaining).toHaveLength(0);
     expect(remaining).toMatchSnapshot();
-    expect(diagnosticTriggerFixtures.size).toBe(452);
+    expect(diagnosticTriggerFixtures.size).toBe(455);
     for (const code of diagnosticInventory) {
       const fixture = diagnosticTriggerFixtures.get(code);
       expect(fixture, `missing independent trigger fixture for ${code}`).toBeDefined();

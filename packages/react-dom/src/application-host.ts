@@ -44,6 +44,8 @@ interface ReactDomApplicationRoute {
   path: string;
   surface: string;
   requiredCapability: string | null;
+  /** Reachable without signing in. */
+  public?: boolean | undefined;
   tabRoles: readonly string[];
 }
 
@@ -204,7 +206,7 @@ export function startReactDomApplication(options: ReactDomApplicationHostOptions
     (value?.roles ?? []).flatMap((role) => options.manifest.security.roleCapabilities[role] ?? []),
   );
   const routeAllowed = (route: ReactDomApplicationRoute): boolean => {
-    if (!options.manifest.authentication) return true;
+    if (!options.manifest.authentication || route.public) return true;
     if (!principal) return false;
     return !route.requiredCapability || capabilitiesFor(principal).has(route.requiredCapability);
   };
@@ -242,7 +244,13 @@ export function startReactDomApplication(options: ReactDomApplicationHostOptions
         routePath(routes, command.route, command.arguments),
       navigate: (command: Extract<RendererCommand, { kind: "navigation" }>) => {
         const path = routePath(routes, command.route, command.arguments);
-        const next = routes.find((candidate) => candidate.name === command.route && routeAllowed(candidate));
+        const target_ = routes.find((candidate) => candidate.name === command.route);
+        if (target_ && !principal && !routeAllowed(target_) && options.manifest.authentication) {
+          globalThis.history.pushState({}, "", path);
+          renderAuthentication();
+          return;
+        }
+        const next = target_ && routeAllowed(target_) ? target_ : undefined;
         if (!next) throw new Error(`Unknown generated route ${command.route}`);
         globalThis.history.pushState({}, "", path);
         mountRoute(next);
@@ -306,6 +314,13 @@ export function startReactDomApplication(options: ReactDomApplicationHostOptions
   };
 
   const mountInitialRoute = () => {
+    // Opening a protected address while signed out asks for sign-in first;
+    // the address stays, so signing in lands on it.
+    const wanted = matchRoute(routes, globalThis.location.pathname);
+    if (wanted && !principal && !routeAllowed(wanted) && options.manifest.authentication) {
+      renderAuthentication();
+      return;
+    }
     const available = routes.filter(routeAllowed);
     const startRoute = available.find((route) => route.name === options.manifest.startRoute) ?? available[0];
     if (!startRoute) throw new Error("The current principal has no generated application route");
@@ -387,7 +402,8 @@ export function startReactDomApplication(options: ReactDomApplicationHostOptions
     void client.authentication.session().then((value) => {
       if (disposed) return;
       principal = value as typeof principal;
-      if (principal) mountInitialRoute(); else renderAuthentication();
+      // Signed out, an application with public routes still opens on them.
+      if (principal || routes.some((route) => route.public)) mountInitialRoute(); else renderAuthentication();
     }).catch((error) => {
       if (!disposed) renderAuthentication(error instanceof Error ? error.message : String(error));
     });

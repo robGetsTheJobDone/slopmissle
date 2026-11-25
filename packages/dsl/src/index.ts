@@ -1853,6 +1853,7 @@ function lower(model: Model): ApplicationIr {
         kind: "query",
         name: declaration.name,
         ...lowerMcpExposure("Query", declaration.name, declaration.mcp, true),
+        ...(declaration.isPublic ? { public: true as const } : {}),
         parameters,
         sourceAlias,
         traversals: declaration.traversals.map((traversal) => ({
@@ -1980,6 +1981,7 @@ function lower(model: Model): ApplicationIr {
           id: mutationId,
           kind: "mutation",
           name: declaration.name,
+          ...(declaration.isPublic ? { public: true as const } : {}),
           operation: "statements",
           inputs: declaration.parameters.map((parameter) => ({
             name: parameter.name,
@@ -3518,6 +3520,7 @@ function lower(model: Model): ApplicationIr {
             name: route.name,
             path: route.path,
             ...(route.label === undefined ? {} : { label: route.label }),
+            ...(route.isPublic ? { public: true as const } : {}),
             order,
             ...(route.requiredCapability === undefined
               ? {}

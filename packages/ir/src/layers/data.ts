@@ -14,6 +14,8 @@ export const queryNodeSchema = z.object({
   ...namedNodeShape,
   kind: z.literal("query"),
   mcp: mcpExposureSchema.optional(),
+  /** Anyone may run it, signed in or not. */
+  public: z.literal(true).optional(),
   parameters: z
     .array(
       z.object({
@@ -227,6 +229,8 @@ export const mutationStatementSchema: z.ZodType<MutationStatement> = z.lazy(() =
 export const mutationNodeSchema = z.object({
   ...namedNodeShape,
   kind: z.literal("mutation"),
+  /** Anyone may run it, signed in or not. */
+  public: z.literal(true).optional(),
   operation: z.enum(["update", "statements"]),
   keyInput: z.string().min(1).optional(),
   inputs: z.array(mutationInputSchema).default([]),

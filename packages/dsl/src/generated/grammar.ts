@@ -1185,6 +1185,15 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
         },
         {
           "$type": "TypeAttribute",
+          "name": "isPublic",
+          "type": {
+            "$type": "SimpleType",
+            "primitiveType": "boolean"
+          },
+          "isOptional": false
+        },
+        {
+          "$type": "TypeAttribute",
           "name": "identity",
           "isOptional": true,
           "type": {
@@ -2011,6 +2020,15 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           "type": {
             "$type": "SimpleType",
             "primitiveType": "string"
+          },
+          "isOptional": false
+        },
+        {
+          "$type": "TypeAttribute",
+          "name": "isPublic",
+          "type": {
+            "$type": "SimpleType",
+            "primitiveType": "boolean"
           },
           "isOptional": false
         },
@@ -9879,6 +9897,15 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           "type": {
             "$type": "SimpleType",
             "primitiveType": "string"
+          },
+          "isOptional": false
+        },
+        {
+          "$type": "TypeAttribute",
+          "name": "isPublic",
+          "type": {
+            "$type": "SimpleType",
+            "primitiveType": "boolean"
           },
           "isOptional": false
         },
@@ -19916,6 +19943,16 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
             "cardinality": "?"
           },
           {
+            "$type": "Assignment",
+            "feature": "isPublic",
+            "operator": "?=",
+            "terminal": {
+              "$type": "Keyword",
+              "value": "public"
+            },
+            "cardinality": "?"
+          },
+          {
             "$type": "Group",
             "elements": [
               {
@@ -21827,6 +21864,16 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
           {
             "$type": "Keyword",
             "value": "{"
+          },
+          {
+            "$type": "Assignment",
+            "feature": "isPublic",
+            "operator": "?=",
+            "terminal": {
+              "$type": "Keyword",
+              "value": "public"
+            },
+            "cardinality": "?"
           },
           {
             "$type": "Group",
@@ -41163,6 +41210,16 @@ export const SlopmissleGrammar = (): Grammar => loadedSlopmissleGrammar ?? (load
                 }
               }
             ],
+            "cardinality": "?"
+          },
+          {
+            "$type": "Assignment",
+            "feature": "isPublic",
+            "operator": "?=",
+            "terminal": {
+              "$type": "Keyword",
+              "value": "public"
+            },
             "cardinality": "?"
           },
           {

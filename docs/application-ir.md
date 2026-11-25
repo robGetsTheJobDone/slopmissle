@@ -296,6 +296,23 @@ authorization JotOwn {
 
 The mutation leaves `ownerId` out of its `create`; the server fills it with the caller's id. Before running, the permission is checked against the record as it will be made: the inputs plus every assigned field. `CREATE_AUTHORIZATION_WITHOUT_CREATE` reports a `create` authorization whose operation does not create that entity. The database plan binds the caller as a `principal` parameter source, and the generated server passes the signed-in caller to every mutation it runs.
 
+## Public routes and operations
+
+In an application that signs people in, every operation needs a signed-in caller by default. `public` opens one to anyone:
+
+```slopmissle
+query Events(limit: integer = 20, offset: integer = 0): page<...> { public  from ClubEvent as event ... }
+mutation Subscribe(email: string): string { public  transaction { ... } }
+navigation Main {
+  ...
+  route events at "/" view EventsScreen label "What's on" public
+}
+```
+
+A public query or mutation runs with no caller: it cannot also `requires` a capability or have an authorization (`PUBLIC_OPERATION_PROTECTED`), and it cannot read `principal`. A public route cannot `requires` a capability (`PUBLIC_ROUTE_PROTECTED`), and in an application with authentication its view's data must be a public query (`PUBLIC_ROUTE_DATA_PROTECTED`).
+
+Signed out, the web and Expo hosts open on the public routes. Navigating to a route that needs a signed-in person shows the sign-in screen, and signing in continues to that route; on the web, opening a protected address directly does the same. The manifest lists `publicQueries` and `publicActions`, and the generated server runs those without asking for a session.
+
 ## Transactional event invariant
 
 A legacy direct-update mutation belongs to at most one external transaction declaration; a statement-tree mutation carries its own explicit transaction scope. Emitted payloads are checked against the event's required fields and recursive types, and every declared event must have both an emitter and at least one effect, subscription, or workflow consumer. The TypeScript target performs authorization before entering the transaction callback.

@@ -56,7 +56,7 @@ export interface ExpoApplicationHostOptions {
   manifest: {
     startRoute: string;
     navigation: { presentation: "embedded" | "tabs"; placement: "top" | "bottom" };
-    routes: ReadonlyArray<{ name: string; surface: string; label: string; tab: boolean; requiredCapability: string | null; tabRoles: readonly string[] }>;
+    routes: ReadonlyArray<{ name: string; surface: string; label: string; tab: boolean; requiredCapability: string | null; public?: boolean | undefined; tabRoles: readonly string[] }>;
     optimisticActions?: Readonly<Record<string, { query: string; itemField: string; inputName: string }>> | undefined;
     surfaceQueries: Readonly<Record<string, {
       query: string;
@@ -163,6 +163,11 @@ export function startExpoApplication(options: ExpoApplicationHostOptions): () =>
   let activeRouteName = routes[0]!.name;
   let disposed = false;
   const routeListeners = new Set<() => void>();
+  // Where a signed-out person was headed when a protected route asked them to
+  // sign in; the shell shows the sign-in screen while this is set.
+  let pendingSignIn: { route: (typeof routes)[number]; parameters: Record<string, string> } | undefined;
+  const signInListeners = new Set<() => void>();
+  const hasPublicRoutes = routes.some((route) => route.public);
   const cleanupActiveView = (): unknown => {
     const renderer = activeRenderer;
     const model = activeModel;
@@ -197,7 +202,7 @@ export function startExpoApplication(options: ExpoApplicationHostOptions): () =>
     (principal?.roles ?? []).flatMap((role) => options.manifest.security.roleCapabilities[role] ?? []),
   );
   const routeAllowed = (route: (typeof routes)[number]): boolean => {
-    if (!options.manifest.authentication) return true;
+    if (!options.manifest.authentication || route.public) return true;
     if (!activePrincipal) return false;
     return !route.requiredCapability || capabilitiesFor(activePrincipal).has(route.requiredCapability);
   };
@@ -274,11 +279,18 @@ export function startExpoApplication(options: ExpoApplicationHostOptions): () =>
           }
         },
         navigate: (command: Extract<RendererCommand, { kind: "navigation" }>) => {
-          const next = routes.find((candidate) => candidate.name === command.route && routeAllowed(candidate));
-          if (!next) throw new Error(`Unknown generated route ${command.route}`);
-          mountRoute(next, Object.fromEntries(
+          const parameters = Object.fromEntries(
             Object.entries(command.arguments).map(([name, value]) => [name, String(value)]),
-          ));
+          );
+          const wanted = routes.find((candidate) => candidate.name === command.route);
+          if (wanted && !activePrincipal && !routeAllowed(wanted) && options.manifest.authentication) {
+            pendingSignIn = { route: wanted, parameters };
+            for (const listener of signInListeners) listener();
+            return;
+          }
+          const next = wanted && routeAllowed(wanted) ? wanted : undefined;
+          if (!next) throw new Error(`Unknown generated route ${command.route}`);
+          mountRoute(next, parameters);
         },
         setState: (command: Extract<RendererCommand, { kind: "state" }>) => {
           const current = localState.read();
@@ -353,6 +365,12 @@ export function startExpoApplication(options: ExpoApplicationHostOptions): () =>
     const [selectedRoute, setSelectedRoute] = useState(activeRouteName);
     const [principal, setPrincipal] = useState<typeof activePrincipal | undefined>(undefined);
     const [signUp, setSignUp] = useState(false);
+    const [signingIn, setSigningIn] = useState(false);
+    useEffect(() => {
+      const listener = () => setSigningIn(pendingSignIn !== undefined);
+      signInListeners.add(listener);
+      return () => { signInListeners.delete(listener); };
+    }, []);
     const [identifier, setIdentifier] = useState("");
     const [password, setPassword] = useState("");
     const [authenticationError, setAuthenticationError] = useState<string | undefined>();
@@ -375,7 +393,7 @@ export function startExpoApplication(options: ExpoApplicationHostOptions): () =>
           if (cancelled || disposed) return;
           activePrincipal = value as typeof activePrincipal;
           setPrincipal(activePrincipal);
-          if (activePrincipal) {
+          if (activePrincipal || hasPublicRoutes) {
             const available = routes.filter(routeAllowed);
             const initial = available.find((route) => route.name === options.manifest.startRoute) ?? available[0];
             if (!initial) throw new Error("The current principal has no generated application route");
@@ -401,7 +419,8 @@ export function startExpoApplication(options: ExpoApplicationHostOptions): () =>
       { style: [shellStyles.applicationRoot, { alignItems: "center", justifyContent: "center" }] },
       createElement(Text, null, authentication.presentation?.brand ?? "Loading"),
     );
-    if (authentication && !principal) {
+    // Signed out, public routes show; sign-in appears when it is needed.
+    if (authentication && !principal && (!hasPublicRoutes || signingIn)) {
       const copy = authentication.presentation;
       const provider = authentication.providers.find((candidate) => candidate.kind === "password");
       if (!copy || !provider) throw new Error("Generated authentication requires presentation copy and a supported provider");
@@ -420,6 +439,13 @@ export function startExpoApplication(options: ExpoApplicationHostOptions): () =>
           }
           activePrincipal = result.principal as typeof activePrincipal;
           setPrincipal(activePrincipal);
+          const pending = pendingSignIn;
+          pendingSignIn = undefined;
+          setSigningIn(false);
+          if (pending && routeAllowed(pending.route)) {
+            mountRoute(pending.route, pending.parameters);
+            return;
+          }
           const available = routes.filter(routeAllowed);
           const initial = available.find((route) => route.name === options.manifest.startRoute) ?? available[0];
           if (!initial) throw new Error("The current principal has no generated application route");

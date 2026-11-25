@@ -3564,6 +3564,7 @@ export interface MutationDeclaration extends langium.AstNode {
     entity?: langium.Reference<EntityDeclaration>;
     identity?: string;
     inputs: Array<MutationInput>;
+    isPublic: boolean;
     keyInput?: string;
     name: string;
     parameters: Array<MutationParameter>;
@@ -3580,6 +3581,7 @@ export const MutationDeclaration = {
     entity: 'entity',
     identity: 'identity',
     inputs: 'inputs',
+    isPublic: 'isPublic',
     keyInput: 'keyInput',
     name: 'name',
     parameters: 'parameters',
@@ -4269,6 +4271,7 @@ export interface QueryDeclaration extends langium.AstNode {
     fields: Array<string>;
     groups: Array<Expression>;
     identity?: string;
+    isPublic: boolean;
     limit?: Expression;
     mcp?: McpExposure;
     name: string;
@@ -4289,6 +4292,7 @@ export const QueryDeclaration = {
     fields: 'fields',
     groups: 'groups',
     identity: 'identity',
+    isPublic: 'isPublic',
     limit: 'limit',
     mcp: 'mcp',
     name: 'name',
@@ -4698,6 +4702,7 @@ export function isRoleDeclaration(item: unknown): item is RoleDeclaration {
 export interface RouteDeclaration extends langium.AstNode {
     readonly $container: NavigationDeclaration;
     readonly $type: 'RouteDeclaration';
+    isPublic: boolean;
     label?: string;
     name: string;
     path: string;
@@ -4709,6 +4714,7 @@ export interface RouteDeclaration extends langium.AstNode {
 
 export const RouteDeclaration = {
     $type: 'RouteDeclaration',
+    isPublic: 'isPublic',
     label: 'label',
     name: 'name',
     path: 'path',
@@ -8861,6 +8867,10 @@ export class SlopmissleAstReflection extends langium.AbstractAstReflection {
                     name: MutationDeclaration.inputs,
                     defaultValue: []
                 },
+                isPublic: {
+                    name: MutationDeclaration.isPublic,
+                    defaultValue: false
+                },
                 keyInput: {
                     name: MutationDeclaration.keyInput,
                     optional: true
@@ -9543,6 +9553,10 @@ export class SlopmissleAstReflection extends langium.AbstractAstReflection {
                     name: QueryDeclaration.identity,
                     optional: true
                 },
+                isPublic: {
+                    name: QueryDeclaration.isPublic,
+                    defaultValue: false
+                },
                 limit: {
                     name: QueryDeclaration.limit,
                     optional: true
@@ -9925,6 +9939,10 @@ export class SlopmissleAstReflection extends langium.AbstractAstReflection {
         RouteDeclaration: {
             name: RouteDeclaration.$type,
             properties: {
+                isPublic: {
+                    name: RouteDeclaration.isPublic,
+                    defaultValue: false
+                },
                 label: {
                     name: RouteDeclaration.label,
                     optional: true

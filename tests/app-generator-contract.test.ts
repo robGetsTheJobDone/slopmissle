@@ -318,6 +318,27 @@ describe("application generator trust-boundary contracts", () => {
     expect(captured?.manifest.surfaceQueries[view.name]?.routeArguments).toEqual({ limit: "integer" });
   });
 
+  it("lists public queries, actions and routes in the manifest", () => {
+    const app = application();
+    const query = app.nodes.find((node) => node.kind === "query")!;
+    if (query.kind === "query") query.public = true;
+    const action = app.nodes.find((node) => node.kind === "action");
+    const invoked = action && app.edges.find((edge) => edge.kind === "invokes" && edge.from === action.id);
+    const mutation = invoked && app.nodes.find((node) => node.id === invoked.to);
+    if (mutation?.kind === "mutation") mutation.public = true;
+    const route = app.edges.find((edge) => edge.kind === "routes")!;
+    if (route.kind === "routes") route.public = true;
+    let captured: ApplicationPackageContext | undefined;
+    const targetSet = targets(app).map((target) => target.role === "host" ? {
+      ...target,
+      emit(context: ApplicationPackageContext) { captured = context; return {}; },
+    } : target);
+    generateApplicationPackage({ application: app, targetName: "Open", targets: targetSet });
+    expect(captured?.manifest.security.publicQueries).toEqual([query.name]);
+    if (action && mutation) expect(captured?.manifest.security.publicActions).toEqual([action.name]);
+    expect(captured?.manifest.routes.find((candidate) => candidate.name === (route.kind === "routes" ? route.name : ""))).toMatchObject({ public: true });
+  });
+
   it("omits unresolved view bindings and rejects applications with no runnable view", () => {
     const app = application();
     const view = app.nodes.find((node) => node.kind === "view")!;

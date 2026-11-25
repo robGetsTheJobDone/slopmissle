@@ -1559,11 +1559,13 @@ async function runQuery(request: IncomingMessage, name: string, parameters: Reco
   const required = (manifest.security.queryCapabilities as Record<string, readonly string[]>)[name] ?? [];
   const allowedRoles = (manifest.security.queryRoles as Record<string, readonly string[]>)[name] ?? [];
   const authorization = (manifest.security.queryAuthorization as Record<string, { permission: string; predicateId: string }>)[name];
-  const principal = required.length || manifest.security.policyEnforced || authorization
+  // A public query runs for anyone; the compiler keeps it free of capabilities.
+  const isPublic = ((manifest.security as { publicQueries?: readonly string[] }).publicQueries ?? []).includes(name);
+  const principal = !isPublic && (required.length || manifest.security.policyEnforced || authorization)
     ? await requirePrincipal(request)
     : undefined;
   if (required.length) requireCapabilities(principal!, required);
-  if (manifest.security.policyEnforced) requireOperationRole(principal!, allowedRoles);
+  if (manifest.security.policyEnforced && !isPublic) requireOperationRole(principal!, allowedRoles);
   return persistence.query({
     query: name,
     descriptor: null,
@@ -1583,11 +1585,12 @@ async function runAction(request: IncomingMessage, name: string, input: Record<s
   const required = (manifest.security.actionCapabilities as Record<string, readonly string[]>)[name] ?? [];
   const allowedRoles = (manifest.security.actionRoles as Record<string, readonly string[]>)[name] ?? [];
   const authorization = (manifest.security.actionAuthorization as Record<string, { permission: string; resource: { kind: "existing" | "parent" | "collection" | "create"; entity: string; keyInput?: string }; assignedFields?: string[] }>)[name];
-  const principal = required.length || manifest.security.policyEnforced || authorization
+  const isPublic = ((manifest.security as { publicActions?: readonly string[] }).publicActions ?? []).includes(name);
+  const principal = !isPublic && (required.length || manifest.security.policyEnforced || authorization)
     ? await requirePrincipal(request)
     : undefined;
   if (required.length) requireCapabilities(principal!, required);
-  if (manifest.security.policyEnforced) requireOperationRole(principal!, allowedRoles);
+  if (manifest.security.policyEnforced && !isPublic) requireOperationRole(principal!, allowedRoles);
   if (authorization?.resource.kind === "create") {
     // Nothing exists yet: check the record as it will be made, with the
     // caller in every field the operation assigns from them.

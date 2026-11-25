@@ -166,6 +166,7 @@ interface InvariantDeclaration {
 
 interface QueryDeclaration {
     name: string
+    isPublic: boolean
     identity?: string
     parameters: QueryParameter[]
     result?: QueryResult
@@ -284,6 +285,7 @@ interface NullLiteral { kind: string }
 
 interface MutationDeclaration {
     name: string
+    isPublic: boolean
     identity?: string
     parameters: MutationParameter[]
     resultType?: TypeExpression
@@ -1286,6 +1288,7 @@ interface NavigationDeclaration {
 
 interface RouteDeclaration {
     name: string
+    isPublic: boolean
     path: string
     view: @ViewDeclaration
     label?: string
@@ -1714,6 +1717,8 @@ QueryDeclaration returns QueryDeclaration:
     ('(' (parameters+=QueryParameter (',' parameters+=QueryParameter)*)? ')')?
     (':' result=QueryResult)? '{'
         (mcp=McpExposure)?
+        // Anyone may run it, signed in or not.
+        (isPublic?='public')?
         ('requires' capabilities+=[CapabilityDeclaration:Identifier] (',' capabilities+=[CapabilityDeclaration:Identifier])*)?
         'from' entity=[EntityDeclaration:Identifier] ('as' sourceAlias=FieldName)?
         traversals+=QueryTraversal*
@@ -1809,6 +1814,7 @@ MutationDeclaration returns MutationDeclaration:
     'mutation' name=Identifier ('identity' identity=STRING)?
     ('(' (parameters+=MutationParameter (',' parameters+=MutationParameter)*)? ')')?
     (':' resultType=TypeExpression)? '{'
+        (isPublic?='public')?
         ('requires' capabilities+=[CapabilityDeclaration:Identifier] (',' capabilities+=[CapabilityDeclaration:Identifier])*)?
         (
             transactional?='transaction' '{' statements+=MutationStatement+ '}'
@@ -2767,6 +2773,8 @@ NavigationDeclaration returns NavigationDeclaration:
 RouteDeclaration returns RouteDeclaration:
     'route' name=Identifier 'at' path=STRING 'view' view=[ViewDeclaration:Identifier]
     ('label' label=STRING)?
+    // Reachable without signing in.
+    (isPublic?='public')?
     ('requires' requiredCapability=[CapabilityDeclaration:Identifier])?
     (tab?='tab' ('for' tabRoles+=[RoleDeclaration:Identifier] (',' tabRoles+=[RoleDeclaration:Identifier])*)?)?;
 

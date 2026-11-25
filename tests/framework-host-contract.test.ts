@@ -485,6 +485,64 @@ describe("DOM framework host contracts", () => {
     vi.unstubAllGlobals();
   });
 
+  it("opens public routes signed out and asks for sign-in only on a protected one", async () => {
+    let currentForm: any;
+    const makeElement = (tag: string): any => ({
+      tag, dataset: {}, style: {}, value: "",
+      append(...children: any[]) { this.children = [...(this.children ?? []), ...children]; },
+    });
+    const root = {
+      replaceChildren: vi.fn(),
+      append: vi.fn((child: any) => { currentForm = child.children[0].children[0]; }),
+    };
+    const location = { pathname: "/" };
+    const pushState = vi.fn((_state, _title, path: string) => { location.pathname = path; });
+    vi.stubGlobal("document", { title: "", documentElement: { dataset: {} }, getElementById: () => root, createElement: makeElement });
+    vi.stubGlobal("location", location);
+    vi.stubGlobal("history", { replaceState: vi.fn(), pushState });
+    vi.stubGlobal("addEventListener", vi.fn());
+    vi.stubGlobal("removeEventListener", vi.fn());
+    const [first, ...others] = generatedManifest.routes;
+    const protectedRoute = others.find((route) => route.requiredCapability !== null)!;
+    const manifest = {
+      ...generatedManifest,
+      surfaceQueries: {},
+      startRoute: first!.name,
+      routes: [{ ...first!, path: "/", requiredCapability: null, public: true }, ...others],
+    } as never;
+    const roles = Object.keys(generatedManifest.security.roleCapabilities);
+    const signIn = vi.fn(async () => ({ principal: { id: "member", roles } }));
+    const mountRenderer = vi.fn((..._arguments: any[]) => ({ plan: {}, update: vi.fn(), updateTheme: vi.fn(), unmount: vi.fn(), dispose: vi.fn() }));
+    const dispose = startReactDomApplication({
+      manifest, ui: generatedUi, componentCatalog: {}, rendererTemplatePackage: {} as never,
+      templateMode: "light", mountRenderer: mountRenderer as never,
+      createApplicationClient: () => ({
+        query: vi.fn(), action: vi.fn(), assetUrl: (source: string) => source,
+        resolveAssetSource: async (source: string) => ({ uri: source }), uploadAsset: vi.fn(),
+        authentication: { password: { signUp: vi.fn(), signIn }, session: async () => null, signOut: vi.fn() },
+      }) as never,
+    });
+    await Promise.resolve();
+    await Promise.resolve();
+    // Signed out, the public page mounts instead of the sign-in form.
+    expect(mountRenderer).toHaveBeenCalledOnce();
+    expect(root.append).not.toHaveBeenCalled();
+    const rendererOptions = mountRenderer.mock.calls[0]![4] as any;
+    rendererOptions.navigation.navigate({ kind: "navigation", route: protectedRoute.name, arguments: {} });
+    expect(pushState).toHaveBeenLastCalledWith({}, "", protectedRoute.path);
+    expect(currentForm.dataset.slopmissleAuthentication).toBe("sign-in");
+    expect(mountRenderer).toHaveBeenCalledOnce();
+    currentForm.onsubmit({ preventDefault: vi.fn() });
+    await Promise.resolve();
+    await Promise.resolve();
+    // Signing in lands on the page that asked for it.
+    expect(signIn).toHaveBeenCalledOnce();
+    expect(mountRenderer).toHaveBeenCalledTimes(2);
+    expect(mountRenderer.mock.calls[1]![1]).toMatchObject({ surfaceName: protectedRoute.surface });
+    dispose();
+    vi.unstubAllGlobals();
+  });
+
   it("renders generated password authentication and mounts after sign-in", async () => {
     let currentShell: any;
     let currentForm: any;

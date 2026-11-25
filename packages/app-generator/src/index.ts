@@ -173,6 +173,8 @@ export interface ApplicationPackageContext {
       surface: string;
       label: string;
       requiredCapability: string | null;
+      /** Reachable without signing in. */
+      public?: true;
       tab: boolean;
       tabRoles: string[];
     }>;
@@ -204,6 +206,9 @@ export interface ApplicationPackageContext {
       queryCapabilities: Record<string, string[]>;
       actionCapabilities: Record<string, string[]>;
       policyEnforced: boolean;
+      /** Queries and actions anyone may run, signed in or not. */
+      publicQueries?: string[];
+      publicActions?: string[];
       queryRoles: Record<string, string[]>;
       actionRoles: Record<string, string[]>;
       queryAuthorization: Record<string, { permission: string; predicateId: string }>;
@@ -645,6 +650,7 @@ function createContext(
                 requiredCapability: requiredCapability?.kind === "capability"
                   ? requiredCapability.name
                   : null,
+                ...(edge.public ? { public: true as const } : {}),
                 tab: edge.tab,
                 tabRoles: (edge.tabRoleIds ?? []).flatMap((id) => {
                   const role = nodes.get(id);
@@ -689,6 +695,25 @@ function createContext(
         queryCapabilities,
         actionCapabilities,
         policyEnforced: policies.length > 0,
+        ...(() => {
+          const publicQueries = application.nodes
+            .filter((node): node is Extract<Node, { kind: "query" }> => node.kind === "query" && node.public === true)
+            .map((query) => query.name)
+            .sort();
+          const publicActions = application.nodes
+            .filter((node): node is Extract<Node, { kind: "action" }> => node.kind === "action")
+            .filter((action) => {
+              const invocation = application.edges.find((edge) => edge.kind === "invokes" && edge.from === action.id);
+              const mutation = invocation ? nodes.get(invocation.to) : undefined;
+              return mutation?.kind === "mutation" && mutation.public === true;
+            })
+            .map((action) => action.name)
+            .sort();
+          return {
+            ...(publicQueries.length > 0 ? { publicQueries } : {}),
+            ...(publicActions.length > 0 ? { publicActions } : {}),
+          };
+        })(),
         queryRoles,
         actionRoles,
         queryAuthorization,

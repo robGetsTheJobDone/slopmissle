@@ -347,6 +347,8 @@ const routeEdgeSchema = z.object({
   label: z.string().min(1).optional(),
   order: z.number().int().nonnegative(),
   requiredCapabilityId: id.optional(),
+  /** Reachable without signing in. */
+  public: z.literal(true).optional(),
   tab: z.boolean().default(false),
   tabRoleIds: z.array(id).optional(),
 });
@@ -3957,6 +3959,43 @@ function validateAdvancedSemantics(
   }
 }
 
+/**
+ * `public` opens an operation or a route to anyone. It cannot also demand a
+ * capability or an authorization, and in an application that signs people
+ * in, a public route can only show data a public query returns.
+ */
+function validatePublicAccess(ir: ApplicationIr, nodes: ReadonlyMap<string, Node>, diagnostics: Diagnostic[]): void {
+  for (const node of ir.nodes) {
+    if ((node.kind !== "query" && node.kind !== "mutation") || !node.public) continue;
+    const required = ir.edges.some((edge) => edge.kind === "requires" && edge.from === node.id);
+    const authorized = ir.authorization.operations.some((operation) => operation.operationId === node.id);
+    if (required || authorized) diagnostics.push({
+      code: "PUBLIC_OPERATION_PROTECTED",
+      message: `${node.kind === "query" ? "Query" : "Mutation"} ${node.id} is public but also ${required ? "requires a capability" : "has an authorization"}`,
+      targetId: node.id,
+    });
+  }
+  const signsIn = ir.authentication !== null && ir.authentication !== undefined;
+  for (const edge of ir.edges) {
+    if (edge.kind !== "routes" || !edge.public) continue;
+    if (edge.requiredCapabilityId !== undefined) diagnostics.push({
+      code: "PUBLIC_ROUTE_PROTECTED",
+      message: `Route ${edge.name} is public but requires a capability`,
+      targetId: edge.from,
+    });
+    if (!signsIn) continue;
+    let source = nodes.get(ir.edges.find((candidate) => candidate.kind === "binds" && candidate.from === edge.to)?.to ?? "");
+    if (source?.kind === "serverState") {
+      source = nodes.get(ir.edges.find((candidate) => candidate.kind === "binds" && candidate.from === source!.id)?.to ?? "");
+    }
+    if (source?.kind === "query" && !source.public) diagnostics.push({
+      code: "PUBLIC_ROUTE_DATA_PROTECTED",
+      message: `Route ${edge.name} is public but its view reads query ${source.name}, which is not; mark the query public`,
+      targetId: edge.from,
+    });
+  }
+}
+
 export function analyze(ir: ApplicationIr, options: AnalysisOptions = {}): Diagnostic[] {
   const diagnostics: Diagnostic[] = [];
   const nodes = new Map<string, Node>();
@@ -3973,6 +4012,8 @@ export function analyze(ir: ApplicationIr, options: AnalysisOptions = {}): Diagn
     }
     nodes.set(node.id, node);
   }
+
+  validatePublicAccess(ir, nodes, diagnostics);
 
   const renderIdentities = new Map<string, string>();
   for (const owner of ir.nodes) {

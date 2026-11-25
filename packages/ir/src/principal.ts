@@ -38,6 +38,8 @@ export function operationHasCaller(
   operationId: string,
   application: Pick<ApplicationIr, "nodes" | "edges" | "authorization">,
 ): boolean {
+  const node = application.nodes.find((candidate) => candidate.id === operationId);
+  if ((node?.kind === "query" || node?.kind === "mutation") && node.public) return false;
   if (application.edges.some((edge) => edge.kind === "requires" && edge.from === operationId)) return true;
   if (application.authorization.operations.some((operation) => operation.operationId === operationId)) return true;
   return application.nodes.some((node) =>
